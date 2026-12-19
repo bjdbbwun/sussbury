@@ -4,7 +4,7 @@ import { BarChart3, Download, History as HistoryIcon, Loader2, Settings as Setti
 import { copyFor, isRtl, languageCode, loadLanguage, loadTheme, saveLanguage, saveTheme, type Language } from './i18n';
 import { verdictLine } from './i18n/check';
 import { AppShell, type ShellTab } from './components/AppShell';
-import { CheckScreen } from './components/CheckScreen';
+import { OverviewScreen, type WeekStatus } from './components/OverviewScreen';
 import { FamilyShield } from './components/FamilyShield';
 import { SettingsView } from './components/SettingsView';
 import { NotificationSystem } from './components/NotificationSystem';
@@ -123,6 +123,41 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [accountDeleted, setAccountDeleted] = useState(false);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
+
+  // The overview only ever counts rows that exist: checks from scan_history
+  // that are already loaded, and alerts the server says are unread. Nothing on
+  // that screen is a score, and nothing claims the account is protected.
+  const weekStatus: WeekStatus = (() => {
+    const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const week = history.filter((row) => row.timestamp.getTime() >= since);
+    return {
+      checks: week.length,
+      safe: week.filter((row) => row.verdict === 'safe').length,
+      suspicious: week.filter((row) => row.verdict === 'suspicious').length,
+      dangerous: week.filter((row) => row.verdict === 'dangerous').length,
+      alerts: unreadAlerts,
+    };
+  })();
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { count, error } = await supabase
+          .from('family_alerts')
+          .select('id', { count: 'exact', head: true })
+          .eq('guardian_id', user.id)
+          .eq('is_read', false);
+        if (!cancelled && !error) setUnreadAlerts(count ?? 0);
+      } catch {
+        /* an unread count that cannot be read stays out of the screen */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user.id]);
 
   const fetchHistory = useCallback(async () => {
     try {
@@ -284,11 +319,13 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         }}
       >
         {activeTab === 'scanner' && (
-          <CheckScreen
+          <OverviewScreen
             language={language}
             history={history}
             onChecked={fetchHistory}
             onOpenHistory={() => setActiveTab('history')}
+            onOpenFamily={() => setActiveTab('family')}
+            status={weekStatus}
             profile={profile}
           />
         )}

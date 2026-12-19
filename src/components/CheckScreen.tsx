@@ -31,6 +31,8 @@ interface CheckScreenProps {
   onChecked: () => Promise<void> | void;
   onOpenHistory: () => void;
   profile: any;
+  /** The overview owns the page title, so it asks for the form alone. */
+  showHeader?: boolean;
 }
 
 /**
@@ -38,7 +40,7 @@ interface CheckScreenProps {
  * wallet, phone or account, link, offline copy, picture) and changes only what
  * it looks like: the same answer, without the poster in front of it.
  */
-export function CheckScreen({ language, history, onChecked, onOpenHistory, profile }: CheckScreenProps) {
+export function CheckScreen({ language, history, onChecked, onOpenHistory, profile, showHeader = true }: CheckScreenProps) {
   const copy = copyFor(language);
 
   const [message, setMessage] = useState('');
@@ -637,12 +639,14 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
 
   return (
     <div className="mx-auto w-full max-w-[760px] space-y-5">
-      <header className="space-y-1.5">
-        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[28px]">
-          {copy.title}
-        </h1>
-        <p className="max-w-[64ch] text-[13.5px] leading-relaxed text-muted">{productLine(language)}</p>
-      </header>
+      {showHeader ? (
+        <header className="space-y-1.5">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[28px]">
+            {copy.title}
+          </h1>
+          <p className="max-w-[64ch] text-[13.5px] leading-relaxed text-muted">{productLine(language)}</p>
+        </header>
+      ) : null}
 
       <form onSubmit={handleCheck} className="space-y-4 rounded-[var(--r-lg)] border border-line bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5">
         <TextArea

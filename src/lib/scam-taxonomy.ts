@@ -531,10 +531,13 @@ const NAME_NL: Record<string, string> = {
 
 /** The same loss, in the units an Arabic sentence uses. The figure does not move. */
 function formatLossAr(usd: number): string {
-  if (usd >= 1_000_000_000) return `$${(usd / 1_000_000_000).toFixed(1)} مليار`;
-  if (usd >= 1_000_000) return `$${Math.round(usd / 1_000_000)} مليون`;
-  if (usd >= 1_000) return `$${Math.round(usd / 1_000)},000`;
-  return `$${usd}`;
+  // The unit is written in words and the dollar sign is left out: inside an
+  // Arabic sentence the bidi algorithm moves a leading "$" behind the number,
+  // and "77$ مليون" is not a price anyone writes.
+  if (usd >= 1_000_000_000) return `${(usd / 1_000_000_000).toFixed(1)} مليار دولار`;
+  if (usd >= 1_000_000) return `${Math.round(usd / 1_000_000)} مليون دولار`;
+  if (usd >= 1_000) return `${Math.round(usd / 1_000)},000 دولار`;
+  return `${usd} دولار`;
 }
 
 /** The same figure in the unit each language writes it in. */
