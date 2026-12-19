@@ -320,7 +320,7 @@ const stage = (
             <button
               type="button"
               className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--r-md)] px-5 text-[15px] font-semibold"
-              style={{ background: theme === 'dark' ? '#3EE08F' : '#0B7A56', color: theme === 'dark' ? '#04120B' : '#FFFFFF' }}
+              style={{ background: theme === 'dark' ? '#3BFFA6' : '#0B7A56', color: theme === 'dark' ? '#04120B' : '#FFFFFF' }}
             >
               {overviewCopy[language]?.primary ?? 'Check'}
             </button>

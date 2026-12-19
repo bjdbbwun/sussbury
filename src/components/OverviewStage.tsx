@@ -3,7 +3,10 @@ import { Glow, Panel, ShieldMark, SKIN, WeekRing } from './cyber';
 import type { Language } from '../i18n';
 
 /* ---------------------------------------------------------------------------
-   The overview, in the same language as the verdict stage.
+   The overview, in the same language as the verdict stage, drawn the way the
+   reference draws it: one gradient behind the whole screen, a large glowing
+   mark at the top, a lit card that sits above the background, and a ring that
+   carries the week.
 
    A prototype. Every figure here is computed from rows that exist, and the
    screen shows nothing it cannot compute: no protection score, no days
@@ -46,8 +49,6 @@ export interface OverviewStageProps {
   className?: string;
 }
 
-
-
 export function OverviewStage({
   numbers,
   days,
@@ -59,68 +60,73 @@ export function OverviewStage({
 }: OverviewStageProps) {
   const t = SKIN[theme];
   const arabic = language === 'Arabic';
-  const peak = Math.max(1, ...days);
-  const week = days.slice(-7);
-  const tracked = arabic ? undefined : { letterSpacing: '0.08em', textTransform: 'uppercase' as const };
+  const tracked = arabic ? undefined : { letterSpacing: '0.14em', textTransform: 'uppercase' as const };
 
   const figures = [
     { value: numbers.dangerous, label: copy.dangerous, colour: t.danger },
-    { value: numbers.unconfirmed, label: copy.unconfirmed, colour: t.unknown },
+    { value: numbers.unconfirmed, label: copy.unconfirmed, colour: t.warn },
     { value: numbers.circle, label: numbers.circle === 0 ? copy.circleEmpty : copy.circle, colour: t.accent },
   ];
 
   return (
     <section
       className={`relative isolate flex min-h-[520px] flex-col overflow-hidden ${className}`}
-      style={{ background: t.ground, color: t.ink }}
+      style={{ background: t.groundHome, color: t.ink }}
     >
-      {/* No verdict lives on this screen, so the edge is neutral: a green edge
-          here would read as "safe", which is a claim we are not making. */}
-      <span aria-hidden="true" className="absolute inset-y-0 start-0 w-[6px]" style={{ background: t.line }} />
-
-      <div className="relative flex flex-1 flex-col p-6 ps-8 pt-10 sm:p-8 sm:ps-10 sm:pt-12">
-        <div className="flex flex-1 flex-col justify-center gap-7">
-          <div className="flex items-start justify-between gap-4">
-            <ShieldMark skin={t} />
-            <div className="min-w-0 text-end">
-              <p className="text-[11.5px]" style={{ ...tracked, color: t.muted }}>
-                {copy.eyebrow}
-              </p>
-              <p className="mt-2 max-w-[30ch] text-[13.5px] leading-relaxed" style={{ color: t.muted }}>
-                {copy.lede}
-              </p>
-            </div>
+      {/* The gradient is the surface. No edge bar: nothing on this screen is a
+          verdict, and a coloured edge would read as one. */}
+      <div className="relative flex flex-1 flex-col px-7 pt-12 pb-7">
+        <div className="flex flex-col items-center text-center">
+          <div className="relative flex justify-center">
+            <Glow colour={t.glow} size={330} className="-top-24 -z-10" />
+            <ShieldMark skin={t} size={118} />
           </div>
 
-          <div className="relative flex items-center justify-center py-2">
-            <Glow colour={t.glow} size={300} className="-z-10" />
+          <p className="mt-6 text-[12px]" style={{ ...tracked, color: 'rgba(240, 255, 250, 0.82)' }}>
+            {copy.eyebrow}
+          </p>
+
+          <div className="relative mt-7 flex justify-center">
+            <Glow colour="rgba(59, 255, 166, 0.42)" size={300} className="-top-12 -z-10" />
             <WeekRing
               days={days}
               total={numbers.checks}
               skin={t}
               label={copy.week}
               caption={numbers.checks === 0 ? copy.checksEmpty : copy.checksUnit}
+              captionColour="rgba(240, 255, 250, 0.86)"
+              size={236}
             />
           </div>
-
-          <Panel skin={t} className="px-4 py-3.5">
-            <dl className="grid grid-cols-3 gap-3">
-              {figures.map((figure) => (
-                <div key={figure.label} className="min-w-0">
-                  <dt className="flex items-center gap-1.5 text-[11px]" style={{ color: t.muted }}>
-                    <span aria-hidden="true" className="block h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: figure.colour }} />
-                    <span className="truncate">{figure.label}</span>
-                  </dt>
-                  <dd className="mt-1.5 text-[24px] font-semibold leading-none tabular-nums" style={{ color: t.ink }}>
-                    {figure.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Panel>
         </div>
 
-        {actions ? <div className="mt-8 flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">{actions}</div> : null}
+        <Panel skin={t} className="mt-8 px-5 py-5">
+          <dl className="grid grid-cols-3 gap-4">
+            {figures.map((figure) => (
+              <div key={figure.label} className="min-w-0">
+                <dt className="flex items-center gap-1.5 text-[11.5px]" style={{ color: 'rgba(240, 255, 250, 0.88)' }}>
+                  <span
+                    aria-hidden="true"
+                    className="block h-[8px] w-[8px] shrink-0 rounded-full"
+                    style={{ background: figure.colour, boxShadow: `0 0 10px ${figure.colour}` }}
+                  />
+                  <span className="truncate">{figure.label}</span>
+                </dt>
+                <dd className="mt-2 text-[30px] font-semibold leading-none tabular-nums" style={{ color: t.ink }}>
+                  {figure.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+
+        <div className="flex-1" />
+
+        <p className="mx-auto max-w-[34ch] text-center text-[12.5px] leading-relaxed" style={{ color: 'rgba(240, 255, 250, 0.78)' }}>
+          {copy.lede}
+        </p>
+
+        {actions ? <div className="mt-5 flex flex-col gap-2.5">{actions}</div> : null}
       </div>
     </section>
   );
