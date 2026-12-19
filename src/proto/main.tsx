@@ -33,6 +33,16 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       reason: 'الرسالة تطلب رمز التحقق الذي وصلك برسالة نصية. لا بنك ولا شركة يطلب رمزاً وصل هكذا.',
       meta: ['رسالة', '21:36'],
     },
+    Spanish: {
+      headline: 'Riesgo alto',
+      reason: 'El mensaje pide el código que te llegó por SMS. Ningún banco ni ninguna empresa lo pide.',
+      meta: ['Mensaje', '21:36'],
+    },
+    Dutch: {
+      headline: 'Hoog risico',
+      reason: 'Het bericht vraagt om de code die je per sms kreeg. Geen bank en geen bedrijf vraagt daarom.',
+      meta: ['Bericht', '21:36'],
+    },
     French: {
       headline: 'Risque élevé',
       reason: 'Le message demande le code reçu par SMS. Aucune banque ni entreprise ne demande un tel code.',
@@ -54,6 +64,16 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       headline: 'مشبوه',
       reason: 'فيها رابط مختصر وطلب عاجل، ولم نجد فيها طلب رمز ولا طلب مال.',
       meta: ['رسالة', '20:04'],
+    },
+    Spanish: {
+      headline: 'Sospechoso',
+      reason: 'Trae un enlace acortado y una petición urgente, sin pedir un código ni dinero.',
+      meta: ['Mensaje', '20:04'],
+    },
+    Dutch: {
+      headline: 'Verdacht',
+      reason: 'Het bevat een verkorte link en een dringende eis, zonder om een code of geld te vragen.',
+      meta: ['Bericht', '20:04'],
     },
     French: {
       headline: 'Suspect',
@@ -77,6 +97,18 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       reason: 'لم يجد أي فحص مشكلة.',
       nothing: 'لم يجد أي فحص مشكلة.',
       meta: ['رابط', '19:12'],
+    },
+    Spanish: {
+      headline: 'Seguro',
+      reason: 'Ninguna de las comprobaciones encontró un problema.',
+      nothing: 'Ninguna de las comprobaciones encontró un problema.',
+      meta: ['Enlace', '19:12'],
+    },
+    Dutch: {
+      headline: 'Veilig',
+      reason: 'Geen van de controles vond een probleem.',
+      nothing: 'Geen van de controles vond een probleem.',
+      meta: ['Link', '19:12'],
     },
     French: {
       headline: 'Sain',
@@ -102,6 +134,18 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       reason: 'قرأنا الرسالة ولم نجد أي علامة خطر معروفة. هذا ليس ضماناً: ابق حذراً من أي طلب مفاجئ.',
       nothing: 'لم نجد أي علامة خطر معروفة.',
       meta: ['رسالة', '18:47'],
+    },
+    Spanish: {
+      headline: 'Ninguna señal de peligro conocida',
+      reason: 'Leímos el mensaje y no encontramos ninguna señal de peligro conocida. No es una garantía: sigue con cuidado ante cualquier petición repentina.',
+      nothing: 'No encontramos ninguna señal de peligro conocida.',
+      meta: ['Mensaje', '18:47'],
+    },
+    Dutch: {
+      headline: 'Geen bekend waarschuwingssignaal',
+      reason: 'We hebben het bericht gelezen en geen bekend waarschuwingssignaal gevonden. Dat is geen garantie: blijf voorzichtig bij elk plotseling verzoek.',
+      nothing: 'Geen bekend waarschuwingssignaal gevonden.',
+      meta: ['Bericht', '18:47'],
     },
     French: {
       headline: 'Aucun signe de danger connu',
@@ -145,6 +189,18 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       reason: 'Wir konnten diese Nachricht nicht bestätigen. Sei vorsichtig, bevor du antwortest, einen Link öffnest oder Geld sendest, und prüfe die Person oder das Unternehmen selbst.',
       meta: ['Nachricht', '17:20'],
     },
+    Spanish: {
+      headline: 'No pudimos confirmarlo',
+      reason: 'No pudimos confirmar este mensaje. Ten cuidado antes de responder, abrir un enlace o enviar dinero, y compruébalo tú mismo con la persona o la empresa.',
+      nothing: 'No se pudo completar la comprobación.',
+      meta: ['Mensaje', '17:20'],
+    },
+    Dutch: {
+      headline: 'We konden het niet bevestigen',
+      reason: 'We konden dit bericht niet bevestigen. Wees voorzichtig voor je antwoordt, een link opent of geld stuurt, en controleer het zelf bij de persoon of het bedrijf.',
+      nothing: 'De controle kon niet worden afgerond.',
+      meta: ['Bericht', '17:20'],
+    },
   },
 };
 
@@ -170,6 +226,8 @@ const countTemplate: Record<string, string> = {
   French: '{count} constats',
   English: '{count} findings',
   German: '{count} Hinweise',
+  Spanish: '{count} señales',
+  Dutch: '{count} signalen',
 };
 
 const previews: Record<string, string> = {
@@ -248,7 +306,7 @@ const realNumbers = { checks: 7, dangerous: 3, unconfirmed: 2, circle: 0 };
 const realDays = [0, 0, 0, 0, 0, 4, 3];
 
 const stage = (
-  <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px]" style={{ minHeight: '100dvh' }}>
+  <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
     {screen === 'overview' ? (
       <OverviewStage
         numbers={realNumbers}
@@ -256,7 +314,7 @@ const stage = (
         copy={overviewCopy[language] ?? overviewCopy.English}
         language={language}
         theme={theme}
-        className="min-h-[100dvh] rounded-none sm:min-h-[680px] sm:rounded-[var(--r-xl)]"
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
         actions={
           <>
             <button
@@ -290,7 +348,7 @@ const stage = (
         countLabel={countTemplate[language] ?? '{count}'}
         preview={previews[state]}
         meta={copy.meta}
-        className="min-h-[100dvh] rounded-none sm:min-h-[680px] sm:rounded-[var(--r-xl)]"
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
         actions={
           <>
             <button

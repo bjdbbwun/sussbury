@@ -16,6 +16,8 @@ export interface Skin {
   cardShadow: string;
   ink: string;
   muted: string;
+  /** The text that was checked: readable, never louder than the verdict. */
+  preview: string;
   line: string;
   accent: string;
   accentInk: string;
@@ -35,6 +37,7 @@ export const SKIN: Record<'dark' | 'light', Skin> = {
     cardShadow: '0 24px 48px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
     ink: '#F2F7FA',
     muted: '#93A3B0',
+    preview: '#C9D4DC',
     line: 'rgba(255, 255, 255, 0.10)',
     accent: '#3EE08F',
     accentInk: '#04211A',
@@ -52,6 +55,7 @@ export const SKIN: Record<'dark' | 'light', Skin> = {
     cardShadow: '0 18px 36px -26px rgba(10, 16, 22, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
     ink: '#0A1016',
     muted: '#5A6672',
+    preview: '#3A4652',
     line: 'rgba(10, 16, 22, 0.10)',
     accent: '#0B8F63',
     accentInk: '#FFFFFF',

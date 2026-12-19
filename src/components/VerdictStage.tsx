@@ -26,6 +26,15 @@ import type { Language } from '../i18n';
    the word itself — and everywhere else the screen is ink, muted and line.
 --------------------------------------------------------------------------- */
 
+const LANG_TAG: Record<string, string> = {
+  Arabic: 'ar',
+  English: 'en',
+  French: 'fr',
+  German: 'de',
+  Spanish: 'es',
+  Dutch: 'nl',
+};
+
 export type StageVerdict = 'dangerous' | 'suspicious' | 'safe' | 'unknown';
 
 export interface VerdictStageProps {
@@ -211,17 +220,25 @@ export function VerdictStage({
       <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ ...field, color: look.line }} />
 
       <div className="relative flex flex-1 flex-col p-6 ps-8 pt-10 sm:p-8 sm:ps-10 sm:pt-12">
-        <div className="flex flex-1 flex-col justify-center gap-8 lg:flex-row lg:items-start lg:gap-14">
+        {/* The screen never pushes the actions off the bottom: the middle
+            scrolls, the actions stay put. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+        <div className="flex flex-1 flex-col justify-center gap-8 lg:flex-row lg:items-center lg:gap-14">
         <div className="relative lg:flex-1">
           <Glow colour={skin.glow} size={300} className="start-4 top-2 -z-10" />
           <h2
             ref={headlineRef}
             dir="auto"
+            lang={LANG_TAG[language] ?? 'en'}
             className="font-semibold text-balance"
             style={{
               color: look.ink,
               fontSize: `${headlineSize}px`,
               lineHeight: 1.04,
+              // A Dutch compound ("waarschuwingssignaal") is one word and will
+              // run past the column at any size. Break it rather than clip it.
+              overflowWrap: 'anywhere',
+              hyphens: 'auto',
               // Arabic keeps the body's own face and weight: large, never a
               // display treatment. Latin keeps its tight tracking and weight.
               fontWeight: arabic ? 400 : 600,
@@ -257,8 +274,8 @@ export function VerdictStage({
           {preview ? (
             <p
               dir="auto"
-              className="mt-5 line-clamp-3 max-w-[42ch] pt-3 text-[12.5px] leading-relaxed"
-              style={{ color: look.muted, borderTop: `1px solid ${look.line}` }}
+              className="mt-5 line-clamp-3 max-w-[42ch] pt-3 text-[13px] leading-relaxed"
+              style={{ color: skin.preview, borderTop: `1px solid ${look.line}` }}
             >
               {preview}
             </p>
@@ -314,8 +331,11 @@ export function VerdictStage({
         </div>
 
         </div>
+        </div>
 
-        {actions ? <div className="mt-8 flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">{actions}</div> : null}
+        {actions ? (
+          <div className="mt-6 flex shrink-0 flex-col gap-2 sm:flex-row sm:justify-start">{actions}</div>
+        ) : null}
       </div>
     </section>
   );

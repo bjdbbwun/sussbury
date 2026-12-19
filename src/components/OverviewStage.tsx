@@ -81,7 +81,8 @@ export function OverviewStage({
       <div className="relative flex flex-1 flex-col p-6 ps-8 pt-10 sm:p-8 sm:ps-10 sm:pt-12">
         <div className="flex flex-1 flex-col justify-center gap-7">
           <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
+            <ShieldMark skin={t} />
+            <div className="min-w-0 text-end">
               <p className="text-[11.5px]" style={{ ...tracked, color: t.muted }}>
                 {copy.eyebrow}
               </p>
@@ -89,7 +90,6 @@ export function OverviewStage({
                 {copy.lede}
               </p>
             </div>
-            <ShieldMark skin={t} />
           </div>
 
           <div className="relative flex items-center justify-center py-2">
