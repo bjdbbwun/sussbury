@@ -16,6 +16,8 @@ import { REPORT_REASONS, formatMoneyTarget, looksLikeMoneyTarget, readMoneyTarge
 import { moneyCopy } from '../lib/money-copy';
 import { formatDay, formatWhen } from '../lib/when';
 import { verdictMeta, type CheckResult, type ScanRow, type ScanSignal, type Verdict } from '../lib/types';
+import { ResultFeedback } from './ResultFeedback';
+import { verdictFromScan } from '../lib/verdict-card';
 
 function hostOfUrl(value: string): string {
   try {
@@ -169,16 +171,25 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           // one language only; the screen gets the one written for the person.
           console.error('[Sussbury Scan]:', payload?.message || 'no message');
           setError(copy.serviceDown);
-          setResult({ verdict: 'unknown', riskScore: null, reasons: [], notes: [], checkedAt: new Date(), url: submitted });
+          // The card still has to know this was a message, so a failed call
+          // renders the unsure card rather than a green one.
+          setResult({ verdict: 'unknown', riskScore: null, reasons: [], notes: [], checkedAt: new Date(), url: submitted, kind: 'message', basis: 'rules' });
           return;
         }
         const ev = payload?.evidence ?? {};
         const messageSignals: ScanSignal[] = Array.isArray(ev.signals) ? ev.signals : [];
-        const messageVerdict = payload?.scan?.verdict;
+        // An unconfirmed message is not a safe one. The server answers "unknown"
+        // when neither the rules nor the model could clear it, and that answer
+        // must reach the card as itself, not as the green word.
+        const messageVerdict = verdictFromScan(payload?.scan?.verdict);
         setResult({
-          verdict: messageVerdict === 'dangerous' ? 'dangerous' : messageVerdict === 'suspicious' ? 'suspicious' : 'safe',
+          verdict: messageVerdict,
           riskScore: typeof payload?.scan?.riskScore === 'number' ? payload.scan.riskScore : null,
           riskLevel: typeof payload?.scan?.riskLevel === 'string' ? payload.scan.riskLevel : null,
+          // Who decided. Only the model's own clear is a model basis, and only a
+          // rule's clear may use the word safe.
+          basis: payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules',
+          aiModel: payload?.ai?.model ?? null,
           // A safe message says why it is safe, in the verdict line above, and
           // nothing else: a list under "سالم" repeats that sentence at best and
           // reads as an accusation at worst.
@@ -430,7 +441,9 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         // accusation under the word "safe" is worse than no reason at all: the
         // person is told both that the site is fine and that it is doing
         // something wrong, and they believe whichever half they read first.
-        reasons = [copy.whySafe];
+        // When only the model found nothing, the reason cannot be the link
+        // sentence: it names checks that did not run.
+        reasons = [scan.verdictBasis === 'model' ? copy.noKnownSignReason : copy.whySafe];
         notes = renderReasons(informational, language, 2);
       } else if (supporting.length > 0) {
         reasons = renderReasons(supporting, language);
@@ -444,6 +457,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         verdict,
         riskScore: typeof scan.riskScore === 'number' ? scan.riskScore : null,
         riskLevel: typeof scan.riskLevel === 'string' ? scan.riskLevel : null,
+        // Who decided. A green card with the word "safe" has to know whether a
+        // rule cleared the message or only the model found nothing.
+        basis: scan.verdictBasis === 'model' ? 'model' : 'rules',
+        aiModel: data?.ai?.model ?? null,
         signals,
         reasons: reasons.slice(0, 3),
         notes,
@@ -578,7 +595,9 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
       : result?.kind === 'file'
         ? fileVerdictLine[language]
         : verdictLine[language];
-  const meta = result ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url') : null;
+  const meta = result
+    ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url', result.basis ?? 'rules')
+    : null;
   // The taxonomy line is an argument, not decoration: it appears only on a
   // dangerous verdict whose findings name a category. Everywhere else, nothing.
   // The citation says what this kind of page costs people, so it only appears
@@ -653,6 +672,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           id="check-message"
           label={fields.messageLabel}
           placeholder={fields.messagePlaceholder}
+          hint={fields.messagePrivacy}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={3}
@@ -824,7 +844,11 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           <div className="space-y-4 p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-3">
               <StatusChip tone={meta.tone}>{meta.label}</StatusChip>
-              {result.riskScore !== null ? (
+              {/* درجة الخطر is a rule measurement, so it appears only when a rule
+                  found something to weigh. A card that found nothing carries no
+                  number: a "0" under a green card is a measurement nobody made,
+                  and it promises more than لا علامات خطر does. */}
+              {result.riskScore !== null && (result.verdict === 'suspicious' || result.verdict === 'dangerous') ? (
                 <span className="ms-auto text-[11.5px] text-faint">
                   {copy.score} <span className="tabular font-semibold text-ink">{result.riskScore}</span>
                 </span>
@@ -896,6 +920,15 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-faint">{copy.nextSteps}</p>
               <p className="text-[13.5px] leading-relaxed text-ink">{meta.next}</p>
             </div>
+
+            <ResultFeedback
+              copy={copy}
+              language={language}
+              verdict={result.verdict}
+              content={result.url}
+              kind={result.kind ?? 'url'}
+              model={result.aiModel ?? 'rules-only'}
+            />
 
             {waHref ? (
               <div className="space-y-1.5 border-t border-line pt-4">

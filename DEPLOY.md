@@ -124,12 +124,24 @@ Any later push to `main` redeploys automatically.
 | `CORS_ALLOWED_ORIGINS` | optional; omit it when the app is served from the same origin | not secret |
 | `VITE_SUPABASE_URL` | same value as `SUPABASE_URL` | public (inlined in the bundle) |
 | `VITE_SUPABASE_ANON_KEY` | Supabase > Project Settings > API > `anon` public key | public by design; RLS protects the data |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard URL, or Workers & Pages > Account ID | not secret |
+| `CLOUDFLARE_AI_TOKEN` | Cloudflare > My Profile > API Tokens > Workers AI: Read | **secret** |
+| `CLOUDFLARE_AI_MODEL` | optional; defaults to `@cf/google/gemma-4-26b-a4b-it` | not secret |
+| `AI_DAILY_CAP` | optional; model calls a day across the app (default 500) | not secret |
+| `AI_USER_DAILY_CAP` | optional; model calls a day per account (default 20) | not secret |
+| `FEEDBACK_PEPPER` | any long random string; the salt for the feedback deletion handle | **secret, required for feedback** |
 
 `NODE_ENV=production` is set in `render.yaml`; do not override it, or the server
 starts Vite's dev middleware instead of serving the built app.
 
 Never put the `service_role` key in a `VITE_` variable: anything with that prefix
 ends up readable in the browser.
+
+Two migrations go with this work, in this order, in the Supabase SQL Editor:
+`supabase_migration_ai_judge.sql` and `supabase_migration_learning_feedback.sql`.
+Without those tables the layer refuses to spend anything and every message it
+would have judged comes back unconfirmed, which is the safe direction but not
+the intended one.
 
 ## Notes
 

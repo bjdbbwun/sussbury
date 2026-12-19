@@ -74,6 +74,16 @@ npm run lint              # tsc --noEmit
 | `CORS_ALLOWED_ORIGINS` | server | Comma-separated origins allowed to call the API cross-origin. Empty is correct when the app is served from the same origin. |
 | `VITE_SUPABASE_URL` | client | Inlined into the bundle. Public value. |
 | `VITE_SUPABASE_ANON_KEY` | client | Inlined into the bundle. The public anon key, never the service role key. |
+| `CLOUDFLARE_ACCOUNT_ID` | server | Cloudflare account that serves Workers AI. Not secret. |
+| `CLOUDFLARE_AI_TOKEN` | server | Workers AI: Read token. Without it the model layer stays off and the rules answer alone. |
+| `CLOUDFLARE_AI_MODEL` | server | Optional. Defaults to `@cf/google/gemma-4-26b-a4b-it`. |
+| `AI_DAILY_CAP` / `AI_USER_DAILY_CAP` | server | Optional. Model calls a day, app-wide (500) and per account (20). |
+
+The model layer only sees messages the rules do not recognise, and its answer
+can raise a verdict but never lower one. Measured on 19 Dec 2026 on the free
+Workers AI tier: 1.7 s and about 4.1 Neurons per message, which is roughly 2,400
+messages a day inside the 10,000-Neuron allowance. The design and the measured
+numbers are in `docs/ai-layer.md`.
 
 The client refuses to start when the two `VITE_` variables are missing, rather
 than falling back to a hardcoded project.

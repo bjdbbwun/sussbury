@@ -33,7 +33,16 @@ export interface CheckResult {
   kind?: 'url' | 'wallet' | 'message' | 'file';
   phone?: { code: string; params: Record<string, string> } | null;
   redirects?: string[];
+  /**
+   * Who decided a safe verdict. 'model' means the rules were undecided and only
+   * the model found nothing, which may not use the word "safe".
+   */
+  basis?: 'rules' | 'model' | null;
+  /** The model that answered, when one did. Null means the rules alone. */
+  aiModel?: string | null;
 }
+
+import { cardStateFor } from './verdict-card';
 
 export function rowRisk(riskLevel: string | null): 'Low' | 'Medium' | 'High' {
   if (riskLevel === 'high' || riskLevel === 'critical') return 'High';
@@ -66,15 +75,36 @@ export interface VerdictWords {
   nextDangerous: string;
   nextDangerousMessage: string;
   nextUnknown: string;
+  /** The calm green card when only a model found nothing, never the word safe. */
+  noKnownSign: string;
+  /** A message nobody could confirm. */
+  unsure: string;
+  nextUnsure: string;
 }
 
 export function verdictMeta(
   verdict: Verdict,
   riskLevel: string | null | undefined,
   copy: VerdictWords,
-  line: { safe: string; dangerous: string; unknown: string },
+  line: { safe: string; dangerous: string; unknown: string; unsure?: string; noKnownSign?: string },
   kind: 'url' | 'wallet' | 'message' | 'file' = 'url',
+  basis: 'rules' | 'model' | null = 'rules',
 ): VerdictMeta {
+  // The word is chosen in one place, outside this component, so the rule that a
+  // green card with the word "safe" needs a rule behind it can be tested alone.
+  const state = cardStateFor({ verdict, basis, kind });
+
+  if (state.label === 'noKnownSign') {
+    return {
+      label: copy.noKnownSign,
+      next: copy.nextSafe,
+      line: line.noKnownSign ?? line.safe,
+      // The calm treatment stays: nothing known is wrong. Only the word changes,
+      // because the evidence behind it is thinner than a rule's.
+      tone: 'safe',
+    };
+  }
+
   switch (verdict) {
     case 'safe':
       return { label: copy.safe, next: copy.nextSafe, line: line.safe, tone: 'safe' };
@@ -88,6 +118,14 @@ export function verdictMeta(
         tone: 'danger',
       };
     default:
+      if (state.label === 'unsure') {
+        return {
+          label: copy.unsure,
+          next: copy.nextUnsure,
+          line: line.unsure ?? line.unknown,
+          tone: 'unknown',
+        };
+      }
       return { label: copy.unknown, next: copy.nextUnknown, line: line.unknown, tone: 'unknown' };
   }
 }

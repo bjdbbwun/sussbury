@@ -65,6 +65,24 @@ export interface Copy {
   critical: string;
   viewAll: string;
   checkedJustNow: string;
+  // The feedback loop. The consent sentence is the condition, not a nicety:
+  // nothing is stored unless the person reads it and agrees.
+  noKnownSign: string;
+  /** Why a model-only safe says what it says, in place of the link sentence. */
+  noKnownSignReason: string;
+  unsure: string;
+  nextUnsure: string;
+  feedbackAsk: string;
+  feedbackYes: string;
+  feedbackNo: string;
+  feedbackCorrection: string;
+  feedbackNote: string;
+  feedbackConsent: string;
+  feedbackWhy: string;
+  feedbackSend: string;
+  feedbackCancel: string;
+  feedbackThanks: string;
+  feedbackError: string;
 }
 
 export const copy: Record<Language, Copy> = {
@@ -126,6 +144,21 @@ export const copy: Record<Language, Copy> = {
     "checksCount": "{n} checks",
     "tabOverviewHint": "Your situation, and a check in the same place",
     "alertsCount": "{n} unread",
+    "noKnownSign": "No known sign of danger",
+    "noKnownSignReason": "We read the message and found no known sign of danger. That is not a guarantee: stay careful with any sudden request.",
+    "unsure": "We could not confirm",
+    "nextUnsure": "We could not confirm this message either way. Do not reply, do not send money and do not share any code until you have checked with the person or the company yourself.",
+    "feedbackAsk": "Was this verdict right?",
+    "feedbackYes": "Yes",
+    "feedbackNo": "No",
+    "feedbackCorrection": "What should it have been?",
+    "feedbackNote": "A note (optional)",
+    "feedbackConsent": "Help improve this: the message and the verdict are kept, without your name.",
+    "feedbackWhy": "There is no public collection of scam messages written in Moroccan Darija. What you say here is what builds it.",
+    "feedbackSend": "Send",
+    "feedbackCancel": "Cancel",
+    "feedbackThanks": "Thank you, that helps.",
+    "feedbackError": "It did not send. Try again in a moment.",
   },
   Arabic: {
     "loading": "جارٍ التحميل…",
@@ -185,6 +218,21 @@ export const copy: Record<Language, Copy> = {
     "checksCount": "{n} فحوصات",
     "tabOverviewHint": "وضعك، والفحص في المكان نفسه",
     "alertsCount": "{n} تنبيهات غير مقروءة",
+    "noKnownSign": "لا علامات خطر",
+    "noKnownSignReason": "قرأنا الرسالة ولم نجد أي علامة خطر معروفة. هذا ليس ضماناً: ابق حذراً من أي طلب مفاجئ.",
+    "unsure": "لم نتمكن من التأكد",
+    "nextUnsure": "لم نتمكن من التأكد من هذه الرسالة. كن حذراً قبل أن تردّ، أو تفتح رابطاً، أو ترسل مالاً، وتحقّق بنفسك من الشخص أو الشركة.",
+    "feedbackAsk": "هل هذا الحكم صحيح؟",
+    "feedbackYes": "نعم",
+    "feedbackNo": "لا",
+    "feedbackCorrection": "ما الحكم الأقرب؟",
+    "feedbackNote": "ملاحظة (اختياري)",
+    "feedbackConsent": "أريد المساعدة في تحسين القراءة: تُحفظ الرسالة والحكم، دون اسمك.",
+    "feedbackWhy": "لا توجد قاعدة عامة لرسائل الاحتيال المكتوبة بالدارجة المغربية. ما تقوله هنا هو ما يبنيها.",
+    "feedbackSend": "أرسل",
+    "feedbackCancel": "إلغاء",
+    "feedbackThanks": "شكراً، ساعدتنا.",
+    "feedbackError": "تعذر الإرسال. أعد المحاولة بعد قليل.",
   },
   French: {
     "loading": "Chargement…",
@@ -244,6 +292,21 @@ export const copy: Record<Language, Copy> = {
     "checksCount": "{n} vérifications",
     "tabOverviewHint": "Votre situation, et la vérification au même endroit",
     "alertsCount": "{n} non lues",
+    "noKnownSign": "Aucun signe de danger connu",
+    "noKnownSignReason": "Nous avons lu le message et n’avons trouvé aucun signe de danger connu. Ce n’est pas une garantie : restez prudent devant toute demande soudaine.",
+    "unsure": "Nous n’avons pas pu confirmer",
+    "nextUnsure": "Nous n’avons pas pu confirmer ce message. Ne répondez pas, n’envoyez pas d’argent et ne partagez aucun code avant d’avoir vérifié vous-même auprès de la personne ou de l’entreprise.",
+    "feedbackAsk": "Ce verdict était-il juste ?",
+    "feedbackYes": "Oui",
+    "feedbackNo": "Non",
+    "feedbackCorrection": "Quel verdict fallait-il ?",
+    "feedbackNote": "Une remarque (facultatif)",
+    "feedbackConsent": "Aidez-nous à améliorer la lecture : le message et le verdict sont conservés, sans votre nom.",
+    "feedbackWhy": "Il n'existe pas de recueil public de messages d'arnaque écrits en darija marocaine. Ce que vous dites ici est ce qui le construit.",
+    "feedbackSend": "Envoyer",
+    "feedbackCancel": "Annuler",
+    "feedbackThanks": "Merci, cela nous aide.",
+    "feedbackError": "L'envoi a échoué. Réessayez dans un instant.",
   },
   Spanish: {
     "loading": "Cargando…",
@@ -303,6 +366,21 @@ export const copy: Record<Language, Copy> = {
     "checksCount": "{n} verificaciones",
     "tabOverviewHint": "Tu situación y la verificación en el mismo lugar",
     "alertsCount": "{n} sin leer",
+    "noKnownSign": "Ninguna señal de peligro conocida",
+    "noKnownSignReason": "Leímos el mensaje y no encontramos ninguna señal de peligro conocida. No es una garantía: sigue con cuidado ante cualquier petición repentina.",
+    "unsure": "No pudimos confirmarlo",
+    "nextUnsure": "No pudimos confirmar este mensaje. No respondas, no envíes dinero y no compartas ningún código hasta comprobarlo tú mismo con la persona o la empresa.",
+    "feedbackAsk": "¿Era correcto este veredicto?",
+    "feedbackYes": "Sí",
+    "feedbackNo": "No",
+    "feedbackCorrection": "¿Cuál debería haber sido?",
+    "feedbackNote": "Una nota (opcional)",
+    "feedbackConsent": "Ayuda a mejorarlo: se guardan el mensaje y el veredicto, sin tu nombre.",
+    "feedbackWhy": "No existe una colección pública de mensajes de estafa escritos en dariya marroquí. Lo que digas aquí es lo que la construye.",
+    "feedbackSend": "Enviar",
+    "feedbackCancel": "Cancelar",
+    "feedbackThanks": "Gracias, eso ayuda.",
+    "feedbackError": "No se envió. Inténtalo de nuevo en un momento.",
   },
   German: {
     "loading": "Wird geladen…",
@@ -362,6 +440,21 @@ export const copy: Record<Language, Copy> = {
     "checksCount": "{n} Prüfungen",
     "tabOverviewHint": "Deine Lage und die Prüfung an derselben Stelle",
     "alertsCount": "{n} ungelesen",
+    "noKnownSign": "Kein bekanntes Warnzeichen",
+    "noKnownSignReason": "Wir haben die Nachricht gelesen und kein bekanntes Warnzeichen gefunden. Das ist keine Garantie: bleib vorsichtig bei jeder plötzlichen Aufforderung.",
+    "unsure": "Wir konnten es nicht bestätigen",
+    "nextUnsure": "Wir konnten diese Nachricht nicht bestätigen. Antworte nicht, sende kein Geld und gib keinen Code weiter, bis du es selbst bei der Person oder dem Unternehmen geprüft hast.",
+    "feedbackAsk": "War dieses Urteil richtig?",
+    "feedbackYes": "Ja",
+    "feedbackNo": "Nein",
+    "feedbackCorrection": "Welches Urteil wäre richtig gewesen?",
+    "feedbackNote": "Eine Anmerkung (optional)",
+    "feedbackConsent": "Hilf mit, es zu verbessern: Nachricht und Urteil werden ohne deinen Namen gespeichert.",
+    "feedbackWhy": "Es gibt keine öffentliche Sammlung von Betrugsnachrichten auf marokkanischem Darija. Was du hier sagst, baut sie auf.",
+    "feedbackSend": "Senden",
+    "feedbackCancel": "Abbrechen",
+    "feedbackThanks": "Danke, das hilft.",
+    "feedbackError": "Es wurde nicht gesendet. Versuch es gleich noch einmal.",
   },
   Dutch: {
     "loading": "Laden…",
@@ -421,5 +514,20 @@ export const copy: Record<Language, Copy> = {
     "checksCount": "{n} controles",
     "tabOverviewHint": "Je situatie, en de controle op dezelfde plek",
     "alertsCount": "{n} ongelezen",
+    "noKnownSign": "Geen bekend waarschuwingssignaal",
+    "noKnownSignReason": "We hebben het bericht gelezen en geen bekend waarschuwingssignaal gevonden. Dat is geen garantie: blijf voorzichtig bij elk plotseling verzoek.",
+    "unsure": "We konden het niet bevestigen",
+    "nextUnsure": "We konden dit bericht niet bevestigen. Reageer niet, stuur geen geld en deel geen code tot je het zelf hebt gecontroleerd bij de persoon of het bedrijf.",
+    "feedbackAsk": "Was dit oordeel juist?",
+    "feedbackYes": "Ja",
+    "feedbackNo": "Nee",
+    "feedbackCorrection": "Wat had het moeten zijn?",
+    "feedbackNote": "Een opmerking (optioneel)",
+    "feedbackConsent": "Help het beter te maken: het bericht en het oordeel worden bewaard, zonder je naam.",
+    "feedbackWhy": "Er is geen openbare verzameling scam-berichten in Marokkaans Darija. Wat je hier zegt, bouwt die op.",
+    "feedbackSend": "Versturen",
+    "feedbackCancel": "Annuleren",
+    "feedbackThanks": "Dank je, dat helpt.",
+    "feedbackError": "Het is niet verstuurd. Probeer het zo opnieuw.",
   },
 };

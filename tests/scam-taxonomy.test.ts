@@ -31,7 +31,9 @@ test('a Darija reader gets the whole line in Darija, with the same figure', () =
   assert.ok(category);
   assert.equal(
     scamLine(category, 'Arabic'),
-    'صفحة دخول مزيفة: خسر من هم فوق 60 عاماً $77 مليون بسببه في 2025.',
+    // The Arabic sentence writes the unit in words: a leading "$" lands behind
+    // the number under bidi, which the UI patch fixed and this expectation follows.
+    'صفحة دخول مزيفة: خسر من هم فوق 60 عاماً 77 مليون دولار بسببه في 2025.',
   );
 });
 

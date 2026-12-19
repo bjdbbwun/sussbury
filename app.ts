@@ -43,6 +43,9 @@ function getSupabaseAdmin(): SupabaseClient {
 }
 
 import { checkMessage } from "./src/lib/message-check.js";
+import { judgeUndecidedMessage } from "./ai-judge-run.js";
+import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
+import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
 import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
@@ -1019,12 +1022,34 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const messageVerdict =
         report.verdict === "dangerous" ? "dangerous" : report.verdict === "suspicious" ? "suspicious" : "safe";
       const linkVerdict = linkReport?.verdict ?? "unknown";
-      const verdict: "dangerous" | "suspicious" | "safe" =
+      const ruleVerdict: "dangerous" | "suspicious" | "safe" | "unknown" =
         messageVerdict === "dangerous" || linkVerdict === "dangerous"
           ? "dangerous"
           : messageVerdict === "suspicious" || linkVerdict === "suspicious"
             ? "suspicious"
             : "safe";
+
+      // The rules have answered. When their answer is "nothing matched", that is
+      // not the same as "this message is fine": it is the rules saying they do
+      // not recognise it. Only that case reaches the model, and its answer can
+      // raise the verdict but never lower it.
+      let ai = null;
+      try {
+        ai = await judgeUndecidedMessage({
+          text: pasted,
+          ruleVerdict,
+          linkVerdict,
+          severities: report.signals.map((signal) => signal.severity),
+          userId: user?.id ?? null,
+          store: getSupabaseAdmin() as any,
+        });
+      } catch (aiError: any) {
+        // A broken model layer must not break the check. The rules answer stands,
+        // and the card says the deeper read did not happen.
+        console.error("[Sussbury AI Judge]:", aiError?.message || aiError);
+      }
+
+      const verdict: "dangerous" | "suspicious" | "safe" | "unknown" = ai ? ai.verdict : ruleVerdict;
 
       // The message's own findings first, then the link's, with a code counted
       // once. The wording of the message stays the subject of the answer.
@@ -1045,7 +1070,25 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           ...(signal.params ? { params: signal.params } : {}),
         });
       }
-      if (signals.length === 0) signals.push({ code: "MSG_NOTHING_FOUND", severity: "low" });
+      if (ai) {
+        // The rules' "nothing found" line would contradict an unconfirmed
+        // verdict, so it goes when the model layer could not confirm either.
+        if (ai.status !== 'decided') {
+          for (let index = signals.length - 1; index >= 0; index -= 1) {
+            if (signals[index].code === "MSG_NOTHING_FOUND") signals.splice(index, 1);
+          }
+        }
+        for (const signal of signalsForDecision(ai)) {
+          if (seen.has(signal.code)) continue;
+          seen.add(signal.code);
+          signals.push({ code: signal.code, severity: signal.severity });
+        }
+      }
+      // "unknown" means nobody could decide, so it must not be dressed as a low
+      // risk finding. The card renders it as "we could not be sure".
+      if (signals.length === 0 && (!ai || ai.status === 'decided')) {
+        signals.push({ code: "MSG_NOTHING_FOUND", severity: "low" });
+      }
       // Both halves answer on one scale: on the link path danger starts at 70,
       // so a message that is dangerous for its words alone reports at least
       // that. A خطر card with 25 on it reads as a bug, not as a warning.
@@ -1067,7 +1110,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
             content_preview: sanitizePreview("message", pasted),
             verdict,
             threat_type: verdict === "dangerous" ? "phishing" : "none",
-            risk_level: verdict === "dangerous" ? "high" : verdict === "suspicious" ? "medium" : "low",
+            risk_level:
+              verdict === "dangerous"
+                ? "high"
+                : verdict === "suspicious" || verdict === "unknown"
+                  ? "medium"
+                  : "low",
             explanation: signals.map((signal) => signal.code).join("; ") || "NO_SIGNALS",
             language_detected: report.language,
             risk_score: proofSignal ? 100 : mergedScore,
@@ -1090,13 +1138,35 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           contentType: "message",
           verdict,
           threatType: verdict === "dangerous" ? "phishing" : "none",
-          riskLevel: verdict === "dangerous" ? "high" : verdict === "suspicious" ? "medium" : "low",
-          riskScore: proofSignal ? 100 : mergedScore,
+          riskLevel:
+            verdict === "dangerous"
+              ? "high"
+              : verdict === "suspicious" || verdict === "unknown"
+                ? "medium"
+                : "low",
+          riskScore: proofSignal ? 100 : verdict === "unknown" ? null : mergedScore,
+          // Who decided. A green "safe" has to know whether a rule cleared the
+          // message or only the model found nothing.
+          verdictBasis:
+            ai && ai.status === "decided" && verdict === "safe" ? "model" : "rules",
           explanation: signals.map((signal) => signal.code).join("; ") || "NO_SIGNALS",
           processingStatus: "completed",
           processedAt: new Date().toISOString(),
           createdAt: new Date().toISOString(),
         },
+        // What the model layer did, so the app can say it in words instead of
+        // guessing from the verdict alone. Null means the rules decided.
+        ai: ai
+          ? {
+              status: ai.status,
+              noteCode: ai.noteCode,
+              confidence: ai.judgement?.confidence ?? null,
+              reasonCode: ai.judgement?.reasonCode ?? null,
+              cached: ai.cached,
+              latencyMs: ai.latencyMs,
+              model: (process.env.CLOUDFLARE_AI_MODEL ?? "").trim() || "@cf/google/gemma-4-26b-a4b-it",
+            }
+          : null,
         evidence: { signals, sourcesChecked: ["message"], sourcesFailed: [], link: report.link, phone: report.phone },
       });
     }
@@ -1566,6 +1636,87 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
    *
    * Nothing here is a soft delete, an anonymised copy or an analytics record.
    */
+  // The feedback loop. A person tells us whether the verdict was right, and says
+  // in so many words whether we may keep the message to learn from. Only that
+  // yes writes a row: a scan on its own never becomes a training example.
+  app.post("/api/v1/feedback", moneyLimiter, async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const pepper = (process.env.FEEDBACK_PEPPER ?? "").trim();
+    if (!pepper) {
+      console.error("[Sussbury Feedback] FEEDBACK_PEPPER is not set; the feedback was refused rather than stored without a deletion handle.");
+      return res.status(503).json({ success: false, message: "Feedback is not available right now." });
+    }
+
+    const result = buildLearningRow(
+      {
+        message: req.body?.message,
+        productVerdict: req.body?.productVerdict,
+        agreed: req.body?.agreed,
+        correction: req.body?.correction,
+        note: req.body?.note,
+        language: req.body?.language,
+        model: req.body?.model,
+        contentKind: req.body?.contentKind,
+        // Strictly true. Anything else, including a missing field, stores nothing.
+        consent: req.body?.consent === true,
+      },
+      { userId: user.id, pepper },
+    );
+
+    // The compiler has no strict null checks here, so the union is narrowed by
+    // the field that only the refusal carries.
+    if ("reason" in result) {
+      const status = result.reason === "no_pepper" ? 503 : 400;
+      return res.status(status).json({ success: false, reason: result.reason });
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error } = await supabase.from("learning_feedback").insert(result.row);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, stored: true });
+    } catch (error: any) {
+      console.error("[Sussbury Feedback]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The feedback could not be saved. Try again in a moment." });
+    }
+  });
+
+  // The export: one file, the rows as they are, for counting and for prompt
+  // examples later. Owner only, and the file carries no subject_key.
+  app.get("/api/v1/learning/export", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const allowlist = (process.env.OWNER_EMAILS ?? "")
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean);
+    const email = String(user.email ?? "").toLowerCase();
+    if (allowlist.length === 0 || !allowlist.includes(email)) {
+      return res.status(403).json({ success: false, message: "Not available for this account." });
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data, error } = await supabase
+        .from("learning_feedback")
+        .select("message_text, product_verdict, agreed, corrected_verdict, note, language, model, created_at")
+        .order("created_at", { ascending: true })
+        .limit(50000);
+      if (error) throw new Error(error.message);
+
+      const lines = (data ?? []).map((row: Record<string, unknown>) => toJsonLine(row));
+      res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="sussbury-feedback.jsonl"');
+      return res.send(lines.join("\n") + (lines.length ? "\n" : ""));
+    } catch (error: any) {
+      console.error("[Sussbury Learning Export]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The export could not be built right now." });
+    }
+  });
+
   app.post("/api/v1/account/delete", async (req, res) => {
     const user = await authenticateUser(req, res);
     if (!user) return;
@@ -1605,6 +1756,17 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         // A table this user has nothing in is not a failure.
         if (error && !/does not exist|schema cache/i.test(error.message)) {
           return fail(table, error.message);
+        }
+      }
+
+      // The learning rows this person contributed. They are keyed by a salted
+      // hash, so they are found by recomputing it, not by an id we stored.
+      const feedbackPepper = (process.env.FEEDBACK_PEPPER ?? "").trim();
+      if (feedbackPepper) {
+        try {
+          await deleteLearningRows(supabase, userId, feedbackPepper);
+        } catch (deleteError: any) {
+          return fail("learning_feedback", deleteError?.message);
         }
       }
 

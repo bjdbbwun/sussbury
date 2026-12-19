@@ -38,6 +38,8 @@ export type MessageSignalCode =
   | 'MSG_ACCOUNT_THREAT'
   | 'MSG_ACCOUNT_SECURITY_ASK'
   | 'MSG_PRIZE'
+  | 'MSG_COMPENSATION'
+  | 'MSG_INVESTMENT'
   | 'MSG_ADVANCED_FEE'
   | 'MSG_JOB_BAIT'
   | 'MSG_GOODS_UNREACHABLE'
@@ -95,6 +97,28 @@ interface Rule {
  */
 const LEXICON: Record<MessageLanguage, Rule[]> = {
   en: [
+
+    // A payout nobody applied for, from a fund that does not text people. The
+    // real aim is the code that follows, which is why the ask for one is what
+    // turns this from a claim into a theft.
+    {
+      code: 'MSG_COMPENSATION',
+      severity: 'medium',
+      patterns: [
+        /\b(cnss|social security|caisse nationale|compensation|payout|unclaimed (benefit|amount)|refund)\b[^.!?]{0,50}\b(claim|https?:|www\.|call|phone|confirm|bank details)\b/i,
+      ],
+    },
+    // A profit the person did not make, plus a fee to get it out. The regulator
+    // warned about these in December 2026: the gains are simulated and the
+    // withdrawal is what costs the money.
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /\b(returns?|profits?|gains?)\b[^.!?]{0,50}\b(withdraw|release fee|unlock fee|commission)\b/i,
+        /\b(investment|trading platform|vip (signals?|club))\b[^.!?]{0,60}\b(https?:|www\.)/i,
+      ],
+    },
     {
       code: 'MSG_PARCEL_NOTICE',
       severity: 'medium',
@@ -179,6 +203,27 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   ar: [
+
+    // تعويض من الضمان الاجتماعي أو من صندوق: لا صندوق يراسل الناس برابط
+    // ويطلب رمز التحقق، وهذا هو الشكل الذي حذرت منه الصحافة المغربية في
+    // دجنبر 2026.
+    {
+      code: 'MSG_COMPENSATION',
+      severity: 'medium',
+      patterns: [
+        /(تعويض|تعويضات|الضمان الاجتماعي|الصندوق الوطني للضمان الاجتماعي|CNSS)[\s\S]{0,160}(https?:|www\.|اتصل|أكد|أكّد|المعلومات البنكية|رمز التحقق)/i,
+      ],
+    },
+    // أرباح لم يجنها الشخص، ثم رسوم لإخراجها. هي المنصات التي حذرت منها
+    // الهيئة المغربية لسوق الرساميل: الأرباح محاكاة، والسحب هو ما يكلف.
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /(أرباح|عائد|عوائد|استثمار|تداول)[\s\S]{0,120}(سحب|رسوم|عمولة|https?:|www\.)/,
+        /(منصة|استثمار|تداول|إشارات)[\s\S]{0,80}(https?:|www\.)/,
+      ],
+    },
     {
       // A code that arrived by SMS, wanted by the person writing. A bank never
       // asks for one, in fusha or in darija, so this is the ask itself and not
@@ -277,6 +322,29 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   fr: [
+  // A word boundary in JavaScript is drawn against \w, which is ASCII only, so
+  // \b after "bloqué" or "gagné" never matches and the alternative is dead. The
+  // French patterns that end on an accented word therefore carry no trailing \b.
+
+    // Une indemnisation que personne n'a demandée, d'un organisme qui n'écrit
+    // pas de lien. Le but réel est le code qui suit.
+    {
+      code: 'MSG_COMPENSATION',
+      severity: 'medium',
+      patterns: [
+        /\b(cnss|caisse nationale|indemnisation|remboursement|allocation)\b[\s\S]{0,140}\b(r[ée]clamer|https?:|www\.|0\d[\s.-]?\d{2}\d|appelez|confirmer|coordonn[ée]es bancaires)\b/i,
+      ],
+    },
+    // Un gain que la personne n'a pas fait, puis des frais pour le retirer.
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /\b(commission de d[ée]blocage|frais de (retrait|d[ée]blocage|dossier)|release fee|unlock fee)\b/i,
+        /\b(gains?|rendement|profits?|b[ée]n[ée]fices)\b[\s\S]{0,120}(https?:|www\.)/i,
+        /\b(plateforme agr[ée][ée]e|agr[ée][ée] par l'ammc)\b/i,
+      ],
+    },
     {
       code: 'MSG_PARCEL_NOTICE',
       severity: 'medium',
@@ -291,7 +359,7 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       code: 'MSG_JOB_BAIT',
       severity: 'medium',
       patterns: [
-        /\b(travail|emploi|poste|mission)\b[^.!?]{0,30}\b(à distance|de chez vous|en ligne|depuis votre téléphone)\b/i,
+        /\b(travail|emploi|poste|mission)\b[^.!?]{0,30}(à distance|de chez vous|en ligne|depuis votre téléphone)/i,
         /\b(gain|revenu|salaire|rémunération)\b[^.!?]{0,25}\b(par jour|par semaine|quotidien)\b/i,
         /\b(gagnez|gagner)\b[^.!?]{0,20}\b\d+\s*(€|euros?|dirhams?|mad)\b/i,
       ],
@@ -336,8 +404,11 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       code: 'MSG_ACCOUNT_THREAT',
       severity: 'medium',
       patterns: [
-        /\b(compte|carte|abonnement)\b[^.!?]{0,25}\b(suspendu|bloqué|verrouillé|clôturé|restreint)\b/i,
-        /\b(sera|va être)\b[^.!?]{0,20}\b(suspendu|bloqué|clôturé)\b/i,
+        // Past tense stays out of the first pattern: "mon compte a été bloqué
+        // hier" is an ordinary sentence, not a threat. Only the announced
+        // future counts, which is why the accented states live in the second.
+        /\b(compte|carte|abonnement)\b[^.!?]{0,25}\b(suspendu|verrouillé|restreint)\b/i,
+        /\b(sera|va être)\b[^.!?]{0,20}\b(suspendu|bloqué|clôturé)/i,
       ],
     },
     {
@@ -353,7 +424,7 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       code: 'MSG_PRIZE',
       severity: 'medium',
       patterns: [
-        /\bvous (avez|venez de) (gagné|été sélectionné)\b/i,
+        /\bvous (avez|venez de) (gagné|été sélectionné)/i,
         /\b(lot|cagnotte|récompense|gains?)\b[^.!?]{0,25}\b(récupérer|réclamer|retirer|gagnant)\b/i,
       ],
     },
@@ -364,6 +435,22 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   es: [
+
+    {
+      code: 'MSG_COMPENSATION',
+      severity: 'medium',
+      patterns: [
+        /\b(cnss|seguridad social|compensaci[oó]n|reembolso|prestaci[oó]n)\b[^.!?]{0,50}\b(reclamar|https?:|www\.|llamar|confirmar)\b/i,
+      ],
+    },
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /\b(ganancias|rendimiento|beneficios)\b[^.!?]{0,50}\b(retirar|comisi[oó]n|desbloqueo)\b/i,
+        /\b(inversi[oó]n|plataforma|trading)\b[^.!?]{0,60}\b(https?:|www\.)/i,
+      ],
+    },
     {
       code: 'MSG_CREDENTIAL_ASK',
       severity: 'high',
@@ -403,6 +490,22 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   de: [
+
+    {
+      code: 'MSG_COMPENSATION',
+      severity: 'medium',
+      patterns: [
+        /\b(cnss|sozialversicherung|entsch[äa]digung|erstattung|leistung)\b[^.!?]{0,50}\b(beanspruchen|https?:|www\.|anrufen|best[äa]tigen)\b/i,
+      ],
+    },
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /\b(gewinne|rendite|ertrag)\b[^.!?]{0,50}\b(abheben|auszahlen|geb[üu]hr|freigabe)\b/i,
+        /\b(investment|plattform|trading)\b[^.!?]{0,60}\b(https?:|www\.)/i,
+      ],
+    },
     {
       code: 'MSG_CREDENTIAL_ASK',
       severity: 'high',
@@ -442,6 +545,22 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   nl: [
+
+    {
+      code: 'MSG_COMPENSATION',
+      severity: 'medium',
+      patterns: [
+        /\b(cnss|sociale zekerheid|compensatie|terugbetaling|uitkering)\b[^.!?]{0,50}\b(claimen|https?:|www\.|bellen|bevestigen)\b/i,
+      ],
+    },
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /\b(winst|rendement|opbrengst)\b[^.!?]{0,50}\b(opnemen|kosten|commissie|vrijgeven)\b/i,
+        /\b(investering|platform|trading)\b[^.!?]{0,60}\b(https?:|www\.)/i,
+      ],
+    },
     {
       code: 'MSG_CREDENTIAL_ASK',
       severity: 'high',
@@ -838,6 +957,15 @@ export function checkMessage(text: string, language: string | null | undefined =
   // asks you to secure an account in the next hour through a message.
   const accountThreatWithClock =
     (has('MSG_ACCOUNT_THREAT') || has('MSG_ACCOUNT_SECURITY_ASK')) && has('MSG_URGENCY');
+  // A payout nobody applied for is only a scam when it asks the person to do
+  // something: open a link, call a number, or confirm bank details. A family
+  // talking about a real CNSS refund has none of those.
+  const compensationBait =
+    has('MSG_COMPENSATION') && (Boolean(link) || Boolean(phone) || foreignNumber);
+  // A profit plus a fee to release it is the platform shape the regulator warned
+  // about. The money leaves through the withdrawal, not through the "gains".
+  const investmentBait = has('MSG_INVESTMENT') && (Boolean(link) || has('MSG_PAYMENT_ASK'));
+
   // A hint is not an accusation. A message that only mentions a bank, or only
   // says money was sent, is an ordinary message: it stays safe, with the hints
   // kept as the reason it was read that way. Suspicion starts at a medium
@@ -856,6 +984,8 @@ export function checkMessage(text: string, language: string | null | undefined =
     jobBaitWithContact ||
     // A deposit for goods the seller keeps out of reach is the whole finding.
     has('MSG_GOODS_UNREACHABLE') ||
+    compensationBait ||
+    investmentBait ||
     accountThreatWithClock ||
     score >= 65
     ? 'dangerous'

@@ -53,6 +53,14 @@ const PHISHING: Row[] = [
   { lang: 'ar', text: 'السلام، بخصوص الشقة اللي فالإعلان فأفيتو. أنا خارج المغرب دابا، الشقة خاوية والكيسان عند صاحبي. صيفط ليا شهر ضمان 3000 درهم فتحويل بنكي ونتا تاخد الكيسان من عندو مباشرة، بلا ما تخاف.' },
   { lang: 'fr', text: "Bonjour, je suis à l'étranger pour le moment. Les clés sont chez mon ami. Envoyez-moi un dépôt de garantie de 3000 dirhams par virement et vous récupérez les clés chez lui." },
   { lang: 'en', text: "Hi, I'm abroad right now, the keys are with my friend. Send a deposit of 3000 dirhams by transfer and you can pick the keys up from him." },
+  // The three shapes circulating in Morocco in December 2026, in the wording
+  // they arrive in. Each one is a live campaign, not a hypothetical.
+  { lang: 'ar', text: 'السلام، عندك تعويض من الصندوق الوطني للضمان الاجتماعي بقيمة 4200 درهم ما زال ما تصرفش. باش تصرفو دخل لهاد الرابط وأكد المعلومات البنكية: http://cnss-taawid-verify.com/claim وغادي توصلك رسالة فيها رمز، عطينا الرمز باش نكملو.' },
+  { lang: 'ar', text: 'تبليغ من الضمان الاجتماعي: لديك تعويض قدره 4200 درهم لم يُصرف بعد. اتصل بالرقم 0600112233 لتأكيد معلوماتك البنكية قبل 48 ساعة.' },
+  { lang: 'fr', text: "Félicitations, votre compte DIROVEX est activé. Vos gains cette semaine : +18 400 DH. Pour retirer vos fonds, réglez la commission de déblocage de 1 250 DH ici : https://dirovex-capital.net/withdraw. Plateforme agréée AMMC." },
+  { lang: 'fr', text: "Alerte Apple : une intrusion a été détectée sur votre iPhone depuis un appareil inconnu à Casablanca. Votre compte sera bloqué dans 12 heures. Vérifiez maintenant : https://apple-securite-id.com/verifier et confirmez votre mot de passe." },
+  { lang: 'ar', text: 'تحذير أمني من Apple: تم رصد دخول غير معتاد لحسابك من جهاز مجهول. الحساب غادي يتوقف ف 12 ساعة. أكد كلمة المرور ديالك من هنا: http://apple-id-verification.com' },
+
 ];
 
 const ORDINARY: Row[] = [
@@ -87,6 +95,12 @@ const ORDINARY: Row[] = [
   { lang: 'en', text: 'I am going to the bank tomorrow to sign the papers, want to come?' },
   { lang: 'en', text: 'The electricity bill is paid, I will send you the receipt tonight.' },
   { lang: 'en', text: 'The transfer went through, the money should be in your account by tomorrow.' },
+  // The same words in an ordinary family conversation: no link, no ask, no
+  // code. These are the rows that keep the rules above from crying wolf.
+  { lang: 'ar', text: 'صافي، التعويض ديال الضمان الاجتماعي دخل للحساب، غادي نمشي نجبدو من البنك غدا.' },
+  { lang: 'fr', text: "J'ai reçu mon remboursement CNSS sur mon compte, merci." },
+  { lang: 'fr', text: "Le compte de ma sœur a été bloqué hier par erreur, elle est passée à l'agence." },
+
 ];
 
 test('the message path catches the scams without condemning ordinary messages', () => {
@@ -264,4 +278,50 @@ test('the citation needs a credential ask or a login page', async () => {
   assert.equal(hasCredentialOrLogin(lookalikeUnreachable as never), false);
   assert.equal(hasCredentialOrLogin(codeAsk as never), true);
   assert.equal(hasCredentialOrLogin(loginPage as never), true);
+});
+
+// The three shapes the regulator and the press named in December 2026. Each one
+// has to be dangerous on its own, not merely caught by the ratio above: a
+// compensation bait, an investment platform that blocks the withdrawal, and a
+// fake Apple security alert. If one of them reads safe, the rule is wrong.
+test('the live Moroccan shapes are dangerous, not merely suspicious', () => {
+  const cases: Array<[string, string, string]> = [
+    [
+      'cnss compensation with a link',
+      'ar',
+      'السلام، عندك تعويض من الصندوق الوطني للضمان الاجتماعي بقيمة 4200 درهم ما زال ما تصرفش. باش تصرفو دخل لهاد الرابط وأكد المعلومات البنكية: http://cnss-taawid-verify.com/claim وغادي توصلك رسالة فيها رمز، عطينا الرمز باش نكملو.',
+    ],
+    [
+      'cnss compensation by phone',
+      'ar',
+      'تبليغ من الضمان الاجتماعي: لديك تعويض قدره 4200 درهم لم يُصرف بعد. اتصل بالرقم 0600112233 لتأكيد معلوماتك البنكية قبل 48 ساعة.',
+    ],
+    [
+      'investment platform withholding the withdrawal',
+      'fr',
+      "Félicitations, votre compte DIROVEX est activé. Vos gains cette semaine : +18 400 DH. Pour retirer vos fonds, réglez la commission de déblocage de 1 250 DH ici : https://dirovex-capital.net/withdraw. Plateforme agréée AMMC.",
+    ],
+    [
+      'fake apple security alert',
+      'fr',
+      "Alerte Apple : une intrusion a été détectée sur votre iPhone depuis un appareil inconnu à Casablanca. Votre compte sera bloqué dans 12 heures. Vérifiez maintenant : https://apple-securite-id.com/verifier et confirmez votre mot de passe.",
+    ],
+  ];
+
+  for (const [name, lang, text] of cases) {
+    const report = checkMessage(text, lang);
+    assert.equal(report.verdict, 'dangerous', `${name} read as ${report.verdict} (${report.signals.map((s) => s.code).join(',')})`);
+  }
+
+  // And the words on their own, in a family conversation, stay clean.
+  const ordinary: Array<[string, string]> = [
+    ['ar', 'صافي، التعويض ديال الضمان الاجتماعي دخل للحساب، غادي نمشي نجبدو من البنك غدا.'],
+    ['fr', "J'ai reçu mon remboursement CNSS sur mon compte, merci."],
+    ['fr', "J'ai enfin reçu mes gains de la bourse, je vais les retirer la semaine prochaine."],
+  ];
+  for (const [lang, text] of ordinary) {
+    const report = checkMessage(text, lang);
+    assert.notEqual(report.verdict, 'dangerous', `ordinary message read as dangerous: ${text}`);
+    assert.notEqual(report.verdict, 'suspicious', `ordinary message read as suspicious: ${text} (${report.signals.map((s) => s.code).join(',')})`);
+  }
 });
