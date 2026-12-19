@@ -4,6 +4,7 @@ export interface CardProps {
   className?: string;
   children?: any;
   id?: string;
+  key?: any;
 }
 
 export function Card({ padded = true, tone = 'plain', className = '', children, ...rest }: CardProps) {

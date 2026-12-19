@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Phone, Trash2, Plus, ShieldAlert, Loader2, Users, AlertTriangle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Button, Card, Dialog, EmptyState, Section, Skeleton, TextField } from '../ui';
+import { Phone, Trash2, TriangleAlert } from 'lucide-react';
 import type { Language } from '../i18n';
-import { familyCopy } from '../i18n/family';
+import { familyActions, familyCopy } from '../i18n/family';
 import supabase from '../lib/supabase';
-import { ShieldMark } from './ShieldMark';
 import { formatWhen } from '../lib/when';
 
 // The family screen does three things, and only three: it holds the numbers the
@@ -40,6 +40,7 @@ interface Senior {
 
 export const FamilyShield = ({ language }: FamilyShieldProps) => {
   const c = familyCopy[language];
+  const a = familyActions[language];
 
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [contactsState, setContactsState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -68,7 +69,7 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
   const [acceptState, setAcceptState] = useState<'idle' | 'working' | 'done' | 'failed'>('idle');
   const [acceptName, setAcceptName] = useState('');
 
-  const createInvite = async (event: React.FormEvent) => {
+  const createInvite = async (event: any) => {
     event.preventDefault();
     if (inviteState === 'working') return;
     setInviteState('working');
@@ -89,7 +90,7 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
     }
   };
 
-  const acceptInvite = async (event: React.FormEvent) => {
+  const acceptInvite = async (event: any) => {
     event.preventDefault();
     if (acceptState === 'working') return;
     setAcceptState('working');
@@ -157,7 +158,7 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
     return () => { cancelled = true; };
   }, [c.watching]);
 
-  const addContact = async (e: React.FormEvent) => {
+  const addContact = async (e: any) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || adding) return;
     setAdding(true);
@@ -216,296 +217,260 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
   const startSos = () => { setCount(5); setSos('counting'); };
   const cancelSos = () => { if (timerRef.current) clearTimeout(timerRef.current); setSos('idle'); setCount(5); };
 
-  const field =
-    'w-full rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.06] px-4 py-3 text-sm text-[var(--sussbury-hero-text)] placeholder:text-[var(--sussbury-hero-faint)] focus:border-[rgba(168,217,108,0.55)] focus:outline-none';
+  const [sosConfirm, setSosConfirm] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<TrustedContact | null>(null);
 
-  const badge = (tone: 'neutral' | 'safe' | 'pending' | 'alert', Icon: typeof Users) => (
-    <span className={`family-badge family-badge--${tone}`}>
-      <Icon className="h-4 w-4" />
-    </span>
-  );
+  const copyInvite = () => {
+    navigator.clipboard
+      ?.writeText(inviteCode)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => undefined);
+  };
 
-  const heading = 'text-sm font-medium text-[var(--sussbury-hero-text)]';
+  const initials = (value: string) => value.trim().charAt(0).toUpperCase() || '·';
 
   return (
-    <div
-      className="family-field relative -mx-4 -mb-28 -mt-6 overflow-hidden px-4 pb-28 pt-6 sm:mx-0 sm:-mb-8 sm:mt-0 sm:rounded-[32px] sm:px-8"
-      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
-    >
-      <div className="scan-sky pointer-events-none absolute inset-x-0 -top-[69px] h-[620px]" aria-hidden="true" />
+    <div className="mx-auto w-full max-w-[760px] space-y-5">
+      <header className="space-y-1.5">
+        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[28px]">{c.title}</h1>
+        <p className="max-w-[64ch] text-[13.5px] leading-relaxed text-muted">{c.lede}</p>
+      </header>
 
-      <div className="relative mx-auto max-w-2xl space-y-5">
-        <header className="pb-1 pt-2 text-center">
-          <ShieldMark className="mx-auto h-12 w-auto" />
-          <h1 className="mt-3 text-[28px] leading-tight tracking-tight text-[var(--sussbury-hero-text)]">{c.title}</h1>
-          <p className="mx-auto mt-2 max-w-[36ch] text-sm leading-relaxed text-[var(--sussbury-hero-muted)]">{c.lede}</p>
-        </header>
-
-        {/* The SOS: one button, a countdown you can stop, and an honest result. */}
-        <section className="family-card family-card--alert">
-          <div className="flex items-start gap-3">
-            {badge('alert', AlertTriangle)}
-            <div className="min-w-0 flex-1">
-              <h2 className={heading}>{c.sosTitle}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">{c.sosBody}</p>
-            </div>
+      {/* The one red thing on the screen, and it asks before it sends. */}
+      <div className="rounded-[var(--r-lg)] border border-danger/40 bg-danger-soft p-5">
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--r-sm)] border border-danger/40 bg-surface text-danger-ink">
+            <TriangleAlert className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 space-y-1">
+            <h2 className="text-[15px] font-semibold text-ink">{c.sosTitle}</h2>
+            <p className="text-[13px] leading-relaxed text-muted">{c.sosBody}</p>
           </div>
+        </div>
 
-          {sos === 'counting' ? (
-            <button
-              onClick={cancelSos}
-              className="mt-4 flex w-full flex-col items-center gap-2 rounded-2xl border border-[var(--sussbury-hero-border)] bg-white/[0.08] px-4 py-6 text-[var(--sussbury-hero-text)]"
-            >
-              <span className="text-xs text-[var(--sussbury-hero-muted)]">{c.sosCounting}</span>
-              <span className="text-4xl font-semibold tabular-nums">{count}</span>
-              <span className="text-xs underline">{c.sosCancel}</span>
-            </button>
-          ) : (
-            <button
-              onClick={startSos}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--sussbury-danger)] px-4 py-4 text-base font-medium text-white"
-            >
-              <AlertTriangle className="h-5 w-5" />
-              {c.sosButton}
-            </button>
-          )}
+        {sos === 'counting' ? (
+          <Button variant="secondary" full className="mt-4" onClick={cancelSos}>
+            {c.sosCancel} · {count}
+          </Button>
+        ) : (
+          <Button
+            full
+            variant="dangerSolid"
+            className="mt-4"
+            onClick={() => setSosConfirm(true)}
+            icon={<TriangleAlert className="h-4 w-4" aria-hidden="true" />}
+          >
+            {c.sosButton}
+          </Button>
+        )}
 
-          {sos === 'sent' && (
-            <p className="mt-3 rounded-xl border border-[rgba(168,217,108,0.30)] bg-[rgba(168,217,108,0.10)] px-4 py-3 text-xs text-[var(--sussbury-hero-safe-ink)]">
-              {c.sosSent}
-            </p>
-          )}
-          {sos === 'failed' && (
-            <div className="mt-3 space-y-2">
-              <p className="rounded-xl border border-[rgba(226,86,86,0.32)] bg-[rgba(226,86,86,0.10)] px-4 py-3 text-xs text-[var(--sussbury-hero-danger-ink)]">
-                {c.sosFailed}
-              </p>
-              <p className="text-[11px] text-[var(--sussbury-hero-muted)]">{c.sosCallNow}</p>
-              <div className="flex flex-wrap gap-2">
-                {contacts.map((contact) => (
-                  <a
-                    key={contact.id}
-                    href={`tel:${contact.phone}`}
-                    className="flex items-center gap-2 rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.05] px-4 py-3 text-sm text-[var(--sussbury-hero-text)]"
-                  >
-                    <Phone className="h-4 w-4" />
-                    {contact.name}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
+        {sos === 'sent' ? (
+          <p role="status" className="mt-3 text-[12.5px] font-medium leading-relaxed text-safe-ink">
+            {c.sosSent}
+          </p>
+        ) : null}
+        {sos === 'failed' ? (
+          <p role="alert" className="mt-3 text-[12.5px] leading-relaxed text-danger-ink">
+            {c.sosFailed}
+          </p>
+        ) : null}
+      </div>
 
-        {/* The circle: the numbers the SOS can reach. A link that exists is
-            green here, the same green that means safe on the check screen. */}
-        <section className="family-card family-card--safe space-y-3">
-          <div className="flex items-center gap-3">
-            {badge('safe', Users)}
-            <h2 className={heading}>{c.circle}</h2>
-          </div>
-
-          {contactsState === 'loading' && (
-            <p className="flex items-center gap-2 text-xs text-[var(--sussbury-hero-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {c.circleLoading}
-            </p>
-          )}
-
-          {contactsState === 'error' && (
-            <p className="rounded-xl border border-[rgba(226,86,86,0.32)] bg-[rgba(226,86,86,0.10)] px-4 py-3 text-xs text-[var(--sussbury-hero-danger-ink)]">
-              {c.circleError}
-            </p>
-          )}
-
-          {contactsState === 'ready' && contacts.length === 0 && (
-            <p className="rounded-xl border border-dashed border-[var(--sussbury-hero-border)] px-4 py-4 text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">
-              {c.circleEmpty}
-            </p>
-          )}
-
-          {contacts.length > 0 && (
-            <ul className="space-y-2">
-              {contacts.map((contact) => (
-                <li
-                  key={contact.id}
-                  className="flex items-center gap-3 rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.05] px-4 py-3"
+      <Section title={c.circle}>
+        {contactsState === 'loading' ? (
+          <Skeleton className="h-16 w-full" />
+        ) : contactsState === 'error' ? (
+          <p role="alert" className="text-[13px] leading-relaxed text-danger-ink">{c.circleError}</p>
+        ) : contacts.length === 0 ? (
+          <EmptyState title={c.circleEmpty} />
+        ) : (
+          <ul className="divide-y divide-line overflow-hidden rounded-[var(--r-lg)] border border-line bg-surface">
+            {contacts.map((contact) => (
+              <li key={contact.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-strong">
+                  {initials(contact.name)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium text-ink">{contact.name}</p>
+                  <p className="truncate text-[12px] text-faint">
+                    {contact.relationship ? <span>{contact.relationship} · </span> : null}
+                    <span dir="ltr" className="tabular">{contact.phone}</span>
+                  </p>
+                </div>
+                <a
+                  href={`tel:${contact.phone}`}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--r-sm)] border border-line-strong px-3 text-[12.5px] font-medium text-ink hover:bg-surface-2"
                 >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-[var(--sussbury-hero-text)]">{contact.name}</p>
-                    <p dir="ltr" className="truncate text-xs tabular-nums text-[var(--sussbury-hero-muted)]">{contact.phone}</p>
-                    {contact.relationship && (
-                      <p className="truncate text-[11px] text-[var(--sussbury-hero-faint)]">{contact.relationship}</p>
-                    )}
-                  </div>
-                  <a
-                    href={`tel:${contact.phone}`}
-                    aria-label={c.call}
-                    className="rounded-lg border border-[var(--sussbury-hero-border)] p-2 text-[var(--sussbury-hero-muted)]"
-                  >
-                    <Phone className="h-4 w-4" />
-                  </a>
-                  <button
-                    onClick={() => removeContact(contact.id)}
-                    aria-label={c.remove}
-                    className="rounded-lg p-2 text-[var(--sussbury-hero-danger-ink)]"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                  {c.call}
+                </a>
+                <Button size="sm" variant="ghost" onClick={() => setRemoveTarget(contact)} aria-label={`${c.remove} ${contact.name}`}>
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
 
-        {/* Adding someone: four fields, saved only if the database took them. */}
-        <section className="family-card space-y-3">
-          <div className="flex items-center gap-3">
-            {badge('neutral', Plus)}
-            <h2 className={heading}>{c.addTitle}</h2>
+      <Card className="space-y-4">
+        <h2 className="text-[15px] font-semibold text-ink">{c.addTitle}</h2>
+        <form onSubmit={addContact} className="space-y-3">
+          <TextField label={c.addName} placeholder={c.addNamePlaceholder} value={name} onChange={(e: any) => setName(e.target.value)} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TextField label={c.addRelation} placeholder={c.addRelationPlaceholder} value={relationship} onChange={(e: any) => setRelationship(e.target.value)} />
+            <TextField label={c.addPhone} placeholder={c.addPhonePlaceholder} value={phone} onChange={(e: any) => setPhone(e.target.value)} inputMode="tel" dir="ltr" />
           </div>
-          <form onSubmit={addContact} className="space-y-2">
-            <input className={field} placeholder={c.addNamePlaceholder} aria-label={c.addName} value={name} onChange={(e) => setName(e.target.value)} />
-            <input className={field} placeholder={c.addRelationPlaceholder} aria-label={c.addRelation} value={relationship} onChange={(e) => setRelationship(e.target.value)} />
-            <input className={field} dir="ltr" type="tel" placeholder={c.addPhonePlaceholder} aria-label={c.addPhone} value={phone} onChange={(e) => setPhone(e.target.value)} />
-            <input className={field} dir="ltr" type="email" placeholder={c.addEmail} aria-label={c.addEmail} value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button
-              type="submit"
-              disabled={adding || !name.trim() || !phone.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F6F7F4] px-4 py-3 text-sm font-medium text-[#101C2C] disabled:bg-white/[0.08] disabled:text-[var(--sussbury-hero-faint)]"
-            >
-              {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              {c.addSubmit}
-            </button>
-          </form>
-        </section>
+          <TextField label={c.addEmail} value={email} onChange={(e: any) => setEmail(e.target.value)} inputMode="email" dir="ltr" />
+          <Button type="submit" variant="secondary" loading={adding} disabled={!name.trim() || !phone.trim()}>
+            {c.addSubmit}
+          </Button>
+        </form>
+      </Card>
 
-        {/* The link: one side creates, the other accepts. Waiting is amber, the
-            same amber that means "not decided yet" on the check screen. */}
-        <section className="family-card family-card--pending space-y-3">
-          <div className="flex items-center gap-3">
-            {badge('pending', ShieldAlert)}
-            <h2 className={heading}>{c.linkTitle}</h2>
-          </div>
-          <p className="text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">{c.linkLede}</p>
-
-          <form onSubmit={createInvite} className="space-y-2">
-            <label htmlFor="invite-email" className="block text-xs text-[var(--sussbury-hero-muted)]">{c.inviteEmailLabel}</label>
-            <input
-              id="invite-email"
-              dir="ltr"
-              type="email"
-              inputMode="email"
-              className={field}
-              placeholder="name@example.com"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-            />
-            <button
-              type="submit"
-              disabled={inviteState === 'working' || !inviteEmail.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F6F7F4] px-4 py-3 text-sm font-medium text-[#101C2C] disabled:bg-white/[0.08] disabled:text-[var(--sussbury-hero-faint)]"
-            >
-              {inviteState === 'working' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              {inviteState === 'working' ? c.inviteWorking : c.inviteSubmit}
-            </button>
-          </form>
-
-          {inviteState === 'done' && inviteToken && (
-            <div className="space-y-2 rounded-xl border border-[rgba(221,170,69,0.36)] bg-[rgba(221,170,69,0.09)] p-4">
-              <p className="text-xs text-[var(--sussbury-hero-unknown-ink)]">{c.inviteCodeLabel}</p>
-              {/* A code is read and copied left to right, even in an Arabic page.
-                  Six characters, spaced, because this one gets read out loud. */}
-              <p dir="ltr" className="select-all rounded-lg bg-black/30 p-4 text-center text-2xl font-medium tracking-[0.35em] tabular-nums text-[var(--sussbury-hero-text)]">
-                {inviteCode || inviteToken}
-              </p>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(inviteCode || inviteToken);
-                    setCopied(true);
-                  } catch {
-                    setCopied(false);
-                  }
-                }}
-                className="w-full rounded-xl border border-[var(--sussbury-hero-border)] px-4 py-3 text-sm text-[var(--sussbury-hero-text)]"
-              >
-                {copied ? c.inviteCopied : c.inviteCopy}
-              </button>
-              <p className="text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">{c.inviteHint}</p>
-            </div>
-          )}
-          {inviteState === 'failed' && (
-            <p role="alert" className="text-sm text-[var(--sussbury-hero-danger-ink)]">{c.linkFailed}</p>
-          )}
-
-          <form onSubmit={acceptInvite} className="space-y-2 border-t border-[var(--sussbury-hero-border)] pt-3">
-            <label htmlFor="invite-code" className="block text-xs text-[var(--sussbury-hero-muted)]">{c.acceptLabel}</label>
-            <input
-              id="invite-code"
-              dir="ltr"
-              type="text"
-              inputMode="text"
-              autoCapitalize="characters"
-              maxLength={36}
-              autoCorrect="off"
-              className={field}
-              placeholder={c.acceptPlaceholder}
-              value={acceptCode}
-              onChange={(e) => setAcceptCode(e.target.value)}
-            />
-            <button
-              type="submit"
-              disabled={acceptState === 'working' || !acceptCode.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--sussbury-hero-border)] px-4 py-3 text-sm text-[var(--sussbury-hero-text)] disabled:opacity-40"
-            >
-              {acceptState === 'working' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              {acceptState === 'working' ? c.inviteWorking : c.acceptSubmit}
-            </button>
-            {acceptState === 'done' && (
-              <p className="text-sm text-[var(--sussbury-hero-safe-ink)]">
-                {(acceptName ? c.acceptDone.replace('{name}', acceptName) : c.acceptNoName)}
-              </p>
-            )}
-            {acceptState === 'failed' && (
-              <p role="alert" className="text-sm text-[var(--sussbury-hero-danger-ink)]">{c.linkFailed}</p>
-            )}
-          </form>
-        </section>
-
-        {/* Only shown when the account actually guards someone. An alert is red,
-            the same red that means dangerous on the check screen. */}
-        {seniors.length > 0 && (
-          <section className="family-card family-card--alert space-y-3">
-            <div className="flex items-center gap-3">
-              {badge('alert', ShieldAlert)}
-              <h2 className={heading}>{c.watching}</h2>
-            </div>
+      {seniors.length > 0 ? (
+        <Section title={c.watching}>
+          <div className="space-y-3">
             {seniors.map((senior) => (
-              <div key={senior.id} className="rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.05] p-4">
-                <p className="text-sm text-[var(--sussbury-hero-text)]">{senior.name}</p>
+              <Card key={senior.id} className="space-y-2">
+                <p className="text-[14px] font-medium text-ink">{senior.name}</p>
                 {senior.alerts.length === 0 ? (
-                  <p className="mt-1 text-xs text-[var(--sussbury-hero-muted)]">{c.noAlerts}</p>
+                  <p className="text-[12.5px] text-faint">{c.noAlerts}</p>
                 ) : (
-                  <ul className="mt-2 space-y-2">
+                  <ul className="space-y-2">
                     {senior.alerts.map((alert) => (
-                      <li key={alert.id} className="flex items-start gap-2 text-xs">
-                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sussbury-hero-danger-ink)]" />
-                        <div className="min-w-0">
-                          <p className="text-[var(--sussbury-hero-text)]">{alert.title}</p>
-                          {alert.desc && <p className="text-[var(--sussbury-hero-muted)]">{alert.desc}</p>}
-                          <p dir="auto" className="mt-0.5 text-[10px] tabular-nums text-[var(--sussbury-hero-faint)]">{alert.time}</p>
-                        </div>
+                      <li key={alert.id} className="rounded-[var(--r-sm)] bg-surface-2 px-3 py-2">
+                        <p className="text-[12.5px] font-medium text-ink">
+                          {alert.title} <span className="font-normal text-faint">· {alert.time}</span>
+                        </p>
+                        {alert.desc ? <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{alert.desc}</p> : null}
                       </li>
                     ))}
                   </ul>
                 )}
-              </div>
+              </Card>
             ))}
-          </section>
-        )}
-      </div>
+          </div>
+        </Section>
+      ) : null}
+
+      <Card className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-[15px] font-semibold text-ink">{c.linkTitle}</h2>
+          <p className="text-[13px] leading-relaxed text-muted">{c.linkLede}</p>
+        </div>
+
+        <form onSubmit={createInvite} className="space-y-3">
+          <TextField
+            label={c.inviteEmailLabel}
+            value={inviteEmail}
+            onChange={(e: any) => setInviteEmail(e.target.value)}
+            inputMode="email"
+            dir="ltr"
+          />
+          <Button type="submit" variant="secondary" loading={inviteState === 'working'}>
+            {inviteState === 'working' ? c.inviteWorking : c.inviteSubmit}
+          </Button>
+        </form>
+
+        {inviteState === 'done' ? (
+          <div className="space-y-1.5 rounded-[var(--r-md)] bg-surface-2 p-3.5">
+            <p className="text-[12px] text-faint">{c.inviteCodeLabel}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p dir="ltr" className="tabular select-all text-[22px] font-semibold tracking-[0.3em] text-ink">{inviteCode}</p>
+              <Button size="sm" variant="secondary" onClick={copyInvite}>
+                {copied ? c.inviteCopied : c.inviteCopy}
+              </Button>
+            </div>
+            <p className="text-[11.5px] leading-relaxed text-faint">{c.inviteHint}</p>
+          </div>
+        ) : null}
+        {inviteState === 'failed' ? <p role="alert" className="text-[12.5px] text-danger-ink">{c.linkFailed}</p> : null}
+
+        <form onSubmit={acceptInvite} className="space-y-3 border-t border-line pt-4">
+          <TextField
+            label={c.acceptLabel}
+            placeholder={c.acceptPlaceholder}
+            value={acceptCode}
+            onChange={(e: any) => setAcceptCode(e.target.value)}
+            dir="ltr"
+          />
+          <Button type="submit" variant="secondary" loading={acceptState === 'working'}>
+            {acceptState === 'working' ? c.inviteWorking : c.acceptSubmit}
+          </Button>
+        </form>
+        {acceptState === 'done' ? (
+          <p role="status" className="text-[12.5px] font-medium text-safe-ink">
+            {acceptName ? c.acceptDone.replace('{name}', acceptName) : c.acceptNoName}
+          </p>
+        ) : null}
+        {acceptState === 'failed' ? <p role="alert" className="text-[12.5px] text-danger-ink">{c.linkFailed}</p> : null}
+      </Card>
+
+      <Dialog
+        open={sosConfirm}
+        onClose={() => setSosConfirm(false)}
+        title={a.sosConfirmTitle}
+        description={a.sosConfirmBody}
+        closeLabel={c.sosCancel}
+        tone="danger"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setSosConfirm(false)}>
+              {c.sosCancel}
+            </Button>
+            <Button
+              variant="dangerSolid"
+              onClick={() => {
+                setSosConfirm(false);
+                startSos();
+              }}
+            >
+              {a.sosConfirmSend}
+            </Button>
+          </>
+        }
+      >
+        {contacts.length > 0 ? (
+          <ul className="space-y-1">
+            {contacts.map((contact) => (
+              <li key={contact.id}>
+                <a href={`tel:${contact.phone}`} className="text-[13px] font-medium text-accent-strong underline-offset-4 hover:underline">
+                  {contact.name} <span dir="ltr" className="tabular font-normal text-muted">{contact.phone}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(removeTarget)}
+        onClose={() => setRemoveTarget(null)}
+        title={a.removeTitle.replace('{name}', removeTarget?.name ?? '')}
+        description={a.removeBody}
+        closeLabel={c.sosCancel}
+        tone="danger"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRemoveTarget(null)}>
+              {c.sosCancel}
+            </Button>
+            <Button
+              variant="dangerSolid"
+              onClick={() => {
+                if (removeTarget) void removeContact(removeTarget.id);
+                setRemoveTarget(null);
+              }}
+            >
+              {a.removeConfirm}
+            </Button>
+          </>
+        }
+      />
     </div>
   );
-};
+}

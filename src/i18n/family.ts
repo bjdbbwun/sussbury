@@ -328,3 +328,75 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "threatAlert": "Melding vastgelegd"
   }
 };
+
+/**
+ * The confirmation and removal words, kept apart from the table above because
+ * they arrived with the dialog: the SOS asks before it sends, and removing a
+ * person asks before it removes.
+ */
+export interface FamilyActionsCopy {
+  sosConfirmTitle: string;
+  sosConfirmBody: string;
+  sosConfirmSend: string;
+  removeTitle: string;
+  removeBody: string;
+  removeConfirm: string;
+  circleEmptyAction: string;
+}
+
+export const familyActions: Record<Language, FamilyActionsCopy> = {
+  English: {
+    sosConfirmTitle: 'Send an alert to your family?',
+    sosConfirmBody: 'A record is saved for the person who watches over this account, and they see it in their alerts. Nobody is called for you, so call them yourself if you can.',
+    sosConfirmSend: 'Send the alert',
+    removeTitle: 'Remove {name}?',
+    removeBody: 'Their number leaves your circle. The SOS will not reach them any more.',
+    removeConfirm: 'Remove',
+    circleEmptyAction: 'Add the first number',
+  },
+  Arabic: {
+    sosConfirmTitle: 'هل ترسل تنبيهاً إلى عائلتك؟',
+    sosConfirmBody: 'يُسجَّل تنبيه لدى الشخص الذي يشرف على هذا الحساب، ويراه في تنبيهاته. لا أحد يتصل بك بدلاً منك، فإن استطعت فاتصل أنت.',
+    sosConfirmSend: 'أرسل التنبيه',
+    removeTitle: 'هل تحذف {name}؟',
+    removeBody: 'سيخرج رقمه من دائرتك، ولن تصل إليه الاستغاثة بعد الآن.',
+    removeConfirm: 'احذف',
+    circleEmptyAction: 'أضف الرقم الأول',
+  },
+  French: {
+    sosConfirmTitle: 'Envoyer une alerte à votre famille ?',
+    sosConfirmBody: 'Une alerte est enregistrée pour la personne qui veille sur ce compte, et elle la voit dans ses notifications. Personne n’appelle à votre place : appelez vous-même si vous le pouvez.',
+    sosConfirmSend: 'Envoyer l’alerte',
+    removeTitle: 'Retirer {name} ?',
+    removeBody: 'Son numéro quitte votre cercle. L’alerte ne lui parviendra plus.',
+    removeConfirm: 'Retirer',
+    circleEmptyAction: 'Ajouter le premier numéro',
+  },
+  Spanish: {
+    sosConfirmTitle: '¿Enviar una alerta a tu familia?',
+    sosConfirmBody: 'Se registra una alerta para la persona que vela por esta cuenta, y la ve en sus notificaciones. Nadie llama por ti: llama tú si puedes.',
+    sosConfirmSend: 'Enviar la alerta',
+    removeTitle: '¿Quitar a {name}?',
+    removeBody: 'Su número sale de tu círculo. La alerta ya no le llegará.',
+    removeConfirm: 'Quitar',
+    circleEmptyAction: 'Añadir el primer número',
+  },
+  German: {
+    sosConfirmTitle: 'Einen Alarm an deine Familie senden?',
+    sosConfirmBody: 'Für die Person, die über dieses Konto wacht, wird ein Alarm gespeichert, und sie sieht ihn in ihren Hinweisen. Niemand ruft für dich an, ruf selbst an, wenn du kannst.',
+    sosConfirmSend: 'Alarm senden',
+    removeTitle: '{name} entfernen?',
+    removeBody: 'Die Nummer verlässt deinen Kreis. Der Alarm erreicht sie nicht mehr.',
+    removeConfirm: 'Entfernen',
+    circleEmptyAction: 'Die erste Nummer hinzufügen',
+  },
+  Dutch: {
+    sosConfirmTitle: 'Een melding naar je gezin sturen?',
+    sosConfirmBody: 'Er wordt een melding opgeslagen voor de persoon die over dit account waakt, en die ziet hem bij de meldingen. Niemand belt voor je, bel zelf als je kunt.',
+    sosConfirmSend: 'Melding sturen',
+    removeTitle: '{name} verwijderen?',
+    removeBody: 'Het nummer verlaat je kring. De melding bereikt die persoon niet meer.',
+    removeConfirm: 'Verwijderen',
+    circleEmptyAction: 'Het eerste nummer toevoegen',
+  },
+};

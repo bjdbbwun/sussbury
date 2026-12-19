@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerSolid' | 'link';
 type Size = 'sm' | 'md' | 'lg';
 
 const BASE =
@@ -11,6 +11,9 @@ const VARIANTS: Record<Variant, string> = {
   secondary: 'border border-line-strong bg-surface text-ink hover:bg-surface-2 active:bg-bg-soft',
   ghost: 'text-muted hover:bg-bg-soft hover:text-ink',
   danger: 'border border-danger/40 bg-danger-soft text-danger-ink hover:border-danger/60',
+  // The one irreversible action on a screen: the fill is the alarm colour and
+  // the word on it is near-black, because white on #EF5350 measures 3.49:1.
+  dangerSolid: 'bg-danger text-on-verdict hover:brightness-95 active:brightness-90',
   link: 'text-accent-strong underline-offset-4 hover:underline',
 };
 
