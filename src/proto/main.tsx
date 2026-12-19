@@ -326,6 +326,7 @@ const stage = (
         days={realDays}
         recent={realRecent}
         recentTitle={language === 'Arabic' ? 'آخر الفحوصات' : 'Last checks'}
+        circleAdd={language === 'Arabic' ? 'أضف شخصاً' : 'Add someone'}
         copy={overviewCopy[language] ?? overviewCopy.English}
         language={language}
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"

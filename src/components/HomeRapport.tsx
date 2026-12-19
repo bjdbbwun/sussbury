@@ -74,7 +74,13 @@ function WeekRing({ days, total, size = 108 }: { days: number[]; total: number; 
   const stroke = 10;
   const gap = 11;
   const span = 360 / 7;
-  const id = 'weekRing';
+  const litGradient = (index: number, x1: number, y1: number, x2: number, y2: number) => (
+    <linearGradient key={index} id={`weekRing-${index}`} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
+      <stop offset="0%" stopColor="#FFB48F" />
+      <stop offset="52%" stopColor={CORAL} />
+      <stop offset="100%" stopColor={RED} />
+    </linearGradient>
+  );
 
   const arc = (index: number, lit: boolean) => {
     const start = index * span + gap / 2;
@@ -85,28 +91,28 @@ function WeekRing({ days, total, size = 108 }: { days: number[]; total: number; 
     };
     const [x1, y1] = toPoint(start);
     const [x2, y2] = toPoint(end);
-    return (
-      <path
-        key={index}
-        d={`M ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2}`}
-        fill="none"
-        stroke={lit ? `url(#${id})` : 'rgba(28,26,23,0.10)'}
-        strokeWidth={stroke}
-        strokeLinecap="round"
-      />
-    );
+    return {
+      defs: lit ? litGradient(index, x1, y1, x2, y2) : null,
+      path: (
+        <path
+          key={index}
+          d={`M ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2}`}
+          fill="none"
+          stroke={lit ? `url(#weekRing-${index})` : 'rgba(28,26,23,0.10)'}
+          strokeWidth={lit ? stroke + 1 : stroke}
+          strokeLinecap="round"
+        />
+      ),
+    };
   };
+
+  const arcs = week.map((count, index) => arc(index, count > 0));
 
   return (
     <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} role="img" aria-label={String(total)}>
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={CORAL} />
-            <stop offset="100%" stopColor={RED} />
-          </linearGradient>
-        </defs>
-        {week.map((count, index) => arc(index, count > 0))}
+        <defs>{arcs.map((a) => a.defs)}</defs>
+        {arcs.map((a) => a.path)}
       </svg>
       <span className="absolute font-semibold leading-none tabular-nums" style={{ fontSize: 26, color: INK }}>
         {total}
@@ -121,6 +127,8 @@ export interface HomeRapportProps {
   recent: RecentCheck[];
   /** Heading for the last-checks card, in the reader's language. */
   recentTitle?: string;
+  /** The invite line inside the circle card. */
+  circleAdd?: string;
   /** Said when there are no scan rows at all. */
   recentEmpty?: string;
   copy: OverviewCopy;
@@ -129,7 +137,7 @@ export interface HomeRapportProps {
   className?: string;
 }
 
-export function HomeRapport({ numbers, days, recent, recentTitle, recentEmpty, copy, language, actions, className = '' }: HomeRapportProps) {
+export function HomeRapport({ numbers, days, recent, recentTitle, recentEmpty, circleAdd, copy, language, actions, className = '' }: HomeRapportProps) {
   const arabic = language === 'Arabic';
   const week = days.slice(-7);
   const peak = Math.max(1, ...week);
@@ -226,17 +234,18 @@ export function HomeRapport({ numbers, days, recent, recentTitle, recentEmpty, c
           </ul>
         </Card>
 
-        {/* The week, as bars */}
-        <Card padding="px-4 py-3">
-          <div className="flex items-end justify-between gap-1.5" style={{ height: 48 }}>
+        {/* The week, as seven day dots: filled when that day has a check */}
+        <Card padding="px-4 py-3.5">
+          <div className="flex items-start justify-between">
             {week.map((count, index) => (
-              <div key={index} className="flex flex-1 flex-col items-center justify-end gap-1.5">
+              <div key={index} className="flex flex-1 flex-col items-center gap-2">
                 <span
-                  className="block w-[26px] rounded-[9px]"
-                  style={{
-                    height: count > 0 ? Math.max(10, Math.round((count / peak) * 32)) : 6,
-                    background: count > 0 ? `linear-gradient(180deg, ${CORAL}, ${RED})` : 'rgba(28,26,23,0.12)',
-                  }}
+                  className="block h-3 w-3 rounded-full"
+                  style={
+                    count > 0
+                      ? { background: `linear-gradient(150deg, ${CORAL}, ${RED})`, boxShadow: '0 4px 10px -4px rgba(226,59,34,0.8)' }
+                      : { border: '1.5px solid rgba(28,26,23,0.18)' }
+                  }
                 />
                 <span className="text-[9.5px]" style={{ color: MUTED }}>
                   {copy.days[index] ?? ''}
@@ -246,19 +255,25 @@ export function HomeRapport({ numbers, days, recent, recentTitle, recentEmpty, c
           </div>
         </Card>
 
-        {/* The family circle: the one highlight card, and it says the truth */}
+        {/* The family circle: the one highlight card, and it invites */}
         <Card mint padding="px-4 py-3.5">
-          <div className="flex items-center justify-between">
-            <p className="text-[11.5px]" style={{ color: MINT_INK, opacity: 0.8 }}>
-              {copy.circle}
-            </p>
-            <p className="text-[10.5px] tabular-nums" style={{ color: MINT_INK, opacity: 0.7 }}>
-              {numbers.circle}
-            </p>
-          </div>
-          <p className="mt-1.5 text-[12.5px]" style={{ color: MINT_INK }}>
+          <p className="text-[12.5px]" style={{ color: MINT_INK }}>
             {numbers.circle === 0 ? copy.circleEmpty : copy.circle}
           </p>
+          <button
+            type="button"
+            className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] font-medium"
+            style={{ color: MINT_INK }}
+          >
+            <span
+              className="inline-flex items-center justify-center"
+              style={{ width: 18, height: 18, borderRadius: 6, background: 'rgba(255,255,255,0.7)' }}
+              aria-hidden="true"
+            >
+              +
+            </span>
+            {circleAdd ?? copy.circle}
+          </button>
         </Card>
 
         <div className="flex-1" />
