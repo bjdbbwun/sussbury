@@ -1,0 +1,62 @@
+/* ---------------------------------------------------------------------------
+   Base. Nothing here carries a product decision beyond typography, focus and
+   motion: those three apply to every screen and every language.
+   --------------------------------------------------------------------------- */
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Arabic is set in the face the device already has, so it renders the way the
+   rest of that phone renders Arabic. Letter spacing pulls the joins apart in
+   Arabic script, so it is dropped for the whole page rather than per label. */
+html[lang='ar'] body,
+html[lang='ar'] input,
+html[lang='ar'] textarea,
+html[lang='ar'] button {
+  font-family: var(--font-arabic);
+  letter-spacing: normal;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* One focus ring, on everything, in both themes. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* A dialog and a sheet need the ring to sit inside their own edge. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Numbers in a table line up; numbers in a sentence do not need to. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

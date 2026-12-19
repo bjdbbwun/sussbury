@@ -1,10 +1,11 @@
 import React from 'react';
 import { Languages, Moon, Sun, User, HelpCircle, LogOut, ChevronRight } from 'lucide-react';
-import { AppLanguage } from '../constants/translations';
+import type { Language } from '../i18n';
+import { settingsCopy } from '../i18n/settings';
 
 interface SettingsViewProps {
-  language: AppLanguage;
-  setLanguage: (lang: AppLanguage) => void;
+  language: Language;
+  setLanguage: (lang: Language) => void;
   theme: 'light' | 'dark';
   setTheme: (theme: 'light' | 'dark') => void;
   user: any;
@@ -13,37 +14,13 @@ interface SettingsViewProps {
   onOpenHelp: () => void;
 }
 
-const COPY = {
-  en: {
-    title: 'Settings',
-    profile: 'Account',
-    language: 'Language',
-    appearance: 'Appearance',
-    light: 'Light',
-    dark: 'Dark',
-    help: 'Help',
-    logout: 'Log out',
-    unknownUser: 'You',
-  },
-  ar: {
-    title: 'الإعدادات',
-    profile: 'الحساب',
-    language: 'اللغة',
-    appearance: 'الشكل',
-    light: 'فاتح',
-    dark: 'غامق',
-    help: 'المساعدة',
-    logout: 'تسجيل الخروج',
-    unknownUser: 'أنت',
-  },
-};
 
 export const SettingsView = ({ language, setLanguage, theme, setTheme, user, profile, onLogout, onOpenHelp }: SettingsViewProps) => {
-  const uiLanguage = language === 'Auto' ? 'Arabic' : language;
-  const c = uiLanguage === 'Arabic' ? COPY.ar : COPY.en;
+  const uiLanguage = language;
+  const c = settingsCopy[uiLanguage];
   const initial = profile?.full_name?.[0] || user?.email?.[0] || 'S';
 
-  const languages: { name: AppLanguage; label: string }[] = [
+  const languages: { name: Language; label: string }[] = [
     { name: 'Arabic', label: 'العربية' },
     { name: 'English', label: 'English' },
     { name: 'French', label: 'Français' },
@@ -60,14 +37,14 @@ export const SettingsView = ({ language, setLanguage, theme, setTheme, user, pro
         <div className="border-b border-[var(--sussbury-border)] p-5">
           <h2 className="flex items-center gap-2 text-xs text-[var(--sussbury-text-muted)]">
             <User className="h-4 w-4" />
-            {c.profile}
+            {c.account}
           </h2>
           <div className="mt-4 flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--sussbury-navy)] text-lg text-[var(--sussbury-ivory)]">
               {initial}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm text-[var(--sussbury-text)]">{profile?.full_name || c.unknownUser}</p>
+              <p className="truncate text-sm text-[var(--sussbury-text)]">{profile?.full_name || c.you}</p>
               <p dir="ltr" className="truncate text-xs text-[var(--sussbury-text-muted)]">{user?.email}</p>
             </div>
           </div>

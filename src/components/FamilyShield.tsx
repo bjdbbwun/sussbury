@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Phone, Trash2, Plus, ShieldAlert, Loader2, Users, AlertTriangle } from 'lucide-react';
-import { AppLanguage } from '../constants/translations';
+import type { Language } from '../i18n';
 import supabase from '../lib/supabase';
 import { ShieldMark } from './ShieldMark';
 import { formatWhen } from '../lib/when';
@@ -12,7 +12,7 @@ import { formatWhen } from '../lib/when';
 // safety page that invents a "96%" is worse than one that says nothing.
 
 interface FamilyShieldProps {
-  language: Exclude<AppLanguage, 'Auto'>;
+  language: Language;
 }
 
 interface TrustedContact {

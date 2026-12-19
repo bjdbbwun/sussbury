@@ -1,0 +1,277 @@
+// The check screen's own tables: the two fields, the sentence under each
+// verdict, the dead-domain line, the message a person sends to a parent, and
+// the line about where a link redirects. Six languages, no fallback to English.
+/* eslint-disable */
+
+export const inputCopy = {
+  "English": {
+    "messageLabel": "The message",
+    "messagePlaceholder": "Paste the whole message as it arrived, from SMS, WhatsApp or email",
+    "linkLabel": "The link",
+    "both": "Both are filled in, so the message is checked, and the link inside it.",
+    "imageLabel": "A picture",
+    "imageButton": "Choose a screenshot",
+    "imageReading": "Reading the picture",
+    "imageProgress": "Reading… {percent}%",
+    "imageReadText": "This is what we read in the picture. Correct it if the reading is wrong.",
+    "imageReadQr": "The picture carries a QR code that opens {url}, and it was checked.",
+    "imageUnreadable": "We could not read a clear message in this picture. Try a sharper one, or paste the text.",
+    "imageWrongType": "That is not an image. Choose a screenshot or a photo.",
+    "imageReaderDown": "The text reader could not start on this device. Paste the text instead, and it will be checked the same way.",
+    "imageLimit": "We read the file itself before anything opens it. No app can stop a flaw in the phone’s own image reader, so this refuses a program dressed as a picture, and says what the file really is. A picture you send is read once and never stored."
+  },
+  "Arabic": {
+    "messageLabel": "الرسالة",
+    "messagePlaceholder": "الصق الرسالة كاملة كما وصلت، من SMS أو WhatsApp أو البريد",
+    "linkLabel": "الرابط",
+    "both": "الاثنان مملوءان، لذلك نفحص الرسالة والرابط الذي فيها.",
+    "imageLabel": "صورة",
+    "imageButton": "اختر صورة من هاتفك",
+    "imageReading": "نقرأ الصورة",
+    "imageProgress": "جارٍ القراءة… {percent}%",
+    "imageReadText": "هذا ما قرأناه في الصورة. صحّحه إن كانت القراءة خاطئة.",
+    "imageReadQr": "الصورة فيها رمز QR يفتح ⁨{url}⁩، وقد فُحص.",
+    "imageUnreadable": "لم نقرأ رسالة واضحة في هذه الصورة. جرّب صورة أوضح، أو الصق النص.",
+    "imageWrongType": "هذا ليس ملف صورة. اختر صورة من لقطات الشاشة أو من الكاميرا.",
+    "imageReaderDown": "تعذر تشغيل قارئ النص على هذا الجهاز. الصق النص بدلاً من الصورة، وسيُفحص بنفس الطريقة.",
+    "imageLimit": "نفحص الملف نفسه قبل أن يُفتح. لا يستطيع أي تطبيق أن يمنع خللاً في قارئ الصور داخل الهاتف، لذلك نرفض ملفاً يتنكّر في صورة، ونقول ما هو الملف فعلاً. الصورة التي ترسلها تُقرأ مرة واحدة ولا تُخزَّن."
+  },
+  "French": {
+    "messageLabel": "Le message",
+    "messagePlaceholder": "Collez le message entier tel qu’il est arrivé, par SMS, WhatsApp ou e-mail",
+    "linkLabel": "Le lien",
+    "both": "Les deux sont remplis : c’est le message qui est vérifié, et le lien qu’il contient.",
+    "imageLabel": "Une image",
+    "imageButton": "Choisir une capture d’écran",
+    "imageReading": "Lecture de l’image",
+    "imageProgress": "Lecture… {percent} %",
+    "imageReadText": "Voici ce que nous avons lu dans l’image. Corrigez si la lecture est fausse.",
+    "imageReadQr": "L’image contient un QR code qui ouvre {url}, et il a été vérifié.",
+    "imageUnreadable": "Nous n’avons pas lu de message clair dans cette image. Essayez une image plus nette, ou collez le texte.",
+    "imageWrongType": "Ce n’est pas une image. Choisissez une capture d’écran ou une photo.",
+    "imageReaderDown": "Le lecteur de texte n’a pas pu démarrer sur cet appareil. Collez le texte à la place : il sera vérifié de la même façon.",
+    "imageLimit": "Nous lisons le fichier lui-même avant qu’il ne soit ouvert. Aucune application ne peut empêcher un défaut du lecteur d’images du téléphone : nous refusons donc un programme déguisé en photo, et nous disons ce qu’est le fichier. Une image envoyée est lue une fois et n’est pas conservée."
+  },
+  "Spanish": {
+    "messageLabel": "El mensaje",
+    "messagePlaceholder": "Pega el mensaje completo tal como llegó, de SMS, WhatsApp o correo",
+    "linkLabel": "El enlace",
+    "both": "Los dos están rellenos: se revisa el mensaje y el enlace que contiene.",
+    "imageLabel": "Una imagen",
+    "imageButton": "Elegir una captura de pantalla",
+    "imageReading": "Leyendo la imagen",
+    "imageProgress": "Leyendo… {percent} %",
+    "imageReadText": "Esto es lo que leímos en la imagen. Corrígelo si la lectura es incorrecta.",
+    "imageReadQr": "La imagen lleva un código QR que abre {url}, y se ha revisado.",
+    "imageUnreadable": "No leímos un mensaje claro en esta imagen. Prueba con una más nítida, o pega el texto.",
+    "imageWrongType": "Eso no es una imagen. Elige una captura de pantalla o una foto.",
+    "imageReaderDown": "El lector de texto no pudo iniciarse en este dispositivo. Pega el texto y se revisará igual.",
+    "imageLimit": "Leemos el archivo antes de que se abra. Ninguna aplicación puede evitar un fallo del lector de imágenes del teléfono, así que rechazamos un programa disfrazado de foto y decimos qué es el archivo. La imagen que envías se lee una vez y no se guarda."
+  },
+  "German": {
+    "messageLabel": "Die Nachricht",
+    "messagePlaceholder": "Füge die ganze Nachricht ein, so wie sie kam, aus SMS, WhatsApp oder E-Mail",
+    "linkLabel": "Der Link",
+    "both": "Beides ist ausgefüllt: geprüft wird die Nachricht und der Link darin.",
+    "imageLabel": "Ein Bild",
+    "imageButton": "Screenshot auswählen",
+    "imageReading": "Das Bild wird gelesen",
+    "imageProgress": "Wird gelesen… {percent} %",
+    "imageReadText": "Das haben wir im Bild gelesen. Korrigiere es, wenn es falsch gelesen wurde.",
+    "imageReadQr": "Das Bild enthält einen QR-Code, der {url} öffnet, und er wurde geprüft.",
+    "imageUnreadable": "Wir konnten in diesem Bild keine klare Nachricht lesen. Versuche ein schärferes Bild oder füge den Text ein.",
+    "imageWrongType": "Das ist kein Bild. Wähle einen Screenshot oder ein Foto.",
+    "imageReaderDown": "Der Textleser konnte auf diesem Gerät nicht starten. Füge stattdessen den Text ein; er wird genauso geprüft.",
+    "imageLimit": "Wir lesen die Datei selbst, bevor etwas sie öffnet. Keine App kann einen Fehler im Bildbetrachter des Telefons verhindern, deshalb lehnen wir ein Programm im Foto-Gewand ab und sagen, was die Datei wirklich ist. Ein gesendetes Bild wird einmal gelesen und nicht gespeichert."
+  },
+  "Dutch": {
+    "messageLabel": "Het bericht",
+    "messagePlaceholder": "Plak het hele bericht zoals het aankwam, uit sms, WhatsApp of e-mail",
+    "linkLabel": "De link",
+    "both": "Beide zijn ingevuld: het bericht wordt gecontroleerd, en de link erin.",
+    "imageLabel": "Een afbeelding",
+    "imageButton": "Kies een schermafbeelding",
+    "imageReading": "De afbeelding wordt gelezen",
+    "imageProgress": "Lezen… {percent}%",
+    "imageReadText": "Dit lazen we in de afbeelding. Verbeter het als het verkeerd is gelezen.",
+    "imageReadQr": "De afbeelding bevat een QR-code die {url} opent, en die is gecontroleerd.",
+    "imageUnreadable": "We lazen geen duidelijke boodschap in deze afbeelding. Probeer een scherpere, of plak de tekst.",
+    "imageWrongType": "Dat is geen afbeelding. Kies een schermafbeelding of een foto.",
+    "imageReaderDown": "De tekstlezer kon op dit apparaat niet starten. Plak de tekst; die wordt hetzelfde gecontroleerd.",
+    "imageLimit": "We lezen het bestand zelf voordat er iets opent. Geen enkele app kan een fout in de beeldlezer van de telefoon voorkomen, dus weigeren we een programma dat zich als foto voordoet, en zeggen we wat het bestand echt is. Een verstuurde afbeelding wordt één keer gelezen en niet bewaard."
+  }
+} as const;
+
+export const verdictLine = {
+  "English": {
+    "dangerous": "This link shows signs of a scam. Do not enter any information and do not send money.",
+    "safe": "The checks that ran found no known warning sign. Stay careful with any sudden request.",
+    "unknown": "We could not verify this link. Do not enter personal or banking information."
+  },
+  "Arabic": {
+    "dangerous": "هذا الرابط فيه علامات احتيال. لا تُدخل أي معلومات ولا ترسل مالاً.",
+    "safe": "الفحوصات التي جرت لم تجد أي علامة خطر معروفة. ابق حذراً من أي طلب مفاجئ.",
+    "unknown": "تعذر التحقق من هذا الرابط. لا تُدخل معلومات شخصية أو بنكية."
+  },
+  "French": {
+    "dangerous": "Ce lien présente des signes d'arnaque. Ne saisissez aucune information et n'envoyez pas d'argent.",
+    "safe": "Les vérifications effectuées n'ont trouvé aucun signe d'alerte connu. Restez prudent face à toute demande soudaine.",
+    "unknown": "Nous n'avons pas pu vérifier ce lien. Ne saisissez aucune information personnelle ou bancaire."
+  },
+  "Spanish": {
+    "dangerous": "Este enlace tiene señales de estafa. No introduzcas información ni envíes dinero.",
+    "safe": "Las comprobaciones realizadas no encontraron ninguna señal de peligro conocida. Sigue con cuidado ante cualquier petición repentina.",
+    "unknown": "No pudimos verificar este enlace. No introduzcas datos personales ni bancarios."
+  },
+  "German": {
+    "dangerous": "Dieser Link zeigt Anzeichen eines Betrugs. Gib keine Daten ein und schicke kein Geld.",
+    "safe": "Die durchgeführten Prüfungen fanden kein bekanntes Warnzeichen. Bleib vorsichtig bei jeder plötzlichen Aufforderung.",
+    "unknown": "Wir konnten diesen Link nicht prüfen. Gib keine persönlichen oder Bankdaten ein."
+  },
+  "Dutch": {
+    "dangerous": "Deze link vertoont tekenen van oplichting. Vul geen gegevens in en stuur geen geld.",
+    "safe": "De uitgevoerde controles vonden geen bekend waarschuwingssignaal. Blijf voorzichtig bij elk plotseling verzoek.",
+    "unknown": "We konden deze link niet controleren. Vul geen persoonlijke of bankgegevens in."
+  }
+} as const;
+
+export const fileVerdictLine = {
+  "English": {
+    "dangerous": "This file is not a picture. Do not open it and do not forward it.",
+    "safe": "This file is a picture and nothing is appended to it. Reading it is the next step.",
+    "unknown": "We could not read this file. Do not open it."
+  },
+  "Arabic": {
+    "dangerous": "هذا الملف ليس صورة. لا تفتحه ولا تُمرّره لأحد.",
+    "safe": "هذا الملف صورة، ولا شيء مضاف بعدها. القراءة هي الخطوة التالية.",
+    "unknown": "تعذر قراءة هذا الملف. لا تفتحه."
+  },
+  "French": {
+    "dangerous": "Ce fichier n'est pas une image. Ne l'ouvrez pas et ne le transmettez pas.",
+    "safe": "Ce fichier est une image et rien n'y est ajouté. La lecture est l'étape suivante.",
+    "unknown": "Nous n’avons pas pu lire ce fichier. Ne l’ouvrez pas."
+  },
+  "Spanish": {
+    "dangerous": "Este archivo no es una imagen. No lo abras ni lo reenvíes.",
+    "safe": "Este archivo es una imagen y no lleva nada añadido. El siguiente paso es leerla.",
+    "unknown": "No pudimos leer este archivo. No lo abras."
+  },
+  "German": {
+    "dangerous": "Diese Datei ist kein Bild. Öffne sie nicht und leite sie nicht weiter.",
+    "safe": "Diese Datei ist ein Bild, und es wurde nichts angehängt. Der nächste Schritt ist, es zu lesen.",
+    "unknown": "Wir konnten diese Datei nicht lesen. Öffne sie nicht."
+  },
+  "Dutch": {
+    "dangerous": "Dit bestand is geen afbeelding. Open het niet en stuur het niet door.",
+    "safe": "Dit bestand is een afbeelding en er is niets aan toegevoegd. De volgende stap is lezen.",
+    "unknown": "We konden dit bestand niet lezen. Open het niet."
+  }
+} as const;
+
+export const messageVerdictLine = {
+  "English": {
+    "dangerous": "This message shows signs of a scam. Do not reply, do not send money and do not share any code.",
+    "safe": "The checks that ran found no known warning sign. Stay careful with any sudden request.",
+    "unknown": "We could not read this message. Do not reply and do not share any code."
+  },
+  "Arabic": {
+    "dangerous": "هذه الرسالة فيها علامات احتيال. لا تُجب، ولا ترسل مالاً، ولا تشارك أي رمز.",
+    "safe": "الفحوصات التي جرت لم تجد أي علامة خطر معروفة. ابق حذراً من أي طلب مفاجئ.",
+    "unknown": "تعذر قراءة هذه الرسالة. لا تُجب ولا تشارك أي رمز."
+  },
+  "French": {
+    "dangerous": "Ce message présente des signes d’arnaque. Ne répondez pas, n’envoyez pas d’argent et ne partagez aucun code.",
+    "safe": "Les vérifications n’ont trouvé aucun signe d’alerte connu. Restez prudent devant toute demande soudaine.",
+    "unknown": "Nous n’avons pas pu lire ce message. Ne répondez pas et ne partagez aucun code."
+  },
+  "Spanish": {
+    "dangerous": "Este mensaje muestra señales de estafa. No respondas, no envíes dinero y no compartas ningún código.",
+    "safe": "Las comprobaciones realizadas no encontraron ninguna señal de peligro conocida. Sigue con cuidado ante cualquier petición repentina.",
+    "unknown": "No pudimos leer este mensaje. No respondas y no compartas ningún código."
+  },
+  "German": {
+    "dangerous": "Diese Nachricht zeigt Anzeichen eines Betrugs. Antworte nicht, schicke kein Geld und gib keinen Code weiter.",
+    "safe": "Die durchgeführten Prüfungen fanden kein bekanntes Warnzeichen. Bleib vorsichtig bei jeder plötzlichen Aufforderung.",
+    "unknown": "Wir konnten diese Nachricht nicht lesen. Antworte nicht und gib keinen Code weiter."
+  },
+  "Dutch": {
+    "dangerous": "Dit bericht vertoont tekenen van oplichting. Reageer niet, stuur geen geld en deel geen code.",
+    "safe": "De uitgevoerde controles vonden geen bekend waarschuwingssignaal. Blijf voorzichtig bij elk plotseling verzoek.",
+    "unknown": "We konden dit bericht niet lezen. Reageer niet en deel geen code."
+  }
+} as const;
+
+export const deadDomain = {
+  "English": "That domain does not resolve to any address. A site that has been taken down cannot be checked, and a scam domain disappearing is itself a sign the scam was real.",
+  "Arabic": "هذا النطاق لا يُحلَّل إلى أي عنوان. موقع أُغلق لا يمكن فحصه، واختفاء نطاق احتيالي بحد ذاته علامة على أن الاحتيال كان حقيقياً.",
+  "French": "Ce domaine ne résout vers aucune adresse. Un site retiré ne peut pas être vérifié, et un domaine d'arnaque qui disparaît est en soi un signe que l'arnaque était réelle.",
+  "Spanish": "Ese dominio no resuelve a ninguna dirección. Un sitio retirado no se puede verificar, y que un dominio de estafa desaparezca es en sí mismo una señal de que la estafa era real.",
+  "German": "Diese Domain löst auf keine Adresse auf. Eine gelöschte Seite lässt sich nicht prüfen, und eine verschwundene Betrugsdomain ist selbst ein Zeichen dafür, dass der Betrug echt war.",
+  "Dutch": "Dat domein verwijst naar geen enkel adres. Een verwijderde site kan niet worden gecontroleerd, en een verdwenen scam-domein is op zichzelf een teken dat de scam echt was."
+} as const;
+
+export const parentShare = {
+  "English": {
+    "dangerous": "Dad, this link is a scam. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Sussbury",
+    "suspicious": "Dad, this link looks suspicious. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Sussbury",
+    "button": "Send it to Dad",
+    "hint": "WhatsApp opens with the text in it. You can change it before sending."
+  },
+  "Arabic": {
+    "dangerous": "بابا، هذا الرابط احتيالي. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري",
+    "suspicious": "بابا، هذا الرابط مشبوه. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري",
+    "button": "أرسل التحذير إلى والدك",
+    "hint": "يفتح واتساب والنص جاهز فيه، ويمكنك تعديله قبل الإرسال."
+  },
+  "French": {
+    "dangerous": "Papa, ce lien est une arnaque. Ne paie rien et ne donne aucun code à personne. Appelle-moi si autre chose arrive. De la part de Sussbury",
+    "suspicious": "Papa, ce lien est suspect. Ne paie rien et ne donne aucun code à personne. Appelle-moi si autre chose arrive. De la part de Sussbury",
+    "button": "Envoyer à Papa",
+    "hint": "WhatsApp s'ouvre avec le texte. Vous pouvez le modifier avant d'envoyer."
+  },
+  "Spanish": {
+    "dangerous": "Papá, este enlace es una estafa. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Sussbury",
+    "suspicious": "Papá, este enlace parece sospechoso. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Sussbury",
+    "button": "Enviárselo a papá",
+    "hint": "WhatsApp se abre con el texto escrito. Puedes cambiarlo antes de enviarlo."
+  },
+  "German": {
+    "dangerous": "Papa, dieser Link ist Betrug. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Sussbury",
+    "suspicious": "Papa, dieser Link sieht verdächtig aus. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Sussbury",
+    "button": "An Papa senden",
+    "hint": "WhatsApp öffnet sich mit dem Text. Du kannst ihn vor dem Senden ändern."
+  },
+  "Dutch": {
+    "dangerous": "Pap, deze link is oplichting. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Sussbury",
+    "suspicious": "Pap, deze link lijkt verdacht. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Sussbury",
+    "button": "Naar pap sturen",
+    "hint": "WhatsApp opent met de tekst erin. Je kunt die nog aanpassen voordat je verstuurt."
+  }
+} as const;
+
+export const redirectLine = {
+  "English": {
+    "line": "The link goes through {from} and arrives at {to}.",
+    "unread": "The link goes through {from} to {to}, and that page did not open."
+  },
+  "Arabic": {
+    "line": "يمر الرابط عبر ⁨{from}⁩ ويصل إلى ⁨{to}⁩.",
+    "unread": "يمر الرابط عبر ⁨{from}⁩ ويصل إلى ⁨{to}⁩، لكن الصفحة لم تُفتح."
+  },
+  "French": {
+    "line": "Le lien passe par {from} et arrive sur {to}.",
+    "unread": "Le lien passe par {from} vers {to}, et cette page ne s'est pas ouverte."
+  },
+  "Spanish": {
+    "line": "El enlace pasa por {from} y llega a {to}.",
+    "unread": "El enlace pasa por {from} hacia {to}, y esa página no se abrió."
+  },
+  "German": {
+    "line": "Der Link läuft über {from} und landet bei {to}.",
+    "unread": "Der Link läuft über {from} zu {to}, und diese Seite hat sich nicht geöffnet."
+  },
+  "Dutch": {
+    "line": "De link gaat via {from} naar {to}.",
+    "unread": "De link gaat via {from} naar {to}, en die pagina ging niet open."
+  }
+} as const;

@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Bell, AlertCircle, AlertTriangle, ShieldCheck, FileText, CheckCircle2, X, ChevronRight, Volume2, VolumeX, ShieldAlert } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import supabase, { FamilyAlert } from '../lib/supabase';
-import { translations, AppLanguage } from '../constants/translations';
+import type { Language } from '../i18n';
+import { notificationsCopy } from '../i18n/notifications';
 import { formatDay } from '../lib/when';
 
 interface NotificationSystemProps {
-  language: Exclude<AppLanguage, 'Auto'>;
+  language: Language;
   theme: 'light'| 'dark';
 }
 
@@ -14,40 +15,9 @@ interface AlertWithSenior extends FamilyAlert {
   senior_name?: string;
 }
 
-const NOTIF_COPY = {
-  en: {
-    title: 'Notifications',
-    markAll: 'Mark all as read',
-    details: 'Details',
-    dismiss: 'Dismiss',
-    empty: 'Nothing new',
-    viewAll: 'View all',
-    justNow: 'just now',
-    minutes: 'm',
-    hours: 'h',
-    ago: 'ago',
-    member: 'Family member',
-    critical: 'A critical alert was recorded',
-  },
-  ar: {
-    title: 'التنبيهات',
-    markAll: 'تعليم الكل كمقروء',
-    details: 'التفاصيل',
-    dismiss: 'إخفاء',
-    empty: 'لا جديد',
-    viewAll: 'عرض الكل',
-    justNow: 'الآن',
-    minutes: 'د',
-    hours: 'س',
-    ago: 'منذ',
-    member: 'فرد من العائلة',
-    critical: 'سُجّل تنبيه خطير',
-  },
-};
 
 export const NotificationSystem = ({ language, theme }: NotificationSystemProps) => {
-  const t = translations[language];
-  const c = language === 'Arabic' ? NOTIF_COPY.ar : NOTIF_COPY.en;
+  const c = notificationsCopy[language];
   const [alerts, setAlerts] = useState<AlertWithSenior[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -243,9 +213,9 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
     const diffMins = Math.floor(diffMs / 60000);
     
     if (diffMins < 1) return c.justNow;
-    if (diffMins < 60) return `${diffMins}${c.minutes} ${c.ago}`;
+    if (diffMins < 60) return c.minutesAgo.replace('{n}', String(diffMins));
     const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}${c.hours} ${c.ago}`;
+    if (diffHours < 24) return c.hoursAgo.replace('{n}', String(diffHours));
     return formatDay(date, language);
   };
 
@@ -253,9 +223,9 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
     <div className="relative"ref={dropdownRef}>
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="relative rounded-2xl p-2.5 text-[var(--sussbury-on-header)]/70 transition-all hover:text-[var(--sussbury-on-header)] active:scale-95"
+        className="relative rounded-[var(--r-md)] p-2.5 text-[var(--sussbury-text-muted)] transition-colors hover:bg-[var(--sussbury-ground)] hover:text-[var(--sussbury-text)]"
       >
-        <Bell className="w-5 h-5"/>
+        <Bell className="h-5 w-5"/>
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--sussbury-danger)] text-[var(--sussbury-on-verdict)] text-[10px] font-normal rounded-full flex items-center justify-center border-2 border-[var(--sussbury-ground)] ">
             {unreadCount > 9 ? '9+' : unreadCount}
