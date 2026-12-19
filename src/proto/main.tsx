@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
 import { VerdictStage, type StageVerdict } from '../components/VerdictStage';
+import { OverviewStage, type OverviewCopy } from '../components/OverviewStage';
 import { renderReasons } from '../lib/reasons';
 import type { Language } from '../i18n';
 
@@ -11,6 +12,7 @@ const params = new URLSearchParams(window.location.search);
 const state = (params.get('state') || 'dangerous') as 'dangerous' | 'suspicious' | 'safe' | 'noKnownSign' | 'unsure';
 const language = (params.get('lang') || 'Arabic') as Language;
 const theme = params.get('theme') === 'dark' ? 'dark' : 'light';
+const screen = params.get('screen') || 'verdict';
 
 document.documentElement.classList.toggle('dark', theme === 'dark');
 document.documentElement.lang = language === 'Arabic' ? 'ar' : language.slice(0, 2).toLowerCase();
@@ -41,6 +43,11 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       reason: 'The message asks for the code that was texted to you. No bank and no company asks for one.',
       meta: ['Message', '21:36'],
     },
+    German: {
+      headline: 'Hohes Risiko',
+      reason: 'Die Nachricht fragt nach dem Code, der dir per SMS geschickt wurde. Keine Bank und kein Unternehmen fragt danach.',
+      meta: ['Nachricht', '21:36'],
+    },
   },
   suspicious: {
     Arabic: {
@@ -57,6 +64,11 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       headline: 'Suspicious',
       reason: 'It carries a shortened link and an urgent demand, with no request for a code or for money.',
       meta: ['Message', '20:04'],
+    },
+    German: {
+      headline: 'Verdächtig',
+      reason: 'Sie enthält einen gekürzten Link und eine dringende Forderung, ohne nach einem Code oder Geld zu fragen.',
+      meta: ['Nachricht', '20:04'],
     },
   },
   safe: {
@@ -76,6 +88,11 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       headline: 'Safe',
       reason: 'None of the checks found a problem.',
       nothing: 'None of the checks found a problem.',
+      meta: ['Link', '19:12'],
+    },
+    German: {
+      headline: 'Unbedenklich',
+      reason: 'Keine der Prüfungen hat ein Problem gefunden.',
       meta: ['Link', '19:12'],
     },
   },
@@ -98,6 +115,11 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       nothing: 'No known sign of danger was found.',
       meta: ['Message', '18:47'],
     },
+    German: {
+      headline: 'Kein bekanntes Warnzeichen',
+      reason: 'Wir haben die Nachricht gelesen und kein bekanntes Warnzeichen gefunden. Das ist keine Garantie.',
+      meta: ['Nachricht', '18:47'],
+    },
   },
   unsure: {
     Arabic: {
@@ -118,8 +140,15 @@ const words: Record<string, Record<string, { headline: string; reason: string; n
       nothing: 'The check could not be completed.',
       meta: ['Message', '17:20'],
     },
+    German: {
+      headline: 'Wir konnten es nicht bestätigen',
+      reason: 'Wir konnten diese Nachricht nicht bestätigen. Sei vorsichtig, bevor du antwortest, einen Link öffnest oder Geld sendest, und prüfe die Person oder das Unternehmen selbst.',
+      meta: ['Nachricht', '17:20'],
+    },
   },
 };
+
+const lookButton = theme === 'dark' ? { fill: '#F3F7FA', ink: '#070B10' } : { fill: '#0A1016', ink: '#FFFFFF' };
 
 const stageVerdict: Record<string, StageVerdict> = {
   dangerous: 'dangerous',
@@ -136,50 +165,168 @@ const findings = renderReasons(
   12,
 );
 
-const marks =
-  findings.length === 1
-    ? language === 'Arabic'
-      ? 'إشارة واحدة'
-      : language === 'French'
-        ? '1 constat'
-        : '1 finding'
-    : language === 'Arabic'
-      ? `${findings.length} إشارات`
-      : language === 'French'
-        ? `${findings.length} constats`
-        : `${findings.length} findings`;
+const countTemplate: Record<string, string> = {
+  Arabic: '{count} إشارات',
+  French: '{count} constats',
+  English: '{count} findings',
+  German: '{count} Hinweise',
+};
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <div className="flex min-h-[100dvh] flex-col bg-bg sm:p-8" style={{ minHeight: '100dvh' }}>
-      <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px]">
-        <VerdictStage
-          verdict={stageVerdict[state]}
-          language={language}
-          headline={copy.headline}
-          reason={copy.reason}
-          findings={findings}
-          findingsLabel={marks}
-          meta={copy.meta}
-          className="flex-1 rounded-none border-0 sm:rounded-[var(--r-xl)] sm:border"
-          actions={
-            <>
-              <button
-                type="button"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--r-md)] bg-ink px-5 text-[15px] font-medium text-bg"
-              >
-                {language === 'Arabic' ? 'افحص رسالة أخرى' : language === 'French' ? 'Vérifier un autre message' : 'Check another message'}
-              </button>
-              <button
-                type="button"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--r-md)] border border-line-strong px-5 text-[15px] font-medium text-ink"
-              >
-                {language === 'Arabic' ? 'ما العمل الآن' : language === 'French' ? 'Que faire maintenant' : 'What to do now'}
-              </button>
-            </>
-          }
-        />
-      </div>
-    </div>
-  </StrictMode>,
+const previews: Record<string, string> = {
+  dangerous:
+    'عزيزي العميل، تم إيقاف حسابك البنكي مؤقتاً. لتجنب إغلاقه أدخل رمز التحقق الذي وصلك الآن على الرابط: http://bit.ly/3xYzAbC وإلا سيتم خصم المبلغ خلال 24 ساعة.',
+  suspicious:
+    'طلبك متوقف في مركز التوصيل. أكّد العنوان خلال 24 ساعة عبر الرابط: http://bit.ly/4kPq2Zd',
+  safe: 'example.com',
+  noKnownSign: 'السلام عليكم، نلتقي غداً في الوقت المعتاد إن شاء الله.',
+  unsure: 'مرحباً، أنا من شركة الاتصالات بخصوص عرض جديد على خطك.',
+};
+
+
+const overviewCopy: Record<string, OverviewCopy> = {
+  Arabic: {
+    eyebrow: 'هذا الأسبوع',
+    checksUnit: 'فحوصات',
+    checksEmpty: 'لا فحص بعد',
+    dangerous: 'خطر',
+    unconfirmed: 'لم نتأكد',
+    circle: 'في الدائرة',
+    circleEmpty: 'الدائرة فارغة',
+    week: 'آخر سبعة أيام',
+    days: ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'],
+    primary: 'افحص شيئاً الآن',
+    secondary: 'العائلة',
+    lede: 'كل رقم هنا من صفوف محفوظة. لا درجة حماية ولا أيام محمية.',
+  },
+  English: {
+    eyebrow: 'This week',
+    checksUnit: 'checks',
+    checksEmpty: 'no checks yet',
+    dangerous: 'dangerous',
+    unconfirmed: 'unconfirmed',
+    circle: 'in the circle',
+    circleEmpty: 'circle empty',
+    week: 'The last seven days',
+    days: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    primary: 'Check something now',
+    secondary: 'Family',
+    lede: 'Every figure here comes from rows that exist. No protection score, no days protected.',
+  },
+  French: {
+    eyebrow: 'Cette semaine',
+    checksUnit: 'vérifications',
+    checksEmpty: 'aucune vérification',
+    dangerous: 'dangereuses',
+    unconfirmed: 'non confirmées',
+    circle: 'dans le cercle',
+    circleEmpty: 'cercle vide',
+    week: 'Les sept derniers jours',
+    days: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+    primary: 'Vérifier quelque chose',
+    secondary: 'Famille',
+    lede: 'Chaque chiffre vient de lignes qui existent. Pas de score de protection, pas de jours protégés.',
+  },
+  German: {
+    eyebrow: 'Diese Woche',
+    checksUnit: 'Prüfungen',
+    checksEmpty: 'noch keine Prüfung',
+    dangerous: 'gefährlich',
+    unconfirmed: 'unbestätigt',
+    circle: 'im Kreis',
+    circleEmpty: 'Kreis leer',
+    week: 'Die letzten sieben Tage',
+    days: ['S', 'M', 'D', 'M', 'D', 'F', 'S'],
+    primary: 'Jetzt etwas prüfen',
+    secondary: 'Familie',
+    lede: 'Jede Zahl hier stammt aus Zeilen, die es gibt. Kein Schutz-Score, keine geschützten Tage.',
+  },
+};
+
+// The test account's own rows: seven checks this week, three dangerous, two
+// unconfirmed, two with no known sign, and the circle is empty.
+const realNumbers = { checks: 7, dangerous: 3, unconfirmed: 2, circle: 0 };
+const realDays = [0, 0, 0, 0, 0, 4, 3];
+
+const stage = (
+  <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px]">
+    {screen === 'overview' ? (
+      <OverviewStage
+        numbers={realNumbers}
+        days={realDays}
+        copy={overviewCopy[language] ?? overviewCopy.English}
+        language={language}
+        theme={theme}
+        className="min-h-[100dvh] rounded-none sm:min-h-[680px] sm:rounded-[var(--r-xl)]"
+        actions={
+          <>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--r-md)] px-5 text-[15px] font-semibold"
+              style={{ background: theme === 'dark' ? '#3EE08F' : '#0B7A56', color: theme === 'dark' ? '#04120B' : '#FFFFFF' }}
+            >
+              {overviewCopy[language]?.primary ?? 'Check'}
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--r-md)] border px-5 text-[15px] font-medium"
+              style={{
+                borderColor: theme === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(10,16,22,0.16)',
+                color: theme === 'dark' ? '#F3F7FA' : '#0A1016',
+              }}
+            >
+              {overviewCopy[language]?.secondary ?? 'Family'}
+            </button>
+          </>
+        }
+      />
+    ) : (
+      <VerdictStage
+        verdict={stageVerdict[state]}
+        language={language}
+        theme={theme}
+        headline={copy.headline}
+        reason={copy.reason}
+        findings={findings}
+        countLabel={countTemplate[language] ?? '{count}'}
+        preview={previews[state]}
+        meta={copy.meta}
+        className="min-h-[100dvh] rounded-none sm:min-h-[680px] sm:rounded-[var(--r-xl)]"
+        actions={
+          <>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--r-md)] px-5 text-[15px] font-semibold"
+              style={{ background: lookButton.fill, color: lookButton.ink }}
+            >
+              {language === 'Arabic'
+                ? 'ما العمل الآن'
+                : language === 'French'
+                  ? 'Que faire maintenant'
+                  : language === 'German'
+                    ? 'Was jetzt zu tun ist'
+                    : 'What to do now'}
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-[var(--r-md)] border px-5 text-[15px] font-medium"
+              style={{
+                borderColor: theme === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(10,16,22,0.16)',
+                color: theme === 'dark' ? '#F3F7FA' : '#0A1016',
+              }}
+            >
+              {language === 'Arabic'
+                ? 'افحص رسالة أخرى'
+                : language === 'French'
+                  ? 'Vérifier un autre message'
+                  : language === 'German'
+                    ? 'Weitere Nachricht prüfen'
+                    : 'Check another message'}
+            </button>
+          </>
+        }
+      />
+    )}
+  </div>
 );
+
+createRoot(document.getElementById('root')!).render(<StrictMode>{stage}</StrictMode>);

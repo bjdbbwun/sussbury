@@ -39,35 +39,71 @@ export interface VerdictStageProps {
   meta?: string[];
   /** Shown when there are no findings at all, instead of an empty list. */
   nothingFound?: string;
-  /** The count of findings as words, when the caller wants to say it its own way. */
-  findingsLabel?: string;
+  /** How the count reads, with {count} where the number goes. The component
+      fills it from the rows it actually renders, so the two cannot disagree. */
+  countLabel?: string;
+  /** What was checked, as the engine stored it. Quiet, under the facts. */
+  preview?: string;
   actions?: ReactNode;
   language: Language;
+  theme?: 'light' | 'dark';
   className?: string;
 }
 
 interface Look {
+  /** The page behind everything. */
+  ground: string;
   /** The fill: edge, rule and marks. */
   fill: string;
-  /** The word. Measured against the surface in both themes. */
+  /** The word, measured against the ground. */
   ink: string;
+  /** Body text and the quiet facts. */
+  muted: string;
+  /** Hairlines and the field. */
+  line: string;
   /** Grid cell in px: how dense the field reads. */
   cell: number;
   /** Whether the field is a grid of lines or a field of dots. */
   texture: 'grid' | 'dots';
 }
 
-function lookFor(verdict: StageVerdict): Look {
+/* Dark is the product's own ground: near-black, one accent doing the work, and
+   nothing else in colour. The light theme is the same language on paper. The
+   accent is the verdict's, and it is the only colour on the screen. */
+const DARK = {
+  ground: '#070B10',
+  ink: '#F3F7FA',
+  muted: '#9BA8B4',
+  line: 'rgba(255, 255, 255, 0.10)',
+  danger: '#FF5F57',
+  warn: '#F7B955',
+  safe: '#3EE08F',
+  unknown: '#8C9BA8',
+};
+
+const LIGHT = {
+  ground: '#FFFFFF',
+  ink: '#0A1016',
+  muted: '#5B6874',
+  line: 'rgba(10, 16, 22, 0.12)',
+  danger: '#C42A22',
+  warn: '#8A5A00',
+  safe: '#0B7A56',
+  unknown: '#55636F',
+};
+
+function lookFor(verdict: StageVerdict, theme: 'light' | 'dark'): Look {
+  const t = theme === 'dark' ? DARK : LIGHT;
   switch (verdict) {
     case 'dangerous':
-      return { fill: 'var(--danger)', ink: 'var(--danger-ink)', cell: 18, texture: 'grid' };
+      return { ground: t.ground, fill: t.danger, ink: t.danger, muted: t.muted, line: t.line, cell: 18, texture: 'grid' };
     case 'suspicious':
-      return { fill: 'var(--warn)', ink: 'var(--warn-ink)', cell: 24, texture: 'grid' };
+      return { ground: t.ground, fill: t.warn, ink: t.warn, muted: t.muted, line: t.line, cell: 24, texture: 'grid' };
     case 'safe':
-      return { fill: 'var(--safe)', ink: 'var(--safe-ink)', cell: 34, texture: 'grid' };
+      return { ground: t.ground, fill: t.safe, ink: t.safe, muted: t.muted, line: t.line, cell: 34, texture: 'grid' };
     default:
-      // Nothing was established, so nothing is coloured: the screen stays ink.
-      return { fill: 'var(--muted)', ink: 'var(--ink)', cell: 20, texture: 'dots' };
+      // Nothing was established, so nothing is coloured: the screen stays grey.
+      return { ground: t.ground, fill: t.unknown, ink: t.ink, muted: t.muted, line: t.line, cell: 20, texture: 'dots' };
   }
 }
 
@@ -78,26 +114,39 @@ export function VerdictStage({
   findings = [],
   meta = [],
   nothingFound,
-  findingsLabel,
+  countLabel,
+  preview,
   actions,
   language,
+  theme = 'dark',
   className = '',
 }: VerdictStageProps) {
-  const look = lookFor(verdict);
+  const look = lookFor(verdict, theme);
   const arabic = language === 'Arabic';
-  const marks = findings.slice(0, 12);
+  // A word that fits the screen is loud; a phrase that does not fit wraps into
+  // three ragged lines and eats it. The size comes from the string's length:
+  // short words take the ceiling, long German and Arabic phrases take a size
+  // that lands in two lines, and nothing goes under the floor.
+  const length = headline.trim().length;
+  const headlineSize =
+    length <= 10 ? 68 : length <= 14 ? 58 : length <= 20 ? 50 : length <= 26 ? 44 : length <= 34 ? 38 : 34;
+  // One source of truth: the rows drawn are the rows counted. The bars stop at
+  // twelve so a long list cannot overflow the edge; the number never stops.
+  const rows = findings;
+  const marks = rows.slice(0, 12);
+  const count = countLabel ? countLabel.replace('{count}', String(rows.length)) : String(rows.length);
 
   const field: CSSProperties =
     look.texture === 'grid'
       ? {
           backgroundImage:
-            'linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px)',
+            'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
           backgroundSize: `${look.cell}px ${look.cell}px`,
           maskImage: 'radial-gradient(130% 85% at 50% 0%, #000 20%, transparent 78%)',
           WebkitMaskImage: 'radial-gradient(130% 85% at 50% 0%, #000 20%, transparent 78%)',
         }
       : {
-          backgroundImage: 'radial-gradient(var(--line-strong) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
           backgroundSize: `${look.cell}px ${look.cell}px`,
           maskImage: 'radial-gradient(120% 80% at 50% 10%, #000 10%, transparent 72%)',
           WebkitMaskImage: 'radial-gradient(120% 80% at 50% 10%, #000 10%, transparent 72%)',
@@ -108,12 +157,13 @@ export function VerdictStage({
       role="status"
       aria-live="polite"
       data-verdict={verdict}
-      className={`relative isolate flex min-h-[520px] flex-col overflow-hidden border border-line bg-surface ${className}`}
+      className={`relative isolate flex min-h-[520px] flex-col overflow-hidden ${className}`}
+      style={{ background: look.ground, color: look.ink }}
     >
       {/* The edge: which state this screen is in, from across the room. */}
       <span aria-hidden="true" className="absolute inset-y-0 start-0 w-[6px]" style={{ background: look.fill }} />
       {/* The field: texture, never data. */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-90" style={field} />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ ...field, color: look.line }} />
 
       <div className="relative flex flex-1 flex-col p-6 ps-8 pt-10 sm:p-8 sm:ps-10 sm:pt-12">
         <div className="flex flex-1 flex-col justify-center gap-8 lg:flex-row lg:items-start lg:gap-14">
@@ -123,8 +173,8 @@ export function VerdictStage({
             className="font-semibold text-balance"
             style={{
               color: look.ink,
-              fontSize: 'clamp(46px, 15vw, 88px)',
-              lineHeight: 0.98,
+              fontSize: `${headlineSize}px`,
+              lineHeight: 1.04,
               letterSpacing: arabic ? undefined : '-0.035em',
             }}
           >
@@ -135,13 +185,16 @@ export function VerdictStage({
             className="mt-5 block h-[3px] w-16 rounded-full"
             style={{ background: look.fill }}
           />
-          <p dir="auto" className="mt-5 max-w-[34ch] text-[16px] leading-relaxed text-muted">
+          <p dir="auto" className="mt-5 max-w-[34ch] text-[16px] leading-relaxed">
             {reason}
           </p>
           {meta.length ? (
             <p
-              className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-faint"
-              style={arabic ? undefined : { letterSpacing: '0.08em', textTransform: 'uppercase' }}
+              className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px]"
+              style={{
+                color: look.muted,
+                ...(arabic ? {} : { letterSpacing: '0.08em', textTransform: 'uppercase' as const }),
+              }}
             >
               {meta.map((item, index) => (
                 <span key={index} className="flex items-center gap-2">
@@ -151,16 +204,28 @@ export function VerdictStage({
               ))}
             </p>
           ) : null}
+          {preview ? (
+            <p
+              dir="auto"
+              className="mt-5 line-clamp-3 max-w-[42ch] pt-3 text-[12.5px] leading-relaxed"
+              style={{ color: look.muted, borderTop: `1px solid ${look.line}` }}
+            >
+              {preview}
+            </p>
+          ) : null}
         </div>
 
         <div className="space-y-4 lg:flex-1 lg:pt-2">
           {marks.length ? (
             <div className="flex items-center gap-3">
               <span
-                className="text-[11.5px] text-faint"
-                style={arabic ? undefined : { letterSpacing: '0.08em', textTransform: 'uppercase' }}
+                className="text-[11.5px]"
+                style={{
+                  color: look.muted,
+                  ...(arabic ? {} : { letterSpacing: '0.08em', textTransform: 'uppercase' as const }),
+                }}
               >
-                {findingsLabel ?? String(findings.length)}
+                {count}
               </span>
               <span aria-hidden="true" className="flex items-end gap-[5px]">
                 {marks.map((_, index) => (
@@ -173,17 +238,21 @@ export function VerdictStage({
               </span>
             </div>
           ) : nothingFound ? (
-            <p className="text-[12.5px] leading-relaxed text-faint">{nothingFound}</p>
+            <p className="text-[12.5px] leading-relaxed" style={{ color: look.muted }}>{nothingFound}</p>
           ) : null}
 
           {marks.length ? (
-            <ul className="divide-y divide-line border-t border-line">
-              {marks.slice(0, 4).map((finding, index) => (
-                <li key={index} className="flex gap-3 py-2.5">
-                  <span className="mt-0.5 w-6 shrink-0 text-[11px] tabular-nums text-faint">
+            <ul style={{ borderTop: `1px solid ${look.line}` }}>
+              {rows.map((finding, index) => (
+                <li
+                  key={index}
+                  className="flex gap-3 py-2.5"
+                  style={index > 0 ? { borderTop: `1px solid ${look.line}` } : undefined}
+                >
+                  <span className="mt-0.5 w-6 shrink-0 text-[11px] tabular-nums" style={{ color: look.muted }}>
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span dir="auto" className="text-[13px] leading-relaxed text-ink">
+                  <span dir="auto" className="text-[13px] leading-relaxed">
                     {finding}
                   </span>
                 </li>
