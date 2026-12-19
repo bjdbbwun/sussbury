@@ -6,6 +6,7 @@ import '../index.css';
 import { VerdictStage, type StageVerdict } from '../components/VerdictStage';
 import { OverviewStage, type OverviewCopy } from '../components/OverviewStage';
 import { HomeEditorial } from '../components/HomeEditorial';
+import { HomeGlass } from '../components/HomeGlass';
 import { renderReasons } from '../lib/reasons';
 import type { Language } from '../i18n';
 
@@ -308,7 +309,43 @@ const realDays = [0, 0, 0, 0, 0, 4, 3];
 
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
-    {screen === 'editorial' ? (
+    {screen === 'glass' ? (
+      <HomeGlass
+        numbers={realNumbers}
+        days={realDays}
+        copy={overviewCopy[language] ?? overviewCopy.English}
+        language={language}
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+        actions={
+          <>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center px-6 text-[14.5px] font-semibold"
+              style={{
+                background: 'linear-gradient(158deg, #C4B5FD 0%, #8B5CF6 100%)',
+                color: '#150B2E',
+                borderRadius: 26,
+                boxShadow: '0 16px 34px -14px rgba(139,92,246,0.85), inset 0 1px 0 rgba(255,255,255,0.55)',
+              }}
+            >
+              {overviewCopy[language]?.primary ?? 'Check'}
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center px-6 text-[14.5px] font-medium"
+              style={{
+                background: 'rgba(255,255,255,0.06)',
+                border: '1px solid rgba(255,255,255,0.14)',
+                color: 'rgba(255,255,255,0.9)',
+                borderRadius: 26,
+              }}
+            >
+              {overviewCopy[language]?.secondary ?? 'Family'}
+            </button>
+          </>
+        }
+      />
+    ) : screen === 'editorial' ? (
       <HomeEditorial
         numbers={realNumbers}
         days={realDays}
