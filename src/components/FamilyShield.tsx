@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Phone, Trash2, Plus, ShieldAlert, Loader2, Users, AlertTriangle } from 'lucide-react';
 import type { Language } from '../i18n';
+import { familyCopy } from '../i18n/family';
 import supabase from '../lib/supabase';
 import { ShieldMark } from './ShieldMark';
 import { formatWhen } from '../lib/when';
@@ -36,103 +37,9 @@ interface Senior {
   alerts: SeniorAlert[];
 }
 
-const COPY = {
-  en: {
-    title: 'Family',
-    lede: 'The people you call first, and the SOS that reaches them.',
-    sosTitle: 'If you feel unsafe',
-    sosBody: 'Press the button. You get five seconds to cancel, then the alert is recorded for your guardian.',
-    sosButton: 'Alert my family',
-    sosCounting: 'Recording the alert in',
-    sosCancel: 'Cancel',
-    sosSent: 'The alert was recorded for your guardian.',
-    sosFailed: 'No guardian is linked to this account, so nothing was sent. Call the numbers below.',
-    sosCallNow: 'Call them now',
-    circle: 'Your circle',
-    circleEmpty: 'Nobody added yet. Add one number at least, so the SOS has somewhere to go.',
-    circleLoading: 'Loading your circle…',
-    circleError: 'Could not reach your circle. Nothing was saved. Try again.',
-    addTitle: 'Add someone',
-    addName: 'Name',
-    addNamePlaceholder: 'e.g. Hassan, my uncle',
-    addRelation: 'Who they are to you',
-    addRelationPlaceholder: 'e.g. brother, daughter, doctor',
-    addPhone: 'Phone number',
-    addPhonePlaceholder: '+212 6…',
-    addEmail: 'Email (optional)',
-    addSubmit: 'Add',
-    call: 'Call',
-    remove: 'Remove',
-    watching: 'People you look after',
-    linkTitle: 'Link a family account',
-    linkLede: 'A link takes both sides: one person creates an invite, the other accepts it from their own account.',
-    inviteEmailLabel: 'Their email',
-    inviteSubmit: 'Create an invite',
-    inviteWorking: 'Working…',
-    inviteCodeLabel: 'Send them this code',
-    inviteHint: 'Six characters. They open Family, type the code and accept. It lasts seven days.',
-    inviteCopy: 'Copy',
-    inviteCopied: 'Copied',
-    acceptLabel: 'Have a code?',
-    acceptPlaceholder: 'The six-character code',
-    acceptSubmit: 'Accept the invite',
-    acceptDone: 'Linked to {name}.',
-    acceptNoName: 'The link was made.',
-    linkFailed: 'This invite is not usable.',
-    noAlerts: 'No alerts recorded.',
-    sosAlert: 'SOS pressed',
-    threatAlert: 'Alert recorded',
-  },
-  ar: {
-    title: 'العائلة',
-    lede: 'من تتصل بهم أولاً، والاستغاثة التي تصل إليهم.',
-    sosTitle: 'إذا شعرت بالخطر',
-    sosBody: 'اضغط الزر. لديك خمس ثوانٍ للإلغاء، ثم يُسجَّل التنبيه لدى وليّك.',
-    sosButton: 'أبلغ العائلة',
-    sosCounting: 'يُسجَّل التنبيه بعد',
-    sosCancel: 'إلغاء',
-    sosSent: 'سُجّل التنبيه لدى وليّك.',
-    sosFailed: 'لا يوجد وليّ مرتبط بهذا الحساب، لذلك لم يُرسل شيء. اتصل بالأرقام أدناه.',
-    sosCallNow: 'اتصل بهم الآن',
-    circle: 'دائرتك',
-    circleEmpty: 'لم تُضف أحداً بعد. أضف رقماً واحداً على الأقل حتى تصل الاستغاثة إلى أحد.',
-    circleLoading: 'جارٍ تحميل دائرتك…',
-    circleError: 'تعذر الوصول إلى دائرتك. لم يُحفظ شيء. أعد المحاولة.',
-    addTitle: 'أضف شخصاً',
-    addName: 'الاسم',
-    addNamePlaceholder: 'مثلاً: خالي حسن',
-    addRelation: 'صلته بك',
-    addRelationPlaceholder: 'مثلاً: أخي، ابنتي، الطبيب',
-    addPhone: 'الهاتف',
-    addPhonePlaceholder: '+212 6…',
-    addEmail: 'البريد الإلكتروني (اختياري)',
-    addSubmit: 'أضف',
-    call: 'اتصل',
-    remove: 'احذف',
-    watching: 'من تحميهم',
-    linkTitle: 'ربط حساب من العائلة',
-    linkLede: 'الربط يحتاج الطرفين: أحدهم ينشئ دعوة، والآخر يقبلها من حسابه.',
-    inviteEmailLabel: 'بريده الإلكتروني',
-    inviteSubmit: 'أنشئ دعوة',
-    inviteWorking: 'جارٍ العمل…',
-    inviteCodeLabel: 'أرسل إليه هذا الرمز',
-    inviteHint: 'ستة أحرف. يفتح «العائلة»، ويكتب الرمز، ويقبل. الدعوة صالحة سبعة أيام.',
-    inviteCopy: 'نسخ',
-    inviteCopied: 'نُسخ',
-    acceptLabel: 'لديك رمز؟',
-    acceptPlaceholder: 'رمز الدعوة، ستة أحرف',
-    acceptSubmit: 'اقبل الدعوة',
-    acceptDone: 'تم الربط بـ {name}.',
-    acceptNoName: 'تم الربط.',
-    linkFailed: 'هذه الدعوة غير صالحة للاستعمال.',
-    noAlerts: 'لم يُسجَّل أي تنبيه.',
-    sosAlert: 'استغاثة',
-    threatAlert: 'تنبيه مسجل',
-  },
-};
 
 export const FamilyShield = ({ language }: FamilyShieldProps) => {
-  const c = language === 'Arabic' ? COPY.ar : COPY.en;
+  const c = familyCopy[language];
 
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [contactsState, setContactsState] = useState<'loading' | 'ready' | 'error'>('loading');
