@@ -8,6 +8,13 @@
 export type Language = 'English' | 'Arabic' | 'French' | 'Spanish' | 'German' | 'Dutch';
 
 export interface Copy {
+  thisWeek: string;
+  familyAlerts: string;
+  noChecksYet: string;
+  noAlertsYet: string;
+  checksCount: string;
+  tabOverviewHint: string;
+  alertsCount: string;
   loading: string;
   tabScanner: string;
   tabOwner: string;
@@ -63,7 +70,7 @@ export interface Copy {
 export const copy: Record<Language, Copy> = {
   English: {
     "loading": "Loading…",
-    "tabScanner": "Check",
+    "tabScanner": "Overview",
     "tabOwner": "Owner",
     "tabHistory": "History",
     "tabFamily": "Family",
@@ -111,12 +118,19 @@ export const copy: Record<Language, Copy> = {
     "highRisk": "High risk",
     "critical": "Critical",
     "viewAll": "View all",
-    "checkedJustNow": "just now"
+    "checkedJustNow": "just now",
+    "thisWeek": "This week",
+    "familyAlerts": "Family alerts",
+    "noChecksYet": "No checks yet",
+    "noAlertsYet": "No alerts",
+    "checksCount": "{n} checks",
+    "tabOverviewHint": "Your situation, and a check in the same place",
+    "alertsCount": "{n} unread",
   },
   Arabic: {
     "loading": "جارٍ التحميل…",
     "retry": "أعد المحاولة",
-    "tabScanner": "فحص",
+    "tabScanner": "نظرة عامة",
     "tabOwner": "المالك",
     "tabHistory": "السجل",
     "tabFamily": "العائلة",
@@ -163,11 +177,18 @@ export const copy: Record<Language, Copy> = {
     "highRisk": "خطر مرتفع",
     "critical": "خطر بالغ",
     "viewAll": "عرض الكل",
-    "checkedJustNow": "الآن"
+    "checkedJustNow": "الآن",
+    "thisWeek": "هذا الأسبوع",
+    "familyAlerts": "تنبيهات العائلة",
+    "noChecksYet": "لا فحوصات بعد",
+    "noAlertsYet": "لا تنبيهات",
+    "checksCount": "{n} فحوصات",
+    "tabOverviewHint": "وضعك، والفحص في المكان نفسه",
+    "alertsCount": "{n} تنبيهات غير مقروءة",
   },
   French: {
     "loading": "Chargement…",
-    "tabScanner": "Vérifier",
+    "tabScanner": "Vue d'ensemble",
     "tabOwner": "Propriétaire",
     "tabHistory": "Historique",
     "tabFamily": "Famille",
@@ -215,11 +236,18 @@ export const copy: Record<Language, Copy> = {
     "highRisk": "Risque élevé",
     "critical": "Critique",
     "viewAll": "Tout voir",
-    "checkedJustNow": "à l'instant"
+    "checkedJustNow": "à l'instant",
+    "thisWeek": "Cette semaine",
+    "familyAlerts": "Alertes famille",
+    "noChecksYet": "Aucune vérification",
+    "noAlertsYet": "Aucune alerte",
+    "checksCount": "{n} vérifications",
+    "tabOverviewHint": "Votre situation, et la vérification au même endroit",
+    "alertsCount": "{n} non lues",
   },
   Spanish: {
     "loading": "Cargando…",
-    "tabScanner": "Comprobar",
+    "tabScanner": "Resumen",
     "tabOwner": "Propietario",
     "tabHistory": "Historial",
     "tabFamily": "Familia",
@@ -267,11 +295,18 @@ export const copy: Record<Language, Copy> = {
     "highRisk": "Riesgo alto",
     "critical": "Crítico",
     "viewAll": "Ver todo",
-    "checkedJustNow": "ahora mismo"
+    "checkedJustNow": "ahora mismo",
+    "thisWeek": "Esta semana",
+    "familyAlerts": "Alertas de familia",
+    "noChecksYet": "Sin verificaciones",
+    "noAlertsYet": "Sin alertas",
+    "checksCount": "{n} verificaciones",
+    "tabOverviewHint": "Tu situación y la verificación en el mismo lugar",
+    "alertsCount": "{n} sin leer",
   },
   German: {
     "loading": "Wird geladen…",
-    "tabScanner": "Prüfen",
+    "tabScanner": "Überblick",
     "tabOwner": "Eigentümer",
     "tabHistory": "Verlauf",
     "tabFamily": "Familie",
@@ -319,12 +354,19 @@ export const copy: Record<Language, Copy> = {
     "highRisk": "Hohes Risiko",
     "critical": "Kritisch",
     "viewAll": "Alle ansehen",
-    "checkedJustNow": "gerade eben"
+    "checkedJustNow": "gerade eben",
+    "thisWeek": "Diese Woche",
+    "familyAlerts": "Familienhinweise",
+    "noChecksYet": "Noch keine Prüfungen",
+    "noAlertsYet": "Keine Hinweise",
+    "checksCount": "{n} Prüfungen",
+    "tabOverviewHint": "Deine Lage und die Prüfung an derselben Stelle",
+    "alertsCount": "{n} ungelesen",
   },
   Dutch: {
     "loading": "Laden…",
     "retry": "Opnieuw proberen",
-    "tabScanner": "Controleren",
+    "tabScanner": "Overzicht",
     "tabOwner": "Eigenaar",
     "tabHistory": "Geschiedenis",
     "tabFamily": "Familie",
@@ -371,6 +413,13 @@ export const copy: Record<Language, Copy> = {
     "highRisk": "Hoog risico",
     "critical": "Kritiek",
     "viewAll": "Alles bekijken",
-    "checkedJustNow": "zojuist"
+    "checkedJustNow": "zojuist",
+    "thisWeek": "Deze week",
+    "familyAlerts": "Gezinsmeldingen",
+    "noChecksYet": "Nog geen controles",
+    "noAlertsYet": "Geen meldingen",
+    "checksCount": "{n} controles",
+    "tabOverviewHint": "Je situatie, en de controle op dezelfde plek",
+    "alertsCount": "{n} ongelezen",
   },
 };
