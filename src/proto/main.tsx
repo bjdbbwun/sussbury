@@ -7,6 +7,7 @@ import { VerdictStage, type StageVerdict } from '../components/VerdictStage';
 import { OverviewStage, type OverviewCopy } from '../components/OverviewStage';
 import { HomeEditorial } from '../components/HomeEditorial';
 import { HomeGlass } from '../components/HomeGlass';
+import { HomeRapport, type RecentCheck } from '../components/HomeRapport';
 import { renderReasons } from '../lib/reasons';
 import type { Language } from '../i18n';
 
@@ -305,11 +306,59 @@ const overviewCopy: Record<string, OverviewCopy> = {
 // The test account's own rows: seven checks this week, three dangerous, two
 // unconfirmed, two with no known sign, and the circle is empty.
 const realNumbers = { checks: 7, dangerous: 3, unconfirmed: 2, circle: 0 };
-const realDays = [0, 0, 0, 0, 0, 4, 3];
+const realDays = [0, 0, 0, 0, 0, 0, 7];
+
+// The test account's seven scan rows, as Supabase returns them. Times are the
+// stored timestamps in the reader's timezone (Casablanca, UTC+1).
+const realRecent: RecentCheck[] = [
+  { label: '0x742d35Cc…e4438f44e', verdict: 'unknown', word: 'تعذر التحقق', time: '22:53' },
+  { label: '0x742d35Cc…e4438f44e', verdict: 'unknown', word: 'تعذر التحقق', time: '22:53' },
+  { label: 'طلب توصيل متوقف، يرجى تأكيد العنوان', verdict: 'safe', word: 'سالم', time: '22:53' },
+  { label: 'تم إيقاف حسابك البنكي مؤقتاً', verdict: 'dangerous', word: 'خطر', time: '22:36' },
+  { label: 'example.com', verdict: 'safe', word: 'سالم', time: '22:34' },
+];
 
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
-    {screen === 'glass' ? (
+    {screen === 'rapport' ? (
+      <HomeRapport
+        numbers={realNumbers}
+        days={realDays}
+        recent={realRecent}
+        recentTitle={language === 'Arabic' ? 'آخر الفحوصات' : 'Last checks'}
+        copy={overviewCopy[language] ?? overviewCopy.English}
+        language={language}
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+        actions={
+          <>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center px-6 text-[14.5px] font-semibold"
+              style={{
+                background: 'linear-gradient(150deg, #FF7A59 0%, #E23B22 100%)',
+                color: '#FFFFFF',
+                borderRadius: 24,
+                boxShadow: '0 14px 28px -14px rgba(226,59,34,0.7)',
+              }}
+            >
+              {overviewCopy[language]?.primary ?? 'Check'}
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] items-center justify-center px-6 text-[14.5px] font-medium"
+              style={{
+                background: 'rgba(255,255,255,0.8)',
+                border: '1px solid rgba(28,26,23,0.14)',
+                color: '#1C1A17',
+                borderRadius: 24,
+              }}
+            >
+              {overviewCopy[language]?.secondary ?? 'Family'}
+            </button>
+          </>
+        }
+      />
+    ) : screen === 'glass' ? (
       <HomeGlass
         numbers={realNumbers}
         days={realDays}
