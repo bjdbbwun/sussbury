@@ -248,7 +248,7 @@ const realNumbers = { checks: 7, dangerous: 3, unconfirmed: 2, circle: 0 };
 const realDays = [0, 0, 0, 0, 0, 4, 3];
 
 const stage = (
-  <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px]">
+  <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px]" style={{ minHeight: '100dvh' }}>
     {screen === 'overview' ? (
       <OverviewStage
         numbers={realNumbers}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Glow, Panel, ShieldMark, SKIN, WeekRing } from './cyber';
 import type { Language } from '../i18n';
 
 /* ---------------------------------------------------------------------------
@@ -45,10 +46,7 @@ export interface OverviewStageProps {
   className?: string;
 }
 
-const GROUND = {
-  dark: { bg: '#070B10', ink: '#F3F7FA', muted: '#9BA8B4', line: 'rgba(255,255,255,0.10)', accent: '#3EE08F', danger: '#FF5F57', unknown: '#8C9BA8' },
-  light: { bg: '#FFFFFF', ink: '#0A1016', muted: '#5B6874', line: 'rgba(10,16,22,0.12)', accent: '#0B7A56', danger: '#C42A22', unknown: '#55636F' },
-};
+
 
 export function OverviewStage({
   numbers,
@@ -59,7 +57,7 @@ export function OverviewStage({
   actions,
   className = '',
 }: OverviewStageProps) {
-  const t = theme === 'dark' ? GROUND.dark : GROUND.light;
+  const t = SKIN[theme];
   const arabic = language === 'Arabic';
   const peak = Math.max(1, ...days);
   const week = days.slice(-7);
@@ -74,65 +72,52 @@ export function OverviewStage({
   return (
     <section
       className={`relative isolate flex min-h-[520px] flex-col overflow-hidden ${className}`}
-      style={{ background: t.bg, color: t.ink }}
+      style={{ background: t.ground, color: t.ink }}
     >
-      <span aria-hidden="true" className="absolute inset-y-0 start-0 w-[6px]" style={{ background: t.accent }} />
+      {/* No verdict lives on this screen, so the edge is neutral: a green edge
+          here would read as "safe", which is a claim we are not making. */}
+      <span aria-hidden="true" className="absolute inset-y-0 start-0 w-[6px]" style={{ background: t.line }} />
 
       <div className="relative flex flex-1 flex-col p-6 ps-8 pt-10 sm:p-8 sm:ps-10 sm:pt-12">
-        <div className="flex flex-1 flex-col justify-center gap-10">
-          <div>
-            <p className="text-[11.5px]" style={{ ...tracked, color: t.muted }}>
-              {copy.eyebrow}
-            </p>
-            <p className="mt-2 flex items-end gap-3">
-              <span className="font-semibold leading-none" style={{ fontSize: 'clamp(64px, 22vw, 96px)', letterSpacing: '-0.04em' }}>
-                {numbers.checks}
-              </span>
-              <span className="pb-2 text-[15px]" style={{ color: t.muted }}>
-                {numbers.checks === 0 ? copy.checksEmpty : copy.checksUnit}
-              </span>
-            </p>
-            <p className="mt-3 max-w-[38ch] text-[13.5px] leading-relaxed" style={{ color: t.muted }}>
-              {copy.lede}
-            </p>
-          </div>
-
-          <dl className="grid grid-cols-3 gap-4" style={{ borderTop: `1px solid ${t.line}`, paddingTop: '20px' }}>
-            {figures.map((figure) => (
-              <div key={figure.label} className="min-w-0">
-                <dt className="flex items-center gap-2 text-[11.5px]" style={{ color: t.muted }}>
-                  <span aria-hidden="true" className="block h-[8px] w-[8px] rounded-full" style={{ background: figure.colour }} />
-                  <span className="truncate">{figure.label}</span>
-                </dt>
-                <dd className="mt-1.5 text-[26px] font-semibold leading-none tabular-nums" style={{ color: t.ink }}>
-                  {figure.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div>
-            <p className="text-[11.5px]" style={{ ...tracked, color: t.muted }}>
-              {copy.week}
-            </p>
-            <div className="mt-3 flex items-end gap-2" aria-hidden="true">
-              {week.map((count, index) => (
-                <span key={index} className="flex flex-1 flex-col items-center gap-2">
-                  <span
-                    className="w-full rounded-[3px]"
-                    style={{
-                      height: `${Math.max(6, Math.round((count / peak) * 56))}px`,
-                      background: count === 0 ? t.line : t.accent,
-                      opacity: count === 0 ? 1 : 0.9,
-                    }}
-                  />
-                  <span className="text-[10px]" style={{ color: t.muted }}>
-                    {copy.days[index]}
-                  </span>
-                </span>
-              ))}
+        <div className="flex flex-1 flex-col justify-center gap-7">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[11.5px]" style={{ ...tracked, color: t.muted }}>
+                {copy.eyebrow}
+              </p>
+              <p className="mt-2 max-w-[30ch] text-[13.5px] leading-relaxed" style={{ color: t.muted }}>
+                {copy.lede}
+              </p>
             </div>
+            <ShieldMark skin={t} />
           </div>
+
+          <div className="relative flex items-center justify-center py-2">
+            <Glow colour={t.glow} size={300} className="-z-10" />
+            <WeekRing
+              days={days}
+              total={numbers.checks}
+              skin={t}
+              label={copy.week}
+              caption={numbers.checks === 0 ? copy.checksEmpty : copy.checksUnit}
+            />
+          </div>
+
+          <Panel skin={t} className="px-4 py-3.5">
+            <dl className="grid grid-cols-3 gap-3">
+              {figures.map((figure) => (
+                <div key={figure.label} className="min-w-0">
+                  <dt className="flex items-center gap-1.5 text-[11px]" style={{ color: t.muted }}>
+                    <span aria-hidden="true" className="block h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: figure.colour }} />
+                    <span className="truncate">{figure.label}</span>
+                  </dt>
+                  <dd className="mt-1.5 text-[24px] font-semibold leading-none tabular-nums" style={{ color: t.ink }}>
+                    {figure.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Panel>
         </div>
 
         {actions ? <div className="mt-8 flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">{actions}</div> : null}
