@@ -3,16 +3,16 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Lock, User, Eye, EyeOff, Shield, ShieldCheck, CheckCircle2, Loader2, X } from 'lucide-react';
 import { productLine } from '../constants/product-line';
 import supabase from '../lib/supabase';
-import { translations, AppLanguage } from '../constants/translations';
+import type { Language } from '../i18n';
 
 interface AuthPageProps {
-  language: Exclude<AppLanguage, 'Auto'>;
+  language: Language;
   // The wordmark is artwork with a colour baked in, so this page has to know
   // which ground it is standing on. In light mode the dark-ground file is
   // cream on cream and all but disappears.
   dark?: boolean;
   onSuccess: () => void;
-  onLanguageChange?: (language: Exclude<AppLanguage, 'Auto'>) => void;
+  onLanguageChange?: (language: Language) => void;
 }
 
 
@@ -121,7 +121,6 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
   const [passwordStrength, setPasswordStrength] = useState(0); // 0-3
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  const t = translations[language];
   const c = language === 'Arabic' ? AUTH_COPY.ar : AUTH_COPY.en;
 
   useEffect(() => {

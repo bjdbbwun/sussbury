@@ -1,0 +1,100 @@
+/* ---------------------------------------------------------------------------
+   The screens that have not been rebuilt yet.
+
+   Family, sign-in and the notification list still wear the old field: a dark
+   ground, glass cards, the lit shield. They keep their own values here so they
+   render exactly as they did before the redesign, until each one is rebuilt on
+   the design system. Nothing new should be added to this file, and it goes
+   when the last of those screens moves.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --sussbury-navy: var(--accent-strong);
+  --sussbury-ivory: var(--on-accent);
+  --sussbury-ground: var(--bg);
+  --sussbury-surface: var(--surface);
+  --sussbury-accent: var(--accent);
+  --sussbury-text: var(--ink);
+  --sussbury-text-muted: var(--muted);
+  --sussbury-border: var(--line);
+  --sussbury-safe: var(--safe);
+  --sussbury-danger: var(--danger);
+  --sussbury-unknown: var(--warn);
+  --sussbury-on-verdict: var(--on-verdict);
+  --sussbury-neutral: var(--bg-soft);
+  --sussbury-on-neutral: var(--ink);
+  --sussbury-safe-ink: var(--safe-ink);
+  --sussbury-danger-ink: var(--danger-ink);
+  --sussbury-unknown-ink: var(--warn-ink);
+  --sussbury-header: #0B1422;
+  --sussbury-on-header: #F4F7FA;
+
+  --sussbury-hero-ground: #02050A;
+  --sussbury-hero-text: #F7FAF8;
+  --sussbury-hero-muted: #C3CDD4;
+  --sussbury-hero-faint: #98A6B0;
+  --sussbury-hero-border: rgba(255, 255, 255, 0.12);
+  --sussbury-hero-safe-ink: #B9E88F;
+  --sussbury-hero-danger-ink: #FF9A93;
+  --sussbury-hero-unknown-ink: #F0C070;
+}
+
+.family-field {
+  --scan-accent: 74, 222, 128;
+  --scan-deep: 20, 180, 170;
+  background-color: var(--sussbury-hero-ground);
+  color: var(--sussbury-hero-text);
+}
+
+.family-field .scan-sky { opacity: 0.7; }
+
+.family-card {
+  border-radius: var(--r-xl);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(9, 18, 26, 0.55);
+  padding: 20px;
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+.family-card--safe { border-color: rgba(168, 217, 108, 0.30); }
+.family-card--pending { border-color: rgba(221, 170, 69, 0.34); }
+.family-card--alert { border-color: rgba(226, 86, 86, 0.32); }
+
+.family-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  width: 34px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--sussbury-hero-muted);
+}
+.family-badge--safe { border-color: rgba(168, 217, 108, 0.32); background: rgba(168, 217, 108, 0.13); color: var(--sussbury-hero-safe-ink); }
+.family-badge--pending { border-color: rgba(221, 170, 69, 0.34); background: rgba(221, 170, 69, 0.13); color: var(--sussbury-hero-unknown-ink); }
+.family-badge--alert { border-color: rgba(226, 86, 86, 0.34); background: rgba(226, 86, 86, 0.13); color: var(--sussbury-hero-danger-ink); }
+
+.scan-sky {
+  overflow: hidden;
+  background-image:
+    radial-gradient(80% 46% at 0% 0%, rgba(var(--scan-accent), 0.55) 0%, rgba(var(--scan-accent), 0) 72%),
+    radial-gradient(80% 46% at 100% 0%, rgba(var(--scan-accent), 0.50) 0%, rgba(var(--scan-accent), 0) 72%),
+    linear-gradient(180deg, #0B3327 0%, #07251E 26%, #051A1C 52%, #04101A 74%, #02050A 100%);
+}
+
+/* The lit shield, still used by the sign-in aside. */
+.scan-halo { position: relative; display: flex; align-items: center; justify-content: center; }
+.scan-halo-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(34, 199, 138, 0.30); }
+.scan-halo-ring-2 { border-color: rgba(34, 199, 138, 0.16); }
+.scan-halo-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 199, 138, 0.45) 0%, rgba(34, 199, 138, 0.14) 44%, rgba(34, 199, 138, 0) 72%);
+}
+.scan-float { animation: suss-float 7s ease-in-out infinite; }
+@keyframes suss-float {
+  0%, 100% { transform: translateY(-5px); }
+  50% { transform: translateY(5px); }
+}

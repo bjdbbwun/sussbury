@@ -32,6 +32,8 @@ export interface MoneyCopy {
   reportButton: string;
   reasonPrompt: string;
   thanks: string;
+  linkLabel: string;
+  reportsAreNotVerdict: string;
   dispute: string;
   invalid: string;
   failed: string;
@@ -47,7 +49,7 @@ const REASON_EN: Record<string, string> = {
   other: 'something else',
 };
 
-export const MONEY_COPY: Record<MoneyLang, MoneyCopy> = {
+export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'reportsAreNotVerdict'>> = {
   en: {
     phoneLabel: 'PHONE NUMBER',
     accountLabel: 'BANK ACCOUNT',
@@ -253,12 +255,45 @@ export const MONEY_COPY: Record<MoneyLang, MoneyCopy> = {
   },
 };
 
+const LINK_COPY: Record<MoneyLang, { linkLabel: string; reportsAreNotVerdict: string }> = {
+  en: {
+    linkLabel: 'Link',
+    reportsAreNotVerdict: 'Reports are not a verdict. Do not open a link from a number you do not know.',
+  },
+  ar: {
+    linkLabel: 'رابط',
+    reportsAreNotVerdict: 'البلاغات ليست حكماً. لا تفتح رابطاً وصلك من رقم لا تعرفه.',
+  },
+  fr: {
+    linkLabel: 'Lien',
+    reportsAreNotVerdict: "Les signalements ne sont pas un verdict. N'ouvrez pas un lien reçu d'un numéro que vous ne connaissez pas.",
+  },
+  es: {
+    linkLabel: 'Enlace',
+    reportsAreNotVerdict: 'Los avisos no son un veredicto. No abras un enlace que te llegue de un número que no conoces.',
+  },
+  de: {
+    linkLabel: 'Link',
+    reportsAreNotVerdict: 'Meldungen sind kein Urteil. Öffne keinen Link von einer Nummer, die du nicht kennst.',
+  },
+  nl: {
+    linkLabel: 'Link',
+    reportsAreNotVerdict: 'Meldingen zijn geen oordeel. Open geen link van een nummer dat je niet kent.',
+  },
+};
+
 export function moneyCopy(language: string): MoneyCopy {
   const key = (language || '').toLowerCase();
-  if (key.startsWith('ar') || key === 'arabic') return MONEY_COPY.ar;
-  if (key.startsWith('fr') || key === 'french') return MONEY_COPY.fr;
-  if (key.startsWith('es') || key === 'spanish') return MONEY_COPY.es;
-  if (key.startsWith('de') || key === 'german') return MONEY_COPY.de;
-  if (key.startsWith('nl') || key === 'dutch') return MONEY_COPY.nl;
-  return MONEY_COPY.en;
+  const code: MoneyLang = key.startsWith('ar') || key === 'arabic'
+    ? 'ar'
+    : key.startsWith('fr') || key === 'french'
+      ? 'fr'
+      : key.startsWith('es') || key === 'spanish'
+        ? 'es'
+        : key.startsWith('de') || key === 'german'
+          ? 'de'
+          : key.startsWith('nl') || key === 'dutch'
+            ? 'nl'
+            : 'en';
+  return { ...MONEY_COPY[code], ...LINK_COPY[code] };
 }

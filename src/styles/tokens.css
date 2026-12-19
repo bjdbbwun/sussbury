@@ -1,0 +1,95 @@
+/* ---------------------------------------------------------------------------
+   Sussbury design tokens.
+
+   One palette, two themes, and one rule behind every value here: a colour is
+   only used where it can be read. The fills in the brief (#22C78A, #F2B84B,
+   #EF5350) are bright, and white text on them measures 2.19:1, 1.83:1 and
+   3.49:1, so nothing is written in white on them. A verdict chip is the fill
+   with near-black text on it (8.44:1, 10.32:1, 5.30:1), and body text on a
+   surface uses an ink variant that was measured against that surface.
+   --------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  /* ground and surfaces */
+  --bg: #F5F7FA;
+  --bg-soft: #EDF1F6;
+  --surface: #FFFFFF;
+  --surface-2: #F7F9FC;
+  --line: #E3E8EF;
+  --line-strong: #CDD5E0;
+
+  /* text */
+  --ink: #111827;            /* 16.5:1 on --bg */
+  --muted: #667085;          /* 4.97:1 on --surface */
+  --faint: #667085;
+
+  /* action */
+  --accent: #159B70;         /* borders, icons, focus, markers */
+  --accent-strong: #0B7A56;  /* accent used as text: 4.98:1 on --bg */
+  --accent-soft: #E7F4EF;
+  --on-accent: #0B1422;      /* 5.24:1 on #159B70 */
+
+  /* verdicts. The fills do not change between themes: a chip carries its own
+     near-black word, so the three colours mean the same thing everywhere. */
+  --safe: #22C78A;
+  --warn: #F2B84B;
+  --danger: #EF5350;
+  --on-verdict: #0B1422;
+
+  /* verdicts as text, on a surface, measured per theme */
+  --safe-ink: #0B7A56;
+  --warn-ink: #8A5A00;       /* 5.52:1 on --bg */
+  --danger-ink: #B3261E;     /* 6.09:1 on --bg */
+  --safe-soft: #E7F4EF;
+  --warn-soft: #FEF6E7;
+  --danger-soft: #FDECEA;
+
+  /* shape */
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-full: 999px;
+
+  /* elevation: light mode gets one hairline shadow, dark mode none. A dark
+     surface is separated by its own value, not by a shadow it cannot show. */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-pop: 0 12px 32px -12px rgba(16, 24, 40, 0.24), 0 2px 8px rgba(16, 24, 40, 0.06);
+
+  /* type */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-arabic: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', Tahoma, Arial, sans-serif;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #0B1422;
+  --bg-soft: #111F30;
+  --surface: #172638;
+  --surface-2: #1C2D42;
+  --line: #22334A;
+  --line-strong: #2E4056;
+
+  --ink: #F4F7FA;            /* 17.17:1 on --bg */
+  --muted: #A8B4C2;          /* 7.28:1 on --surface */
+  --faint: #7C8B9C;          /* 5.30:1 on --bg */
+
+  --accent: #22C78A;
+  --accent-strong: #22C78A;  /* 8.44:1 on --bg */
+  --accent-soft: rgba(34, 199, 138, 0.14);
+  --on-accent: #0B1422;
+
+  --safe-ink: #22C78A;
+  --warn-ink: #F2B84B;
+  --danger-ink: #FF8A80;     /* 6.71:1 on --surface */
+  --safe-soft: rgba(34, 199, 138, 0.14);
+  --warn-soft: rgba(242, 184, 75, 0.14);
+  --danger-soft: rgba(239, 83, 80, 0.14);
+
+  --shadow-card: none;
+  --shadow-pop: 0 20px 40px -20px rgba(0, 0, 0, 0.8);
+}
