@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import '../index.css';
 import { VerdictStage, type StageVerdict } from '../components/VerdictStage';
 import { OverviewStage, type OverviewCopy } from '../components/OverviewStage';
+import { HomeEditorial } from '../components/HomeEditorial';
 import { renderReasons } from '../lib/reasons';
 import type { Language } from '../i18n';
 
@@ -307,7 +308,33 @@ const realDays = [0, 0, 0, 0, 0, 4, 3];
 
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
-    {screen === 'overview' ? (
+    {screen === 'editorial' ? (
+      <HomeEditorial
+        numbers={realNumbers}
+        days={realDays}
+        copy={overviewCopy[language] ?? overviewCopy.English}
+        language={language}
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+        actions={
+          <>
+            <button
+              type="button"
+              className="inline-flex min-h-[54px] items-center justify-center px-6 text-[15px] font-semibold"
+              style={{ background: '#002FA7', color: '#F4F2E7', borderRadius: 28 }}
+            >
+              {overviewCopy[language]?.primary ?? 'Check'}
+            </button>
+            <button
+              type="button"
+              className="inline-flex min-h-[54px] items-center justify-center px-6 text-[15px] font-semibold"
+              style={{ background: 'transparent', color: '#002FA7', border: '1px solid rgba(0,47,167,0.32)', borderRadius: 28 }}
+            >
+              {overviewCopy[language]?.secondary ?? 'Family'}
+            </button>
+          </>
+        }
+      />
+    ) : screen === 'overview' ? (
       <OverviewStage
         numbers={realNumbers}
         days={realDays}
