@@ -8,6 +8,8 @@ import { OverviewStage, type OverviewCopy } from '../components/OverviewStage';
 import { HomeEditorial } from '../components/HomeEditorial';
 import { HomeGlass } from '../components/HomeGlass';
 import { FamilyNeon } from '../components/FamilyNeon';
+import { HistoryNeon } from '../components/HistoryNeon';
+import type { HistoryRow } from '../components/HistoryNeon';
 import { HomeNeon } from '../components/HomeNeon';
 import { HomeRapport, type RecentCheck } from '../components/HomeRapport';
 import { renderReasons } from '../lib/reasons';
@@ -348,9 +350,27 @@ const realRecent: RecentCheck[] = [
   { label: 'example.com', verdict: 'safe', word: 'سالم', time: '22:34' },
 ];
 
+// The test account's seven stored checks, straight from scan_history.
+const realHistory: HistoryRow[] = [
+  { id: 'h1', time: '22:53', source: 'media', verdict: 'unknown', risk: 'medium', threat: 'none', preview: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e" },
+  { id: 'h2', time: '22:53', source: 'media', verdict: 'unknown', risk: 'medium', threat: 'none', preview: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e" },
+  { id: 'h3', time: '22:53', source: 'message', verdict: 'safe', risk: 'low', threat: 'none', preview: "مرحبا، عندك طلب توصيل متوقف. يرجى تأكيد العنوان عبر الرابط التالي خلال 24 ساعة وإلا سيُعاد الطلب." },
+  { id: 'h4', time: '22:36', source: 'message', verdict: 'dangerous', risk: 'high', threat: 'phishing', preview: "عزيزي العميل، تم إيقاف حسابك البنكي مؤقتاً. لتجنب إغلاقه أدخل رمز التحقق الذي وصلك الآن على الرابط: http://bit.ly/3xYzAbC وإلا سيتم خصم المبلغ خلال 24 ساعة." },
+  { id: 'h5', time: '22:35', source: 'message', verdict: 'dangerous', risk: 'high', threat: 'phishing', preview: "عزيزي العميل، تم إيقاف حسابك البنكي مؤقتاً. لتجنب إغلاقه أدخل رمز التحقق الذي وصلك الآن على الرابط: http://bit.ly/3xYzAbC وإلا سيتم خصم المبلغ خلال 24 ساعة." },
+  { id: 'h6', time: '22:34', source: 'message', verdict: 'dangerous', risk: 'high', threat: 'phishing', preview: "عزيزي العميل، تم إيقاف حسابك البنكي مؤقتاً. لتجنب إغلاقه أدخل رمز التحقق الذي وصلك الآن على الرابط: http://bit.ly/3xYzAbC وإلا سيتم خصم المبلغ خلال 24 ساعة." },
+  { id: 'h7', time: '22:34', source: 'url', verdict: 'safe', risk: 'low', threat: 'none', preview: "example.com" },
+];
+
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
-    {screen === 'family' ? (
+    {screen === 'history' ? (
+      <HistoryNeon
+        language={language}
+        rows={realHistory}
+        lastUpdate="22:53"
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+      />
+    ) : screen === 'family' ? (
       <FamilyNeon
         language={language}
         members={0}
