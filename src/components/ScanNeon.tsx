@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
@@ -28,7 +29,9 @@ export type ScanVerdict = 'dangerous' | 'suspicious' | 'safe' | 'unknown';
 interface Labels {
   title: string;
   hero: string;
+  heroMsg: string;
   placeholder: string;
+  placeholderMsg: string;
   scan: string;
   reasons: string;
   empty: string;
@@ -53,8 +56,10 @@ const LABELS: Record<string, Labels> = {
     entryMediaSub: 'اختر لقطة شاشة أو ملف محفظة',
     lastCheck: 'آخر فحص',
     hero: 'افحص رابطاً قبل أن تفتحه',
+    heroMsg: 'افحص رسالة قبل أن تثق بها',
     title: 'افحص',
     placeholder: 'الصق الرابط هنا',
+    placeholderMsg: 'الصق نص الرسالة كاملة هنا',
     scan: 'افحص',
     reasons: 'الأسباب',
     empty: 'لا نتيجة بعد. الصق رابطاً أو رسالة لنفحصها.',
@@ -70,8 +75,10 @@ const LABELS: Record<string, Labels> = {
     entryMediaSub: 'Choose a screenshot or a wallet file',
     lastCheck: 'Last check',
     hero: 'Check a link before you open it',
+    heroMsg: 'Check a message before you trust it',
     title: 'Check',
     placeholder: 'Paste the link here',
+    placeholderMsg: 'Paste the whole message here',
     scan: 'Check',
     reasons: 'Why',
     empty: 'No result yet. Paste a link or a message and we will check it.',
@@ -87,8 +94,10 @@ const LABELS: Record<string, Labels> = {
     entryMediaSub: 'Choisissez une capture ou un fichier de portefeuille',
     lastCheck: 'Dernière vérification',
     hero: 'Vérifiez un lien avant de l’ouvrir',
+    heroMsg: 'Vérifiez un message avant de lui faire confiance',
     title: 'Vérifier',
     placeholder: 'Collez le lien ici',
+    placeholderMsg: 'Collez le message entier ici',
     scan: 'Vérifier',
     reasons: 'Pourquoi',
     empty: 'Pas encore de résultat. Collez un lien ou un message.',
@@ -104,8 +113,10 @@ const LABELS: Record<string, Labels> = {
     entryMediaSub: 'Screenshot oder Wallet-Datei wählen',
     lastCheck: 'Letzte Prüfung',
     hero: 'Prüfe einen Link, bevor du ihn öffnest',
+    heroMsg: 'Prüfe eine Nachricht, bevor du ihr vertraust',
     title: 'Prüfen',
     placeholder: 'Link hier einfügen',
+    placeholderMsg: 'Füge die ganze Nachricht hier ein',
     scan: 'Prüfen',
     reasons: 'Warum',
     empty: 'Noch kein Ergebnis. Link oder Nachricht einfügen.',
@@ -121,8 +132,10 @@ const LABELS: Record<string, Labels> = {
     entryMediaSub: 'Elige una captura o un archivo de cartera',
     lastCheck: 'Última revisión',
     hero: 'Revisa un enlace antes de abrirlo',
+    heroMsg: 'Comprueba un mensaje antes de confiar en él',
     title: 'Revisar',
     placeholder: 'Pega el enlace aquí',
+    placeholderMsg: 'Pega el mensaje completo aquí',
     scan: 'Revisar',
     reasons: 'Por qué',
     empty: 'Aún no hay resultado. Pega un enlace o un mensaje.',
@@ -138,8 +151,10 @@ const LABELS: Record<string, Labels> = {
     entryMediaSub: 'Kies een schermafbeelding of wallet-bestand',
     lastCheck: 'Laatste controle',
     hero: 'Controleer een link voordat je hem opent',
+    heroMsg: 'Controleer een bericht voordat je het vertrouwt',
     title: 'Controleren',
     placeholder: 'Plak de link hier',
+    placeholderMsg: 'Plak hier het hele bericht',
     scan: 'Controleren',
     reasons: 'Waarom',
     empty: 'Nog geen resultaat. Plak een link of een bericht.',
@@ -219,7 +234,7 @@ export interface ScanNeonProps {
   fieldValue?: string;
   onFieldChange?: (value: string) => void;
   onFieldSubmit?: () => void;
-  /** The three entries are buttons: link and message open the field, media opens the picker. */
+  /** The three entries are buttons: link and message switch the field's shape, media opens the picker. */
   onPick?: (kind: 'link' | 'message' | 'media') => void;
   /** A check is in flight. */
   busy?: boolean;
@@ -230,6 +245,15 @@ export interface ScanNeonProps {
 export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
+  const [mode, setMode] = useState<'link' | 'message'>('link');
+  const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
+  const pickEntry = (kind: 'link' | 'message' | 'media') => {
+    onPick?.(kind);
+    if (kind === 'media') return;
+    setMode(kind);
+    requestAnimationFrame(() => fieldRef.current?.focus());
+  };
   const colour = verdict ? verdictColour(verdict) : TEAL;
   const word = verdict ? (VERDICT_WORD[language] ?? VERDICT_WORD.English)[verdict] : '';
 
@@ -262,30 +286,60 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(23,199,199,0.14)', border: '1px solid rgba(23,199,199,0.45)' }}>
             <Glyph d={ICON.shield} colour={TEAL} size={16} />
           </span>
-          <p className="text-[16px]" style={{ fontWeight: 500 }}>{labels.hero}</p>
+          <p className="text-[16px]" style={{ fontWeight: 500 }}>{mode === 'message' ? labels.heroMsg : labels.hero}</p>
         </div>
 
-        <div className="mt-3 flex h-[48px] items-center gap-2.5 px-3" style={{ borderRadius: 14, background: P.chip, border: `1px solid ${P.border}` }}>
-          <Glyph d={ICON.globe} colour={P.muted} size={16} width={1.4} />
-          <input
-            value={fieldValue}
-            onChange={(event) => onFieldChange?.(event.target.value)}
-            onKeyDown={(event) => { if (event.key === 'Enter') onFieldSubmit?.(); }}
-            placeholder={labels.placeholder}
-            aria-label={labels.hero}
-            className="min-w-0 flex-1 bg-transparent text-[14px] outline-none"
-            style={{ color: P.text }}
-          />
-          <button
-            type="button"
-            onClick={onFieldSubmit}
-            disabled={busy}
-            className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
-            style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
-          >
-            {busy ? '…' : labels.scan}
-          </button>
-        </div>
+        {mode === 'message' ? (
+          <div className="mt-3 px-3 pb-2.5 pt-2.5" style={{ borderRadius: 14, background: P.chip, border: `1px solid ${P.border}` }}>
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 shrink-0"><Glyph d={ICON.message} colour={P.muted} size={16} width={1.4} /></span>
+              <textarea
+                ref={(node) => { fieldRef.current = node; }}
+                value={fieldValue}
+                onChange={(event) => onFieldChange?.(event.target.value)}
+                placeholder={labels.placeholderMsg}
+                aria-label={labels.entryMsg}
+                rows={4}
+                className="min-h-[92px] min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-[1.55] outline-none"
+                style={{ color: P.text }}
+              />
+            </div>
+            <div className="mt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={onFieldSubmit}
+                disabled={busy}
+                className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
+                style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
+              >
+                {busy ? '…' : labels.scan}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3 flex h-[48px] items-center gap-2.5 px-3" style={{ borderRadius: 14, background: P.chip, border: `1px solid ${P.border}` }}>
+            <Glyph d={ICON.globe} colour={P.muted} size={16} width={1.4} />
+            <input
+              ref={(node) => { fieldRef.current = node; }}
+              value={fieldValue}
+              onChange={(event) => onFieldChange?.(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') onFieldSubmit?.(); }}
+              placeholder={labels.placeholder}
+              aria-label={labels.entryLink}
+              className="min-w-0 flex-1 bg-transparent text-[14px] outline-none"
+              style={{ color: P.text }}
+            />
+            <button
+              type="button"
+              onClick={onFieldSubmit}
+              disabled={busy}
+              className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
+              style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
+            >
+              {busy ? '…' : labels.scan}
+            </button>
+          </div>
+        )}
       </div>
     </Panel>
   );
@@ -300,11 +354,12 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         <button
           key={entry.key}
           type="button"
-          onClick={() => onPick?.(entry.key as 'link' | 'message' | 'media')}
+          onClick={() => pickEntry(entry.key as 'link' | 'message' | 'media')}
+          aria-pressed={entry.key === 'media' ? undefined : entry.key === mode}
           className="flex w-full items-center gap-3 px-4 py-4 text-start"
-          style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}`, background: 'transparent' }}
+          style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}`, background: entry.key === mode ? 'rgba(23,199,199,0.07)' : 'transparent' }}
         >
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${entry.key === mode ? 'rgba(23,199,199,0.55)' : P.chipLine}` }}>
             <Glyph d={entry.icon} colour={TEAL} size={15} />
           </span>
           <div className="min-w-0 flex-1">

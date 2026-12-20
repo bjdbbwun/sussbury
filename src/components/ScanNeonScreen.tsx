@@ -180,10 +180,7 @@ export function ScanNeonScreen({
         onNav={onNav}
         onPick={(kind) => {
           if (kind === 'media') fileRef.current?.click();
-          else {
-            setAnswer(null);
-            document.querySelector<HTMLInputElement>('input[aria-label]')?.focus();
-          }
+          else setAnswer(null);
         }}
       />
       {error ? (
