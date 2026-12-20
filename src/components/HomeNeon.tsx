@@ -243,7 +243,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
 
   const gauge = (
     <div className="relative flex flex-col items-center pt-1">
-      <NeonRing days={days} total={numbers.checks} innerLabel={labels.checks} innerFoot={labels.week} size={wide ? 268 : 200} />
+      <NeonRing days={days} total={numbers.checks} innerLabel={labels.checks} innerFoot={labels.week} size={wide ? 320 : 200} />
     </div>
   );
 
@@ -288,7 +288,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
       </div>
       <ul className={stretch ? 'mt-2 flex flex-1 flex-col justify-between gap-1' : 'mt-2 space-y-1.5'}>
         {recent.slice(0, 5).map((row, index) => (
-          <li key={`${row.label}-${index}`} className="flex items-center gap-2 py-1.5">
+          <li key={`${row.label}-${index}`} className={stretch ? 'flex flex-1 items-center gap-2 py-2' : 'flex items-center gap-2 py-1.5'}>
             <span className="inline-flex shrink-0 items-center justify-center rounded-[9px]" style={{ width: 26, height: 26, background: `${VERDICT_GLOW[row.verdict]}1F`, border: `1px solid ${VERDICT_GLOW[row.verdict]}55` }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
@@ -383,15 +383,14 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           <div className="mx-auto flex w-full flex-col" style={{ maxWidth: 1180, minHeight: '100%', padding: '28px 32px 32px' }}>
             {topBar}
             <div className="mt-6 grid flex-1 items-stretch" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 26 }}>
-              <div className="flex flex-col justify-center gap-4">
+              <div className="flex flex-col justify-center gap-5">
                 {gauge}
                 {chipRow}
                 {familyLine}
+                {actions ? <div className="mt-2 flex flex-col gap-2">{actions}</div> : null}
               </div>
-              <div className="flex flex-col gap-4">
-                {alertsBlock(false)}
-                <div className="flex-1" />
-                {actions ? <div className="flex flex-col gap-2">{actions}</div> : null}
+              <div className="flex flex-col">
+                {alertsBlock(true)}
               </div>
             </div>
           </div>

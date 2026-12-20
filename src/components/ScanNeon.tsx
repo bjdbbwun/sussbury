@@ -320,7 +320,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     <Panel className="mt-3.5 overflow-hidden">
       {/* its own illustration, then the verdict inside the same card */}
       <div
-        className="relative overflow-hidden p-3.5"
+        className={`relative overflow-hidden ${wide ? 'px-4 pb-4 pt-2' : 'p-3.5'}`}
         style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, ${P.edge} 70%)` }}
       >
         <div
@@ -329,7 +329,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           style={{ backgroundImage: `linear-gradient(${P.grid} 1px, transparent 1px), linear-gradient(90deg, ${P.grid} 1px, transparent 1px)`, backgroundSize: '24px 24px' }}
         />
         <div className="relative flex justify-center">
-          <svg width={wide ? 220 : 188} height={wide ? 140 : 120} viewBox="0 0 180 130" aria-hidden="true" style={{ filter: `drop-shadow(0 0 18px ${colour}55)` }}>
+          <svg width={wide ? 156 : 188} height={wide ? 104 : 120} viewBox="0 0 180 130" aria-hidden="true" style={{ filter: `drop-shadow(0 0 18px ${colour}55)` }}>
             {[56, 44, 32].map((r, i) => (
               <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.26 + i * 0.14} strokeWidth={i === 2 ? 1.8 : 1.3} />
             ))}
