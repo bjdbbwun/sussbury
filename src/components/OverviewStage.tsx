@@ -18,7 +18,10 @@ export interface OverviewNumbers {
   /** Checks in the last seven days. */
   checks: number;
   dangerous: number;
+  /** Suspicious checks: the engine found something it does not trust. */
   unconfirmed: number;
+  /** Checks that could not be verified at all. Not the same state as suspicious. */
+  unverified?: number;
   /** People in the circle. */
   circle: number;
 }
@@ -29,6 +32,8 @@ export interface OverviewCopy {
   checksEmpty: string;
   dangerous: string;
   unconfirmed: string;
+  /** The word for a check that could not be verified. */
+  unverified?: string;
   circle: string;
   circleEmpty: string;
   week: string;

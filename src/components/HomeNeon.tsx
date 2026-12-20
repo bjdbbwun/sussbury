@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Language } from '../i18n';
 import type { OverviewCopy, OverviewNumbers } from './OverviewStage';
 import { HOME_LABELS } from './HomeRapport';
+import { verdictWord } from '../lib/verdict-words';
 import type { RecentCheck } from './HomeRapport';
 import { DANGER, DANGER_TEXT } from '../lib/neon-colors';
 
@@ -26,6 +27,8 @@ const BLUE = '#3E8BFF';
 const RED = DANGER;
 const RED_TEXT = DANGER_TEXT;
 const AMBER = '#F0B23C';
+// Neither green nor red: a check that never reached a verdict has no risk colour.
+const UNVERIFIED = '#8FA6BC';
 
 const VERDICT_GLOW = {
   dangerous: RED_TEXT,
@@ -226,10 +229,14 @@ export interface HomeNeonProps {
 
 export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = '', onSos, actions, radarItems = [], onOpenAlerts, wide = false, className = '', onNav }: HomeNeonProps) {
   const labels = LABELS[language] ?? LABELS.English;
+  const unverified = numbers.unverified ?? 0;
   const chips = [
     { value: numbers.dangerous, label: copy.dangerous, colour: RED },
     { value: numbers.unconfirmed, label: copy.unconfirmed, colour: AMBER },
-    { value: Math.max(0, numbers.checks - numbers.dangerous - numbers.unconfirmed), label: HOME_LABELS[language]?.safeWord ?? 'Safe', colour: GREEN },
+    // A check that could not be verified is its own state: folding it into
+    // "suspicious" says the engine found something when it found nothing.
+    ...(unverified > 0 ? [{ value: unverified, label: copy.unverified ?? verdictWord('unknown', language), colour: UNVERIFIED }] : []),
+    { value: Math.max(0, numbers.checks - numbers.dangerous - numbers.unconfirmed - unverified), label: HOME_LABELS[language]?.safeWord ?? 'Safe', colour: GREEN },
   ];
 
   const topBar = (
@@ -255,16 +262,19 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
   );
 
   const chipRow = (
-    <div className="grid grid-cols-3 gap-2">
+    // Four states need four cells, so the row is a grid that follows the count
+    // instead of a fixed three: a long label wraps inside its own cell rather
+    // than pushing the row onto a second line.
+    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${chips.length}, minmax(0, 1fr))` }}>
       {chips.map((chip) => (
-        <div key={chip.label} className="flex flex-col items-center gap-1">
+        <div key={chip.label} className="flex min-w-0 flex-col items-center gap-1">
           <span
             className="inline-flex items-center justify-center"
             style={{ width: 44, height: 44, borderRadius: 22, background: 'rgba(255,255,255,0.05)', border: `1px solid ${chip.colour}44`, boxShadow: `0 0 20px ${chip.colour}33` }}
           >
             <span className="tabular-nums text-[18px]" style={{ color: chip.colour, fontWeight: 600 }}>{chip.value}</span>
           </span>
-          <span className="text-[12px]" style={{ color: MUTED }}>{chip.label}</span>
+          <span className="text-center text-[11.5px] leading-[1.25]" style={{ color: MUTED }}>{chip.label}</span>
         </div>
       ))}
     </div>
