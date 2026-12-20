@@ -284,7 +284,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
       className={`flex w-full flex-col ${className}`}
       style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
     >
-      <div className="relative flex-1 overflow-y-auto px-3 pb-24 pt-3">
+      <div className="relative flex-1 overflow-y-auto px-3 pb-24 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]">
         {/* the bloom behind the summary, as on the other two screens */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[320px]"
@@ -528,7 +528,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
       ) : null}
 
       {/* Rail */}
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-2 pb-2 pt-1" style={{ background: 'rgba(5,10,18,0.92)' }}>
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-2 pb-2 pt-1 lg:mx-auto lg:w-full lg:max-w-[900px]" style={{ background: 'rgba(5,10,18,0.92)' }}>
         {labels.nav.map((label, index) => (
           <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
             <NavIcon index={index} active={index === 3} />

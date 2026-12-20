@@ -340,7 +340,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
   );
 
   const bottomRail = (
-    <div className="flex items-center justify-between px-2 pt-1">
+    <div className="flex items-center justify-between px-2 pt-1 lg:mx-auto lg:w-full lg:max-w-[900px]">
       {labels.nav.map((label, index) => (
         <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
           <NavIcon index={index} active={index === 0} />
@@ -427,7 +427,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
         </div>
       ) : (
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-1 flex-col gap-2 overflow-y-auto px-3.5 pt-3 pb-2">
+          <div className="flex flex-1 flex-col gap-2 overflow-y-auto px-3.5 pt-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[900px]">
             {topBar}
             {gauge}
             {chipRow}

@@ -266,7 +266,7 @@ export function FamilyNeon({
           filter: 'blur(12px)',
         }}
       />
-      <div className="relative flex-1 overflow-y-auto px-3.5 pb-24 pt-3">
+      <div className="relative flex-1 overflow-y-auto px-3.5 pb-24 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]">
         <div className="flex flex-col gap-3.5">
         {/* Top bar */}
         <div className="flex items-center justify-between">
@@ -441,7 +441,7 @@ export function FamilyNeon({
 
       {/* Rail: fixed outside the scroll area, so the cards run under it. */}
       <div
-        className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-3 pb-2 pt-1.5"
+        className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-3 pb-2 pt-1.5 lg:mx-auto lg:w-full lg:max-w-[900px]"
         style={{ background: 'linear-gradient(180deg, rgba(5,10,18,0.55), rgba(5,10,18,0.96))', borderTop: '1px solid rgba(255,255,255,0.06)' }}
       >
           {labels.nav.map((label, index) => (
