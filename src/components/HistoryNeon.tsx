@@ -79,7 +79,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'لا شيء معروف',
     riskLow: 'منخفض', riskMedium: 'متوسط', riskHigh: 'عالٍ', riskCritical: 'حرج',
     empty: 'لا فحوصات في هذه الفترة',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
     title: 'History', today: 'Today', checks: 'checks',
@@ -91,7 +91,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'none known',
     riskLow: 'Low', riskMedium: 'Medium', riskHigh: 'High', riskCritical: 'Critical',
     empty: 'No checks in this period',
-    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
+    nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
     title: 'Historique', today: "Aujourd'hui", checks: 'contrôles',
@@ -103,7 +103,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'aucun connu',
     riskLow: 'Faible', riskMedium: 'Moyen', riskHigh: 'Élevé', riskCritical: 'Critique',
     empty: 'Aucun contrôle sur cette période',
-    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
     title: 'Verlauf', today: 'Heute', checks: 'Prüfungen',
@@ -115,7 +115,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'keine bekannt',
     riskLow: 'Niedrig', riskMedium: 'Mittel', riskHigh: 'Hoch', riskCritical: 'Kritisch',
     empty: 'Keine Prüfungen in diesem Zeitraum',
-    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
     title: 'Historial', today: 'Hoy', checks: 'análisis',
@@ -127,7 +127,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'ninguno conocido',
     riskLow: 'Bajo', riskMedium: 'Medio', riskHigh: 'Alto', riskCritical: 'Crítico',
     empty: 'No hay análisis en este periodo',
-    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
+    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
     title: 'Logboek', today: 'Vandaag', checks: 'controles',
@@ -139,7 +139,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'geen bekend',
     riskLow: 'Laag', riskMedium: 'Midden', riskHigh: 'Hoog', riskCritical: 'Kritiek',
     empty: 'Geen controles in deze periode',
-    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Radar', 'Instellingen'],
+    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Instellingen'],
   },
 };
 

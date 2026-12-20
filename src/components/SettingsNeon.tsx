@@ -45,7 +45,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'ما يُحفظ', keepsBody: 'نتيجة الفحص، ونوعه، ومعاينة قصيرة، والتاريخ.',
     notKeptTitle: 'ما لا يُحفظ', notKeptBody: 'الرسالة نفسها لا تُخزَّن ولا تُسجَّل.',
     help: 'المساعدة', signOut: 'تسجيل الخروج', deleteAccount: 'حذف الحساب',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
     title: 'Settings', account: 'Account', language: 'Language', appearance: 'Appearance',
@@ -53,7 +53,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'What is kept', keepsBody: 'The verdict, what kind of check it was, a short preview, and the time.',
     notKeptTitle: 'What is not kept', notKeptBody: 'The message itself is not stored or logged.',
     help: 'Help', signOut: 'Sign out', deleteAccount: 'Delete account',
-    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
+    nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
     title: 'Réglages', account: 'Compte', language: 'Langue', appearance: 'Apparence',
@@ -61,7 +61,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Ce qui est gardé', keepsBody: 'Le verdict, le type de vérification, un court aperçu et la date.',
     notKeptTitle: 'Ce qui ne l’est pas', notKeptBody: 'Le message lui-même n’est ni stocké ni journalisé.',
     help: 'Aide', signOut: 'Se déconnecter', deleteAccount: 'Supprimer le compte',
-    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
     title: 'Einstellungen', account: 'Konto', language: 'Sprache', appearance: 'Darstellung',
@@ -69,7 +69,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Was gespeichert wird', keepsBody: 'Das Ergebnis, die Art der Prüfung, eine kurze Vorschau und die Zeit.',
     notKeptTitle: 'Was nicht gespeichert wird', notKeptBody: 'Die Nachricht selbst wird nicht gespeichert und nicht protokolliert.',
     help: 'Hilfe', signOut: 'Abmelden', deleteAccount: 'Konto löschen',
-    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
     title: 'Ajustes', account: 'Cuenta', language: 'Idioma', appearance: 'Apariencia',
@@ -77,7 +77,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Qué se guarda', keepsBody: 'El resultado, el tipo de comprobación, una vista corta y la fecha.',
     notKeptTitle: 'Qué no se guarda', notKeptBody: 'El mensaje en sí no se almacena ni se registra.',
     help: 'Ayuda', signOut: 'Cerrar sesión', deleteAccount: 'Eliminar cuenta',
-    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
+    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
     title: 'Instellingen', account: 'Account', language: 'Taal', appearance: 'Weergave',
@@ -85,7 +85,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Wat wordt bewaard', keepsBody: 'Het oordeel, het soort controle, een korte voorbeeldtekst en de tijd.',
     notKeptTitle: 'Wat niet wordt bewaard', notKeptBody: 'Het bericht zelf wordt niet opgeslagen en niet gelogd.',
     help: 'Help', signOut: 'Afmelden', deleteAccount: 'Account verwijderen',
-    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Radar', 'Instellingen'],
+    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Instellingen'],
   },
 };
 
@@ -139,7 +139,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
       className={`flex w-full flex-col ${className}`}
       style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
     >
-      <div className="relative flex-1 overflow-y-auto px-3.5 pb-4 pt-3">
+      <div className="relative flex-1 overflow-y-auto px-3.5 pb-24 pt-3">
         <div className="relative flex items-center justify-between">
           <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
           <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
@@ -164,7 +164,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
         {/* Language: the six the app speaks, the current one marked. */}
         <p className="mt-4 px-1 text-[12px]" style={{ color: FAINT }}>{labels.language}</p>
         <Panel className="mt-1.5 overflow-hidden">
-          <div className="grid grid-cols-2 gap-2 p-3">
+          <div className="grid grid-cols-3 gap-2 p-3">
             {LANGUAGE_LABELS.map((entry) => {
               const active = entry.id === language;
               return (
@@ -194,7 +194,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
             return (
               <div
                 key={mode}
-                className="flex flex-1 items-center justify-center gap-2 py-2.5 text-[13.5px]"
+                className="flex flex-1 items-center justify-center gap-1.5 px-1 py-2.5 text-[13px]"
                 style={{
                   borderRadius: 12,
                   background: active ? 'rgba(34,224,122,0.10)' : 'transparent',
@@ -248,8 +248,8 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
       <div className="flex items-center justify-between px-2 pb-2 pt-1">
         {labels.nav.map((label, index) => (
           <div key={label} className="flex flex-1 flex-col items-center gap-1">
-            <NavIcon index={index} active={index === 5} />
-            <span className="text-[11px]" style={{ color: index === 5 ? GREEN : FAINT }}>{label}</span>
+            <NavIcon index={index} active={index === 4} />
+            <span className="text-[11px]" style={{ color: index === 4 ? GREEN : FAINT }}>{label}</span>
           </div>
         ))}
       </div>

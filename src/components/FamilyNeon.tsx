@@ -60,7 +60,7 @@ const LABELS: Record<string, FamLabels> = {
     noContacts: 'لا أرقام بعد', addContact: 'أضف رقماً',
     call: 'اتصل', text: 'رسالة', manage: 'إدارة الأرقام',
     confirm: 'تأكيد؟', confirmNow: 'أبلغ الآن', cancel: 'إلغاء',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
     active: 'Active',
@@ -72,7 +72,7 @@ const LABELS: Record<string, FamLabels> = {
     noContacts: 'No numbers yet', addContact: 'Add a number',
     call: 'Call', text: 'Text', manage: 'Manage numbers',
     confirm: 'Sure?', confirmNow: 'Send now', cancel: 'Cancel',
-    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
+    nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
     active: 'Actif',
@@ -84,7 +84,7 @@ const LABELS: Record<string, FamLabels> = {
     noContacts: 'Aucun numéro', addContact: 'Ajouter',
     call: 'Appeler', text: 'Message', manage: 'Gérer',
     confirm: 'Confirmer ?', confirmNow: 'Envoyer', cancel: 'Annuler',
-    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
     active: 'Aktiv',
@@ -96,7 +96,7 @@ const LABELS: Record<string, FamLabels> = {
     noContacts: 'Noch keine Nummer', addContact: 'Hinzufügen',
     call: 'Anrufen', text: 'Nachricht', manage: 'Verwalten',
     confirm: 'Sicher?', confirmNow: 'Jetzt senden', cancel: 'Abbrechen',
-    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
     active: 'Activo',
@@ -108,7 +108,7 @@ const LABELS: Record<string, FamLabels> = {
     noContacts: 'Aún no hay números', addContact: 'Añadir',
     call: 'Llamar', text: 'Mensaje', manage: 'Gestionar',
     confirm: '¿Seguro?', confirmNow: 'Enviar', cancel: 'Cancelar',
-    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
+    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
     active: 'Actief',
@@ -120,7 +120,7 @@ const LABELS: Record<string, FamLabels> = {
     noContacts: 'Nog geen nummers', addContact: 'Toevoegen',
     call: 'Bellen', text: 'Bericht', manage: 'Beheren',
     confirm: 'Zeker?', confirmNow: 'Nu sturen', cancel: 'Annuleren',
-    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Radar', 'Instellingen'],
+    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Instellingen'],
   },
 };
 

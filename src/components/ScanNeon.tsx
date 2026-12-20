@@ -59,7 +59,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'الأسباب',
     empty: 'لا نتيجة بعد. الصق رابطاً أو رسالة لنفحصها.',
     action: 'ما العمل الآن',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
     entryLink: 'Link',
@@ -76,7 +76,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Why',
     empty: 'No result yet. Paste a link or a message and we will check it.',
     action: 'What to do now',
-    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
+    nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
     entryLink: 'Lien',
@@ -93,7 +93,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Pourquoi',
     empty: 'Pas encore de résultat. Collez un lien ou un message.',
     action: 'Que faire maintenant',
-    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
     entryLink: 'Link',
@@ -110,7 +110,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Warum',
     empty: 'Noch kein Ergebnis. Link oder Nachricht einfügen.',
     action: 'Was jetzt zu tun ist',
-    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
     entryLink: 'Enlace',
@@ -127,7 +127,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Por qué',
     empty: 'Aún no hay resultado. Pega un enlace o un mensaje.',
     action: 'Qué hacer ahora',
-    nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
+    nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
     entryLink: 'Link',
@@ -144,7 +144,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Waarom',
     empty: 'Nog geen resultaat. Plak een link of een bericht.',
     action: 'Wat nu te doen',
-    nav: ['Start', 'Controleren', 'Gezin', 'Geschiedenis', 'Radar', 'Instellingen'],
+    nav: ['Start', 'Controleren', 'Gezin', 'Geschiedenis', 'Instellingen'],
   },
 };
 
@@ -215,9 +215,19 @@ export interface ScanNeonProps {
   /** A wide screen: the rail moves to the side and the screen goes two panes. */
   wide?: boolean;
   className?: string;
+  /** What is typed in the field. */
+  fieldValue?: string;
+  onFieldChange?: (value: string) => void;
+  onFieldSubmit?: () => void;
+  /** The three entries are buttons: link and message open the field, media opens the picker. */
+  onPick?: (kind: 'link' | 'message' | 'media') => void;
+  /** A check is in flight. */
+  busy?: boolean;
+  /** The rail is the navigation, so each item knows where it goes. */
+  onNav?: (index: number) => void;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', wide = false, className = '' }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   const colour = verdict ? verdictColour(verdict) : TEAL;
@@ -257,13 +267,24 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
 
         <div className="mt-3 flex h-[48px] items-center gap-2.5 px-3" style={{ borderRadius: 14, background: P.chip, border: `1px solid ${P.border}` }}>
           <Glyph d={ICON.globe} colour={P.muted} size={16} width={1.4} />
-          <span className="min-w-0 flex-1 truncate text-[14px]" style={{ color: P.faint }}>{labels.placeholder}</span>
-          <span
-            className="inline-flex h-8 items-center justify-center px-3 text-[13px]"
+          <input
+            value={fieldValue}
+            onChange={(event) => onFieldChange?.(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') onFieldSubmit?.(); }}
+            placeholder={labels.placeholder}
+            aria-label={labels.hero}
+            className="min-w-0 flex-1 bg-transparent text-[14px] outline-none"
+            style={{ color: P.text }}
+          />
+          <button
+            type="button"
+            onClick={onFieldSubmit}
+            disabled={busy}
+            className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
             style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
           >
-            {labels.scan}
-          </span>
+            {busy ? '…' : labels.scan}
+          </button>
         </div>
       </div>
     </Panel>
@@ -276,7 +297,13 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         { key: 'message', icon: ICON.message, title: labels.entryMsg, sub: labels.entryMsgSub },
         { key: 'media', icon: ICON.media, title: labels.entryMedia, sub: labels.entryMediaSub },
       ].map((entry, index) => (
-        <div key={entry.key} className="flex items-center gap-3 px-4 py-4" style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}` }}>
+        <button
+          key={entry.key}
+          type="button"
+          onClick={() => onPick?.(entry.key as 'link' | 'message' | 'media')}
+          className="flex w-full items-center gap-3 px-4 py-4 text-start"
+          style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}`, background: 'transparent' }}
+        >
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
             <Glyph d={entry.icon} colour={TEAL} size={15} />
           </span>
@@ -285,7 +312,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             <p className="mt-1 text-[12.5px] leading-[1.35]" style={{ color: P.faint }}>{entry.sub}</p>
           </div>
           <Glyph d={ICON.chevron} colour={P.faint} size={13} />
-        </div>
+        </button>
       ))}
     </Panel>
   );
@@ -405,10 +432,10 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   const bottomRail = (
     <div className="flex items-center justify-between px-2 pb-2 pt-1">
       {railItems.map(({ label, index }) => (
-        <div key={label} className="flex flex-1 flex-col items-center gap-1">
+        <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
           <NavIcon index={index} active={index === 1} />
           <span className="text-[11.5px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -431,6 +458,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             type="button"
             className="flex w-full flex-col items-center gap-1.5 py-2.5"
             style={{ background: 'transparent' }}
+            onClick={() => onNav?.(index)}
           >
             <span
               className="inline-flex items-center justify-center"
