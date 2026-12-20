@@ -367,6 +367,7 @@ const stage = (
     {screen === 'scan' ? (
       <ScanNeon
         language={language}
+        theme={theme}
         verdict={state === 'safe' || state === 'noKnownSign' ? 'safe' : state === 'suspicious' ? 'suspicious' : state === 'unsure' ? 'unknown' : 'dangerous'}
         verdictWord={words[state][language].headline}
         riskWord={(state === 'dangerous' ? (language === 'Arabic' ? 'خطر عالٍ' : 'High risk') : state === 'suspicious' ? (language === 'Arabic' ? 'خطر متوسط' : 'Medium risk') : state === 'safe' || state === 'noKnownSign' ? (language === 'Arabic' ? 'خطر منخفض' : 'Low risk') : (language === 'Arabic' ? 'لم نتأكد' : 'Unconfirmed'))}
