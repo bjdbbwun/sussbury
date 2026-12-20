@@ -389,7 +389,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             numbers={{
               checks: week.length,
               dangerous: week.filter((row) => row.verdict === 'dangerous').length,
-              unconfirmed: week.filter((row) => row.verdict === 'suspicious' || row.verdict === 'unknown').length,
+              unconfirmed: week.filter((row) => row.verdict === 'suspicious').length,
+              unverified: week.filter((row) => row.verdict === 'unknown').length,
               circle: 0,
             }}
             days={days}

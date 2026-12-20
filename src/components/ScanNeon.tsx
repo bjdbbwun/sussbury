@@ -531,7 +531,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   );
 
   const bottomRail = (
-    <div className="flex items-center justify-between px-2 pb-2 pt-1">
+    <div className="flex items-center justify-between px-2 pb-2 pt-1 lg:mx-auto lg:w-full lg:max-w-[900px]">
       {railItems.map(({ label, index }) => (
         <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
           <NavIcon index={index} active={index === 1} />
@@ -588,7 +588,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     >
       {wide && sideRail}
 
-      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-y-auto px-3.5 pb-5 pt-3'}`}>
+      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-x-hidden overflow-y-auto px-3.5 pb-5 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]'}`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
