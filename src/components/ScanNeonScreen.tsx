@@ -25,6 +25,9 @@ interface Answer {
   reasons: string[];
   preview: string;
   meta: string[];
+  /** The engine's own risk level and score, so two checks of the same verdict can differ on the card. */
+  riskLevel?: 'low' | 'medium' | 'high' | 'critical' | null;
+  score?: number | null;
 }
 
 const KIND_WORD: Record<string, { url: string; message: string }> = {
@@ -57,12 +60,15 @@ export function ScanNeonScreen({
   theme = 'dark',
   wide = false,
   onNav,
+  onScanned,
 }: {
   language: Language;
   history: ScanRow[];
   theme?: 'dark' | 'light';
   wide?: boolean;
   onNav?: (index: number) => void;
+  /** A check just landed in the database, so the screens that count rows re-read it. */
+  onScanned?: () => void;
 }) {
   const copy = copyFor(language);
   const [field, setField] = useState('');
@@ -113,6 +119,8 @@ export function ScanNeonScreen({
           reasons: [],
           preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
           meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], clock()],
+          riskLevel: null,
+          score: null,
         });
         return;
       }
@@ -121,17 +129,25 @@ export function ScanNeonScreen({
       const kind = isUrl ? 'url' : 'message';
       const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, verdictLine[language], kind, basis);
       const signals = Array.isArray(payload?.evidence?.signals) ? payload.evidence.signals : [];
+      const level = payload?.scan?.riskLevel;
+      const riskLevel = level === 'low' || level === 'medium' || level === 'high' || level === 'critical' ? level : null;
+      const score = typeof payload?.scan?.riskScore === 'number' ? payload.scan.riskScore : null;
       setAnswer({
         tone,
         label: meta.label,
         line: meta.line,
         // A cleared check says why in the line above; a list under it would
         // repeat that sentence at best and read as an accusation at worst.
-        reasons: tone === 'dangerous' || tone === 'suspicious' ? renderReasons(signals, language) : [],
+        // The card shows three and keeps the rest behind «التفاصيل», so the
+        // whole list has to be rendered, not just the first three.
+        reasons: tone === 'dangerous' || tone === 'suspicious' ? renderReasons(signals, language, 12) : [],
         preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
         meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], clock()],
+        riskLevel,
+        score,
       });
       setField('');
+      onScanned?.();
     } catch {
       setError(copy.serviceDown);
     } finally {
@@ -172,6 +188,8 @@ export function ScanNeonScreen({
         preview={answer?.preview}
         meta={answer?.meta}
         reasons={answer?.reasons}
+        riskLevel={answer?.riskLevel ?? null}
+        score={answer?.score ?? null}
         lastCheck={answer ? undefined : lastCheck}
         fieldValue={field}
         onFieldChange={setField}
@@ -180,10 +198,7 @@ export function ScanNeonScreen({
         onNav={onNav}
         onPick={(kind) => {
           if (kind === 'media') fileRef.current?.click();
-          else {
-            setAnswer(null);
-            document.querySelector<HTMLInputElement>('input[aria-label]')?.focus();
-          }
+          else setAnswer(null);
         }}
       />
       {error ? (

@@ -239,6 +239,15 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     void fetchHistory();
   }, [fetchHistory]);
 
+  // Every tab that counts or lists checks reads the database, not a copy taken
+  // when the app loaded: a check made a moment ago has to be there when the
+  // history tab opens, without a reload.
+  useEffect(() => {
+    if (activeTab === 'scanner' || activeTab === 'scan' || activeTab === 'family' || activeTab === 'history') {
+      void fetchHistory();
+    }
+  }, [activeTab, fetchHistory]);
+
   const clearHistory = async () => {
     const { error } = await (supabase.from('scan_history') as any).delete().eq('user_id', user.id);
     if (error) {
@@ -404,6 +413,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
           <ScanNeonScreen
             language={language}
             history={history}
+            onScanned={() => { void fetchHistory(); }}
             onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
           />
         ) : activeTab === 'history' ? (
