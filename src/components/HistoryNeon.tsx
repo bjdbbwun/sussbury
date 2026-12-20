@@ -70,7 +70,7 @@ interface Labels {
 const LABELS: Record<string, Labels> = {
   Arabic: {
     title: 'السجل', today: 'اليوم', checks: 'فحوصات',
-    srcUrl: 'رابط', srcMessage: 'رسالة', srcMedia: 'صورة أو محفظة',
+    srcUrl: 'رابط', srcMessage: 'رسالة', srcMedia: 'صورة/محفظة',
     bandDanger: 'خطر', bandUnknown: 'لم نتأكد', bandSafe: 'سالم',
     gaugePill: 'نسبة الفحوصات الخطرة', gaugeEmptyPill: 'لا شيء بعد',
     lastUpdate: 'آخر تحديث', details: 'التفاصيل', events: 'الفحوصات',
@@ -82,7 +82,7 @@ const LABELS: Record<string, Labels> = {
   },
   English: {
     title: 'History', today: 'Today', checks: 'checks',
-    srcUrl: 'Link', srcMessage: 'Message', srcMedia: 'Image or wallet',
+    srcUrl: 'Link', srcMessage: 'Message', srcMedia: 'Image/wallet',
     bandDanger: 'Danger', bandUnknown: 'Unconfirmed', bandSafe: 'Safe',
     gaugePill: 'Share of dangerous checks', gaugeEmptyPill: 'nothing yet',
     lastUpdate: 'Last update', details: 'Details', events: 'Checks',
@@ -94,7 +94,7 @@ const LABELS: Record<string, Labels> = {
   },
   French: {
     title: 'Historique', today: "Aujourd'hui", checks: 'contrôles',
-    srcUrl: 'Lien', srcMessage: 'Message', srcMedia: 'Image ou portefeuille',
+    srcUrl: 'Lien', srcMessage: 'Message', srcMedia: 'Image/portefeuille',
     bandDanger: 'Danger', bandUnknown: 'Incertain', bandSafe: 'Sûr',
     gaugePill: 'Part des contrôles dangereux', gaugeEmptyPill: 'rien encore',
     lastUpdate: 'Dernière mise à jour', details: 'Détails', events: 'Contrôles',
@@ -106,7 +106,7 @@ const LABELS: Record<string, Labels> = {
   },
   German: {
     title: 'Verlauf', today: 'Heute', checks: 'Prüfungen',
-    srcUrl: 'Link', srcMessage: 'Nachricht', srcMedia: 'Bild oder Wallet',
+    srcUrl: 'Link', srcMessage: 'Nachricht', srcMedia: 'Bild/Wallet',
     bandDanger: 'Gefahr', bandUnknown: 'Unklar', bandSafe: 'Sicher',
     gaugePill: 'Anteil gefährlicher Prüfungen', gaugeEmptyPill: 'noch nichts',
     lastUpdate: 'Letzte Aktualisierung', details: 'Details', events: 'Prüfungen',
@@ -118,7 +118,7 @@ const LABELS: Record<string, Labels> = {
   },
   Spanish: {
     title: 'Historial', today: 'Hoy', checks: 'análisis',
-    srcUrl: 'Enlace', srcMessage: 'Mensaje', srcMedia: 'Imagen o cartera',
+    srcUrl: 'Enlace', srcMessage: 'Mensaje', srcMedia: 'Imagen/cartera',
     bandDanger: 'Peligro', bandUnknown: 'Sin confirmar', bandSafe: 'Seguro',
     gaugePill: 'Proporción de análisis peligrosos', gaugeEmptyPill: 'nada todavía',
     lastUpdate: 'Última actualización', details: 'Detalles', events: 'Análisis',
@@ -130,7 +130,7 @@ const LABELS: Record<string, Labels> = {
   },
   Dutch: {
     title: 'Logboek', today: 'Vandaag', checks: 'controles',
-    srcUrl: 'Link', srcMessage: 'Bericht', srcMedia: 'Afbeelding of wallet',
+    srcUrl: 'Link', srcMessage: 'Bericht', srcMedia: 'Foto/wallet',
     bandDanger: 'Gevaar', bandUnknown: 'Onzeker', bandSafe: 'Veilig',
     gaugePill: 'Aandeel gevaarlijke controles', gaugeEmptyPill: 'nog niets',
     lastUpdate: 'Laatste update', details: 'Details', events: 'Controles',
@@ -289,7 +289,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
                 key={s.key}
                 type="button"
                 onClick={() => setFilter(filter === s.key ? 'all' : s.key)}
-                className="flex items-center gap-1.5 px-2 py-1.5 text-start"
+                className="flex h-[30px] items-center gap-1.5 px-2 text-start"
                 style={{
                   borderRadius: 11,
                   background: filter === s.key ? 'rgba(34,224,122,0.10)' : 'rgba(255,255,255,0.035)',
@@ -297,7 +297,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
                 }}
               >
                 <Glyph d={s.icon} colour={filter === s.key ? GREEN : MUTED} size={11} />
-                <span className="min-w-0 flex-1 text-[11px] leading-[1.25]" style={{ color: TEXT }}>{s.label}</span>
+                <span className="flex-1 whitespace-nowrap text-[11px]" style={{ color: TEXT }}>{s.label}</span>
                 <span className="text-[11.5px]" style={{ color: MUTED }}>{s.count}</span>
               </button>
             ))}
