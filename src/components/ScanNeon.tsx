@@ -31,12 +31,26 @@ interface Labels {
   scan: string;
   reasons: string;
   empty: string;
+  entryLink: string;
+  entryLinkSub: string;
+  entryMsg: string;
+  entryMsgSub: string;
+  entryMedia: string;
+  entryMediaSub: string;
+  lastCheck: string;
   action: string;
   nav: string[];
 }
 
 const LABELS: Record<string, Labels> = {
   Arabic: {
+    entryLink: 'رابط',
+    entryLinkSub: 'الصق رابطاً أو عنوان موقع',
+    entryMsg: 'رسالة',
+    entryMsgSub: 'الصق الرسالة كاملة كما وصلت',
+    entryMedia: 'صورة أو محفظة',
+    entryMediaSub: 'اختر لقطة شاشة أو ملف محفظة',
+    lastCheck: 'آخر فحص',
     hero: 'افحص رابطاً قبل أن تفتحه',
     title: 'افحص',
     placeholder: 'الصق الرابط هنا',
@@ -47,6 +61,13 @@ const LABELS: Record<string, Labels> = {
     nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
+    entryLink: 'Link',
+    entryLinkSub: 'Paste a link or a site address',
+    entryMsg: 'Message',
+    entryMsgSub: 'Paste the whole message as it arrived',
+    entryMedia: 'Picture or wallet',
+    entryMediaSub: 'Choose a screenshot or a wallet file',
+    lastCheck: 'Last check',
     hero: 'Check a link before you open it',
     title: 'Check',
     placeholder: 'Paste the link here',
@@ -57,6 +78,13 @@ const LABELS: Record<string, Labels> = {
     nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
+    entryLink: 'Lien',
+    entryLinkSub: 'Collez un lien ou une adresse de site',
+    entryMsg: 'Message',
+    entryMsgSub: 'Collez le message entier tel qu’il est arrivé',
+    entryMedia: 'Image ou portefeuille',
+    entryMediaSub: 'Choisissez une capture ou un fichier de portefeuille',
+    lastCheck: 'Dernière vérification',
     hero: 'Vérifiez un lien avant de l’ouvrir',
     title: 'Vérifier',
     placeholder: 'Collez le lien ici',
@@ -67,6 +95,13 @@ const LABELS: Record<string, Labels> = {
     nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
+    entryLink: 'Link',
+    entryLinkSub: 'Link oder Website-Adresse einfügen',
+    entryMsg: 'Nachricht',
+    entryMsgSub: 'Die ganze Nachricht so einfügen, wie sie kam',
+    entryMedia: 'Bild oder Wallet',
+    entryMediaSub: 'Screenshot oder Wallet-Datei wählen',
+    lastCheck: 'Letzte Prüfung',
     hero: 'Prüfe einen Link, bevor du ihn öffnest',
     title: 'Prüfen',
     placeholder: 'Link hier einfügen',
@@ -77,6 +112,13 @@ const LABELS: Record<string, Labels> = {
     nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
+    entryLink: 'Enlace',
+    entryLinkSub: 'Pega un enlace o una dirección de sitio',
+    entryMsg: 'Mensaje',
+    entryMsgSub: 'Pega el mensaje completo tal como llegó',
+    entryMedia: 'Imagen o cartera',
+    entryMediaSub: 'Elige una captura o un archivo de cartera',
+    lastCheck: 'Última revisión',
     hero: 'Revisa un enlace antes de abrirlo',
     title: 'Revisar',
     placeholder: 'Pega el enlace aquí',
@@ -87,6 +129,13 @@ const LABELS: Record<string, Labels> = {
     nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
+    entryLink: 'Link',
+    entryLinkSub: 'Plak een link of een siteadres',
+    entryMsg: 'Bericht',
+    entryMsgSub: 'Plak het hele bericht zoals het aankwam',
+    entryMedia: 'Foto of wallet',
+    entryMediaSub: 'Kies een schermafbeelding of wallet-bestand',
+    lastCheck: 'Laatste controle',
     hero: 'Controleer een link voordat je hem opent',
     title: 'Controleren',
     placeholder: 'Plak de link hier',
@@ -116,6 +165,10 @@ const ICON = {
   globe: 'M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 0 0 0-17.2Zm0 0c2.4 2 3.6 5 3.6 8.6s-1.2 6.6-3.6 8.6c-2.4-2-3.6-5-3.6-8.6S9.6 5.4 12 3.4ZM4 12h16',
   arrow: 'M9.5 6.5 15 12l-5.5 5.5',
   shield: 'M12 3.6 5.4 6v5.4c0 3.6 2.7 6.6 6.6 7.9 3.9-1.3 6.6-4.3 6.6-7.9V6L12 3.6Z',
+  link: 'M10 14.2a3.6 3.6 0 0 1 0-5.1l2-2a3.6 3.6 0 0 1 5.1 5.1l-1 1M14 9.8a3.6 3.6 0 0 1 0 5.1l-2 2a3.6 3.6 0 0 1-5.1-5.1l1-1',
+  message: 'M4.6 6.4h14.8v9.2H9.8L5.8 19v-3.4H4.6V6.4Z',
+  media: 'M4.6 6.6h14.8v10.8H4.6V6.6Zm2.6 7.6 3-3 2.4 2.4 2-2 2.2 2.2M8.6 10a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2Z',
+  chevron: 'M9.5 6.5 15 12l-5.5 5.5',
 };
 
 function verdictColour(v: ScanVerdict) {
@@ -156,11 +209,12 @@ export interface ScanNeonProps {
   preview?: string;
   meta?: string[];
   reasons?: string[];
+  lastCheck?: { label: string; verdict: ScanVerdict; time: string };
   theme?: 'dark' | 'light';
   className?: string;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], theme = 'dark', className = '' }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', className = '' }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   const colour = verdict ? verdictColour(verdict) : TEAL;
@@ -221,9 +275,46 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         </Panel>
 
         {!verdict ? (
-          <Panel className="mt-3.5 px-4 py-10 text-center">
-            <p className="text-[13.5px]" style={{ color: P.muted }}>{labels.empty}</p>
-          </Panel>
+          <>
+            <Panel className="mt-4 overflow-hidden">
+              {[
+                { key: 'link', icon: ICON.link, title: labels.entryLink, sub: labels.entryLinkSub },
+                { key: 'message', icon: ICON.message, title: labels.entryMsg, sub: labels.entryMsgSub },
+                { key: 'media', icon: ICON.media, title: labels.entryMedia, sub: labels.entryMediaSub },
+              ].map((entry, index) => (
+                <div key={entry.key} className="flex items-center gap-3 px-4 py-4" style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}` }}>
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
+                    <Glyph d={entry.icon} colour={TEAL} size={15} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px]" style={{ color: P.text, fontWeight: 500 }}>{entry.title}</p>
+                    <p className="mt-1 text-[12.5px] leading-[1.35]" style={{ color: P.faint }}>{entry.sub}</p>
+                  </div>
+                  <Glyph d={ICON.chevron} colour={P.faint} size={13} />
+                </div>
+              ))}
+            </Panel>
+
+            {lastCheck && (
+              <>
+                <p className="mt-6 px-1 text-[12px]" style={{ color: P.faint }}>{labels.lastCheck}</p>
+                <Panel className="mt-2 flex items-center gap-3 px-4 py-3.5">
+                  <span className="inline-block shrink-0 rounded-full" style={{ width: 8, height: 8, background: verdictColour(lastCheck.verdict), boxShadow: `0 0 10px ${verdictColour(lastCheck.verdict)}` }} />
+                  <span
+                    className="min-w-0 flex-1 truncate text-[13.5px]"
+                    dir={/[\u0600-\u06FF]/.test(lastCheck.label) ? 'rtl' : 'ltr'}
+                    style={{
+                      color: P.text,
+                      textAlign: 'start',
+                      fontFamily: /[\u0600-\u06FF]/.test(lastCheck.label) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                    }}
+                  >{lastCheck.label}</span>
+                  <span className="text-[11.5px]" style={{ color: P.faint }}>{lastCheck.time}</span>
+                  <Glyph d={ICON.chevron} colour={P.faint} size={13} />
+                </Panel>
+              </>
+            )}
+          </>
         ) : (
           <Panel className="mt-3.5 overflow-hidden">
             {/* its own illustration, then the verdict inside the same card */}

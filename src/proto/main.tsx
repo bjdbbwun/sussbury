@@ -375,6 +375,7 @@ const stage = (
         preview={previews[state]}
         meta={copy.meta}
         reasons={findings}
+        lastCheck={{ label: `${realHistory[0].preview.slice(0, 6)}…${realHistory[0].preview.slice(-4)}`, verdict: realHistory[0].verdict, time: realHistory[0].time }}
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
       />
     ) : screen === 'history' ? (
