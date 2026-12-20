@@ -47,6 +47,7 @@ import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
 import { notifyFamily } from "./family-alert.js";
 import { deleteAccountData } from "./account-delete.js";
+import { createRateLimiter as createSharedRateLimiter } from "./rate-limit.js";
 import { buildPushDeliverer, publicKey, pushPayloadFor } from "./push.js";
 import { sendSms, smsConfigured, smsTextFor } from "./sms.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
@@ -133,73 +134,22 @@ async function requireAuthenticatedUser(
   next();
 }
 
-interface RateLimiterOptions {
-  windowMs: number;
-  max: number;
-  keyPrefix: string;
-}
-
-function createRateLimiter({ windowMs, max, keyPrefix }: RateLimiterOptions) {
-  // The count lives in Postgres, not in the process: a serverless function that
-  // keeps its own tally gives every instance its own ceiling, which is no ceiling
-  // at all. The write is one upsert on a two-column primary key, and the daily
-  // cron deletes windows older than an hour, so the table never grows.
-  const local = new Map<string, { count: number; resetTime: number }>();
-
-  return async function rateLimit(req: express.Request, res: express.Response, next: express.NextFunction) {
-    const forwarded = req.headers["x-forwarded-for"];
-    const chain = (Array.isArray(forwarded) ? forwarded.join(",") : forwarded ?? "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean);
-    // Vercel writes x-real-ip at the edge from the connection it accepted, so
-    // the caller cannot choose it. X-Forwarded-For is a list the caller can
-    // start themselves, so it is only the fallback, and then the left-most entry:
-    // that is the client as the edge saw it. The right-most entry is the hop
-    // nearest us, which is the platform, and keying on it would put every caller
-    // in one bucket.
-    const realIp = String(req.headers["x-real-ip"] ?? "").trim();
-    const ip = realIp || chain[0] || req.socket.remoteAddress || "unknown";
-    const now = Date.now();
-    const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
-    const key = `${keyPrefix}:${ip}`;
-
-    let count: number | null = null;
-    try {
-      const { data, error } = await getSupabaseAdmin().rpc("rate_limit_hit", {
-        p_bucket: key,
-        p_window_start: windowStart.toISOString(),
-      });
-      if (!error && typeof data === "number") count = data;
-    } catch {
-      count = null;
-    }
-
-    if (count === null) {
-      // The counter is a guard, not the product: if the database will not take
-      // the write, fall back to counting in this process rather than refusing
-      // every request.
-      const entry = local.get(key);
-      if (!entry || entry.resetTime <= now) {
-        local.set(key, { count: 1, resetTime: now + windowMs });
-        count = 1;
-      } else {
-        entry.count += 1;
-        count = entry.count;
+const createRateLimiter = (options: { windowMs: number; max: number; keyPrefix: string }) =>
+  createSharedRateLimiter({
+    ...options,
+    rpc: async (bucket, windowStart) => {
+      try {
+        const { data, error } = await getSupabaseAdmin().rpc("rate_limit_hit", {
+          p_bucket: bucket,
+          p_window_start: windowStart,
+        });
+        if (error || typeof data !== "number") return null;
+        return data;
+      } catch {
+        return null;
       }
-      if (local.size > 5000) {
-        for (const [entryKey, value] of local) if (value.resetTime <= now) local.delete(entryKey);
-      }
-    }
-
-    if (count > max) {
-      res.setHeader("Retry-After", String(Math.ceil(windowMs / 1000)));
-      return res.status(429).json({ success: false, message: "Too many requests. Try again in a minute." });
-    }
-    next();
-  };
-}
-
+    },
+  });
 
 // ---------------------------------------------------------------------
 // Domain registration age via RDAP (real data only)
