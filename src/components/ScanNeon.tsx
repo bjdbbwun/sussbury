@@ -26,6 +26,7 @@ export type ScanVerdict = 'dangerous' | 'suspicious' | 'safe' | 'unknown';
 
 interface Labels {
   title: string;
+  hero: string;
   placeholder: string;
   scan: string;
   reasons: string;
@@ -36,6 +37,7 @@ interface Labels {
 
 const LABELS: Record<string, Labels> = {
   Arabic: {
+    hero: 'افحص رابطاً قبل أن تفتحه',
     title: 'افحص',
     placeholder: 'الصق الرابط هنا',
     scan: 'افحص',
@@ -45,6 +47,7 @@ const LABELS: Record<string, Labels> = {
     nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
+    hero: 'Check a link before you open it',
     title: 'Check',
     placeholder: 'Paste the link here',
     scan: 'Check',
@@ -54,6 +57,7 @@ const LABELS: Record<string, Labels> = {
     nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
+    hero: 'Vérifiez un lien avant de l’ouvrir',
     title: 'Vérifier',
     placeholder: 'Collez le lien ici',
     scan: 'Vérifier',
@@ -63,6 +67,7 @@ const LABELS: Record<string, Labels> = {
     nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
+    hero: 'Prüfe einen Link, bevor du ihn öffnest',
     title: 'Prüfen',
     placeholder: 'Link hier einfügen',
     scan: 'Prüfen',
@@ -72,6 +77,7 @@ const LABELS: Record<string, Labels> = {
     nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
+    hero: 'Revisa un enlace antes de abrirlo',
     title: 'Revisar',
     placeholder: 'Pega el enlace aquí',
     scan: 'Revisar',
@@ -81,6 +87,7 @@ const LABELS: Record<string, Labels> = {
     nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
+    hero: 'Controleer een link voordat je hem opent',
     title: 'Controleren',
     placeholder: 'Plak de link hier',
     scan: 'Controleren',
@@ -161,10 +168,6 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     >
       <div className="relative flex-1 overflow-y-auto px-3.5 pb-5 pt-3">
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-[320px]"
-          style={{ background: `radial-gradient(120% 70% at 50% -10%, ${colour}22, rgba(5,10,18,0) 62%)` }}
-        />
-        <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
           style={{
@@ -184,16 +187,31 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           </span>
         </div>
 
-        {/* The field, with the globe */}
-        <Panel className="mt-3.5 flex h-[54px] items-center gap-2.5 px-3">
-          <Glyph d={ICON.globe} colour={MUTED} size={17} width={1.4} />
-          <span className="min-w-0 flex-1 truncate text-[15px]" style={{ color: FAINT }}>{labels.placeholder}</span>
-          <span
-            className="inline-flex h-8 items-center justify-center px-3 text-[13px]"
-            style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
-          >
-            {labels.scan}
-          </span>
+        {/* The field sits inside the lit band, the way his does */}
+        <Panel className="relative mt-3.5 overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
+            style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(23,199,199,0.30), rgba(5,10,18,0) 70%)` }}
+          />
+          <div className="relative px-3.5 pb-3.5 pt-4">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(23,199,199,0.14)', border: '1px solid rgba(23,199,199,0.45)' }}>
+                <Glyph d={ICON.shield} colour={TEAL} size={16} />
+              </span>
+              <p className="text-[16px]" style={{ fontWeight: 500 }}>{labels.hero}</p>
+            </div>
+
+            <div className="mt-3 flex h-[48px] items-center gap-2.5 px-3" style={{ borderRadius: 14, background: 'rgba(255,255,255,0.05)', border: `1px solid ${PANEL_BORDER}` }}>
+              <Glyph d={ICON.globe} colour={MUTED} size={16} width={1.4} />
+              <span className="min-w-0 flex-1 truncate text-[14px]" style={{ color: FAINT }}>{labels.placeholder}</span>
+              <span
+                className="inline-flex h-8 items-center justify-center px-3 text-[13px]"
+                style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
+              >
+                {labels.scan}
+              </span>
+            </div>
+          </div>
         </Panel>
 
         {!verdict ? (
@@ -201,55 +219,43 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             <p className="text-[13.5px]" style={{ color: MUTED }}>{labels.empty}</p>
           </Panel>
         ) : (
-          <>
-            {/* The result card: its own illustration, then the verdict banner */}
-            <Panel className="mt-3.5 overflow-hidden">
+          <Panel className="mt-3.5 overflow-hidden">
+            {/* its own illustration, then the verdict inside the same card */}
+            <div
+              className="relative flex h-[238px] items-center justify-center overflow-hidden"
+              style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, rgba(6,12,20,0) 70%)` }}
+            >
               <div
-                className="relative flex h-[196px] items-center justify-center overflow-hidden"
-                style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, rgba(6,12,20,0) 70%)` }}
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0"
-                  style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)', backgroundSize: '24px 24px' }}
-                />
-                <svg width="210" height="168" viewBox="0 0 180 130" aria-hidden="true" className="relative">
-                  {[56, 44, 32].map((r, i) => (
-                    <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.14 + i * 0.08} strokeWidth="1.2" />
-                  ))}
-                  <circle cx="90" cy="66" r="22" fill={`${colour}1F`} stroke={colour} strokeOpacity="0.55" strokeWidth="1.2" />
-                  <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
-                </svg>
-              </div>
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)', backgroundSize: '24px 24px' }}
+              />
+              <svg width="260" height="186" viewBox="0 0 180 130" aria-hidden="true" className="relative">
+                {[56, 44, 32].map((r, i) => (
+                  <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.14 + i * 0.08} strokeWidth="1.2" />
+                ))}
+                <circle cx="90" cy="66" r="22" fill={`${colour}1F`} stroke={colour} strokeOpacity="0.55" strokeWidth="1.2" />
+                <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
+              </svg>
+            </div>
 
-              <div className="px-3.5 pb-3.5">
-                <div className="flex items-center justify-between gap-2" style={{ background: `${colour}1A`, border: `1px solid ${colour}55`, borderRadius: 14, padding: '9px 12px' }}>
-                  <span className="inline-flex items-center gap-1.5 text-[14px]" style={{ color: colour, fontWeight: 600 }}>
-                    <span className="inline-block rounded-full" style={{ width: 7, height: 7, background: colour, boxShadow: `0 0 10px ${colour}` }} />
-                    {word || verdictWord}
+            <div className="px-3.5 pb-3.5 pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-[15px]" style={{ color: colour, fontWeight: 600 }}>
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full" style={{ background: `${colour}22`, border: `1px solid ${colour}66` }}>
+                    <Glyph d={ICON.shield} colour={colour} size={12} />
                   </span>
-                  <span className="text-[11.5px]" style={{ color: MUTED }}>{riskWord}</span>
-                </div>
-
-                {preview && (
-                  <p className="mt-2.5 truncate text-[13px]" style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{preview}</p>
-                )}
-
-                {meta.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {meta.slice(0, 4).map((m) => (
-                      <span key={m} className="px-2 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', color: MUTED }}>{m}</span>
-                    ))}
-                  </div>
-                )}
+                  {word || verdictWord}
+                </span>
+                <span className="text-[11.5px]" style={{ color: MUTED }}>{riskWord}</span>
               </div>
-            </Panel>
 
-            {/* The reasons the engine returned */}
-            {reasons.length > 0 && (
-              <Panel className="mt-3.5 px-3.5 pb-3.5 pt-3.5">
-                <p className="text-[13px]" style={{ color: MUTED }}>{labels.reasons}</p>
-                <ul className="mt-2.5 space-y-2.5">
+              {preview && (
+                <p className="mt-2 truncate text-[13px]" style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{preview}</p>
+              )}
+
+              {reasons.length > 0 && (
+                <ul className="mt-3.5 space-y-2.5">
                   {reasons.slice(0, 3).map((r, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
@@ -257,28 +263,32 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                     </li>
                   ))}
                 </ul>
-              </Panel>
-            )}
+              )}
 
-          </>
+              {meta.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {meta.slice(0, 4).map((m) => (
+                    <span key={m} className="px-2 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', color: MUTED }}>{m}</span>
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="mt-3.5 flex h-[50px] w-full items-center justify-center text-[15px]"
+                style={{
+                  borderRadius: 14,
+                  background: `linear-gradient(180deg, ${GREEN} 0%, #12B765 55%, #0C8F4E 100%)`,
+                  color: '#04120B',
+                  fontWeight: 600,
+                  boxShadow: '0 0 26px -8px rgba(34,224,122,0.6), inset 0 1px 0 rgba(255,255,255,0.45)',
+                }}
+              >
+                {labels.action}
+              </button>
+            </div>
+          </Panel>
         )}
-      </div>
-
-      {/* The one action, pinned above the rail */}
-      <div className="px-3.5 pb-2 pt-1">
-        <button
-          type="button"
-          className="mt-4 flex h-[52px] w-full items-center justify-center text-[15px]"
-          style={{
-            borderRadius: 16,
-            background: `linear-gradient(180deg, ${GREEN} 0%, #12B765 55%, #0C8F4E 100%)`,
-            color: '#04120B',
-            fontWeight: 600,
-            boxShadow: '0 0 26px -8px rgba(34,224,122,0.6), inset 0 1px 0 rgba(255,255,255,0.45)',
-          }}
-            >
-          {labels.action}
-        </button>
       </div>
 
       {/* Rail */}
