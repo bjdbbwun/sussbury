@@ -6,6 +6,8 @@ export interface ScanRow {
   id: string;
   /** What was checked: 'url', 'message', 'image' or 'crypto_wallet'. */
   content_type: string | null;
+  /** True when this scan told the person's family circle by itself. */
+  family_notified: boolean | null;
   content_preview: string | null;
   verdict: Verdict;
   risk_level: string | null;

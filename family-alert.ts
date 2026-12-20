@@ -17,6 +17,9 @@ export interface FamilyAlertStore {
   from: (table: string) => any;
 }
 
+/** Postgres' unique-violation code: a second alert for the same scan. */
+const UNIQUE_VIOLATION = '23505';
+
 export interface FamilyAlertInput {
   /** The account that ran the scan. */
   seniorId: string | null;
@@ -84,8 +87,21 @@ export async function notifyFamily(
       return { notified: false, alertId: null, reason: 'no-circle' };
     }
 
+    // The person's history has to carry the same fact the card shows, so a week
+    // later they still know what was shared. Bookkeeping: it never fails the
+    // alert.
+    const markScanNotified = async () => {
+      if (!input.scanId) return;
+      try {
+        await store.from('scan_history').update({ family_notified: true }).eq('id', input.scanId);
+      } catch {
+        // The alert is what matters; the flag can be repaired from the row.
+      }
+    };
+
     // One alert per scan: the scan id is the key, so a retry of the same scan
-    // finds the row it already wrote.
+    // finds the row it already wrote. The family was told either way, which is
+    // what the caller is asking.
     if (input.scanId) {
       const { data: existing } = await store
         .from('family_alerts')
@@ -94,7 +110,8 @@ export async function notifyFamily(
         .limit(1);
       const first = Array.isArray(existing) ? existing[0] : existing;
       if (first && (first as { id?: string }).id) {
-        return { notified: false, alertId: (first as { id: string }).id, reason: 'already-sent' };
+        await markScanNotified();
+        return { notified: true, alertId: (first as { id: string }).id, reason: 'already-sent' };
       }
     }
 
@@ -105,16 +122,30 @@ export async function notifyFamily(
         guardian_id: guardianId,
         alert_type: 'critical_threat',
         threat_id: input.scanId ?? null,
+        // The English line stays for anything that already reads it; these
+        // three are what a screen reads to write the sentence in its own words.
         message: familyAlertMessage(input),
+        content_type: input.contentType,
+        verdict: input.verdict,
+        risk_level: input.riskLevel,
         is_read: false,
       })
       .select('id')
       .single();
 
     if (error) {
+      // The unique index on threat_id is the second guard: two requests for the
+      // same scan race past the read above, and one of them lands here. The
+      // alert exists, so the family was told.
+      if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
+        await markScanNotified();
+        return { notified: true, alertId: null, reason: 'already-sent' };
+      }
       console.error('[Sussbury Family Alert]: insert rejected:', error.message);
       return { notified: false, alertId: null, reason: 'failed' };
     }
+
+    await markScanNotified();
     return { notified: true, alertId: (data as { id?: string } | null)?.id ?? null, reason: 'sent' };
   } catch (error: any) {
     // The verdict is the person's answer and it already exists. A missing alert

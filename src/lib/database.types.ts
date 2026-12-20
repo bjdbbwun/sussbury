@@ -62,6 +62,7 @@ export interface Database {
           risk_level: RiskLevel | null
           explanation: string | null
           language_detected: SupportedLanguage | null
+          family_notified: boolean | null
           created_at: string
           updated_at: string
         }
@@ -75,6 +76,7 @@ export interface Database {
           risk_level?: RiskLevel | null
           explanation?: string | null
           language_detected?: SupportedLanguage | null
+          family_notified?: boolean | null
           created_at?: string
           updated_at?: string
         }
@@ -88,6 +90,7 @@ export interface Database {
           risk_level?: RiskLevel | null
           explanation?: string | null
           language_detected?: SupportedLanguage | null
+          family_notified?: boolean | null
           created_at?: string
           updated_at?: string
         }
@@ -100,6 +103,9 @@ export interface Database {
           alert_type: AlertType
           threat_id: string | null
           message: string | null
+          content_type: ContentType | null
+          verdict: Verdict | null
+          risk_level: RiskLevel | null
           is_read: boolean
           action_taken: ActionTaken | null
           created_at: string
@@ -112,6 +118,9 @@ export interface Database {
           alert_type: AlertType
           threat_id?: string | null
           message?: string | null
+          content_type?: ContentType | null
+          verdict?: Verdict | null
+          risk_level?: RiskLevel | null
           is_read?: boolean
           action_taken?: ActionTaken | null
           created_at?: string
@@ -124,6 +133,9 @@ export interface Database {
           alert_type?: AlertType
           threat_id?: string | null
           message?: string | null
+          content_type?: ContentType | null
+          verdict?: Verdict | null
+          risk_level?: RiskLevel | null
           is_read?: boolean
           action_taken?: ActionTaken | null
           created_at?: string

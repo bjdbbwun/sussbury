@@ -14,12 +14,16 @@ const AT = new Date('2026-12-20T14:21:00Z');
 interface StoreOptions {
   guardianId?: string | null;
   existingAlertId?: string | null;
+  /** Force the unique index to reject the insert, as two racing requests would. */
+  duplicateError?: boolean;
 }
 
 function makeStore(options: StoreOptions = {}) {
   const inserted: any[] = [];
+  const scanUpdates: any[] = [];
   const store = {
     inserted,
+    scanUpdates,
     from(table: string) {
       if (table === 'profiles') {
         return {
@@ -49,10 +53,23 @@ function makeStore(options: StoreOptions = {}) {
             inserted.push(row);
             return {
               select: () => ({
-                single: async () => ({ data: { id: `alert-${inserted.length}` }, error: null }),
+                single: async () =>
+                  options.duplicateError
+                    ? { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint' } }
+                    : { data: { id: `alert-${inserted.length}` }, error: null },
               }),
             };
           },
+        };
+      }
+      if (table === 'scan_history') {
+        return {
+          update: (patch: any) => ({
+            eq: async (_column: string, value: string) => {
+              scanUpdates.push({ id: value, ...patch });
+              return { data: null, error: null };
+            },
+          }),
         };
       }
       throw new Error(`unexpected table ${table}`);
@@ -89,6 +106,12 @@ test('a dangerous link tells the guardian, once, with the facts', async () => {
   assert.match(row.message, /risk high/);
   assert.match(row.message, /2026-12-20 14:21 UTC/);
   assert.match(row.message, /https:\/\/cnss-taawid-verify\.com\/claim/);
+  // The facts a screen reads to write the sentence in the guardian's language.
+  assert.equal(row.content_type, 'url');
+  assert.equal(row.verdict, 'dangerous');
+  assert.equal(row.risk_level, 'high');
+  // And the person's own history says the same thing the card said.
+  assert.deepEqual(store.scanUpdates, [{ id: 'scan-1', family_notified: true }]);
 });
 
 test('a warning or a safe result tells nobody', async () => {
@@ -117,10 +140,34 @@ test('an account with no circle tells nobody', async () => {
 test('a second attempt for the same scan does not write a second alert', async () => {
   const store = makeStore({ existingAlertId: 'alert-existing' });
   const result = await notifyFamily(store, base);
-  assert.equal(result.notified, false);
+  // Not written twice, and still true: the family was told.
+  assert.equal(result.notified, true);
   assert.equal(result.reason, 'already-sent');
   assert.equal(result.alertId, 'alert-existing');
   assert.equal(store.inserted.length, 0);
+  assert.deepEqual(store.scanUpdates, [{ id: 'scan-1', family_notified: true }]);
+});
+
+test('two requests that race past the read are stopped by the unique index', async () => {
+  const store = makeStore({ duplicateError: true });
+  const result = await notifyFamily(store, base);
+  assert.equal(result.notified, true);
+  assert.equal(result.reason, 'already-sent');
+  assert.equal(result.alertId, null);
+  assert.deepEqual(store.scanUpdates, [{ id: 'scan-1', family_notified: true }]);
+});
+
+test('the migration carries the index and the facts', () => {
+  const sql = readFileSync(
+    fileURLToPath(new URL('../supabase_migration_family_alert.sql', import.meta.url)),
+    'utf8',
+  );
+  assert.match(sql, /CREATE UNIQUE INDEX IF NOT EXISTS family_alerts_one_per_scan/);
+  assert.match(sql, /WHERE threat_id IS NOT NULL/);
+  for (const column of ['content_type', 'verdict', 'risk_level']) {
+    assert.match(sql, new RegExp(`family_alerts ADD COLUMN IF NOT EXISTS ${column} TEXT`), column);
+  }
+  assert.match(sql, /scan_history ADD COLUMN IF NOT EXISTS family_notified BOOLEAN/);
 });
 
 test('a picture is named as a picture, and carries no link of its own', async () => {
