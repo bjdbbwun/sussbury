@@ -196,34 +196,6 @@ export function FamilyNeon({
 }: FamilyNeonProps) {
   const c = familyCopy[language] ?? familyCopy.English;
   const labels = LABELS[language] ?? LABELS.English;
-  const [sos, setSos] = useState<'idle' | 'confirm' | 'counting' | 'sent' | 'failed'>('idle');
-  const [count, setCount] = useState(5);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (sos !== 'counting') return;
-    if (count === 0) {
-      setSos('idle');
-      const run = async () => {
-        if (!guardianLinked || !onSos) { setSos('failed'); return; }
-        try {
-          const ok = await onSos();
-          setSos(ok ? 'sent' : 'failed');
-        } catch {
-          setSos('failed');
-        }
-      };
-      void run();
-      return;
-    }
-    timerRef.current = setTimeout(() => setCount((n) => n - 1), 1000);
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [sos, count, guardianLinked, onSos]);
-
-  const arm = () => setSos('confirm');
-  const fire = () => { setCount(5); setSos('counting'); };
-  const reset = () => { if (timerRef.current) clearTimeout(timerRef.current); setSos('idle'); setCount(5); };
-
   const chips = [
     { icon: ICON.person, label: labels.members, state: members > 0 ? String(members) : labels.nobody, live: members > 0 },
     { icon: ICON.clock, label: labels.lastCheck, state: lastCheck || labels.none, live: Boolean(lastCheck) },
@@ -256,7 +228,7 @@ export function FamilyNeon({
               <path d="M14.5 5.5 8 12l6.5 6.5" stroke={TEXT} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <h1 className="text-[18px]" style={{ color: TEXT, fontWeight: 600 }}>{c.title}</h1>
+          <h1 className="text-[20px]" style={{ color: TEXT, fontWeight: 600 }}>{c.title}</h1>
           <span className="text-[11.5px]" style={{ color: FAINT }}>{labels.manage}</span>
         </div>
 
@@ -271,7 +243,7 @@ export function FamilyNeon({
                 <span className="inline-block rounded-full" style={{ width: 4, height: 4, background: GREEN }} />
                 {labels.active}
               </span>
-              <p className="mt-1.5 text-[18px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{c.circle}</p>
+              <p className="mt-1.5 text-[20px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{c.circle}</p>
               <p className="mt-1 text-[12px]" style={{ color: 'rgba(234,242,242,0.78)' }}>
                 {members > 0 ? `${members}` : labels.nobody}
               </p>
@@ -299,56 +271,6 @@ export function FamilyNeon({
           </div>
         </Panel>
 
-        {/* 2. The red emergency card: it asks, then counts, then reports. */}
-        <div
-          className="relative px-3.5 py-3"
-          style={{
-            borderRadius: 20,
-            background: 'linear-gradient(150deg, rgba(225,29,46,0.34), rgba(110,8,18,0.5))',
-            border: '1px solid rgba(225,29,46,0.45)',
-            boxShadow: '0 0 36px -8px rgba(225,29,46,0.6), inset 0 1px 0 rgba(255,255,255,0.10)',
-          }}
-        >
-          <div className="flex flex-col items-center gap-1 text-center">
-            <div className="w-full">
-              <p className="text-[11px] uppercase" style={{ color: 'rgba(255,255,255,0.6)' }}>{labels.emergency}</p>
-              <p className="mt-0.5 text-[14px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{c.sosTitle}</p>
-              <p className="mt-1 text-[12px] leading-[1.6]" style={{ color: 'rgba(255,255,255,0.66)' }}>
-                {sos === 'confirm' ? c.sosBody : c.sosBody}
-              </p>
-            </div>
-            <div className="mt-3 flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={sos === 'counting' ? reset : sos === 'confirm' ? fire : arm}
-                className="inline-flex flex-col items-center justify-center rounded-full"
-                style={{
-                  width: 136,
-                  height: 136,
-                  background: sos === 'counting' || sos === 'confirm'
-                    ? 'radial-gradient(circle at 50% 38%, #FF5A67, #A50F1B)'
-                    : `radial-gradient(circle at 50% 38%, ${RED}, #8E0A16)`,
-                  color: '#FFFFFF',
-                  boxShadow: '0 0 54px rgba(225,29,46,0.75), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -14px 26px rgba(90,0,8,0.5)',
-                }}
-              >
-                <span className="text-[19px]" style={{ fontWeight: 600 }}>
-                  {sos === 'counting' ? String(count) : sos === 'confirm' ? labels.confirm : 'SOS'}
-                </span>
-                {sos === 'counting' ? <span className="text-[7.5px]" style={{ color: 'rgba(255,255,255,0.85)' }}>{labels.cancel}</span> : null}
-              </button>
-              {sos === 'confirm' ? (
-                <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{labels.confirmNow}</span>
-              ) : null}
-            </div>
-          </div>
-          {sos === 'sent' ? <p role="status" className="mt-2 text-[13px]" style={{ color: '#7BF2B0' }}>{c.sosSent}</p> : null}
-          {sos === 'failed' ? <p role="alert" className="mt-2 text-[13px]" style={{ color: '#FFB3B8' }}>{c.sosFailed}</p> : null}
-          {sos === 'confirm' || sos === 'counting' ? (
-            <button type="button" onClick={reset} className="mt-2 text-[11.5px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{labels.cancel}</button>
-          ) : null}
-        </div>
-
         {/* 3. The live location card. */}
         <Panel className="px-4 py-4">
           <div className="flex items-center justify-between">
@@ -361,27 +283,10 @@ export function FamilyNeon({
             </div>
             <span className="inline-block rounded-full" style={{ width: 30, height: 17, background: locationTime ? 'rgba(34,224,122,0.45)' : 'rgba(255,255,255,0.10)', border: `1px solid ${PANEL_BORDER}` }} />
           </div>
-          <div className="relative mt-2 flex h-[150px] items-center justify-center overflow-hidden" style={{ borderRadius: 14, border: `1px solid ${PANEL_BORDER}`, background: 'rgba(255,255,255,0.02)' }}>
-            <div
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                backgroundImage: 'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
-                backgroundSize: '22px 22px',
-              }}
-            />
-            <div className="relative flex flex-col items-center gap-1">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full" style={{ border: '1px dashed rgba(234,242,242,0.4)' }}>
-                <span className="inline-block rounded-full" style={{ width: 6, height: 6, background: FAINT }} />
-              </span>
-            </div>
-            <span
-              className="absolute bottom-2 start-2 rounded-full px-2 py-[3px] text-[11px]"
-              style={{ background: 'rgba(6,12,20,0.8)', border: `1px solid ${PANEL_BORDER}`, color: locationTime ? TEXT : MUTED }}
-            >
-              {locationTime || labels.noLocation}
-            </span>
-          </div>
+          {/* No map, because there is no location to draw. The line says so. */}
+          <p className="mt-2.5 text-[12.5px]" style={{ color: locationTime ? TEXT : FAINT }}>
+            {locationTime || labels.noLocation}
+          </p>
         </Panel>
 
         {/* 4. Emergency contacts. */}

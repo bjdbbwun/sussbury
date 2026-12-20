@@ -228,13 +228,13 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   const topBar = (
     <div className="relative flex items-center justify-between">
       {wide ? (
-        <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+        <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
       ) : (
         <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
           <Glyph d={ICON.back} colour={P.text} size={15} />
         </button>
       )}
-      {!wide && <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>}
+      {!wide && <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>}
       <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
         <Glyph d={ICON.shield} colour={P.muted} size={14} />
       </span>
@@ -340,7 +340,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         {preview && (
           <p
             dir="auto"
-            className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? (wide ? 'text-[15px] leading-[1.8]' : 'text-[14.5px] leading-[1.75]') : (wide ? 'text-[14px] leading-[1.65]' : 'text-[13.5px] leading-[1.6]')}`}
+            className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? (wide ? 'text-[15px] leading-[1.8]' : 'text-[13.5px] leading-[1.75]') : (wide ? 'text-[14px] leading-[1.65]' : 'text-[13.5px] leading-[1.6]')}`}
             style={{
               color: P.text,
               wordBreak: 'break-word',
@@ -371,7 +371,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             {reasons.slice(0, 3).map((r, i) => (
               <li key={i} className="flex items-start gap-2">
                 <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
-                <span className={wide ? 'text-[14px] leading-[1.55]' : 'text-[13.5px] leading-[1.45]'} style={{ color: P.text }}>{r}</span>
+                <span className={wide ? 'text-[14px] leading-[1.55]' : 'text-[13px] leading-[1.5]'} style={{ color: P.text }}>{r}</span>
               </li>
             ))}
           </ul>
@@ -481,7 +481,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             </div>
           </div>
         ) : (
-          <div className="relative">
+          <div className="relative flex min-h-full flex-col">
             {topBar}
             {hero}
             {verdict ? (
@@ -489,7 +489,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             ) : (
               <>
                 {entries}
-                {lastCheckBlock}
+                <div className="mt-auto">{lastCheckBlock}</div>
               </>
             )}
           </div>

@@ -10,6 +10,7 @@ import { HomeGlass } from '../components/HomeGlass';
 import { FamilyNeon } from '../components/FamilyNeon';
 import { HistoryNeon } from '../components/HistoryNeon';
 import { RadarNeon, type RadarEntry } from '../components/RadarNeon';
+import { SettingsNeon } from '../components/SettingsNeon';
 import { ScanNeon } from '../components/ScanNeon';
 import type { HistoryRow } from '../components/HistoryNeon';
 import { HomeNeon } from '../components/HomeNeon';
@@ -432,6 +433,14 @@ const stage = (
         reasons={findings}
         wide={wide}
         lastCheck={{ label: `${realHistory[0].preview.slice(0, 6)}…${realHistory[0].preview.slice(-4)}`, verdict: realHistory[0].verdict, time: realHistory[0].time }}
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+      />
+    ) : screen === 'settings' ? (
+      <SettingsNeon
+        language={language}
+        theme={theme}
+        name="Yassin"
+        email="ui-review@sussbury.test"
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
       />
     ) : screen === 'radar' ? (

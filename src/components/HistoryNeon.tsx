@@ -251,7 +251,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
           <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: PANEL, border: `1px solid ${PANEL_BORDER}` }} aria-label="back">
             <Glyph d={ICON.back} colour={TEXT} size={15} />
           </button>
-          <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+          <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
             <span className="inline-block h-1 w-1 rounded-full" style={{ background: TEAL }} />
             {labels.today}
@@ -317,7 +317,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
                 <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: b.colour, boxShadow: `0 0 8px ${b.colour}` }} />
                 <span className="truncate text-[11.5px]" style={{ color: MUTED }}>{b.label}</span>
               </div>
-              <p className="mt-1 text-[18px]" style={{ color: b.colour, fontWeight: 600 }}>{b.count}</p>
+              <p className="mt-1 text-[20px]" style={{ color: b.colour, fontWeight: 600 }}>{b.count}</p>
             </div>
           ))}
         </div>

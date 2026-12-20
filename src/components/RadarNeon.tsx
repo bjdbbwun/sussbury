@@ -160,7 +160,7 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
 
         {/* Top bar: the screen's name, and when the edition was last updated. */}
         <div className="relative flex items-center justify-between">
-          <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+          <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
           <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
             <Glyph d={ICON.shield} colour={MUTED} size={14} />
           </span>
@@ -191,7 +191,7 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
                 <h2 className="mt-2.5 text-[19px] leading-[1.4]" style={{ fontWeight: 600 }}>{entry.title}</h2>
 
                 <p className="mt-2.5 text-[11px]" style={{ color: FAINT }}>{labels.what}</p>
-                <p className="mt-1 text-[14px] leading-[1.6]" style={{ color: MUTED }}>{entry.what}</p>
+                <p className="mt-1 text-[13px] leading-[1.65]" style={{ color: MUTED }}>{entry.what}</p>
 
                 {/* The tell: the one block that carries the weight. */}
                 <div
@@ -211,7 +211,7 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
                 <p className="mt-1 text-[13px] leading-[1.55]" style={{ color: MUTED }}>{entry.channel}</p>
 
                 <p className="mt-3.5 text-[11px]" style={{ color: FAINT }}>{labels.action}</p>
-                <p className="mt-1 text-[14px] leading-[1.65]" style={{ color: TEXT }}>{entry.action}</p>
+                <p className="mt-1 text-[13px] leading-[1.7]" style={{ color: TEXT }}>{entry.action}</p>
 
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1" style={{ borderTop: '1px solid rgba(255,255,255,0.09)', paddingTop: 10 }}>
                   <span className="text-[11px]" style={{ color: FAINT }}>{labels.source}</span>

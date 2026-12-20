@@ -236,7 +236,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
       >
         <Shield size={18} />
       </span>
-      <h1 className="text-[18px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
+      <h1 className="text-[20px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
       <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
         <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GREEN }} />
         {labels.last} {lastCheck}
@@ -268,7 +268,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
 
   const familyLine = (
     <button type="button" className="flex items-center justify-between px-1 py-1 text-start">
-      <span className="flex items-center gap-2 text-[13.5px]" style={{ color: MUTED }}>
+      <span className="flex items-center gap-2 text-[13px]" style={{ color: MUTED }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke="rgba(234,242,242,0.5)" strokeWidth="1.7" strokeLinejoin="round" />
         </svg>
@@ -293,7 +293,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
         {radarItems.slice(0, 2).map((item) => (
           <li key={item.id} className="flex items-center gap-2">
             <span className="inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: TEAL }} />
-            <span dir="auto" className="min-w-0 flex-1 truncate text-[13.5px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{item.title}</span>
+            <span dir="auto" className="min-w-0 flex-1 truncate text-[13px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{item.title}</span>
             <span className="shrink-0 text-[11px]" style={{ color: FAINT }}>{item.meta}</span>
           </li>
         ))}
@@ -322,7 +322,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
                 />
               </svg>
             </span>
-            <span dir="auto" className="min-w-0 flex-1 truncate text-[13.5px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
+            <span dir="auto" className="min-w-0 flex-1 truncate text-[13px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
             <span className="shrink-0 text-[11.5px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
             <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: FAINT }}>{row.time}</span>
           </li>
