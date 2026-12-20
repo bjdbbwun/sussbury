@@ -22,6 +22,7 @@ const language = (params.get('lang') || 'Arabic') as Language;
 const theme = params.get('theme') === 'dark' ? 'dark' : 'light';
 const screen = params.get('screen') || 'verdict';
 const scanEmpty = params.get('empty') === '1';
+const wide = params.get('wide') === '1';
 
 document.documentElement.classList.toggle('dark', theme === 'dark');
 document.documentElement.lang = language === 'Arabic' ? 'ar' : language.slice(0, 2).toLowerCase();
@@ -373,7 +374,7 @@ const riskWords: Record<string, { dangerous: string; suspicious: string; safe: s
 };
 
 const stage = (
-  <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
+  <div className={wide ? 'flex w-full flex-1 flex-col' : 'mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]'} style={{ height: '100dvh' }}>
     {screen === 'scan' ? (
       <ScanNeon
         language={language}
@@ -384,6 +385,7 @@ const stage = (
         preview={previews[state]}
         meta={copy.meta}
         reasons={findings}
+        wide={wide}
         lastCheck={{ label: `${realHistory[0].preview.slice(0, 6)}…${realHistory[0].preview.slice(-4)}`, verdict: realHistory[0].verdict, time: realHistory[0].time }}
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
       />
@@ -411,6 +413,7 @@ const stage = (
         recent={realRecent}
         copy={overviewCopy[language] ?? overviewCopy.English}
         language={language}
+        wide={wide}
         lastCheck="22:53"
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
         actions={

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
+import { DANGER_TEXT } from '../lib/neon-colors';
 
 /* ---------------------------------------------------------------------------
    The scan screen: the field with the globe, the result card with its own
@@ -20,7 +21,7 @@ const FAINT = 'rgba(234,242,242,0.52)';
 const GREEN = '#22E07A';
 const TEAL = '#17C7C7';
 const AMBER = '#E8A93A';
-const RED = '#E11D2E';
+const RED = DANGER_TEXT;
 
 export type ScanVerdict = 'dangerous' | 'suspicious' | 'safe' | 'unknown';
 
@@ -211,206 +212,291 @@ export interface ScanNeonProps {
   reasons?: string[];
   lastCheck?: { label: string; verdict: ScanVerdict; time: string };
   theme?: 'dark' | 'light';
+  /** A wide screen: the rail moves to the side and the screen goes two panes. */
+  wide?: boolean;
   className?: string;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', className = '' }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', wide = false, className = '' }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   const colour = verdict ? verdictColour(verdict) : TEAL;
   const word = verdict ? (VERDICT_WORD[language] ?? VERDICT_WORD.English)[verdict] : '';
 
-  return (
-    <section
-      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
-      className={`flex w-full flex-col ${className}`}
-      style={{ background: P.bg, color: P.text, height: '100%', minHeight: 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
-    >
-      <div className="relative flex-1 overflow-y-auto px-3.5 pb-5 pt-3">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
-          style={{
-            transform: 'rotate(-11deg)',
-            background: P.streak,
-          }}
-        />
+  const railItems = labels.nav.map((label, index) => ({ label, index }));
 
-        {/* Header */}
-        <div className="relative flex items-center justify-between">
-          <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
-            <Glyph d={ICON.back} colour={P.text} size={15} />
-          </button>
-          <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>
-          <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
-            <Glyph d={ICON.shield} colour={P.muted} size={14} />
+  const topBar = (
+    <div className="relative flex items-center justify-between">
+      {wide ? (
+        <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+      ) : (
+        <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
+          <Glyph d={ICON.back} colour={P.text} size={15} />
+        </button>
+      )}
+      {!wide && <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>}
+      <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
+        <Glyph d={ICON.shield} colour={P.muted} size={14} />
+      </span>
+    </div>
+  );
+
+  const hero = (
+    <Panel className="relative mt-3.5 overflow-hidden">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
+        style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(23,199,199,0.30), rgba(5,10,18,0) 70%)` }}
+      />
+      <div className="relative px-3.5 pb-3.5 pt-4">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(23,199,199,0.14)', border: '1px solid rgba(23,199,199,0.45)' }}>
+            <Glyph d={ICON.shield} colour={TEAL} size={16} />
           </span>
+          <p className="text-[16px]" style={{ fontWeight: 500 }}>{labels.hero}</p>
         </div>
 
-        {/* The field sits inside the lit band, the way his does */}
-        <Panel className="relative mt-3.5 overflow-hidden">
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
-            style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(23,199,199,0.30), rgba(5,10,18,0) 70%)` }}
-          />
-          <div className="relative px-3.5 pb-3.5 pt-4">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(23,199,199,0.14)', border: '1px solid rgba(23,199,199,0.45)' }}>
-                <Glyph d={ICON.shield} colour={TEAL} size={16} />
-              </span>
-              <p className="text-[16px]" style={{ fontWeight: 500 }}>{labels.hero}</p>
-            </div>
+        <div className="mt-3 flex h-[48px] items-center gap-2.5 px-3" style={{ borderRadius: 14, background: P.chip, border: `1px solid ${P.border}` }}>
+          <Glyph d={ICON.globe} colour={P.muted} size={16} width={1.4} />
+          <span className="min-w-0 flex-1 truncate text-[14px]" style={{ color: P.faint }}>{labels.placeholder}</span>
+          <span
+            className="inline-flex h-8 items-center justify-center px-3 text-[13px]"
+            style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
+          >
+            {labels.scan}
+          </span>
+        </div>
+      </div>
+    </Panel>
+  );
 
-            <div className="mt-3 flex h-[48px] items-center gap-2.5 px-3" style={{ borderRadius: 14, background: P.chip, border: `1px solid ${P.border}` }}>
-              <Glyph d={ICON.globe} colour={P.muted} size={16} width={1.4} />
-              <span className="min-w-0 flex-1 truncate text-[14px]" style={{ color: P.faint }}>{labels.placeholder}</span>
-              <span
-                className="inline-flex h-8 items-center justify-center px-3 text-[13px]"
-                style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
-              >
-                {labels.scan}
-              </span>
-            </div>
+  const entries = (
+    <Panel className="mt-4 overflow-hidden">
+      {[
+        { key: 'link', icon: ICON.link, title: labels.entryLink, sub: labels.entryLinkSub },
+        { key: 'message', icon: ICON.message, title: labels.entryMsg, sub: labels.entryMsgSub },
+        { key: 'media', icon: ICON.media, title: labels.entryMedia, sub: labels.entryMediaSub },
+      ].map((entry, index) => (
+        <div key={entry.key} className="flex items-center gap-3 px-4 py-4" style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}` }}>
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
+            <Glyph d={entry.icon} colour={TEAL} size={15} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px]" style={{ color: P.text, fontWeight: 500 }}>{entry.title}</p>
+            <p className="mt-1 text-[12.5px] leading-[1.35]" style={{ color: P.faint }}>{entry.sub}</p>
           </div>
-        </Panel>
+          <Glyph d={ICON.chevron} colour={P.faint} size={13} />
+        </div>
+      ))}
+    </Panel>
+  );
 
-        {!verdict ? (
-          <>
-            <Panel className="mt-4 overflow-hidden">
-              {[
-                { key: 'link', icon: ICON.link, title: labels.entryLink, sub: labels.entryLinkSub },
-                { key: 'message', icon: ICON.message, title: labels.entryMsg, sub: labels.entryMsgSub },
-                { key: 'media', icon: ICON.media, title: labels.entryMedia, sub: labels.entryMediaSub },
-              ].map((entry, index) => (
-                <div key={entry.key} className="flex items-center gap-3 px-4 py-4" style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}` }}>
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
-                    <Glyph d={entry.icon} colour={TEAL} size={15} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px]" style={{ color: P.text, fontWeight: 500 }}>{entry.title}</p>
-                    <p className="mt-1 text-[12.5px] leading-[1.35]" style={{ color: P.faint }}>{entry.sub}</p>
-                  </div>
-                  <Glyph d={ICON.chevron} colour={P.faint} size={13} />
-                </div>
-              ))}
-            </Panel>
+  const lastCheckBlock = lastCheck ? (
+    <>
+      <p className="mt-6 px-1 text-[12px]" style={{ color: P.faint }}>{labels.lastCheck}</p>
+      <Panel className="mt-2 flex items-center gap-3 px-4 py-3.5">
+        <span className="inline-block shrink-0 rounded-full" style={{ width: 8, height: 8, background: verdictColour(lastCheck.verdict), boxShadow: `0 0 10px ${verdictColour(lastCheck.verdict)}` }} />
+        <span
+          className="min-w-0 flex-1 truncate text-[13.5px]"
+          dir={/[\u0600-\u06FF]/.test(lastCheck.label) ? 'rtl' : 'ltr'}
+          style={{
+            color: P.text,
+            textAlign: 'start',
+            fontFamily: /[\u0600-\u06FF]/.test(lastCheck.label) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          }}
+        >{lastCheck.label}</span>
+        <span className="text-[11.5px]" style={{ color: P.faint }}>{lastCheck.time}</span>
+        <Glyph d={ICON.chevron} colour={P.faint} size={13} />
+      </Panel>
+    </>
+  ) : null;
 
-            {lastCheck && (
-              <>
-                <p className="mt-6 px-1 text-[12px]" style={{ color: P.faint }}>{labels.lastCheck}</p>
-                <Panel className="mt-2 flex items-center gap-3 px-4 py-3.5">
-                  <span className="inline-block shrink-0 rounded-full" style={{ width: 8, height: 8, background: verdictColour(lastCheck.verdict), boxShadow: `0 0 10px ${verdictColour(lastCheck.verdict)}` }} />
-                  <span
-                    className="min-w-0 flex-1 truncate text-[13.5px]"
-                    dir={/[\u0600-\u06FF]/.test(lastCheck.label) ? 'rtl' : 'ltr'}
-                    style={{
-                      color: P.text,
-                      textAlign: 'start',
-                      fontFamily: /[\u0600-\u06FF]/.test(lastCheck.label) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                    }}
-                  >{lastCheck.label}</span>
-                  <span className="text-[11.5px]" style={{ color: P.faint }}>{lastCheck.time}</span>
-                  <Glyph d={ICON.chevron} colour={P.faint} size={13} />
-                </Panel>
-              </>
-            )}
-          </>
-        ) : (
-          <Panel className="mt-3.5 overflow-hidden">
-            {/* its own illustration, then the verdict inside the same card */}
-            <div
-              className="relative overflow-hidden p-3.5"
-              style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, ${P.edge} 70%)` }}
-            >
-              <div
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{ backgroundImage: `linear-gradient(${P.grid} 1px, transparent 1px), linear-gradient(90deg, ${P.grid} 1px, transparent 1px)`, backgroundSize: '24px 24px' }}
-              />
-              <div className="relative flex justify-center">
-                <svg width="188" height="120" viewBox="0 0 180 130" aria-hidden="true" style={{ filter: `drop-shadow(0 0 18px ${colour}55)` }}>
-                  {[56, 44, 32].map((r, i) => (
-                    <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.26 + i * 0.14} strokeWidth={i === 2 ? 1.8 : 1.3} />
-                  ))}
-                  <circle cx="90" cy="66" r="22" fill={`${colour}2E`} stroke={colour} strokeOpacity="0.85" strokeWidth="1.6" />
-                  <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
-                </svg>
-              </div>
-              {preview && (
-                <p
-                  dir="auto"
-                  className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? 'text-[14.5px] leading-[1.75]' : 'text-[13.5px] leading-[1.6]'}`}
-                  style={{
-                    color: P.text,
-                    wordBreak: 'break-word',
-                    textAlign: 'start',
-                    fontFamily: /[\u0600-\u06FF]/.test(preview) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                  }}
-                >
-                  {preview}
-                </p>
-              )}
-            </div>
+  const emptyPanel = (
+    <Panel className="mt-3.5 px-4 py-10 text-center">
+      <p className="text-[13.5px]" style={{ color: P.muted }}>{labels.empty}</p>
+    </Panel>
+  );
 
-            <div className="px-3.5 pb-3.5 pt-3">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: `${colour}22`, border: `1px solid ${colour}66` }}>
-                  <Glyph d={ICON.shield} colour={colour} size={13} />
-                </span>
-                <span className="text-[15px]" style={{ color: colour, fontWeight: 600 }}>{word || verdictWord}</span>
-                {riskWord && (
-                  <span className="px-2 py-[3px] text-[11.5px]" style={{ borderRadius: 999, background: P.chip, border: `1px solid ${P.border}`, color: P.muted }}>
-                    {riskWord}
-                  </span>
-                )}
-              </div>
-
-              {reasons.length > 0 && (
-                <ul className="mt-3.5 space-y-2.5">
-                  {reasons.slice(0, 3).map((r, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
-                      <span className="text-[13.5px] leading-[1.45]" style={{ color: P.text }}>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {meta.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {meta.slice(0, 4).map((m) => (
-                    <span key={m} className="px-2 py-0.5 text-[11px]" style={{ borderRadius: 7, background: P.chip, border: `1px solid ${P.chipLine}`, color: P.muted }}>{m}</span>
-                  ))}
-                </div>
-              )}
-
-              <button
-                type="button"
-                className="mt-3.5 flex h-[50px] w-full items-center justify-center text-[15px]"
-                style={{
-                  borderRadius: 14,
-                  background: `linear-gradient(180deg, ${GREEN} 0%, #12B765 55%, #0C8F4E 100%)`,
-                  color: '#04120B',
-                  fontWeight: 600,
-                  boxShadow: '0 0 26px -8px rgba(34,224,122,0.6), inset 0 1px 0 rgba(255,255,255,0.45)',
-                }}
-              >
-                {labels.action}
-              </button>
-            </div>
-          </Panel>
+  const resultPanel = (
+    <Panel className="mt-3.5 overflow-hidden">
+      {/* its own illustration, then the verdict inside the same card */}
+      <div
+        className="relative overflow-hidden p-3.5"
+        style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, ${P.edge} 70%)` }}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{ backgroundImage: `linear-gradient(${P.grid} 1px, transparent 1px), linear-gradient(90deg, ${P.grid} 1px, transparent 1px)`, backgroundSize: '24px 24px' }}
+        />
+        <div className="relative flex justify-center">
+          <svg width={wide ? 220 : 188} height={wide ? 140 : 120} viewBox="0 0 180 130" aria-hidden="true" style={{ filter: `drop-shadow(0 0 18px ${colour}55)` }}>
+            {[56, 44, 32].map((r, i) => (
+              <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.26 + i * 0.14} strokeWidth={i === 2 ? 1.8 : 1.3} />
+            ))}
+            <circle cx="90" cy="66" r="22" fill={`${colour}2E`} stroke={colour} strokeOpacity="0.85" strokeWidth="1.6" />
+            <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
+          </svg>
+        </div>
+        {preview && (
+          <p
+            dir="auto"
+            className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? (wide ? 'text-[15px] leading-[1.8]' : 'text-[14.5px] leading-[1.75]') : (wide ? 'text-[14px] leading-[1.65]' : 'text-[13.5px] leading-[1.6]')}`}
+            style={{
+              color: P.text,
+              wordBreak: 'break-word',
+              textAlign: 'start',
+              fontFamily: /[\u0600-\u06FF]/.test(preview) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            }}
+          >
+            {preview}
+          </p>
         )}
       </div>
 
-      {/* Rail */}
-      <div className="flex items-center justify-between px-2 pb-2 pt-1">
-        {labels.nav.map((label, index) => (
-          <div key={label} className="flex flex-1 flex-col items-center gap-1">
-            <NavIcon index={index} active={index === 1} />
-            <span className="text-[11.5px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
+      <div className={wide ? 'px-5 pb-5 pt-4' : 'px-3.5 pb-3.5 pt-3'}>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: `${colour}22`, border: `1px solid ${colour}66` }}>
+            <Glyph d={ICON.shield} colour={colour} size={13} />
+          </span>
+          <span className="text-[15px]" style={{ color: colour, fontWeight: 600 }}>{word || verdictWord}</span>
+          {riskWord && (
+            <span className="px-2 py-[3px] text-[11.5px]" style={{ borderRadius: 999, background: P.chip, border: `1px solid ${P.border}`, color: P.muted }}>
+              {riskWord}
+            </span>
+          )}
+        </div>
+
+        {reasons.length > 0 && (
+          <ul className="mt-3.5 space-y-2.5">
+            {reasons.slice(0, 3).map((r, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
+                <span className={wide ? 'text-[14px] leading-[1.55]' : 'text-[13.5px] leading-[1.45]'} style={{ color: P.text }}>{r}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {meta.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {meta.slice(0, 4).map((m) => (
+              <span key={m} className="px-2 py-0.5 text-[11px]" style={{ borderRadius: 7, background: P.chip, border: `1px solid ${P.chipLine}`, color: P.muted }}>{m}</span>
+            ))}
           </div>
+        )}
+
+        <button
+          type="button"
+          className="mt-3.5 flex h-[50px] w-full items-center justify-center text-[15px]"
+          style={{
+            borderRadius: 14,
+            background: `linear-gradient(180deg, ${GREEN} 0%, #12B765 55%, #0C8F4E 100%)`,
+            color: '#04120B',
+            fontWeight: 600,
+            boxShadow: '0 0 26px -8px rgba(34,224,122,0.6), inset 0 1px 0 rgba(255,255,255,0.45)',
+          }}
+        >
+          {labels.action}
+        </button>
+      </div>
+    </Panel>
+  );
+
+  const bottomRail = (
+    <div className="flex items-center justify-between px-2 pb-2 pt-1">
+      {railItems.map(({ label, index }) => (
+        <div key={label} className="flex flex-1 flex-col items-center gap-1">
+          <NavIcon index={index} active={index === 1} />
+          <span className="text-[11.5px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const sideRail = (
+    <aside
+      className="flex shrink-0 flex-col items-center py-4"
+      style={{ width: 96, borderInlineEnd: `1px solid ${P.chipLine}`, background: 'rgba(255,255,255,0.02)' }}
+    >
+      <span
+        className="inline-flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
+      >
+        <Glyph d={ICON.shield} colour={GREEN} size={19} />
+      </span>
+      <div className="mt-6 flex w-full flex-col items-center gap-1">
+        {railItems.map(({ label, index }) => (
+          <button
+            key={label}
+            type="button"
+            className="flex w-full flex-col items-center gap-1.5 py-2.5"
+            style={{ background: 'transparent' }}
+          >
+            <span
+              className="inline-flex items-center justify-center"
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 13,
+                background: index === 1 ? 'rgba(34,224,122,0.14)' : 'transparent',
+                border: `1px solid ${index === 1 ? 'rgba(34,224,122,0.45)' : 'transparent'}`,
+              }}
+            >
+              <NavIcon index={index} active={index === 1} />
+            </span>
+            <span className="text-[11px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
+          </button>
         ))}
       </div>
+    </aside>
+  );
+
+  return (
+    <section
+      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
+      className={`flex w-full ${wide ? 'flex-row' : 'flex-col'} ${className}`}
+      style={{ background: P.bg, color: P.text, height: '100%', minHeight: wide ? undefined : 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+    >
+      {wide && sideRail}
+
+      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-y-auto px-3.5 pb-5 pt-3'}`}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
+          style={{ transform: 'rotate(-11deg)', background: P.streak }}
+        />
+
+        {wide ? (
+          <div className="relative mx-auto flex w-full flex-col" style={{ maxWidth: 1180, minHeight: '100%', padding: '28px 32px 32px' }}>
+            {topBar}
+            <div className="flex flex-1 items-center">
+              <div className="grid w-full items-start" style={{ gridTemplateColumns: 'minmax(0, 440px) minmax(0, 1fr)', gap: 26 }}>
+                <div>
+                  {hero}
+                  {entries}
+                  {lastCheckBlock}
+                </div>
+                <div>{verdict ? resultPanel : emptyPanel}</div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative">
+            {topBar}
+            {hero}
+            {verdict ? (
+              resultPanel
+            ) : (
+              <>
+                {entries}
+                {lastCheckBlock}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!wide && bottomRail}
     </section>
   );
 }

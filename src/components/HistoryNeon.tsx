@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Language } from '../i18n';
 import { NavIcon } from './HomeNeon';
+import { DANGER_TEXT } from '../lib/neon-colors';
 
 /* ---------------------------------------------------------------------------
    The history screen: the summary donut with its source chips, the severity
@@ -23,7 +24,7 @@ const FAINT = 'rgba(234,242,242,0.52)';
 const GREEN = '#22E07A';
 const TEAL = '#17C7C7';
 const AMBER = '#E8A93A';
-const RED = '#E11D2E';
+const RED = DANGER_TEXT;
 
 export type HistorySource = 'url' | 'message' | 'media';
 

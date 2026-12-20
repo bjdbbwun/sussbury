@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Language } from '../i18n';
 import { familyCopy } from '../i18n/family';
 import { NavIcon } from './HomeNeon';
+import { DANGER } from '../lib/neon-colors';
 
 /* ---------------------------------------------------------------------------
    The family screen, as its own surface and in his order: the green status
@@ -22,7 +23,7 @@ const MUTED = 'rgba(234,242,242,0.72)';
 const FAINT = 'rgba(234,242,242,0.52)';
 const GREEN = '#22E07A';
 const TEAL = '#17C7C7';
-const RED = '#E11D2E';
+const RED = DANGER;
 
 interface FamLabels {
   active: string;

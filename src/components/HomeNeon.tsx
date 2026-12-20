@@ -3,6 +3,7 @@ import type { Language } from '../i18n';
 import type { OverviewCopy, OverviewNumbers } from './OverviewStage';
 import { HOME_LABELS } from './HomeRapport';
 import type { RecentCheck } from './HomeRapport';
+import { DANGER, DANGER_TEXT } from '../lib/neon-colors';
 
 /* ---------------------------------------------------------------------------
    The neon security home: near-black ground, a green-to-teal glow behind the
@@ -22,11 +23,12 @@ const FAINT = 'rgba(234,242,242,0.32)';
 const GREEN = '#22E07A';
 const TEAL = '#17C7C7';
 const BLUE = '#3E8BFF';
-const RED = '#E11D2E';
+const RED = DANGER;
+const RED_TEXT = DANGER_TEXT;
 const AMBER = '#F0B23C';
 
 const VERDICT_GLOW = {
-  dangerous: RED,
+  dangerous: RED_TEXT,
   suspicious: AMBER,
   safe: GREEN,
   unknown: 'rgba(234,242,242,0.5)',
@@ -210,10 +212,12 @@ export interface HomeNeonProps {
   lastCheck?: string;
   onSos?: () => void;
   actions?: ReactNode;
+  /** A wide screen: the rail moves to the side and the dashboard goes two columns. */
+  wide?: boolean;
   className?: string;
 }
 
-export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = '', onSos, actions, className = '' }: HomeNeonProps) {
+export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = '', onSos, actions, wide = false, className = '' }: HomeNeonProps) {
   const labels = LABELS[language] ?? LABELS.English;
   const chips = [
     { value: numbers.dangerous, label: copy.dangerous, colour: RED },
@@ -221,9 +225,138 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
     { value: Math.max(0, numbers.checks - numbers.dangerous - numbers.unconfirmed), label: HOME_LABELS[language]?.safeWord ?? 'Safe', colour: GREEN },
   ];
 
+  const topBar = (
+    <div className="flex items-center justify-between">
+      <span
+        className="inline-flex items-center justify-center"
+        style={{ width: 32, height: 32, borderRadius: 11, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
+      >
+        <Shield size={18} />
+      </span>
+      <h1 className="text-[18px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
+      <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
+        <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GREEN }} />
+        {labels.last} {lastCheck}
+      </span>
+    </div>
+  );
+
+  const gauge = (
+    <div className="relative flex flex-col items-center pt-1">
+      <NeonRing days={days} total={numbers.checks} innerLabel={labels.checks} innerFoot={labels.week} size={wide ? 268 : 200} />
+    </div>
+  );
+
+  const chipRow = (
+    <div className="grid grid-cols-3 gap-2">
+      {chips.map((chip) => (
+        <div key={chip.label} className="flex flex-col items-center gap-1">
+          <span
+            className="inline-flex items-center justify-center"
+            style={{ width: 44, height: 44, borderRadius: 22, background: 'rgba(255,255,255,0.05)', border: `1px solid ${chip.colour}44`, boxShadow: `0 0 20px ${chip.colour}33` }}
+          >
+            <span className="tabular-nums text-[18px]" style={{ color: chip.colour, fontWeight: 600 }}>{chip.value}</span>
+          </span>
+          <span className="text-[12px]" style={{ color: MUTED }}>{chip.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const familyLine = (
+    <button type="button" className="flex items-center justify-between px-1 py-1 text-start">
+      <span className="flex items-center gap-2 text-[13.5px]" style={{ color: MUTED }}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke="rgba(234,242,242,0.5)" strokeWidth="1.7" strokeLinejoin="round" />
+        </svg>
+        {labels.family}
+      </span>
+      <span className="flex items-center gap-1.5 text-[12px]" style={{ color: FAINT }}>
+        <span className="tabular-nums">{numbers.circle}</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14.5 5.5 8 12l6.5 6.5" stroke="rgba(234,242,242,0.34)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </button>
+  );
+
+  const alertsBlock = (stretch: boolean) => (
+    <Panel className={stretch ? 'flex flex-1 flex-col px-3.5 py-3' : 'px-3.5 py-3'}>
+      <div className="flex items-baseline justify-between">
+        <p className="text-[14px]" style={{ color: TEXT }}>{labels.alerts}</p>
+        <p className="text-[12px]" style={{ color: FAINT }}>{labels.seeAll}</p>
+      </div>
+      <ul className={stretch ? 'mt-2 flex flex-1 flex-col justify-between gap-1' : 'mt-2 space-y-1.5'}>
+        {recent.slice(0, 5).map((row, index) => (
+          <li key={`${row.label}-${index}`} className="flex items-center gap-2 py-1.5">
+            <span className="inline-flex shrink-0 items-center justify-center rounded-[9px]" style={{ width: 26, height: 26, background: `${VERDICT_GLOW[row.verdict]}1F`, border: `1px solid ${VERDICT_GLOW[row.verdict]}55` }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d={row.verdict === 'safe'
+                    ? 'm6.4 12.4 3.4 3.4 7.8-8'
+                    : row.verdict === 'dangerous'
+                      ? 'M12 4.8 21 20H3L12 4.8Zm0 4.6v5.2m0 2.8v.6'
+                      : 'M12 4.8 21 20H3L12 4.8Zm0 4.6v5.2m0 2.8v.6'}
+                  stroke={VERDICT_GLOW[row.verdict]} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span dir="auto" className="min-w-0 flex-1 truncate text-[13.5px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
+            <span className="shrink-0 text-[11.5px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
+            <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: FAINT }}>{row.time}</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+
+  const bottomRail = (
+    <div className="flex items-center justify-between px-2 pt-1">
+      {labels.nav.map((label, index) => (
+        <div key={label} className="flex flex-1 flex-col items-center gap-1">
+          <NavIcon index={index} active={index === 0} />
+          <span className="text-[11.5px]" style={{ color: index === 0 ? GREEN : FAINT }}>{label}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const sideRail = (
+    <aside
+      className="flex shrink-0 flex-col items-center py-4"
+      style={{ width: 96, borderInlineEnd: `1px solid ${PANEL_BORDER}`, background: 'rgba(255,255,255,0.02)' }}
+    >
+      <span
+        className="inline-flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
+      >
+        <Shield size={20} />
+      </span>
+      <div className="mt-6 flex w-full flex-col items-center gap-1">
+        {labels.nav.map((label, index) => (
+          <button key={label} type="button" className="flex w-full flex-col items-center gap-1.5 py-2.5" style={{ background: 'transparent' }}>
+            <span
+              className="inline-flex items-center justify-center"
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 13,
+                background: index === 0 ? 'rgba(34,224,122,0.14)' : 'transparent',
+                border: `1px solid ${index === 0 ? 'rgba(34,224,122,0.45)' : 'transparent'}`,
+              }}
+            >
+              <NavIcon index={index} active={index === 0} />
+            </span>
+            <span className="text-[11px]" style={{ color: index === 0 ? GREEN : FAINT }}>{label}</span>
+          </button>
+        ))}
+      </div>
+    </aside>
+  );
+
   return (
     <section
-      className={`relative isolate flex min-h-[520px] flex-col overflow-hidden ${className}`}
+      className={`relative isolate flex min-h-[520px] overflow-hidden ${wide ? 'flex-row' : 'flex-col'} ${className}`}
       style={{ background: BG, color: TEXT }}
     >
       {/* The glow: one soft green bloom behind the gauge. */}
@@ -242,125 +375,38 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           filter: 'blur(12px)',
         }}
       />
-      <div className="relative flex flex-1 flex-col gap-2.5 px-3.5 pt-3 pb-2">
-        {/* 1. Top bar. */}
-        <div className="flex items-center justify-between">
-          <span
-            className="inline-flex items-center justify-center"
-            style={{ width: 32, height: 32, borderRadius: 11, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
-          >
-            <Shield size={18} />
-          </span>
-          <h1 className="text-[18px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
-          <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
-            <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GREEN }} />
-            {labels.last} {lastCheck}
-          </span>
-        </div>
 
-        {/* 2. The gauge: the ring carries the real count. */}
-        <div className="relative flex flex-col items-center pt-1">
-          <NeonRing days={days} total={numbers.checks} innerLabel={labels.checks} innerFoot={labels.week} />
-        </div>
+      {wide && sideRail}
 
-        {/* 3. Three verdict chips. */}
-        <div className="grid grid-cols-3 gap-2">
-          {chips.map((chip) => (
-            <div key={chip.label} className="flex flex-col items-center gap-1">
-              <span
-                className="inline-flex items-center justify-center"
-                style={{ width: 44, height: 44, borderRadius: 22, background: 'rgba(255,255,255,0.05)', border: `1px solid ${chip.colour}44`, boxShadow: `0 0 20px ${chip.colour}33` }}
-              >
-                <span className="tabular-nums text-[18px]" style={{ color: chip.colour, fontWeight: 600 }}>{chip.value}</span>
-              </span>
-              <span className="text-[12px]" style={{ color: MUTED }}>{chip.label}</span>
+      {wide ? (
+        <div className="relative flex-1 overflow-y-auto">
+          <div className="mx-auto flex w-full flex-col" style={{ maxWidth: 1180, minHeight: '100%', padding: '28px 32px 32px' }}>
+            {topBar}
+            <div className="mt-6 grid flex-1 items-stretch" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 26 }}>
+              <div className="flex flex-col justify-center gap-4">
+                {gauge}
+                {chipRow}
+                {familyLine}
+              </div>
+              <div className="flex flex-col gap-4">
+                {alertsBlock(false)}
+                <div className="flex-1" />
+                {actions ? <div className="flex flex-col gap-2">{actions}</div> : null}
+              </div>
             </div>
-          ))}
-        </div>
-
-        {/* 4. The one red panel. */}
-        <div
-          className="relative flex items-center justify-between px-4 py-3.5"
-          style={{
-            borderRadius: 20,
-            background: 'linear-gradient(145deg, rgba(225,29,46,0.22), rgba(120,10,20,0.35))',
-            border: '1px solid rgba(225,29,46,0.45)',
-            boxShadow: '0 0 34px -6px rgba(225,29,46,0.55), inset 0 1px 0 rgba(255,255,255,0.10)',
-          }}
-        >
-          <div className="min-w-0">
-            <p className="text-[11.5px] uppercase" style={{ color: 'rgba(255,255,255,0.6)', letterSpacing: 0 }}>{labels.sosEyebrow}</p>
-            <p className="mt-0.5 text-[16px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{labels.sosTitle}</p>
-            <p className="mt-1 text-[12px]" style={{ color: 'rgba(255,255,255,0.62)' }}>{labels.sosFoot}</p>
           </div>
-          <button
-            type="button"
-            onClick={onSos}
-            className="inline-flex shrink-0 items-center justify-center rounded-full text-[15.5px]"
-            style={{ width: 76, height: 76, background: `radial-gradient(circle at 50% 40%, ${RED}, #9E0C1B)`, color: '#FFFFFF', fontWeight: 600, boxShadow: '0 0 26px rgba(225,29,46,0.85), inset 0 1px 0 rgba(255,255,255,0.35)' }}
-          >
-            SOS
-          </button>
         </div>
-
-        {/* 5. One quiet line pointing at the family screen, not a card. */}
-        <button type="button" className="flex items-center justify-between px-1 py-1 text-start">
-          <span className="flex items-center gap-2 text-[13.5px]" style={{ color: MUTED }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke="rgba(234,242,242,0.5)" strokeWidth="1.7" strokeLinejoin="round" />
-            </svg>
-            {labels.family}
-          </span>
-          <span className="flex items-center gap-1.5 text-[12px]" style={{ color: FAINT }}>
-            <span className="tabular-nums">{numbers.circle}</span>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M14.5 5.5 8 12l6.5 6.5" stroke="rgba(234,242,242,0.34)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-        </button>
-
-        {/* 6. Alerts log: the real rows. */}
-        <Panel className="px-3.5 py-3">
-          <div className="flex items-baseline justify-between">
-            <p className="text-[14px]" style={{ color: TEXT }}>{labels.alerts}</p>
-            <p className="text-[12px]" style={{ color: FAINT }}>{labels.seeAll}</p>
-          </div>
-          <ul className="mt-1 space-y-0.5">
-            {recent.slice(0, 5).map((row, index) => (
-              <li key={`${row.label}-${index}`} className="flex items-center gap-2 py-[2px]">
-                <span className="inline-flex shrink-0 items-center justify-center rounded-[9px]" style={{ width: 26, height: 26, background: `${VERDICT_GLOW[row.verdict]}1F`, border: `1px solid ${VERDICT_GLOW[row.verdict]}55` }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path
-                      d={row.verdict === 'safe'
-                        ? 'm6.4 12.4 3.4 3.4 7.8-8'
-                        : row.verdict === 'dangerous'
-                          ? 'M12 4.8 21 20H3L12 4.8Zm0 4.6v5.2m0 2.8v.6'
-                          : 'M12 4.8 21 20H3L12 4.8Zm0 4.6v5.2m0 2.8v.6'}
-                      stroke={VERDICT_GLOW[row.verdict]} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-                <span dir="auto" className="min-w-0 flex-1 truncate text-[13.5px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
-                <span className="shrink-0 text-[11.5px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
-                <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: FAINT }}>{row.time}</span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        <div className="flex-1" />
-        {actions ? <div className="flex flex-col gap-2">{actions}</div> : null}
-
-        {/* 7. The icon rail. */}
-        <div className="flex items-center justify-between px-2 pt-1">
-          {labels.nav.map((label, index) => (
-            <div key={label} className="flex flex-1 flex-col items-center gap-1">
-              <NavIcon index={index} active={index === 0} />
-              <span className="text-[11.5px]" style={{ color: index === 0 ? GREEN : FAINT }}>{label}</span>
-            </div>
-          ))}
+      ) : (
+        <div className="relative flex flex-1 flex-col gap-2.5 px-3.5 pt-3 pb-2">
+          {topBar}
+          {gauge}
+          {chipRow}
+          {familyLine}
+          {alertsBlock(true)}
+          {actions ? <div className="flex flex-col gap-2">{actions}</div> : null}
+          {bottomRail}
         </div>
-      </div>
+      )}
     </section>
   );
 }
