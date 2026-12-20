@@ -136,16 +136,31 @@ test('a table this deployment never created is skipped, not treated as a failure
   assert.equal(store.userDeleted(), true);
 });
 
-test('without both salts nothing is deleted at all', async () => {
+test('a salt this deployment never set skips its own step, and the account is still deleted', async () => {
+  // The write paths for both salted tables refuse without their salt, so no row
+  // can exist under a key that was never computable. Refusing the deletion on
+  // that basis broke the promise the settings screen makes to every account.
   for (const input of [
     { userId: USER, moneyPepper: '', feedbackPepper: FEEDBACK_PEPPER },
     { userId: USER, moneyPepper: MONEY_PEPPER, feedbackPepper: '' },
+    { userId: USER, moneyPepper: '', feedbackPepper: '' },
   ]) {
     const store = makeStore();
     const result = await deleteAccountData(store, input);
-    assert.equal(result.ok, false);
-    assert.equal(result.failed, 'configuration');
-    assert.equal(store.calls.length, 0);
+    assert.equal(result.ok, true);
+    assert.equal(result.failed, null);
+    assert.equal(store.userDeleted(), true);
+
+    // Only the step whose salt is missing is skipped; the other one still runs.
+    const moneyRan = store.calls.some((call) => call.startsWith('money_reports.delete.reporter_key'));
+    assert.equal(moneyRan, Boolean(input.moneyPepper.trim()));
+    const learningRan = store.calls.includes('rpc.learning_feedback_delete');
+    assert.equal(learningRan, Boolean(input.feedbackPepper.trim()));
+
+    // Everything that carries the account id is deleted either way.
+    for (const row of ACCOUNT_ROWS) {
+      assert.ok(store.calls.includes(`${row.table}.delete.${row.column}=${USER}`), `${row.table}.${row.column} was not deleted`);
+    }
   }
 });
 
@@ -174,8 +189,9 @@ test('the app_settings table and the user_id delete are gone for good', () => {
   assert.equal(ACCOUNT_ROWS.some((row) => row.table === 'app_settings'), false);
   assert.equal(ACCOUNT_ROWS.some((row) => row.column === 'guardian_id' && row.table === 'blocked_senders'), false);
   const app = readFileSync(fileURLToPath(new URL('../app.ts', import.meta.url)), 'utf8');
-  // One owner for the deletion, and the route refuses rather than half-deleting.
+  // One owner for the deletion. The route never refuses up front for a missing
+  // salt any more: it passes what it has and the delete reports a real failure.
   assert.equal((app.match(/deleteAccountData\(/g) ?? []).length, 1);
-  assert.match(app, /code: "not_configured"/);
+  assert.equal(/code: "not_configured"\s*,\s*\n\s*message: "Account deletion/.test(app), false);
   assert.match(app, /code: "incomplete"/);
 });

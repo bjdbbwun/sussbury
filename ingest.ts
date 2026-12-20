@@ -202,6 +202,23 @@ export function chooseThreatHit(
 }
 
 /**
+ * The sources that have a feed behind them, and can therefore be fresh.
+ *
+ * A source whose url is not http is a list seeded by hand: the ingest job skips
+ * it on purpose and records no run, so it can never report. It still answers
+ * lookups from the rows it wrote, so it stays in the lookup, but it must not be
+ * part of the freshness question. Requiring a report from it made the whole
+ * table permanently stale, and a stale table answers "could not verify" for
+ * every link, which is what happened on 20 Dec 2026 with the hand-seeded bank
+ * list.
+ */
+export function sourcesWithFeeds<T extends { name?: unknown; url?: unknown }>(rows: T[]): string[] {
+  return rows
+    .filter((row) => /^https?:\/\//i.test(String(row.url ?? '').trim()))
+    .map((row) => String(row.name ?? ''));
+}
+
+/**
  * The sources that have not reported inside the freshness window.
  *
  * Every source we run has to answer, not just one of them. Reading the newest

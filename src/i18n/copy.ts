@@ -92,6 +92,14 @@ export interface Copy {
   feedbackNote: string;
   feedbackConsent: string;
   feedbackWhy: string;
+  /** The same two lines for a check that was not a message: a link, a file or
+      an address. The message wording promises to keep "the message", which on
+      a link card is not what was checked. */
+  feedbackConsentCheck: string;
+  feedbackWhyCheck: string;
+  /** The line under a history row whose preview is a neutral label, so the row
+      says why there is no text instead of looking empty. */
+  historyMessageNote: string;
   feedbackSend: string;
   feedbackCancel: string;
   feedbackThanks: string;
@@ -178,6 +186,9 @@ export const copy: Record<Language, Copy> = {
     "feedbackNote": "A note (optional)",
     "feedbackConsent": "Help improve this: the message and the verdict are kept, without your name.",
     "feedbackWhy": "There is no public collection of scam messages written in Moroccan Darija. What you say here is what builds it.",
+    "feedbackConsentCheck": "Help improve the check: what you checked and the verdict are kept, without your name.",
+    "feedbackWhyCheck": "No single rule covers every scam page. What you say here is what builds it.",
+    "historyMessageNote": "The message text is not kept, only the verdict and its time.",
     "feedbackSend": "Send",
     "feedbackCancel": "Cancel",
     "feedbackThanks": "Thank you, that helps.",
@@ -263,6 +274,9 @@ export const copy: Record<Language, Copy> = {
     "feedbackNote": "ملاحظة (اختياري)",
     "feedbackConsent": "أريد المساعدة في تحسين القراءة: تُحفظ الرسالة والحكم، دون اسمك.",
     "feedbackWhy": "لا توجد قاعدة عامة لرسائل الاحتيال المكتوبة بالدارجة المغربية. ما تقوله هنا هو ما يبنيها.",
+    "feedbackConsentCheck": "أريد المساعدة في تحسين الفحص: يُحفظ ما فحصته والحكم، دون اسمك.",
+    "feedbackWhyCheck": "لا توجد قاعدة واحدة تغطي كل صفحات الاحتيال. ما تقوله هنا هو ما يبنيها.",
+    "historyMessageNote": "لا نحفظ نص الرسالة، فقط الحكم ووقته.",
     "feedbackSend": "أرسل",
     "feedbackCancel": "إلغاء",
     "feedbackThanks": "شكراً، ساعدتنا.",
@@ -348,6 +362,9 @@ export const copy: Record<Language, Copy> = {
     "feedbackNote": "Une remarque (facultatif)",
     "feedbackConsent": "Aidez-nous à améliorer la lecture : le message et le verdict sont conservés, sans votre nom.",
     "feedbackWhy": "Il n'existe pas de recueil public de messages d'arnaque écrits en darija marocaine. Ce que vous dites ici est ce qui le construit.",
+    "feedbackConsentCheck": "Aidez-nous à améliorer la vérification : ce que vous avez vérifié et le verdict sont conservés, sans votre nom.",
+    "feedbackWhyCheck": "Aucune règle unique ne couvre toutes les pages d'arnaque. Ce que vous dites ici est ce qui la construit.",
+    "historyMessageNote": "Le texte du message n'est pas conservé, seulement le verdict et son heure.",
     "feedbackSend": "Envoyer",
     "feedbackCancel": "Annuler",
     "feedbackThanks": "Merci, cela nous aide.",
@@ -433,6 +450,9 @@ export const copy: Record<Language, Copy> = {
     "feedbackNote": "Una nota (opcional)",
     "feedbackConsent": "Ayuda a mejorarlo: se guardan el mensaje y el veredicto, sin tu nombre.",
     "feedbackWhy": "No existe una colección pública de mensajes de estafa escritos en dariya marroquí. Lo que digas aquí es lo que la construye.",
+    "feedbackConsentCheck": "Ayuda a mejorar la comprobación: se guardan lo que comprobaste y el veredicto, sin tu nombre.",
+    "feedbackWhyCheck": "Ninguna regla única cubre todas las páginas de estafa. Lo que digas aquí es lo que la construye.",
+    "historyMessageNote": "El texto del mensaje no se guarda, solo el veredicto y su hora.",
     "feedbackSend": "Enviar",
     "feedbackCancel": "Cancelar",
     "feedbackThanks": "Gracias, eso ayuda.",
@@ -518,6 +538,9 @@ export const copy: Record<Language, Copy> = {
     "feedbackNote": "Eine Anmerkung (optional)",
     "feedbackConsent": "Hilf mit, es zu verbessern: Nachricht und Urteil werden ohne deinen Namen gespeichert.",
     "feedbackWhy": "Es gibt keine öffentliche Sammlung von Betrugsnachrichten auf marokkanischem Darija. Was du hier sagst, baut sie auf.",
+    "feedbackConsentCheck": "Hilf mit, die Prüfung zu verbessern: Was du geprüft hast und das Urteil werden ohne deinen Namen gespeichert.",
+    "feedbackWhyCheck": "Keine einzelne Regel deckt jede Betrugsseite ab. Was du hier sagst, baut sie auf.",
+    "historyMessageNote": "Der Nachrichtentext wird nicht gespeichert, nur das Urteil und seine Zeit.",
     "feedbackSend": "Senden",
     "feedbackCancel": "Abbrechen",
     "feedbackThanks": "Danke, das hilft.",
@@ -603,6 +626,9 @@ export const copy: Record<Language, Copy> = {
     "feedbackNote": "Een opmerking (optioneel)",
     "feedbackConsent": "Help het beter te maken: het bericht en het oordeel worden bewaard, zonder je naam.",
     "feedbackWhy": "Er is geen openbare verzameling scam-berichten in Marokkaans Darija. Wat je hier zegt, bouwt die op.",
+    "feedbackConsentCheck": "Help de controle beter te maken: wat je hebt gecontroleerd en het oordeel worden bewaard, zonder je naam.",
+    "feedbackWhyCheck": "Geen enkele regel dekt elke scam-pagina. Wat je hier zegt, bouwt die op.",
+    "historyMessageNote": "De berichttekst wordt niet bewaard, alleen het oordeel en het tijdstip.",
     "feedbackSend": "Versturen",
     "feedbackCancel": "Annuleren",
     "feedbackThanks": "Dank je, dat helpt.",

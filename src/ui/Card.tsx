@@ -11,7 +11,7 @@ export function Card({ padded = true, tone = 'plain', className = '', children, 
     <div
       className={`rounded-[var(--r-lg)] border border-line bg-surface ${
         tone === 'raised' ? 'shadow-[var(--shadow-card)]' : ''
-      } ${padded ? 'p-5 sm:p-6' : ''} ${className}`}
+      } ${padded ? 'p-3.5 sm:p-6' : ''} ${className}`}
       {...rest}
     >
       {children}

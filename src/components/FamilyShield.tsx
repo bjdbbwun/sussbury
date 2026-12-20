@@ -217,53 +217,62 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
   const cancelSos = () => { if (timerRef.current) clearTimeout(timerRef.current); setSos('idle'); setCount(5); };
 
   const field =
-    'w-full rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.06] px-4 py-3 text-sm text-[var(--sussbury-hero-text)] placeholder:text-[var(--sussbury-hero-faint)] focus:border-[rgba(168,217,108,0.55)] focus:outline-none';
+    'w-full rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none';
 
-  const badge = (tone: 'neutral' | 'safe' | 'pending' | 'alert', Icon: typeof Users) => (
-    <span className={`family-badge family-badge--${tone}`}>
-      <Icon className="h-4 w-4" />
-    </span>
-  );
+  const badge = (tone: 'neutral' | 'safe' | 'pending' | 'alert', Icon: typeof Users) => {
+    // The tone lives in the badge, not in the card: a whole panel of colour
+    // reads as a warning where there is none, and the rest of the app keeps its
+    // white cards. Same three colours as the verdict chips.
+    const tones: Record<string, string> = {
+      neutral: 'border-line bg-bg-soft text-muted',
+      safe: 'border-safe/30 bg-safe-soft text-safe-ink',
+      pending: 'border-warn/30 bg-warn-soft text-warn-ink',
+      alert: 'border-danger/30 bg-danger-soft text-danger-ink',
+    };
+    return (
+      <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--r-sm)] border ${tones[tone]}`}>
+        <Icon className="h-4 w-4" />
+      </span>
+    );
+  };
 
-  const heading = 'text-sm font-medium text-[var(--sussbury-hero-text)]';
+  const card = 'space-y-3 rounded-[var(--r-lg)] border border-line bg-surface p-4 shadow-[var(--shadow-card)]';
+  const heading = 'text-[14px] font-semibold text-ink';
 
   return (
-    <div
-      className="family-field relative -mx-4 -mb-28 -mt-6 overflow-hidden px-4 pb-28 pt-6 sm:mx-0 sm:-mb-8 sm:mt-0 sm:rounded-[32px] sm:px-8"
-      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
-    >
-      <div className="scan-sky pointer-events-none absolute inset-x-0 -top-[69px] h-[620px]" aria-hidden="true" />
-
-      <div className="relative mx-auto max-w-2xl space-y-5">
-        <header className="pb-1 pt-2 text-center">
-          <ShieldMark className="mx-auto h-12 w-auto" />
-          <h1 className="mt-3 text-[28px] leading-tight tracking-tight text-[var(--sussbury-hero-text)]">{c.title}</h1>
-          <p className="mx-auto mt-2 max-w-[36ch] text-sm leading-relaxed text-[var(--sussbury-hero-muted)]">{c.lede}</p>
+    <div className="mx-auto w-full max-w-[760px] space-y-4" dir={language === 'Arabic' ? 'rtl' : 'ltr'}>
+      <div className="space-y-4">
+        <header className="flex items-start gap-3">
+          <ShieldMark className="h-9 w-auto shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[26px]">{c.title}</h1>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">{c.lede}</p>
+          </div>
         </header>
 
         {/* The SOS: one button, a countdown you can stop, and an honest result. */}
-        <section className="family-card family-card--alert">
+        <section className={`${card} border-danger/25`}>
           <div className="flex items-start gap-3">
             {badge('alert', AlertTriangle)}
             <div className="min-w-0 flex-1">
               <h2 className={heading}>{c.sosTitle}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">{c.sosBody}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{c.sosBody}</p>
             </div>
           </div>
 
           {sos === 'counting' ? (
             <button
               onClick={cancelSos}
-              className="mt-4 flex w-full flex-col items-center gap-2 rounded-2xl border border-[var(--sussbury-hero-border)] bg-white/[0.08] px-4 py-6 text-[var(--sussbury-hero-text)]"
+              className="mt-4 flex w-full flex-col items-center gap-2 rounded-[var(--r-md)] border border-line-strong bg-bg-soft px-4 py-6 text-ink"
             >
-              <span className="text-xs text-[var(--sussbury-hero-muted)]">{c.sosCounting}</span>
+              <span className="text-xs text-muted">{c.sosCounting}</span>
               <span className="text-4xl font-semibold tabular-nums">{count}</span>
               <span className="text-xs underline">{c.sosCancel}</span>
             </button>
           ) : (
             <button
               onClick={startSos}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--sussbury-danger)] px-4 py-4 text-base font-medium text-white"
+              className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--r-md)] bg-danger px-4 py-3.5 text-[15px] font-semibold text-on-verdict"
             >
               <AlertTriangle className="h-5 w-5" />
               {c.sosButton}
@@ -271,22 +280,22 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
           )}
 
           {sos === 'sent' && (
-            <p className="mt-3 rounded-xl border border-[rgba(168,217,108,0.30)] bg-[rgba(168,217,108,0.10)] px-4 py-3 text-xs text-[var(--sussbury-hero-safe-ink)]">
+            <p className="mt-3 rounded-[var(--r-md)] border border-safe/30 bg-safe-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-safe-ink">
               {c.sosSent}
             </p>
           )}
           {sos === 'failed' && (
             <div className="mt-3 space-y-2">
-              <p className="rounded-xl border border-[rgba(226,86,86,0.32)] bg-[rgba(226,86,86,0.10)] px-4 py-3 text-xs text-[var(--sussbury-hero-danger-ink)]">
+              <p className="rounded-[var(--r-md)] border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger-ink">
                 {c.sosFailed}
               </p>
-              <p className="text-[11px] text-[var(--sussbury-hero-muted)]">{c.sosCallNow}</p>
+              <p className="text-[11px] text-muted">{c.sosCallNow}</p>
               <div className="flex flex-wrap gap-2">
                 {contacts.map((contact) => (
                   <a
                     key={contact.id}
                     href={`tel:${contact.phone}`}
-                    className="flex items-center gap-2 rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.05] px-4 py-3 text-sm text-[var(--sussbury-hero-text)]"
+                    className="flex items-center gap-2 rounded-[var(--r-md)] border border-line-strong bg-surface-2 px-3.5 py-2.5 text-[13.5px] text-ink"
                   >
                     <Phone className="h-4 w-4" />
                     {contact.name}
@@ -299,27 +308,27 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
 
         {/* The circle: the numbers the SOS can reach. A link that exists is
             green here, the same green that means safe on the check screen. */}
-        <section className="family-card family-card--safe space-y-3">
+        <section className={card}>
           <div className="flex items-center gap-3">
             {badge('safe', Users)}
             <h2 className={heading}>{c.circle}</h2>
           </div>
 
           {contactsState === 'loading' && (
-            <p className="flex items-center gap-2 text-xs text-[var(--sussbury-hero-muted)]">
+            <p className="flex items-center gap-2 text-xs text-muted">
               <Loader2 className="h-4 w-4 animate-spin" />
               {c.circleLoading}
             </p>
           )}
 
           {contactsState === 'error' && (
-            <p className="rounded-xl border border-[rgba(226,86,86,0.32)] bg-[rgba(226,86,86,0.10)] px-4 py-3 text-xs text-[var(--sussbury-hero-danger-ink)]">
+            <p className="rounded-[var(--r-md)] border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger-ink">
               {c.circleError}
             </p>
           )}
 
           {contactsState === 'ready' && contacts.length === 0 && (
-            <p className="rounded-xl border border-dashed border-[var(--sussbury-hero-border)] px-4 py-4 text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">
+            <p className="rounded-[var(--r-md)] border border-dashed border-line-strong px-3.5 py-3.5 text-[12.5px] leading-relaxed text-muted">
               {c.circleEmpty}
             </p>
           )}
@@ -329,26 +338,26 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
               {contacts.map((contact) => (
                 <li
                   key={contact.id}
-                  className="flex items-center gap-3 rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.05] px-4 py-3"
+                  className="flex items-center gap-3 rounded-[var(--r-md)] border border-line bg-surface-2 px-3.5 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-[var(--sussbury-hero-text)]">{contact.name}</p>
-                    <p dir="ltr" className="truncate text-xs tabular-nums text-[var(--sussbury-hero-muted)]">{contact.phone}</p>
+                    <p className="truncate text-sm text-ink">{contact.name}</p>
+                    <p dir="ltr" className="truncate text-xs tabular-nums text-muted">{contact.phone}</p>
                     {contact.relationship && (
-                      <p className="truncate text-[11px] text-[var(--sussbury-hero-faint)]">{contact.relationship}</p>
+                      <p className="truncate text-[11px] text-faint">{contact.relationship}</p>
                     )}
                   </div>
                   <a
                     href={`tel:${contact.phone}`}
                     aria-label={c.call}
-                    className="rounded-lg border border-[var(--sussbury-hero-border)] p-2 text-[var(--sussbury-hero-muted)]"
+                    className="rounded-lg border border-line-strong p-2 text-muted"
                   >
                     <Phone className="h-4 w-4" />
                   </a>
                   <button
                     onClick={() => removeContact(contact.id)}
                     aria-label={c.remove}
-                    className="rounded-lg p-2 text-[var(--sussbury-hero-danger-ink)]"
+                    className="rounded-lg p-2 text-danger-ink"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -359,7 +368,7 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
         </section>
 
         {/* Adding someone: four fields, saved only if the database took them. */}
-        <section className="family-card space-y-3">
+        <section className={card}>
           <div className="flex items-center gap-3">
             {badge('neutral', Plus)}
             <h2 className={heading}>{c.addTitle}</h2>
@@ -372,7 +381,7 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
             <button
               type="submit"
               disabled={adding || !name.trim() || !phone.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F6F7F4] px-4 py-3 text-sm font-medium text-[#101C2C] disabled:bg-white/[0.08] disabled:text-[var(--sussbury-hero-faint)]"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--r-md)] bg-accent px-4 py-2.5 text-[14px] font-medium text-on-accent disabled:bg-bg-soft disabled:text-faint"
             >
               {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               {c.addSubmit}
@@ -382,15 +391,15 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
 
         {/* The link: one side creates, the other accepts. Waiting is amber, the
             same amber that means "not decided yet" on the check screen. */}
-        <section className="family-card family-card--pending space-y-3">
+        <section className={card}>
           <div className="flex items-center gap-3">
             {badge('pending', ShieldAlert)}
             <h2 className={heading}>{c.linkTitle}</h2>
           </div>
-          <p className="text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">{c.linkLede}</p>
+          <p className="text-xs leading-relaxed text-muted">{c.linkLede}</p>
 
           <form onSubmit={createInvite} className="space-y-2">
-            <label htmlFor="invite-email" className="block text-xs text-[var(--sussbury-hero-muted)]">{c.inviteEmailLabel}</label>
+            <label htmlFor="invite-email" className="block text-xs text-muted">{c.inviteEmailLabel}</label>
             <input
               id="invite-email"
               dir="ltr"
@@ -404,7 +413,7 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
             <button
               type="submit"
               disabled={inviteState === 'working' || !inviteEmail.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F6F7F4] px-4 py-3 text-sm font-medium text-[#101C2C] disabled:bg-white/[0.08] disabled:text-[var(--sussbury-hero-faint)]"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--r-md)] bg-accent px-4 py-2.5 text-[14px] font-medium text-on-accent disabled:bg-bg-soft disabled:text-faint"
             >
               {inviteState === 'working' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               {inviteState === 'working' ? c.inviteWorking : c.inviteSubmit}
@@ -412,11 +421,11 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
           </form>
 
           {inviteState === 'done' && inviteToken && (
-            <div className="space-y-2 rounded-xl border border-[rgba(221,170,69,0.36)] bg-[rgba(221,170,69,0.09)] p-4">
-              <p className="text-xs text-[var(--sussbury-hero-unknown-ink)]">{c.inviteCodeLabel}</p>
+            <div className="space-y-2 rounded-[var(--r-md)] border border-warn/30 bg-warn-soft p-3.5">
+              <p className="text-xs text-warn-ink">{c.inviteCodeLabel}</p>
               {/* A code is read and copied left to right, even in an Arabic page.
                   Six characters, spaced, because this one gets read out loud. */}
-              <p dir="ltr" className="select-all rounded-lg bg-black/30 p-4 text-center text-2xl font-medium tracking-[0.35em] tabular-nums text-[var(--sussbury-hero-text)]">
+              <p dir="ltr" className="select-all rounded-lg bg-surface-2 p-4 text-center text-2xl font-medium tracking-[0.35em] tabular-nums text-ink">
                 {inviteCode || inviteToken}
               </p>
               <button
@@ -429,19 +438,19 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
                     setCopied(false);
                   }
                 }}
-                className="w-full rounded-xl border border-[var(--sussbury-hero-border)] px-4 py-3 text-sm text-[var(--sussbury-hero-text)]"
+                className="w-full rounded-[var(--r-md)] border border-line-strong px-3.5 py-2.5 text-[13.5px] text-ink"
               >
                 {copied ? c.inviteCopied : c.inviteCopy}
               </button>
-              <p className="text-xs leading-relaxed text-[var(--sussbury-hero-muted)]">{c.inviteHint}</p>
+              <p className="text-xs leading-relaxed text-muted">{c.inviteHint}</p>
             </div>
           )}
           {inviteState === 'failed' && (
-            <p role="alert" className="text-sm text-[var(--sussbury-hero-danger-ink)]">{c.linkFailed}</p>
+            <p role="alert" className="text-sm text-danger-ink">{c.linkFailed}</p>
           )}
 
-          <form onSubmit={acceptInvite} className="space-y-2 border-t border-[var(--sussbury-hero-border)] pt-3">
-            <label htmlFor="invite-code" className="block text-xs text-[var(--sussbury-hero-muted)]">{c.acceptLabel}</label>
+          <form onSubmit={acceptInvite} className="space-y-2 border-t border-line-strong pt-3">
+            <label htmlFor="invite-code" className="block text-xs text-muted">{c.acceptLabel}</label>
             <input
               id="invite-code"
               dir="ltr"
@@ -458,18 +467,18 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
             <button
               type="submit"
               disabled={acceptState === 'working' || !acceptCode.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--sussbury-hero-border)] px-4 py-3 text-sm text-[var(--sussbury-hero-text)] disabled:opacity-40"
+              className="flex w-full items-center justify-center gap-2 rounded-[var(--r-md)] border border-line-strong px-3.5 py-2.5 text-[13.5px] text-ink disabled:opacity-40"
             >
               {acceptState === 'working' ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {acceptState === 'working' ? c.inviteWorking : c.acceptSubmit}
             </button>
             {acceptState === 'done' && (
-              <p className="text-sm text-[var(--sussbury-hero-safe-ink)]">
+              <p className="text-sm text-safe-ink">
                 {(acceptName ? c.acceptDone.replace('{name}', acceptName) : c.acceptNoName)}
               </p>
             )}
             {acceptState === 'failed' && (
-              <p role="alert" className="text-sm text-[var(--sussbury-hero-danger-ink)]">{c.linkFailed}</p>
+              <p role="alert" className="text-sm text-danger-ink">{c.linkFailed}</p>
             )}
           </form>
         </section>
@@ -477,25 +486,25 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
         {/* Only shown when the account actually guards someone. An alert is red,
             the same red that means dangerous on the check screen. */}
         {seniors.length > 0 && (
-          <section className="family-card family-card--alert space-y-3">
+          <section className={`${card} border-danger/25`}>
             <div className="flex items-center gap-3">
               {badge('alert', ShieldAlert)}
               <h2 className={heading}>{c.watching}</h2>
             </div>
             {seniors.map((senior) => (
-              <div key={senior.id} className="rounded-xl border border-[var(--sussbury-hero-border)] bg-white/[0.05] p-4">
-                <p className="text-sm text-[var(--sussbury-hero-text)]">{senior.name}</p>
+              <div key={senior.id} className="rounded-[var(--r-md)] border border-line bg-surface-2 p-3.5">
+                <p className="text-sm text-ink">{senior.name}</p>
                 {senior.alerts.length === 0 ? (
-                  <p className="mt-1 text-xs text-[var(--sussbury-hero-muted)]">{c.noAlerts}</p>
+                  <p className="mt-1 text-xs text-muted">{c.noAlerts}</p>
                 ) : (
                   <ul className="mt-2 space-y-2">
                     {senior.alerts.map((alert) => (
                       <li key={alert.id} className="flex items-start gap-2 text-xs">
-                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sussbury-hero-danger-ink)]" />
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger-ink" />
                         <div className="min-w-0">
-                          <p className="text-[var(--sussbury-hero-text)]">{alert.title}</p>
-                          {alert.desc && <p className="text-[var(--sussbury-hero-muted)]">{alert.desc}</p>}
-                          <p dir="auto" className="mt-0.5 text-[10px] tabular-nums text-[var(--sussbury-hero-faint)]">{alert.time}</p>
+                          <p className="text-ink">{alert.title}</p>
+                          {alert.desc && <p className="text-muted">{alert.desc}</p>}
+                          <p dir="auto" className="mt-1 text-[11.5px] tabular-nums text-muted">{alert.time}</p>
                         </div>
                       </li>
                     ))}

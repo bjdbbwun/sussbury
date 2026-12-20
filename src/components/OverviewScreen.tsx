@@ -33,10 +33,10 @@ export function OverviewScreen({ language, history, status, onChecked, onOpenHis
   const copy = copyFor(language);
 
   return (
-    <div className="mx-auto w-full max-w-[760px] space-y-5">
+    <div className="mx-auto w-full max-w-[760px] space-y-4">
       <header className="space-y-1.5">
-        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[28px]">{copy.title}</h1>
-        <p className="max-w-[64ch] text-[13.5px] leading-relaxed text-muted">{productLine(language)}</p>
+        <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[26px]">{copy.title}</h1>
+        <p className="max-w-[64ch] text-[13px] leading-relaxed text-muted">{productLine(language)}</p>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">

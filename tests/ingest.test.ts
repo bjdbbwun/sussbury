@@ -10,6 +10,7 @@ import {
   parseCsvRow,
   parseDohAnswer,
   parseFeed,
+  sourcesWithFeeds,
   staleSources,
   THREAT_TABLE_MAX_AGE_HOURS,
 } from '../ingest.ts';
@@ -162,6 +163,20 @@ test('a parent domain only ever matches a domain-kind feed', () => {
     null,
   );
   assert.equal(chooseThreatHit([], exactKeys, parentKeys), null);
+});
+
+test('a source with no feed behind it is not asked to report, so it cannot make the table stale', () => {
+  // The hand-seeded bank list has url "manual://bank-sweep". The ingest job skips
+  // it on purpose and records no run, so a freshness rule that includes it can
+  // never be satisfied: the table stayed stale and every link answered "could
+  // not verify" until this was separated.
+  const rows = [
+    { name: 'destroylist', url: 'https://raw.githubusercontent.com/x/domains.txt' },
+    { name: 'bank_sweep', url: 'manual://bank-sweep' },
+    { name: 'nothing', url: null },
+  ];
+  assert.deepEqual(sourcesWithFeeds(rows), ['destroylist']);
+  assert.deepEqual(sourcesWithFeeds([]), []);
 });
 
 test('every source we run has to have reported, not just the newest one', () => {

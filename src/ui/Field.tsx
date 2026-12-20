@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 const CONTROL =
-  'w-full rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 text-[15px] leading-relaxed text-ink placeholder:text-faint transition-colors focus:border-accent focus:outline-none disabled:opacity-60';
+  'w-full rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 text-[15px] leading-normal text-ink placeholder:text-faint transition-colors focus:border-accent focus:outline-none disabled:opacity-60';
 
 export interface FieldShellProps {
   label: string;
@@ -16,7 +16,7 @@ export interface FieldShellProps {
 export function FieldShell({ label, hint, error, htmlFor, children }: FieldShellProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-[13px] font-medium text-ink">
+      <label htmlFor={htmlFor} className="block text-[12.5px] font-medium text-ink">
         {label}
       </label>
       {children}
@@ -25,7 +25,7 @@ export function FieldShell({ label, hint, error, htmlFor, children }: FieldShell
           {error}
         </p>
       ) : hint ? (
-        <p className="text-[12px] leading-relaxed text-faint">{hint}</p>
+        <p className="text-[11.5px] leading-relaxed text-faint">{hint}</p>
       ) : null}
     </div>
   );
@@ -53,7 +53,7 @@ export function TextField({ label, hint, error, className = '', id, ...rest }: T
   const fieldId = id ?? generated;
   return (
     <FieldShell label={label} hint={hint} error={error} htmlFor={fieldId}>
-      <input id={fieldId} aria-invalid={error ? true : undefined} className={`${CONTROL} min-h-[46px] ${className}`} {...rest} />
+      <input id={fieldId} aria-invalid={error ? true : undefined} className={`${CONTROL} min-h-[44px] ${className}`} {...rest} />
     </FieldShell>
   );
 }

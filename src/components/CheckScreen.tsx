@@ -7,6 +7,7 @@ import { getAuthHeaders } from '../lib/api';
 import supabase from '../lib/supabase';
 import { renderReasons } from '../lib/reasons';
 import { productLine } from '../constants/product-line';
+import { isLabelOnlyPreview } from '../../scan-history';
 import { hasCredentialOrLogin, matchScam, scamLine, SCAM_SOURCE } from '../lib/scam-taxonomy';
 import { readImage, type ImageRead } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
@@ -654,17 +655,17 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
             : copy.button;
 
   return (
-    <div className="mx-auto w-full max-w-[760px] space-y-5">
+    <div className="mx-auto w-full max-w-[760px] space-y-4">
       {showHeader ? (
         <header className="space-y-1.5">
-          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[28px]">
+          <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[26px]">
             {copy.title}
           </h1>
-          <p className="max-w-[64ch] text-[13.5px] leading-relaxed text-muted">{productLine(language)}</p>
+          <p className="max-w-[64ch] text-[13px] leading-relaxed text-muted">{productLine(language)}</p>
         </header>
       ) : null}
 
-      <form onSubmit={handleCheck} className="space-y-4 rounded-[var(--r-lg)] border border-line bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5">
+      <form onSubmit={handleCheck} className="space-y-3 rounded-[var(--r-lg)] border border-line bg-surface p-3.5 shadow-[var(--shadow-card)] sm:p-5">
         <TextArea
           id="check-message"
           label={fields.messageLabel}
@@ -672,7 +673,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           hint={fields.messagePrivacy}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          rows={3}
+          rows={2}
         />
 
         <TextField
@@ -686,6 +687,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           spellCheck={false}
           dir="ltr"
         />
+
+        <Button type="submit" variant="primary" size="lg" full loading={isChecking}>
+          {isChecking ? copy.checking : submitLabel}
+        </Button>
 
         <div className="space-y-1.5">
           <label
@@ -972,8 +977,13 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               return (
                 <li key={row.id} className="flex items-center gap-3 px-3.5 py-3">
                   <StatusChip tone={rowMeta.tone} size="sm">{rowMeta.label}</StatusChip>
-                  <span dir="auto" className="min-w-0 flex-1 truncate text-[13px] text-ink">
-                    {row.content_preview || '—'}
+                  <span className="min-w-0 flex-1">
+                    <span dir="auto" className="block truncate text-[13px] text-ink">
+                      {row.content_preview || '—'}
+                    </span>
+                    {isLabelOnlyPreview(row.content_preview) ? (
+                      <span className="mt-0.5 block truncate text-[11px] text-faint">{copy.historyMessageNote}</span>
+                    ) : null}
                   </span>
                   <span className="shrink-0 text-[11.5px] text-faint">{formatWhen(row.timestamp, language)}</span>
                 </li>

@@ -46,6 +46,18 @@ const MESSAGE_LABEL: Record<string, string> = {
   nl: 'Bericht',
 };
 
+/**
+ * True when a row's preview is the neutral label rather than a preview.
+ *
+ * A message row keeps no text, so its preview is the word "Message" in the
+ * reader's language. The history used to print that word alone, which read as a
+ * broken preview; the screen now says why there is nothing to show.
+ */
+export function isLabelOnlyPreview(preview: string | null | undefined): boolean {
+  const value = String(preview ?? '').trim();
+  return value !== '' && Object.values(MESSAGE_LABEL).includes(value);
+}
+
 export function messageHistoryLabel(language: string | null | undefined): string {
   const code = String(language ?? '').trim().toLowerCase();
   return MESSAGE_LABEL[code] ?? MESSAGE_LABEL.en;

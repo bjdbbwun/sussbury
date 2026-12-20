@@ -26,9 +26,13 @@ export interface AccountDeleteStore {
 
 export interface AccountDeleteInput {
   userId: string;
-  /** The salt the money reports were filed under. */
+  /**
+   * The salt the money reports were filed under. Empty when the deployment
+   * never set it: nothing can be keyed to a salt that does not exist, so the
+   * step has nothing to find and is skipped rather than refusing the delete.
+   */
   moneyPepper: string;
-  /** The salt the learning rows were written under. */
+  /** The salt the learning rows were written under, on the same terms. */
   feedbackPepper: string;
 }
 
@@ -72,11 +76,24 @@ export async function deleteAccountData(
 ): Promise<AccountDeleteResult> {
   const { userId, moneyPepper, feedbackPepper } = input;
 
-  // Both salts are needed to find rows that carry no id of their own. Without
-  // them the deletion cannot be complete, so it does not start: a half-finished
-  // deletion the person cannot retry is worse than none.
-  if (!moneyPepper.trim() || !feedbackPepper.trim()) {
-    return { ok: false, failed: 'configuration' };
+  // Two kinds of rows carry no id of their own: the reports a person filed and
+  // the messages they chose to share. Both are found by recomputing a salted
+  // key, so both need their salt. A salt the deployment never set is not a
+  // reason to refuse the deletion: nothing can have been written under a key
+  // that could never be computed, because both write paths refuse without it
+  // (see /api/v1/money/report and /api/v1/feedback). The step that needs that
+  // salt therefore has nothing to match, and the deletion goes on and finishes.
+  // Refusing here broke the promise the settings screen makes to every account.
+  const hasMoneyPepper = Boolean(moneyPepper.trim());
+  const hasFeedbackPepper = Boolean(feedbackPepper.trim());
+  if (!hasMoneyPepper || !hasFeedbackPepper) {
+    console.warn(
+      '[Sussbury Account Delete] no salt for',
+      [!hasMoneyPepper ? 'money reports' : null, !hasFeedbackPepper ? 'shared messages' : null]
+        .filter(Boolean)
+        .join(' and '),
+      '— those rows cannot exist, so their step is skipped.',
+    );
   }
 
   const step = async (
@@ -119,10 +136,12 @@ export async function deleteAccountData(
 
   // The reports this person filed. They carry no user id, only the salted key
   // they were filed under, so they are found by recomputing it.
-  const failedReports = await step('the reports you filed', () =>
-    store.from('money_reports').delete().eq('reporter_key', reporterKeyFor(userId, moneyPepper)),
-  );
-  if (failedReports) return { ok: false, failed: failedReports };
+  if (hasMoneyPepper) {
+    const failedReports = await step('the reports you filed', () =>
+      store.from('money_reports').delete().eq('reporter_key', reporterKeyFor(userId, moneyPepper)),
+    );
+    if (failedReports) return { ok: false, failed: failedReports };
+  }
 
   // The model allowance rows are keyed by scope, and one of those scopes is
   // this account.
@@ -133,11 +152,13 @@ export async function deleteAccountData(
 
   // The messages this person chose to share, keyed by the same kind of salted
   // hash and found by recomputing it.
-  try {
-    await deleteLearningRows(store as any, userId, feedbackPepper);
-  } catch (error: any) {
-    console.error('[Sussbury Account Delete] learning rows failed:', error?.message || error);
-    return { ok: false, failed: 'the messages you shared to improve the checks' };
+  if (hasFeedbackPepper) {
+    try {
+      await deleteLearningRows(store as any, userId, feedbackPepper);
+    } catch (error: any) {
+      console.error('[Sussbury Account Delete] learning rows failed:', error?.message || error);
+      return { ok: false, failed: 'the messages you shared to improve the checks' };
+    }
   }
 
   // Anyone this person was the guardian of loses the link, not their account.

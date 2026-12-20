@@ -39,6 +39,13 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model }
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  // The consent and the reason name what is kept. On a link card the message
+  // wording is wrong twice over: nothing called a message was checked, and the
+  // reason talks about Darija scam texts rather than about a page.
+  const isMessage = kind === 'message';
+  const consentCopy = isMessage ? copy.feedbackConsent : copy.feedbackConsentCheck;
+  const whyCopy = isMessage ? copy.feedbackWhy : copy.feedbackWhyCheck;
+
   if (step === 'sent') {
     return <p className="border-t border-line pt-4 text-[12.5px] leading-relaxed text-muted">{copy.feedbackThanks}</p>;
   }
@@ -147,10 +154,10 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model }
 
       {step === 'consent' ? (
         <div className="space-y-3">
-          <p className="text-[12.5px] leading-relaxed text-muted">{copy.feedbackWhy}</p>
+          <p className="text-[12.5px] leading-relaxed text-muted">{whyCopy}</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => submit(true)}>
-              {copy.feedbackConsent}
+              {consentCopy}
             </Button>
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => submit(false)}>
               {copy.feedbackCancel}

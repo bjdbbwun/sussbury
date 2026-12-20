@@ -18,6 +18,7 @@ import { Button, Card, Dialog, EmptyState, StatusChip, ToastProvider, useToast }
 import supabase from './lib/supabase';
 import { getAuthHeaders } from './lib/api';
 import { renderStoredExplanation } from './lib/reasons';
+import { isLabelOnlyPreview } from '../scan-history';
 import { formatWhen } from './lib/when';
 import { PENDING_SHARE_KEY } from './lib/share';
 import { verdictMeta, type ScanRow, type Verdict } from './lib/types';
@@ -46,9 +47,9 @@ function HistoryView({
   const copy = copyFor(language);
 
   return (
-    <div className="mx-auto w-full max-w-[760px] space-y-5">
+    <div className="mx-auto w-full max-w-[760px] space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[28px]">{copy.tabHistory}</h1>
+        <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[26px]">{copy.tabHistory}</h1>
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" onClick={onExport} disabled={history.length === 0} icon={<Download className="h-3.5 w-3.5" />}>
             {copy.exportCsv}
@@ -84,9 +85,12 @@ function HistoryView({
                 <div className="flex items-start gap-3">
                   <StatusChip tone={rowMeta.tone} size="sm">{rowMeta.label}</StatusChip>
                   <div className="min-w-0 flex-1">
-                    <p dir="auto" className="break-words text-[13.5px] leading-relaxed text-ink">
+                    <p dir="auto" className="break-words text-[13px] leading-relaxed text-ink">
                       {row.content_preview || '—'}
                     </p>
+                    {isLabelOnlyPreview(row.content_preview) ? (
+                      <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">{copy.historyMessageNote}</p>
+                    ) : null}
                     <p className="mt-1 text-[11.5px] text-faint">{formatWhen(row.timestamp, language)}</p>
                   </div>
                 </div>

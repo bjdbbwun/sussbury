@@ -65,6 +65,7 @@ import {
   LICENSED_COMMERCIAL_USE,
   parseDohAnswer,
   parseFeed,
+  sourcesWithFeeds,
   staleSources,
   type ThreatLookup,
 } from "./ingest.js";
@@ -178,11 +179,11 @@ const domainAgeCache = new Map<string, { value: DomainAgeLookup; expiresAt: numb
 // path, and a table that is too old is reported as stale rather than trusted.
 // The feeds we currently run, cached briefly: a lookup must not consult a
 // source that has been switched off, and a scan should not pay a query for it.
-let enabledCache: { names: string[]; expiresAt: number } | null = null;
+let enabledCache: { names: string[]; fetchable: string[]; expiresAt: number } | null = null;
 const ENABLED_TTL_MS = 5 * 60 * 1000;
 
-async function enabledSourceNames(): Promise<string[]> {
-  if (enabledCache && enabledCache.expiresAt > Date.now()) return enabledCache.names;
+async function enabledSourceNames(): Promise<{ names: string[]; fetchable: string[] }> {
+  if (enabledCache && enabledCache.expiresAt > Date.now()) return enabledCache;
   try {
     const supabase = getSupabaseAdmin();
     // enabled is not the whole gate: a source whose terms do not permit
@@ -191,18 +192,21 @@ async function enabledSourceNames(): Promise<string[]> {
     // commercial_use cannot slip through either one.
     const { data, error } = await supabase
       .from("threat_sources")
-      .select("name, commercial_use")
+      .select("name, url, commercial_use")
       .eq("enabled", true)
       .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
     if (error) throw new Error(error.message);
-    const names = (data ?? [])
-      .filter((row: any) => isCommerciallyUsable(row.commercial_use))
-      .map((row: any) => String(row.name));
-    enabledCache = { names, expiresAt: Date.now() + ENABLED_TTL_MS };
-    return names;
+    const rows = (data ?? []).filter((row: any) => isCommerciallyUsable(row.commercial_use));
+    enabledCache = {
+      names: rows.map((row: any) => String(row.name)),
+      // Only a source with a feed can report, so only those are asked to.
+      fetchable: sourcesWithFeeds(rows as any[]),
+      expiresAt: Date.now() + ENABLED_TTL_MS,
+    };
+    return enabledCache;
   } catch (error: any) {
     console.error("[Sussbury Enabled Sources Error]:", error?.message || error);
-    return enabledCache?.names ?? [];
+    return enabledCache ?? { names: [], fetchable: [] };
   }
 }
 
@@ -213,7 +217,7 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
     // switched off for its licence kept answering lookups from the rows it had
     // already written, which is exactly the thing switching it off is meant to
     // stop.
-    const enabled = await enabledSourceNames();
+    const { names: enabled, fetchable } = await enabledSourceNames();
     if (enabled.length === 0) return { status: "unavailable" };
 
     // Every source we run has to have reported inside the window, not just the
@@ -231,7 +235,7 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
     for (const row of runs ?? []) {
       if (!(row.source in latest)) latest[row.source] = row.finished_at ?? null;
     }
-    if (staleSources(enabled, latest).length > 0) return { status: "stale" };
+    if (staleSources(fetchable, latest).length > 0) return { status: "stale" };
 
     const keys = threatLookupKeys(url, host);
     const parents = parentDomainKeys(host);
@@ -1863,18 +1867,13 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     if (!user) return;
 
     // Two salts find the rows that carry no id of their own: the reports this
-    // person filed, and the messages they chose to share. Without both, the
-    // deletion cannot be complete, so it does not start.
+    // person filed, and the messages they chose to share. A salt this deployment
+    // never set is passed on empty, and the deletion skips only that step: no
+    // row can be keyed to a salt that never existed, because both write paths
+    // refuse without one. The delete always runs, and it still says exactly
+    // which step failed if one does.
     const moneyPepper = (process.env.MONEY_REPORT_PEPPER ?? "").trim();
     const feedbackPepper = (process.env.FEEDBACK_PEPPER ?? "").trim();
-    if (!moneyPepper || !feedbackPepper) {
-      console.error("[Sussbury Account Delete] a pepper is missing; nothing was deleted.");
-      return res.status(503).json({
-        success: false,
-        code: "not_configured",
-        message: "Account deletion is not available right now. Nothing was deleted.",
-      });
-    }
 
     const result = await deleteAccountData(getSupabaseAdmin() as any, {
       userId: user.id,
