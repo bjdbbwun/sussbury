@@ -46,6 +46,7 @@ interface NeonLabels {
   add: string;
   seeAll: string;
   alerts: string;
+  radar: string;
   nav: string[];
 }
 
@@ -53,38 +54,38 @@ const LABELS: Record<string, NeonLabels> = {
   Arabic: {
     title: 'سسبري', week: 'آخر سبعة أيام', checks: 'فحوصات', last: 'آخر فحص',
     sosEyebrow: 'طوارئ', sosTitle: 'زر الاستغاثة', sosFoot: 'يُرسل تنبيهاً إلى دائرتك',
-    family: 'دائرة العائلة', add: 'أضف شخصاً', seeAll: 'عرض الكل', alerts: 'سجل التنبيهات',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    family: 'دائرة العائلة', add: 'أضف شخصاً', seeAll: 'عرض الكل', alerts: 'سجل التنبيهات', radar: 'رادار النصب',
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
   },
   English: {
     title: 'Sussbury', week: 'The last seven days', checks: 'checks', last: 'Last check',
     sosEyebrow: 'Emergency', sosTitle: 'SOS', sosFoot: 'Alerts your circle',
-    family: 'Family circle', add: 'Add someone', seeAll: 'See all', alerts: 'Alerts log',
-    nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
+    family: 'Family circle', add: 'Add someone', seeAll: 'See all', alerts: 'Alerts log', radar: 'Scam radar',
+    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
   },
   French: {
     title: 'Sussbury', week: 'Les sept derniers jours', checks: 'vérifications', last: 'Dernière',
     sosEyebrow: 'Urgence', sosTitle: 'SOS', sosFoot: 'Alerte votre cercle',
-    family: 'Cercle familial', add: 'Ajouter', seeAll: 'Tout voir', alerts: 'Journal',
-    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
+    family: 'Cercle familial', add: 'Ajouter', seeAll: 'Tout voir', alerts: 'Journal', radar: 'Radar des arnaques',
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
   },
   German: {
     title: 'Sussbury', week: 'Die letzten sieben Tage', checks: 'Prüfungen', last: 'Letzte',
     sosEyebrow: 'Notfall', sosTitle: 'SOS', sosFoot: 'Warnt deinen Kreis',
-    family: 'Familienkreis', add: 'Hinzufügen', seeAll: 'Alle', alerts: 'Protokoll',
-    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
+    family: 'Familienkreis', add: 'Hinzufügen', seeAll: 'Alle', alerts: 'Protokoll', radar: 'Betrugsradar',
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
   },
   Spanish: {
     title: 'Sussbury', week: 'Los últimos siete días', checks: 'comprobaciones', last: 'Última',
     sosEyebrow: 'Emergencia', sosTitle: 'SOS', sosFoot: 'Avisa a tu círculo',
-    family: 'Círculo familiar', add: 'Añadir', seeAll: 'Ver todo', alerts: 'Registro',
-    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Ajustes'],
+    family: 'Círculo familiar', add: 'Añadir', seeAll: 'Ver todo', alerts: 'Registro', radar: 'Radar de estafas',
+    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
   },
   Dutch: {
     title: 'Sussbury', week: 'De laatste zeven dagen', checks: 'controles', last: 'Laatste',
     sosEyebrow: 'Noodgeval', sosTitle: 'SOS', sosFoot: 'Waarschuwt je kring',
-    family: 'Familiekring', add: 'Toevoegen', seeAll: 'Alles', alerts: 'Logboek',
-    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Instellingen'],
+    family: 'Familiekring', add: 'Toevoegen', seeAll: 'Alles', alerts: 'Logboek', radar: 'Oplichtingsradar',
+    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Radar', 'Instellingen'],
   },
 };
 
@@ -194,6 +195,7 @@ export function NavIcon({ index, active }: { index: number; active: boolean }) {
     'M12 3.5 5 6.2v5.9c0 4.3 2.9 7.8 7 9.1 4.1-1.3 7-4.8 7-9.1V6.2L12 3.5Z',
     'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8.5 1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3.5 19c0-2.8 2.5-4.6 5.5-4.6s5.5 1.8 5.5 4.6M16 14.6c2.6 0 4.5 1.6 4.5 4.4',
     'M12 4.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Zm0 3.6V12l3 2',
+    'M12 4.4a7.6 7.6 0 1 0 7.6 7.6M12 7.9a4.1 4.1 0 1 0 4.1 4.1M12 12l6.4-6.4M12 11.1a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z',
     'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6ZM4.6 12a7.4 7.4 0 0 1 .2-1.6l2 .3a5.6 5.6 0 0 0 0 2.6l-2 .3a7.4 7.4 0 0 1-.2-1.6Zm14.8 0a7.4 7.4 0 0 1-.2 1.6l-2-.3a5.6 5.6 0 0 0 0-2.6l2-.3a7.4 7.4 0 0 1 .2 1.6Z',
   ];
   return (
@@ -211,13 +213,14 @@ export interface HomeNeonProps {
   language: Language;
   lastCheck?: string;
   onSos?: () => void;
+  radarItems?: { id: string; title: string; meta: string }[];
   actions?: ReactNode;
   /** A wide screen: the rail moves to the side and the dashboard goes two columns. */
   wide?: boolean;
   className?: string;
 }
 
-export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = '', onSos, actions, wide = false, className = '' }: HomeNeonProps) {
+export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = '', onSos, actions, radarItems = [], wide = false, className = '' }: HomeNeonProps) {
   const labels = LABELS[language] ?? LABELS.English;
   const chips = [
     { value: numbers.dangerous, label: copy.dangerous, colour: RED },
@@ -279,6 +282,24 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
       </span>
     </button>
   );
+
+  const radarStrip = radarItems.length > 0 ? (
+    <Panel className="px-3.5 py-3">
+      <div className="flex items-baseline justify-between">
+        <p className="text-[14px]" style={{ color: TEXT }}>{labels.radar}</p>
+        <p className="text-[12px]" style={{ color: FAINT }}>{labels.seeAll}</p>
+      </div>
+      <ul className="mt-2 space-y-1.5">
+        {radarItems.slice(0, 2).map((item) => (
+          <li key={item.id} className="flex items-center gap-2">
+            <span className="inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: TEAL }} />
+            <span dir="auto" className="min-w-0 flex-1 truncate text-[13.5px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{item.title}</span>
+            <span className="shrink-0 text-[11px]" style={{ color: FAINT }}>{item.meta}</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  ) : null;
 
   const alertsBlock = (stretch: boolean) => (
     <Panel className={stretch ? 'flex flex-1 flex-col px-3.5 py-3' : 'px-3.5 py-3'}>
@@ -387,6 +408,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
                 {gauge}
                 {chipRow}
                 {familyLine}
+                {radarStrip}
                 {actions ? <div className="mt-2 flex flex-col gap-2">{actions}</div> : null}
               </div>
               <div className="flex flex-col">
@@ -401,6 +423,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           {gauge}
           {chipRow}
           {familyLine}
+          {radarStrip}
           {alertsBlock(true)}
           {actions ? <div className="flex flex-col gap-2">{actions}</div> : null}
           {bottomRail}

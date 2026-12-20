@@ -9,6 +9,7 @@ import { HomeEditorial } from '../components/HomeEditorial';
 import { HomeGlass } from '../components/HomeGlass';
 import { FamilyNeon } from '../components/FamilyNeon';
 import { HistoryNeon } from '../components/HistoryNeon';
+import { RadarNeon, type RadarEntry } from '../components/RadarNeon';
 import { ScanNeon } from '../components/ScanNeon';
 import type { HistoryRow } from '../components/HistoryNeon';
 import { HomeNeon } from '../components/HomeNeon';
@@ -23,6 +24,7 @@ const theme = params.get('theme') === 'dark' ? 'dark' : 'light';
 const screen = params.get('screen') || 'verdict';
 const scanEmpty = params.get('empty') === '1';
 const wide = params.get('wide') === '1';
+const radarIndex = Number(params.get('i') ?? '0') || 0;
 
 document.documentElement.classList.toggle('dark', theme === 'dark');
 document.documentElement.lang = language === 'Arabic' ? 'ar' : language.slice(0, 2).toLowerCase();
@@ -364,6 +366,49 @@ const realHistory: HistoryRow[] = [
   { id: 'h7', time: '22:34', source: 'url', verdict: 'safe', risk: 'low', threat: 'none', preview: "example.com" },
 ];
 
+const radarEntries: RadarEntry[] = [
+  {
+    id: 'global-bank-call-spoofing',
+    region: 'GLOBAL',
+    title: 'مكالمة من «البنك» برقم البنك الحقيقي',
+    what: 'مكالمة يظهر فيها اسم بنكك ورقمه المطبوع على بطاقتك، يخبرك المتصل بعملية مشبوهة ويطلب منك تحويل أموالك أو إعطاءه رمزًا.',
+    channel: 'مكالمة هاتفية برقم مُنتحل.',
+    tell: 'الرقم الظاهر على الشاشة لم يعد دليلًا؛ والبنك لا يطلب تحويل أموالك إلى حساب آخر ولا رمزًا تقوله بالهاتف.',
+    action: 'أغلق المكالمة، واتصل ببنكك على الرقم المطبوع على بطاقتك أو من داخل تطبيقه الرسمي.',
+    date: '17 دجنبر 2026',
+    sources: ['Malwarebytes (نقلًا عن Resecurity)'],
+  },
+  {
+    id: 'ma-fake-traffic-fine-sms',
+    region: 'MA',
+    title: 'رسالة «غرامة سير» مزيفة',
+    what: 'رسالة نصية تقول إن عليك غرامة سير غير مؤداة وتطلب دفعها عبر رابط.',
+    channel: 'SMS من رقم أجنبي (+44 أو +63 في الحالات المرصودة)، أحيانًا بتهديد بمتابعة قضائية أو حجز السيارة.',
+    tell: 'الرابط ليس على نطاق .gov.ma؛ المواقع الرسمية للدولة المغربية كلها تحت .gov.ma، والرابط المزيف يجمع كلمات amendes وjustice وgov وينتهي بنطاق رخيص مثل .top. والجهة المذكورة لا ترسل روابط أداء.',
+    action: 'لا تدفع من الرابط. اكتب amendes.justice.gov.ma بيدك أو استعمل تطبيق المخالفات الرسمي. لا تعطِ الرمز الذي يرسله بنكك. إن أدخلت معطيات بطاقتك، اتصل ببنكك على الرقم المطبوع على البطاقة.',
+    date: '12 دجنبر 2026',
+    sources: ['MaroCyber (تحليل بالعربية)', 'Le360 / تحذير DGSSI'],
+  },
+  {
+    id: 'ma-fake-parcel-fee-sms',
+    region: 'MA',
+    title: 'رسالة «طردك في الانتظار» ورسوم توصيل صغيرة',
+    what: 'رسالة تقول إن طردًا محجوز إلى أن تدفع رسوم توصيل صغيرة.',
+    channel: 'SMS أو إشعار باسم شركة بريد أو توصيل، وأحيانًا بشعارها.',
+    tell: 'مبلغ زهيد يُطلب بالبطاقة عبر رابط، والعنوان لا يطابق الشركة، واستعجال بأن الطرد سيُعاد اليوم. شركات التوصيل لا تطلب أداءات عبر رسائل عشوائية.',
+    action: 'لا تضغط على الرابط. افتح تطبيق البائع أو الموقع الرسمي لشركة التوصيل بنفسك واستعمل رقم التتبع. لا تعطِ الرمز المؤقت في رسالة ولا في مكالمة.',
+    date: '21 نونبر 2026',
+    sources: ['MaroCyber (تحليل بالعربية)'],
+  },
+];
+
+const radarStrip = [
+  { id: 'global-bank-call-spoofing', title: 'مكالمة من «البنك» برقم البنك الحقيقي', meta: '17 دجنبر 2026' },
+  { id: 'ma-fake-traffic-fine-sms', title: 'رسالة «غرامة سير» مزيفة', meta: '12 دجنبر 2026' },
+];
+
+const radarEdition = '20 دجنبر 2026';
+
 const riskWords: Record<string, { dangerous: string; suspicious: string; safe: string; unsure: string }> = {
   Arabic: { dangerous: 'خطر عالٍ', suspicious: 'خطر متوسط', safe: 'خطر منخفض', unsure: 'لم نتأكد' },
   English: { dangerous: 'High risk', suspicious: 'Medium risk', safe: 'Low risk', unsure: 'Unconfirmed' },
@@ -387,6 +432,14 @@ const stage = (
         reasons={findings}
         wide={wide}
         lastCheck={{ label: `${realHistory[0].preview.slice(0, 6)}…${realHistory[0].preview.slice(-4)}`, verdict: realHistory[0].verdict, time: realHistory[0].time }}
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+      />
+    ) : screen === 'radar' ? (
+      <RadarNeon
+        language={language}
+        editionDate={radarEdition}
+        entries={radarEntries}
+        index={radarIndex}
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
       />
     ) : screen === 'history' ? (
@@ -413,6 +466,7 @@ const stage = (
         recent={realRecent}
         copy={overviewCopy[language] ?? overviewCopy.English}
         language={language}
+        radarItems={radarStrip}
         wide={wide}
         lastCheck="22:53"
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"

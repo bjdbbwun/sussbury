@@ -59,7 +59,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'الأسباب',
     empty: 'لا نتيجة بعد. الصق رابطاً أو رسالة لنفحصها.',
     action: 'ما العمل الآن',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
   },
   English: {
     entryLink: 'Link',
@@ -76,7 +76,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Why',
     empty: 'No result yet. Paste a link or a message and we will check it.',
     action: 'What to do now',
-    nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
+    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
   },
   French: {
     entryLink: 'Lien',
@@ -93,7 +93,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Pourquoi',
     empty: 'Pas encore de résultat. Collez un lien ou un message.',
     action: 'Que faire maintenant',
-    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
   },
   German: {
     entryLink: 'Link',
@@ -110,7 +110,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Warum',
     empty: 'Noch kein Ergebnis. Link oder Nachricht einfügen.',
     action: 'Was jetzt zu tun ist',
-    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
   },
   Spanish: {
     entryLink: 'Enlace',
@@ -127,7 +127,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Por qué',
     empty: 'Aún no hay resultado. Pega un enlace o un mensaje.',
     action: 'Qué hacer ahora',
-    nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Ajustes'],
+    nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
   },
   Dutch: {
     entryLink: 'Link',
@@ -144,7 +144,7 @@ const LABELS: Record<string, Labels> = {
     reasons: 'Waarom',
     empty: 'Nog geen resultaat. Plak een link of een bericht.',
     action: 'Wat nu te doen',
-    nav: ['Start', 'Controleren', 'Gezin', 'Geschiedenis', 'Instellingen'],
+    nav: ['Start', 'Controleren', 'Gezin', 'Geschiedenis', 'Radar', 'Instellingen'],
   },
 };
 
