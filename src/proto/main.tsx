@@ -21,6 +21,7 @@ const state = (params.get('state') || 'dangerous') as 'dangerous' | 'suspicious'
 const language = (params.get('lang') || 'Arabic') as Language;
 const theme = params.get('theme') === 'dark' ? 'dark' : 'light';
 const screen = params.get('screen') || 'verdict';
+const scanEmpty = params.get('empty') === '1';
 
 document.documentElement.classList.toggle('dark', theme === 'dark');
 document.documentElement.lang = language === 'Arabic' ? 'ar' : language.slice(0, 2).toLowerCase();
@@ -368,7 +369,7 @@ const stage = (
       <ScanNeon
         language={language}
         theme={theme}
-        verdict={state === 'safe' || state === 'noKnownSign' ? 'safe' : state === 'suspicious' ? 'suspicious' : state === 'unsure' ? 'unknown' : 'dangerous'}
+        verdict={scanEmpty ? null : state === 'safe' || state === 'noKnownSign' ? 'safe' : state === 'suspicious' ? 'suspicious' : state === 'unsure' ? 'unknown' : 'dangerous'}
         verdictWord={words[state][language].headline}
         riskWord={(state === 'dangerous' ? (language === 'Arabic' ? 'خطر عالٍ' : 'High risk') : state === 'suspicious' ? (language === 'Arabic' ? 'خطر متوسط' : 'Medium risk') : state === 'safe' || state === 'noKnownSign' ? (language === 'Arabic' ? 'خطر منخفض' : 'Low risk') : (language === 'Arabic' ? 'لم نتأكد' : 'Unconfirmed'))}
         preview={previews[state]}
