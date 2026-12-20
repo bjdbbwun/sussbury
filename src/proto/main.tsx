@@ -363,6 +363,15 @@ const realHistory: HistoryRow[] = [
   { id: 'h7', time: '22:34', source: 'url', verdict: 'safe', risk: 'low', threat: 'none', preview: "example.com" },
 ];
 
+const riskWords: Record<string, { dangerous: string; suspicious: string; safe: string; unsure: string }> = {
+  Arabic: { dangerous: 'خطر عالٍ', suspicious: 'خطر متوسط', safe: 'خطر منخفض', unsure: 'لم نتأكد' },
+  English: { dangerous: 'High risk', suspicious: 'Medium risk', safe: 'Low risk', unsure: 'Unconfirmed' },
+  French: { dangerous: 'Risque élevé', suspicious: 'Risque moyen', safe: 'Risque faible', unsure: 'Non confirmé' },
+  German: { dangerous: 'Hohes Risiko', suspicious: 'Mittleres Risiko', safe: 'Geringes Risiko', unsure: 'Nicht bestätigt' },
+  Spanish: { dangerous: 'Riesgo alto', suspicious: 'Riesgo medio', safe: 'Riesgo bajo', unsure: 'Sin confirmar' },
+  Dutch: { dangerous: 'Hoog risico', suspicious: 'Gemiddeld risico', safe: 'Laag risico', unsure: 'Niet bevestigd' },
+};
+
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
     {screen === 'scan' ? (
@@ -371,7 +380,7 @@ const stage = (
         theme={theme}
         verdict={scanEmpty ? null : state === 'safe' || state === 'noKnownSign' ? 'safe' : state === 'suspicious' ? 'suspicious' : state === 'unsure' ? 'unknown' : 'dangerous'}
         verdictWord={words[state][language].headline}
-        riskWord={(state === 'dangerous' ? (language === 'Arabic' ? 'خطر عالٍ' : 'High risk') : state === 'suspicious' ? (language === 'Arabic' ? 'خطر متوسط' : 'Medium risk') : state === 'safe' || state === 'noKnownSign' ? (language === 'Arabic' ? 'خطر منخفض' : 'Low risk') : (language === 'Arabic' ? 'لم نتأكد' : 'Unconfirmed'))}
+        riskWord={(riskWords[language] ?? riskWords.English)[state === 'dangerous' ? 'dangerous' : state === 'suspicious' ? 'suspicious' : state === 'safe' || state === 'noKnownSign' ? 'safe' : 'unsure']}
         preview={previews[state]}
         meta={copy.meta}
         reasons={findings}
