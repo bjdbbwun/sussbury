@@ -53,6 +53,9 @@ test('a scan with consent builds exactly one row', () => {
     'model',
     'note',
     'product_verdict',
+    'reason',
+    'risk_score',
+    'signals',
     'subject_key',
   ]);
   assert.equal(row.product_verdict, 'dangerous');
@@ -166,4 +169,33 @@ test('a deletion that the database refuses fails loudly', async () => {
     },
   };
   await assert.rejects(() => deleteLearningRows(store, USER, PEPPER), /permission denied/);
+});
+
+test('the numbers on the card travel with the row, and only as numbers', () => {
+  const withScore = submit({ score: 73.6, signals: ['LISTED_BLOCKLIST', 'CERT_AGE_NEW'] });
+  const row = (withScore as any).row;
+  assert.equal(row.risk_score, 74, 'the score is rounded to a whole number');
+  assert.deepEqual(row.signals, ['LISTED_BLOCKLIST', 'CERT_AGE_NEW']);
+
+  // A score outside 0-100 is clamped rather than stored as-is.
+  const clamped = submit({ score: 240 });
+  assert.equal((clamped as any).row.risk_score, 100);
+
+  // Anything that is not a number is dropped: the engine's number is the only
+  // one this column may hold.
+  const junk = submit({ score: 'eighty' as any, signals: ['not a code', 'A_B', 42 as any] });
+  assert.equal((junk as any).row.risk_score, null);
+  assert.deepEqual((junk as any).row.signals, ['A_B']);
+});
+
+test('a quick reason is kept only on a disagreement', () => {
+  const agreed = submit({ agreed: true, reason: 'scam_missed' });
+  assert.equal((agreed as any).row.reason, null, 'a yes has no reason');
+
+  const disagreed = submit({ agreed: false, correction: 'safe', reason: 'normal_flagged' });
+  assert.equal((disagreed as any).row.reason, 'normal_flagged');
+
+  // Only the two mistakes the card offers are accepted.
+  const other = submit({ agreed: false, correction: 'safe', reason: 'something_else' });
+  assert.equal((other as any).row.reason, null);
 });

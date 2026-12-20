@@ -1817,6 +1817,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         language: req.body?.language,
         model: req.body?.model,
         contentKind: req.body?.contentKind,
+        score: req.body?.score,
+        signals: req.body?.signals,
+        reason: req.body?.reason,
         // Strictly true. Anything else, including a missing field, stores nothing.
         consent: req.body?.consent === true,
       },
@@ -1832,12 +1835,80 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
     try {
       const supabase = getSupabaseAdmin();
-      const { error } = await supabase.from("learning_feedback").insert(result.row);
+      let { error } = await supabase.from("learning_feedback").insert(result.row);
+      // A deployment that has not run supabase_migration_learning_feedback_detail
+      // has no risk_score, signals or reason column. The row is still worth
+      // keeping without them, so the detail is dropped once, loudly, and the
+      // rest of the answer is stored.
+      if (error && /risk_score|signals|reason|column .* does not exist/i.test(error.message)) {
+        console.warn("[Sussbury Feedback] detail columns missing, storing the row without them:", error.message);
+        const { risk_score, signals, reason, ...base } = result.row as unknown as Record<string, unknown>;
+        void risk_score; void signals; void reason;
+        const retry = await supabase.from("learning_feedback").insert(base);
+        error = retry.error;
+      }
       if (error) throw new Error(error.message);
       return res.json({ success: true, stored: true });
     } catch (error: any) {
       console.error("[Sussbury Feedback]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The feedback could not be saved. Try again in a moment." });
+    }
+  });
+
+  // How many examples exist, and how many of them say we were wrong. Two
+  // numbers, no texts: this is the measure the screen shows, and it is the same
+  // for everyone because it says nothing about anyone.
+  app.get("/api/v1/learning/stats", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const count = async (filter: "all" | "agreed" | "disagreed") => {
+        let query = supabase.from("learning_feedback").select("id", { count: "exact", head: true });
+        if (filter === "agreed") query = query.eq("agreed", true);
+        if (filter === "disagreed") query = query.eq("agreed", false);
+        const { count: value, error } = await query;
+        if (error) throw new Error(error.message);
+        return value ?? 0;
+      };
+      const [total, agreed, disagreed] = await Promise.all([count("all"), count("agreed"), count("disagreed")]);
+      return res.json({ success: true, total, agreed, disagreed });
+    } catch (error: any) {
+      console.error("[Sussbury Learning Stats]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The count is not available right now." });
+    }
+  });
+
+  // The report the owner reads: every row where the person said the verdict was
+  // wrong, with the card they were looking at. Owner only, because these rows
+  // carry the message text.
+  app.get("/api/v1/learning/disagreements", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const allowlist = (process.env.OWNER_EMAILS ?? "")
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean);
+    const email = String(user.email ?? "").toLowerCase();
+    if (allowlist.length === 0 || !allowlist.includes(email)) {
+      return res.status(403).json({ success: false, message: "Not available for this account." });
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data, error } = await supabase
+        .from("learning_feedback")
+        .select("message_text, product_verdict, corrected_verdict, reason, note, risk_score, signals, language, model, created_at")
+        .eq("agreed", false)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, rows: data ?? [] });
+    } catch (error: any) {
+      console.error("[Sussbury Learning Disagreements]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The report is not available right now." });
     }
   });
 
