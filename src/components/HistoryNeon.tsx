@@ -238,8 +238,8 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
           <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: PANEL, border: `1px solid ${PANEL_BORDER}` }} aria-label="back">
             <Glyph d={ICON.back} colour={TEXT} size={15} />
           </button>
-          <p className="text-[17px]" style={{ fontWeight: 500 }}>{labels.title}</p>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px]" style={{ borderRadius: 999, background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
+          <p className="text-[18px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
             <span className="inline-block h-1 w-1 rounded-full" style={{ background: TEAL }} />
             {labels.today}
           </span>
@@ -263,11 +263,11 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
                   </linearGradient>
                 </defs>
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[15px]" style={{ fontWeight: 600 }}>{total}</span>
+              <span className="absolute inset-0 flex items-center justify-center text-[15.5px]" style={{ fontWeight: 600 }}>{total}</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[15px]" style={{ fontWeight: 500 }}>{total} {labels.checks}</p>
-              <p className="mt-0.5 text-[11px]" style={{ color: FAINT }}>{labels.gaugePill} · {share}%</p>
+              <p className="text-[15.5px]" style={{ fontWeight: 500 }}>{total} {labels.checks}</p>
+              <p className="mt-0.5 text-[11.5px]" style={{ color: FAINT }}>{labels.gaugePill} · {share}%</p>
             </div>
           </div>
 
@@ -285,8 +285,8 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
                 }}
               >
                 <Glyph d={s.icon} colour={filter === s.key ? GREEN : MUTED} size={11} />
-                <span className="min-w-0 flex-1 truncate text-[10.5px]" style={{ color: TEXT }}>{s.label}</span>
-                <span className="text-[10.5px]" style={{ color: MUTED }}>{s.count}</span>
+                <span className="min-w-0 flex-1 truncate text-[11.5px]" style={{ color: TEXT }}>{s.label}</span>
+                <span className="text-[11.5px]" style={{ color: MUTED }}>{s.count}</span>
               </button>
             ))}
           </div>
@@ -302,9 +302,9 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
             >
               <div className="flex items-center gap-1.5">
                 <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: b.colour, boxShadow: `0 0 8px ${b.colour}` }} />
-                <span className="truncate text-[11px]" style={{ color: MUTED }}>{b.label}</span>
+                <span className="truncate text-[11.5px]" style={{ color: MUTED }}>{b.label}</span>
               </div>
-              <p className="mt-1 text-[17px]" style={{ color: b.colour, fontWeight: 600 }}>{b.count}</p>
+              <p className="mt-1 text-[18px]" style={{ color: b.colour, fontWeight: 600 }}>{b.count}</p>
             </div>
           ))}
         </div>
@@ -312,8 +312,8 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
         {/* 4. The gauge: the real share, named for what it is */}
         <Panel className="mt-2 px-3 pb-2.5 pt-3">
           <div className="flex items-center justify-between">
-            <p className="text-[11.5px]" style={{ color: MUTED }}>{labels.gaugePill}</p>
-            <span className="text-[10.5px]" style={{ color: FAINT }}>{total > 0 ? `${dangerous} / ${total}` : labels.empty}</span>
+            <p className="text-[12px]" style={{ color: MUTED }}>{labels.gaugePill}</p>
+            <span className="text-[11.5px]" style={{ color: FAINT }}>{total > 0 ? `${dangerous} / ${total}` : labels.empty}</span>
           </div>
           <div className="relative mt-1 flex justify-center">
             <svg width="200" height="112" viewBox="0 0 200 112" aria-hidden="true">
@@ -339,14 +339,14 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
             </svg>
           </div>
           <div className="mt-0.5 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px]" style={{ borderRadius: 999, background: total > 0 ? 'rgba(232,169,58,0.12)' : 'rgba(255,255,255,0.05)', border: `1px solid ${total > 0 ? 'rgba(232,169,58,0.4)' : PANEL_BORDER}`, color: total > 0 ? AMBER : FAINT }}>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: total > 0 ? 'rgba(232,169,58,0.12)' : 'rgba(255,255,255,0.05)', border: `1px solid ${total > 0 ? 'rgba(232,169,58,0.4)' : PANEL_BORDER}`, color: total > 0 ? AMBER : FAINT }}>
               <span className="inline-block h-1 w-1 rounded-full" style={{ background: total > 0 ? AMBER : FAINT }} />
               {total > 0 ? `${dangerous} / ${total}` : labels.gaugeEmptyPill}
             </span>
           </div>
           <div className="mt-2 flex items-center justify-between border-t pt-2" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
-            <span className="text-[10.5px]" style={{ color: FAINT }}>{labels.lastUpdate} {lastUpdate || '—'}</span>
-            <button type="button" className="inline-flex items-center gap-1 text-[11px]" style={{ color: MUTED }}>
+            <span className="text-[11.5px]" style={{ color: FAINT }}>{labels.lastUpdate} {lastUpdate || '—'}</span>
+            <button type="button" className="inline-flex items-center gap-1 text-[11.5px]" style={{ color: MUTED }}>
               <Glyph d={ICON.filter} colour={MUTED} size={11} />
               {labels.details}
             </button>
@@ -355,14 +355,14 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
 
         {/* 5. The events, one card each */}
         <div className="mt-3 flex items-center justify-between">
-          <p className="text-[12.5px]" style={{ fontWeight: 500 }}>{labels.events}</p>
-          <p className="text-[10.5px]" style={{ color: FAINT }}>{filter === 'all' ? `${shown.length}` : `${sourceWord(filter as HistorySource)} · ${shown.length}`}</p>
+          <p className="text-[13.5px]" style={{ fontWeight: 500 }}>{labels.events}</p>
+          <p className="text-[11.5px]" style={{ color: FAINT }}>{filter === 'all' ? `${shown.length}` : `${sourceWord(filter as HistorySource)} · ${shown.length}`}</p>
         </div>
 
         <div className="mt-2 flex flex-col gap-2">
           {shown.length === 0 && (
             <Panel className="px-3 py-5 text-center">
-              <p className="text-[12px]" style={{ color: MUTED }}>{labels.empty}</p>
+              <p className="text-[13px]" style={{ color: MUTED }}>{labels.empty}</p>
             </Panel>
           )}
           {shown.map((row) => {
@@ -370,36 +370,36 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
             return (
               <Panel key={row.id} className="px-3 py-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10.5px]" style={{ borderRadius: 999, background: `${colour}1F`, border: `1px solid ${colour}66`, color: colour }}>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 999, background: `${colour}1F`, border: `1px solid ${colour}66`, color: colour }}>
                     <span className="inline-block h-1 w-1 rounded-full" style={{ background: colour }} />
                     {verdictWord(row.verdict)}
                   </span>
-                  <span className="text-[11px]" style={{ color: FAINT }}>{row.time}</span>
+                  <span className="text-[11.5px]" style={{ color: FAINT }}>{row.time}</span>
                 </div>
 
-                <p className="mt-1.5 truncate text-[12px]" style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{row.preview}</p>
+                <p className="mt-1.5 truncate text-[13px]" style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{row.preview}</p>
 
                 <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[10px]" style={{ color: FAINT }}>{labels.typeLabel}</span>
-                    <span className="text-[11px]" style={{ color: TEXT }}>{sourceWord(row.source)}</span>
+                    <span className="text-[11px]" style={{ color: FAINT }}>{labels.typeLabel}</span>
+                    <span className="text-[11.5px]" style={{ color: TEXT }}>{sourceWord(row.source)}</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[10px]" style={{ color: FAINT }}>{labels.riskLabel}</span>
-                    <span className="text-[11px]" style={{ color: TEXT }}>{riskWord(row.risk)}</span>
+                    <span className="text-[11px]" style={{ color: FAINT }}>{labels.riskLabel}</span>
+                    <span className="text-[11.5px]" style={{ color: TEXT }}>{riskWord(row.risk)}</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[10px]" style={{ color: FAINT }}>{labels.threatLabel}</span>
-                    <span className="text-[11px]" style={{ color: MUTED }}>{row.threat && row.threat !== 'none' ? row.threat : labels.noneThreat}</span>
+                    <span className="text-[11px]" style={{ color: FAINT }}>{labels.threatLabel}</span>
+                    <span className="text-[11.5px]" style={{ color: MUTED }}>{row.threat && row.threat !== 'none' ? row.threat : labels.noneThreat}</span>
                   </div>
                 </div>
 
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, color: MUTED }}>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, color: MUTED }}>
                     <Glyph d={sourceIcon(row.source)} colour={MUTED} size={9} />
                     {sourceWord(row.source)}
                   </span>
-                  <span className="px-1.5 py-0.5 text-[10px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, color: MUTED }}>
+                  <span className="px-1.5 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, color: MUTED }}>
                     {labels.riskLabel}: {riskWord(row.risk)}
                   </span>
                 </div>
@@ -416,7 +416,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
         {labels.nav.map((label, index) => (
           <div key={label} className="flex flex-1 flex-col items-center gap-1">
             <NavIcon index={index} active={index === 3} />
-            <span className="text-[10.5px]" style={{ color: index === 3 ? GREEN : FAINT }}>{label}</span>
+            <span className="text-[11.5px]" style={{ color: index === 3 ? GREEN : FAINT }}>{label}</span>
           </div>
         ))}
       </div>
