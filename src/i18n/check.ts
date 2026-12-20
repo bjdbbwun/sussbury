@@ -7,7 +7,7 @@ export const inputCopy = {
   "English": {
     "messageLabel": "The message",
     "messagePlaceholder": "Paste the whole message as it arrived, from SMS, WhatsApp or email",
-    "messagePrivacy": "The message is sent to an external service to be judged, and only the verdict is kept.",
+    "messagePrivacy": "The message goes to an external service to be judged when the rules cannot tell. We do not save the message text: the answer, its time and the kind of check are kept. Do not paste verification codes or card numbers.",
     "linkLabel": "The link",
     "both": "Both are filled in, so the message is checked, and the link inside it.",
     "imageLabel": "A picture",
@@ -24,7 +24,7 @@ export const inputCopy = {
   "Arabic": {
     "messageLabel": "الرسالة",
     "messagePlaceholder": "الصق الرسالة كاملة كما وصلت، من SMS أو WhatsApp أو البريد",
-    "messagePrivacy": "تُرسل الرسالة إلى خدمة خارجية للحكم عليها، ولا يُحفظ منها إلا الحكم.",
+    "messagePrivacy": "تُرسل الرسالة إلى خدمة خارجية للحكم عليها عندما لا تكفي القواعد. لا نحفظ نص الرسالة: يبقى الحكم ووقته ونوع الفحص. لا تلصق هنا رموز التحقق أو أرقام البطاقات.",
     "linkLabel": "الرابط",
     "both": "الاثنان مملوءان، لذلك نفحص الرسالة والرابط الذي فيها.",
     "imageLabel": "صورة",
@@ -41,7 +41,7 @@ export const inputCopy = {
   "French": {
     "messageLabel": "Le message",
     "messagePlaceholder": "Collez le message entier tel qu’il est arrivé, par SMS, WhatsApp ou e-mail",
-    "messagePrivacy": "Le message est envoyé à un service externe pour être jugé, et seul le verdict est conservé.",
+    "messagePrivacy": "Le message est envoyé à un service externe pour être jugé quand les règles ne suffisent pas. Nous ne gardons pas le texte : le verdict, son heure et le type de vérification restent. Ne collez pas de codes de vérification ni de numéros de carte.",
     "linkLabel": "Le lien",
     "both": "Les deux sont remplis : c’est le message qui est vérifié, et le lien qu’il contient.",
     "imageLabel": "Une image",
@@ -58,7 +58,7 @@ export const inputCopy = {
   "Spanish": {
     "messageLabel": "El mensaje",
     "messagePlaceholder": "Pega el mensaje completo tal como llegó, de SMS, WhatsApp o correo",
-    "messagePrivacy": "El mensaje se envía a un servicio externo para juzgarlo, y solo se guarda el veredicto.",
+    "messagePrivacy": "El mensaje se envía a un servicio externo para juzgarlo cuando las reglas no bastan. No guardamos el texto: quedan el veredicto, su hora y el tipo de comprobación. No pegues códigos de verificación ni números de tarjeta.",
     "linkLabel": "El enlace",
     "both": "Los dos están rellenos: se revisa el mensaje y el enlace que contiene.",
     "imageLabel": "Una imagen",
@@ -75,7 +75,7 @@ export const inputCopy = {
   "German": {
     "messageLabel": "Die Nachricht",
     "messagePlaceholder": "Füge die ganze Nachricht ein, so wie sie kam, aus SMS, WhatsApp oder E-Mail",
-    "messagePrivacy": "Die Nachricht wird zur Beurteilung an einen externen Dienst gesendet, gespeichert wird nur das Urteil.",
+    "messagePrivacy": "Die Nachricht geht zur Beurteilung an einen externen Dienst, wenn die Regeln nicht reichen. Den Text speichern wir nicht: gespeichert werden das Urteil, seine Zeit und die Art der Prüfung. Füge keine Bestätigungscodes oder Kartennummern ein.",
     "linkLabel": "Der Link",
     "both": "Beides ist ausgefüllt: geprüft wird die Nachricht und der Link darin.",
     "imageLabel": "Ein Bild",
@@ -92,7 +92,7 @@ export const inputCopy = {
   "Dutch": {
     "messageLabel": "Het bericht",
     "messagePlaceholder": "Plak het hele bericht zoals het aankwam, uit sms, WhatsApp of e-mail",
-    "messagePrivacy": "Het bericht wordt naar een externe dienst gestuurd om te beoordelen, en alleen het oordeel wordt bewaard.",
+    "messagePrivacy": "Het bericht gaat naar een externe dienst om te beoordelen wanneer de regels niet genoeg zeggen. De tekst bewaren we niet: bewaard worden het oordeel, het tijdstip en het soort controle. Plak geen verificatiecodes of kaartnummers.",
     "linkLabel": "De link",
     "both": "Beide zijn ingevuld: het bericht wordt gecontroleerd, en de link erin.",
     "imageLabel": "Een afbeelding",

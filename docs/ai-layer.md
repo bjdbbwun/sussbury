@@ -70,14 +70,30 @@ pair is validated in `parseJudgement`.
 ## Budget and cache
 
 - Cache: `ai_judge_cache`, keyed by prompt version, model and a hash of the
-  normalised message. Thirty days. A hit costs nothing and skips the budget.
+  normalised message. A hit costs nothing and skips the budget. There is no
+  expiry job, and this document used to claim thirty days: that was a promise
+  the code did not keep. The row holds no message text, so what is left to
+  expire is housekeeping, not personal data. The key is a 32-bit FNV-1a lookup
+  hash of the normalised message: not the text, not reversible in practice, but
+  a weak identifier rather than a security boundary. A peppered HMAC would make
+  it opaque; that is a change to make deliberately, not by accident.
 - What the cache holds is four fields: verdict, reason code, confidence, model.
   Not the reply, and not the evidence phrases in it, which quote the message
   back. Cloudflare's non-retention promise covers Cloudflare, not a table of
   ours. `tests/ai-judge-privacy.test.ts` runs a message full of dummy sensitive
   values through the whole path and asserts none of it reaches the row.
-- The app says so where the message is typed: that the text is sent to an
-  external service to be judged, and that only the verdict is kept.
+- History: a message scan writes a `scan_history` row with the verdict, the
+  time, the source, the signal codes and a neutral label (رسالة), never the
+  text. It used to write the first 200 characters, which for a short message is
+  the whole message; `message-history.ts` owns the row now, and
+  `tests/privacy-notice.test.ts` runs a synthetic message carrying a dummy code
+  and a dummy card number through the row builder and asserts none of it lands.
+  A URL keeps its URL: the address is what the person checked.
+- The notice above the message field says all of it, in six languages: the text
+  goes to an external service when the rules cannot tell, the text is not saved,
+  and codes or card numbers should not be pasted. `tests/privacy-notice.test.ts`
+  fails if any language stops saying one of the three, or starts promising that
+  only the verdict is kept.
 - Budget: `ai_judge_usage`, one row per UTC day and scope, incremented by
   `ai_judge_take` in a single statement so two serverless instances cannot both
   take the last unit.

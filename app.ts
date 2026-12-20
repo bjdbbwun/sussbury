@@ -44,6 +44,7 @@ function getSupabaseAdmin(): SupabaseClient {
 
 import { checkMessage } from "./src/lib/message-check.js";
 import { judgeUndecidedMessage } from "./ai-judge-run.js";
+import { buildMessageHistoryRow } from "./message-history.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching } from "./src/lib/wallet.js";
@@ -1103,27 +1104,19 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       try {
         const { data } = await supabase
           .from("scan_history")
-          .insert({
-            user_id: user?.id ?? null,
-            source: scanSource,
-            content_type: "message",
-            content_preview: sanitizePreview("message", pasted),
-            verdict,
-            threat_type: verdict === "dangerous" ? "phishing" : "none",
-            risk_level:
-              verdict === "dangerous"
-                ? "high"
-                : verdict === "suspicious" || verdict === "unknown"
-                  ? "medium"
-                  : "low",
-            explanation: signals.map((signal) => signal.code).join("; ") || "NO_SIGNALS",
-            language_detected: report.language,
-            risk_score: proofSignal ? 100 : mergedScore,
-            confidence_score: 0,
-            processing_status: "completed",
-            processed_at: new Date().toISOString(),
-            processing_error: null,
-          })
+          .insert(
+            // The row says what the answer was, when, and where it came from.
+            // It does not carry the message: see message-history.ts.
+            buildMessageHistoryRow({
+              userId: user?.id ?? null,
+              source: scanSource,
+              verdict,
+              signals,
+              language,
+              detectedLanguage: report.language,
+              score: proofSignal ? 100 : mergedScore,
+            }),
+          )
           .select("id")
           .single();
         scanId = data?.id ?? "";

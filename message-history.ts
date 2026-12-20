@@ -1,0 +1,66 @@
+// What a message scan leaves in the history.
+//
+// A link is a public address: the person checked it and expects to see it again,
+// so it stays. A message is words that belong to them and to whoever wrote them,
+// and a truncated copy is still a copy: the first 200 characters of a short
+// message are the whole message, and a verification code or a card number sits
+// well inside them. So the row keeps the answer, the time, where it came from
+// and a neutral label, and never the text.
+//
+// The model still reads the text on an eligible scan. That is what the notice
+// above the field says, in the six languages, and tests/privacy-notice.test.ts
+// holds the notice and this row together.
+
+export type HistoryVerdict = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
+
+/** The one word a message row shows instead of the message. */
+const MESSAGE_LABEL: Record<string, string> = {
+  ar: 'رسالة',
+  en: 'Message',
+  fr: 'Message',
+  es: 'Mensaje',
+  de: 'Nachricht',
+  nl: 'Bericht',
+};
+
+export function messageHistoryLabel(language: string | null | undefined): string {
+  const code = String(language ?? '').trim().toLowerCase();
+  return MESSAGE_LABEL[code] ?? MESSAGE_LABEL.en;
+}
+
+export interface MessageHistoryInput {
+  userId: string | null;
+  source: string;
+  verdict: HistoryVerdict;
+  signals: Array<{ code: string }>;
+  /** The language the person is reading the app in, for the neutral label. */
+  language?: string | null;
+  /** What the detector thought the message was written in. */
+  detectedLanguage?: string | null;
+  score: number;
+}
+
+/** The scan_history row for a message. No field carries the text. */
+export function buildMessageHistoryRow(input: MessageHistoryInput) {
+  return {
+    user_id: input.userId,
+    source: input.source,
+    content_type: 'message',
+    content_preview: messageHistoryLabel(input.language),
+    verdict: input.verdict,
+    threat_type: input.verdict === 'dangerous' ? 'phishing' : 'none',
+    risk_level:
+      input.verdict === 'dangerous'
+        ? 'high'
+        : input.verdict === 'suspicious' || input.verdict === 'unknown'
+          ? 'medium'
+          : 'low',
+    explanation: input.signals.map((signal) => signal.code).join('; ') || 'NO_SIGNALS',
+    language_detected: input.detectedLanguage ?? null,
+    risk_score: input.score,
+    confidence_score: 0,
+    processing_status: 'completed',
+    processed_at: new Date().toISOString(),
+    processing_error: null,
+  };
+}
