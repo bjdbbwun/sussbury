@@ -225,13 +225,31 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       ],
     },
     {
+      // A delivery notice. On its own it is what every courier writes, so it is
+      // a hint here: what makes it a smish is the fee or the link, and those are
+      // counted by the decision below. Without this rule an Arabic parcel smish
+      // was read as an ordinary message, because the delivery rules only
+      // existed in English and French.
+      code: 'MSG_PARCEL_NOTICE',
+      severity: 'low',
+      patterns: [
+        /(كولي|كوليس|بارسل|بارسيل|طرد|شحنة|شحنه|باكية|باكي)[^.!؟]{0,40}(توقف|موقوف|محبوس|معلق|محتجز|فالمستودع|فالمخزن|فمكتب|الجمارك|الديوانة|التخليص|ما وصلش|ما توصلش|غادي يرجع|يرجع للراسل|تعذر التوصيل|ما قدرناش نوصلو)/,
+        /(شركة (التوصيل|الشحن|النقل)|مكتب البريد|البريد المغربي|أمانة|ارامكس|ARAMEX|GLS|DHL)[^.!؟]{0,30}(طرد|كولي|شحنة|توصيل|تتبع)/i,
+        /(رقم التتبع|تتبع (الطرد|الشحنة|الكولي)|أكد العنوان|تأكيد العنوان|أعد التوصيل|إعادة التوصيل|جدولة التوصيل)/,
+      ],
+    },
+    {
       // A code that arrived by SMS, wanted by the person writing. A bank never
       // asks for one, in fusha or in darija, so this is the ask itself and not
       // a hint towards one.
       code: 'MSG_OTP_ASK',
       severity: 'high',
       patterns: [
-        /(صيفط|صيفطي|بعث|ابعث|أرسل|ارسل|عطينا|قول لينا|شارك|دير لينا|مد لينا)[^.!؟]{0,30}(الرمز|رمز|الكود|كود)/,
+        /(صيفط|صيفطي|سيفط|بعث|ابعث|أرسل|ارسل|عطينا|قول لينا|شارك|دير لينا|مد لينا)[^.!؟]{0,30}(الرمز|رمز|الكود|كود)/,
+        // The softer ask, in darija: "tell me the code". It only counts when the
+        // code is the one that just arrived, so asking a cousin for the wi-fi
+        // code stays an ordinary message.
+        /(عطيني|عطيوني|قولي|خبرني|وريني)[^.!؟]{0,25}(الرمز|رمز|الكود|كود)[^.!؟]{0,30}(اللي وصلك|وصلك|جاتك|جاك|توصل|ف\s*SMS|SMS)/i,
         /(الرمز|رمز|الكود|كود)[^.!؟]{0,25}(اللي وصلك|وصلك|جاتك|جاك|توصل|ف\s*SMS|SMS)/,
         /(SMS|sms)[^.!؟]{0,25}(الرمز|رمز|الكود|كود)/,
       ],
@@ -246,8 +264,8 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
         /(بينك وبين|سر|سري)[^.!؟]{0,20}(الرمز|الكود|رقم البطاقة)/,
         /(ماتقولش|ما تقولهاش|لا تخبر أحدا|لا تخبر أحداً)/,
         // The same sentence in the spelling it arrives in: "وما تقولش لوالدين".
-        /(ما|مات|لا)\s*(تقولش|تخبرش|تقولهاش|تخبرهاش|تقولها)[^.!؟]{0,25}(حد|لوالدين|لوالدي|لأمك|لأبوك|لشي حد|لأي حد)/,
-        /(ما|مات)\s*(تقول|تخبر)[^.!؟]{0,15}(لوالدين|لوالدي|لأمك|لأبوك)/,
+        /(ما|مات|لا)\s*(تقولش|تخبرش|تقولهاش|تخبرهاش|تقولها)[^.!؟]{0,25}(حد|لوالدين|لوالدي|لأمك|لأبوك|لبابا|لماما|لخوتك|للعائلة|لشي حد|لأي حد)/,
+        /(ما|مات)\s*(تقول|تخبر)[^.!؟]{0,15}(لوالدين|لوالدي|لأمك|لأبوك|لبابا|لماما)/,
       ],
     },
     {
@@ -277,6 +295,10 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
         /(خاصني|خاصتني|بغيت|محتاج)[^.!؟]{0,20}(درهم|فلوس|مال|مبلغ|يورو|دولار|ألف|الف)/,
         /(صيفطهم|صيفطها|صيفط لي|أرسلهم|حولهم)[^.!؟]{0,25}(رقم|حساب|بطاقة)/,
         /(رسوم|مصاريف)[^.!؟]{0,20}(توصيل|تخليص|جمارك|تحويل)/,
+        // The counter channels a stranger uses instead of a bank account, in the
+        // spelling they arrive in: "صيفط ليا 500 درهم كاش بلوس".
+        /(كاش ?بلوس|cash ?plus|ويسترن يونيون|western union|وفاكاش|wafacash)[^.!؟]{0,25}(\d{3,}|درهم|مبلغ)/i,
+        /(صيفط|سيفط|بعث|أرسل|ارسل|خلص|خلّص|دفع)[^.!؟]{0,25}(كاش ?بلوس|cash ?plus|ويسترن يونيون|western union|وفاكاش|wafacash)/i,
       ],
     },
     {
@@ -803,7 +825,12 @@ const SELLER_AWAY =
   /(خارج (المغرب|البلاد|المدينة)|برا المغرب|ماشي فالمغرب|ما كنش فالمغرب|انا خارج المغرب|je suis (à l['’]?étranger|pas sur place)|j['’]habite à l['’]étranger|i['’]?m (abroad|out of (the )?country|not in town)|i am (abroad|out of (the )?country|not in town))/i;
 const GOODS_HELD =
   /((الكيسان|المفاتيح|السلعة|المنتج|الشقة|الدار)[^.!؟]{0,30}(عند (صاحبي|صاحبتي|جاري|واحد|الشركة)|فالمستودع|عندو)|(clés|bien|appartement|marchandise)[^.!?]{0,30}(chez (mon|un|une) (ami|amie|voisin|voisine)|en dépôt|au dépôt)|(keys|goods|item|flat|apartment)[^.!?]{0,30}(with (my|a) (friend|neighbour|neighbor)|in storage|at (my|a) friend))/i;
-const DEPOSIT_WORD = /(ضمان|عربون|تسبيق|شهر ضمان|caution|acompte|dépôt de garantie|deposit|down payment|advance payment)/i;
+// A deposit is not only "ضمان" and "عربون". In the messages that reach people it
+// is "الحجز" (the booking), and it is written as an instruction: pay first, see
+// the goods after. The English and French halves carry the same shapes, plus the
+// counter channels a seller who is really away never asks for.
+const DEPOSIT_WORD =
+  /(ضمان|عربون|تسبيق|شهر ضمان|الحجز|حجز|حجز الموعد|تسبيق الحجز|خلّص قبل|خلص قبل|تخلص قبل|صيفط قبل|سيفط قبل|تصيفط قبل|قبل ما تشوف|قبل ما تعاين|قبل ما تزور|caution|acompte|dépôt de garantie|arrhes|frais de (réservation|dossier)|deposit|down payment|advance payment|booking fee|reservation fee|western union|ويسترن يونيون|كاش ?بلوس|cash ?plus|moneygram)/i;
 
 // A number from outside the country: the contact a fake job offer wants you to
 // write to. A country code is written with a plus, and the rest of the number is
@@ -941,6 +968,9 @@ export function checkMessage(text: string, language: string | null | undefined =
   // A parcel notice with a link is a notice to act on a link, which is the shape
   // of every delivery smish.
   const parcelWithLink = has('MSG_PARCEL_NOTICE') && Boolean(link);
+  // A parcel notice that wants money is the same shape without the link: the fee
+  // is the point of the message, and a courier never asks for it in a text.
+  const parcelWithMoney = has('MSG_PARCEL_NOTICE') && has('MSG_PAYMENT_ASK');
   // Money wanted on a link that is not the sender's own proven domain: the fee
   // demand, the deposit before the goods, the customs charge. A brand's proven
   // domain is not that shape, so it does not decide anything on its own.
@@ -980,6 +1010,7 @@ export function checkMessage(text: string, language: string | null | undefined =
     otpWithSilence ||
     moneyWithSilence ||
     parcelWithLink ||
+    parcelWithMoney ||
     moneyWithLink ||
     jobBaitWithContact ||
     // A deposit for goods the seller keeps out of reach is the whole finding.

@@ -51,16 +51,17 @@ about 70 tokens.
 | --- | --- | --- |
 | dangerous | 85 or more | خطر |
 | suspicious | 70 or more | مشبوه |
-| safe, with `no_signal` | 85 or more | **لا علامات خطر**, green, never the word سالم |
+| safe, with `no_signal` | 85 or more | **لا علامات خطر**, green, never the word ما لقيناش شي حاجة |
 | anything else | any | لم نتمكن من التأكد, never green |
 
-Green with the word **سالم** is a promise that something checked the message and
-cleared it, and only a rule may make that promise. When the rules were undecided
+Green with the word **ما لقيناش شي حاجة** is a promise that something checked the
+message and cleared it, and only a rule may make that promise. (The word itself
+is never "سالم": a message nothing established is not a safe message.) When the rules were undecided
 and the model found nothing, the card keeps the calm green treatment but says
 what was actually established: no known sign of danger. The choice lives in
 `src/lib/verdict-card.ts` so it can be tested without rendering, and
 `tests/ai-judge-privacy.test.ts` asserts that a confident model "safe" never
-produces the word سالم, and that a timeout, a spent budget, an unreadable answer
+produces the word ما لقيناش شي حاجة, and that a timeout, a spent budget, an unreadable answer
 or a missing configuration never produce green at all.
 
 A verdict and a reason that cannot both be true is refused rather than repaired.

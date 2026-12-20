@@ -45,12 +45,12 @@ const VERDICT = {
 
 /** The three labels this frame adds, in every language the app ships. */
 export const HOME_LABELS: Record<string, { recentTitle: string; circleAdd: string; safeWord: string; perDay: string; total: string }> = {
-  Arabic: { recentTitle: 'آخر الفحوصات', circleAdd: 'أضف شخصاً', safeWord: 'سالم', perDay: 'فحوصات لكل يوم', total: 'المجموع' },
-  English: { recentTitle: 'Last checks', circleAdd: 'Add someone', safeWord: 'Safe', perDay: 'checks per day', total: 'total' },
-  French: { recentTitle: 'Dernières vérifications', circleAdd: 'Ajouter quelqu’un', safeWord: 'Sûr', perDay: 'vérifications par jour', total: 'total' },
-  German: { recentTitle: 'Letzte Prüfungen', circleAdd: 'Person hinzufügen', safeWord: 'Sicher', perDay: 'Prüfungen pro Tag', total: 'gesamt' },
-  Spanish: { recentTitle: 'Últimas comprobaciones', circleAdd: 'Añadir a alguien', safeWord: 'Segura', perDay: 'comprobaciones por día', total: 'total' },
-  Dutch: { recentTitle: 'Laatste controles', circleAdd: 'Iemand toevoegen', safeWord: 'Veilig', perDay: 'controles per dag', total: 'totaal' },
+  Arabic: { recentTitle: 'آخر الفحوصات', circleAdd: 'أضف شخصاً', safeWord: 'ما لقيناش شي حاجة', perDay: 'فحوصات لكل يوم', total: 'المجموع' },
+  English: { recentTitle: 'Last checks', circleAdd: 'Add someone', safeWord: 'Nothing found', perDay: 'checks per day', total: 'total' },
+  French: { recentTitle: 'Dernières vérifications', circleAdd: 'Ajouter quelqu’un', safeWord: 'Rien trouvé', perDay: 'vérifications par jour', total: 'total' },
+  German: { recentTitle: 'Letzte Prüfungen', circleAdd: 'Person hinzufügen', safeWord: 'Nichts gefunden', perDay: 'Prüfungen pro Tag', total: 'gesamt' },
+  Spanish: { recentTitle: 'Últimas comprobaciones', circleAdd: 'Añadir a alguien', safeWord: 'Nada encontrado', perDay: 'comprobaciones por día', total: 'total' },
+  Dutch: { recentTitle: 'Laatste controles', circleAdd: 'Iemand toevoegen', safeWord: 'Niets gevonden', perDay: 'controles per dag', total: 'totaal' },
 };
 
 export interface RecentCheck {

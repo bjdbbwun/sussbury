@@ -423,7 +423,13 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               id: row.id,
               time: clock(row.timestamp),
               source: row.content_type === 'url' ? 'url' : row.content_type === 'image' ? 'media' : 'message',
-              verdict: row.verdict === 'safe' ? 'safe' : row.verdict === 'dangerous' ? 'dangerous' : 'unknown',
+              // The row keeps the verdict it was given. A suspicious check used
+              // to be flattened into "unknown" here, which is why the same scan
+              // read «خطر» on the card and «لم نتأكد» in the history.
+              verdict:
+                row.verdict === 'safe' || row.verdict === 'suspicious' || row.verdict === 'dangerous'
+                  ? row.verdict
+                  : 'unknown',
               risk: (row.risk_level as 'low' | 'medium' | 'high' | 'critical') ?? 'low',
               threat: row.threat_type ?? '',
               preview: String(row.content_preview ?? ''),
