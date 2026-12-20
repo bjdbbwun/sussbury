@@ -18,6 +18,7 @@ import { parseMoroccanNumbers, type MoroccanNumberKind } from './moroccan-number
 import { OFFICIAL_SENDERS, findOfficialSender } from './official-senders.js';
 import { isVerifiedBrandDomain } from './verified-brand-domains.js';
 import { numberVariants } from './ocr-digits.js';
+import { detectPayoutReceipt, detectPrivateHandoff, detectProfitPromise } from './message-promises.js';
 
 export type MessageLanguage = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
 
@@ -56,6 +57,9 @@ export type MessageSignalCode =
   | 'MSG_IMPERSONATION'
   | 'MSG_SHORTENER'
   | 'MSG_LINK'
+  | 'MSG_PROFIT_PROMISE'
+  | 'MSG_PAYOUT_RECEIPT'
+  | 'MSG_PRIVATE_HANDOFF'
   | 'MSG_NOTHING_FOUND';
 
 export type PhoneFindingCode = 'PHONE_OFFICIAL_CHANNEL' | 'PHONE_NOT_IN_REGISTRY';
@@ -912,6 +916,14 @@ export function checkMessage(text: string, language: string | null | undefined =
   const proofAsk = detectProofAsk(body);
   if (proofAsk) found.set(proofAsk.code as MessageSignalCode, 'proof');
 
+  // Three Darija shapes the lexicon cannot write as one pattern, because each is
+  // a conjunction: a receipt's fields, a sum in and a bigger one out, and a way
+  // to make money that ends in "write to me privately". They are measured on the
+  // same normalised body, so Arabic-Indic digits read the same as Latin ones.
+  if (detectPayoutReceipt(matchBody)) found.set('MSG_PAYOUT_RECEIPT', 'high');
+  if (detectProfitPromise(matchBody)) found.set('MSG_PROFIT_PROMISE', 'medium');
+  if (detectPrivateHandoff(matchBody)) found.set('MSG_PRIVATE_HANDOFF', 'low');
+
   // Saying "I am from the bank's accounts desk" is not a scam on its own: people
   // forward bank notices to each other. It is the frame the other signals sit
   // in, so it counts, at the weight of a hint. The frame stops being a hint when
@@ -1019,6 +1031,14 @@ export function checkMessage(text: string, language: string | null | undefined =
   // A profit plus a fee to release it is the platform shape the regulator warned
   // about. The money leaves through the withdrawal, not through the "gains".
   const investmentBait = has('MSG_INVESTMENT') && (Boolean(link) || has('MSG_PAYMENT_ASK'));
+  // A payout receipt is the template itself: a name, a figure, a bank, a
+  // transaction line. There is no ordinary message that carries all four.
+  const payoutReceipt = has('MSG_PAYOUT_RECEIPT');
+  // A promised return, and a funnel into private messages where nothing can be
+  // checked afterwards. The promise alone is already a finding; the pair is how
+  // it is actually sold.
+  const profitPromise = has('MSG_PROFIT_PROMISE');
+  const promiseFunnel = profitPromise && has('MSG_PRIVATE_HANDOFF');
 
   // A hint is not an accusation. A message that only mentions a bank, or only
   // says money was sent, is an ordinary message: it stays safe, with the hints
@@ -1041,6 +1061,9 @@ export function checkMessage(text: string, language: string | null | undefined =
     has('MSG_GOODS_UNREACHABLE') ||
     compensationBait ||
     investmentBait ||
+    payoutReceipt ||
+    profitPromise ||
+    promiseFunnel ||
     accountThreatWithClock ||
     score >= 65
     ? 'dangerous'
