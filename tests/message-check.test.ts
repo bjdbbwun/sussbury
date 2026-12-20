@@ -113,3 +113,29 @@ test('language names and codes both resolve', () => {
   assert.equal(normalizeMessageLanguage('nl'), 'nl');
   assert.equal(normalizeMessageLanguage('klingon'), 'en');
 });
+
+// The impersonation shape: a claimed institution that asks the reader to
+// confirm personal details, or to call a number, is not a hint. The frame used
+// to weigh 10, which put an obvious scam one point above a clean message.
+test('a claimed institution asking to confirm personal details is dangerous', () => {
+  const report = checkMessage(
+    'السلام عليكم، أنا من مكتب الحسابات. خاصنا نأكدو المعلومات ديالك قبل نهاية الشهر، عيط لهاد الرقم 0661234567.',
+    'ar',
+  );
+  assert.equal(report.verdict, 'dangerous', report.signals.map((s) => `${s.code}:${s.severity}`).join(','));
+  assert.ok((report.riskScore ?? 0) >= 65, `score ${report.riskScore}`);
+  const codes = report.signals.map((signal) => signal.code);
+  assert.ok(codes.includes('MSG_IMPERSONATION'));
+});
+
+test('a claimed institution with a number to call is suspicious, not dangerous', () => {
+  const report = checkMessage('مرحبا، أنا من بنك. للاستفسار اتصلوا على 0522123456.', 'ar');
+  assert.equal(report.verdict, 'suspicious', report.signals.map((s) => `${s.code}:${s.severity}`).join(','));
+});
+
+test('an ordinary message between two people stays clean', () => {
+  for (const text of ['salam khoya wach nta f dar', 'خلصت فاتورة الضو هاد الشهر، صيفطت ليك التصويرة.']) {
+    const report = checkMessage(text, 'ar');
+    assert.equal(report.verdict, 'clean', `${text} -> ${report.verdict} ${report.riskScore}`);
+  }
+});

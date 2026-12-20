@@ -710,6 +710,16 @@ const SHORTENER_HOSTS = new Set([
 
 const WEIGHT: Record<MessageSeverity, number> = { proof: 100, high: 40, medium: 25, low: 10 };
 
+/**
+ * "Confirm your details" and "call this number", the two halves a claimed
+ * institution uses to move a person off the message and onto a channel it
+ * controls. Both are read on the normalised body, so Arabizi and Arabic script
+ * answer the same way.
+ */
+const ASKS_PERSONAL_INFO = /(?:أكد|تأكيد|تحديث|حدّث|حدث|تحقق من|مراجعة)\S{0,3}\s+(?:ال)?(?:معلومات|معلوماتك|بياناتك|بيانات|المعطيات|معطياتك)|confirm(?:ez|er|a)?\s+(?:your\s+|vos\s+)?(?:personal\s+)?(?:information|details|infos|données)|vérifi(?:ez|er)\s+vos\s+(?:informations|données)|actualiza\s+tus\s+datos|bestätige\s+deine\s+daten|bevestig\s+je\s+gegevens/i;
+
+const ASKS_TO_CALL = /(?:عيط|عيّط|اتصل|اتصلي|كلمني|call|appelez|appele|llama|llame|ruf\s+an|bel\s+op)[^.!?\n]{0,60}(?:\d{6,}|رقم|number|numéro|numero|téléphone|telephone)/i;
+
 export function normalizeMessageLanguage(input: string | null | undefined): MessageLanguage {
   const value = (input ?? '').trim().toLowerCase();
   if (value.startsWith('ar') || value === 'arabic' || value === 'darija') return 'ar';
@@ -904,8 +914,22 @@ export function checkMessage(text: string, language: string | null | undefined =
 
   // Saying "I am from the bank's accounts desk" is not a scam on its own: people
   // forward bank notices to each other. It is the frame the other signals sit
-  // in, so it counts, at the weight of a hint.
-  if (claimsToBeInstitution(body)) found.set('MSG_INSTITUTION_CLAIM', 'low');
+  // in, so it counts, at the weight of a hint. The frame stops being a hint when
+  // the same message asks the reader to confirm personal details: no bank asks
+  // for those in a message, and that pair is the impersonation shape people lose
+  // money to. A number to call from the claimed institution is the same shape,
+  // one step weaker, so it lifts the frame to a finding and no further.
+  if (claimsToBeInstitution(body)) {
+    const asksPersonalInfo = ASKS_PERSONAL_INFO.test(matchBody);
+    const asksToCall = ASKS_TO_CALL.test(matchBody);
+    found.set('MSG_INSTITUTION_CLAIM', asksPersonalInfo || asksToCall ? 'medium' : 'low');
+    // A link on the institution's own proven domain is the one case where the
+    // claim is checkable, so it does not become an impersonation finding.
+    const claimedHost = hostOf(link);
+    if (asksPersonalInfo && !(claimedHost && isVerifiedBrandDomain(claimedHost))) {
+      found.set('MSG_IMPERSONATION', 'high');
+    }
+  }
 
   // "I sent you 500 dirhams" is an ordinary sentence between two people. The
   // verb alone is not a demand: without an institution, a link, a deadline or a
