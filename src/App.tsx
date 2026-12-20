@@ -7,6 +7,9 @@ import { AppShell, type ShellTab } from './components/AppShell';
 import { OverviewScreen, type WeekStatus } from './components/OverviewScreen';
 import { HomeNeon } from './components/HomeNeon';
 import { ScanNeonScreen } from './components/ScanNeonScreen';
+import { HistoryNeon } from './components/HistoryNeon';
+import { FamilyNeon } from './components/FamilyNeon';
+import { SettingsNeon } from './components/SettingsNeon';
 import { overviewCopy } from './lib/overview-copy';
 import { FamilyShield } from './components/FamilyShield';
 import { AlertDevice } from './components/AlertDevice';
@@ -138,6 +141,24 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [accountDeleted, setAccountDeleted] = useState(false);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
+  const [contacts, setContacts] = useState<{ id: string; name: string; relationship: string; phone: string }[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await (supabase.from('trusted_contacts') as any)
+          .select('id, name, relationship, phone')
+          .order('created_at', { ascending: true });
+        if (!cancelled && !error) setContacts((data ?? []) as { id: string; name: string; relationship: string; phone: string }[]);
+      } catch {
+        /* a circle that cannot be read stays empty rather than guessed */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // The overview only ever counts rows that exist: checks from scan_history
   // that are already loaded, and alerts the server says are unread. Nothing on
@@ -323,7 +344,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   // The two screens that moved to the new design draw their own top bar and
   // their own rail, so they sit outside the shell: inside it the person would
   // see two navigation bars stacked.
-  if (activeTab === 'scanner' || activeTab === 'scan') {
+  if (activeTab === 'scanner' || activeTab === 'scan' || activeTab === 'history' || activeTab === 'family' || activeTab === 'settings') {
     const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const week = history.filter((row) => row.timestamp.getTime() >= since);
     const tone = (verdict: string): 'safe' | 'suspicious' | 'dangerous' | 'unknown' =>
@@ -379,13 +400,98 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               </button>
             }
           />
-        ) : (
+        ) : activeTab === 'scan' ? (
           <ScanNeonScreen
             language={language}
             history={history}
             onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
           />
+        ) : activeTab === 'history' ? (
+          <HistoryNeon
+            language={language}
+            rows={history.map((row) => ({
+              id: row.id,
+              time: clock(row.timestamp),
+              source: row.content_type === 'url' ? 'url' : row.content_type === 'image' ? 'media' : 'message',
+              verdict: row.verdict === 'safe' ? 'safe' : row.verdict === 'dangerous' ? 'dangerous' : 'unknown',
+              risk: (row.risk_level as 'low' | 'medium' | 'high' | 'critical') ?? 'low',
+              threat: row.threat_type ?? '',
+              preview: String(row.content_preview ?? ''),
+            }))}
+            lastUpdate={history[0] ? clock(history[0].timestamp) : ''}
+            onExport={exportCsv}
+            onClear={() => { void clearHistory(); }}
+            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+          />
+        ) : activeTab === 'family' ? (
+          <FamilyNeon
+            language={language}
+            members={contacts.length}
+            alerts={unreadAlerts}
+            lastCheck={history[0] ? clock(history[0].timestamp) : ''}
+            contacts={contacts.map((row) => ({ ...row, relationship: row.relationship ?? '' }))}
+            guardianLinked={contacts.length > 0}
+            onCall={(phone) => { window.location.href = `tel:${phone}`; }}
+            onText={(phone) => { window.location.href = `sms:${phone}`; }}
+            onRemoveContact={async (id) => {
+              const { error } = await (supabase.from('trusted_contacts') as any).delete().eq('id', id);
+              if (error) return false;
+              setContacts((prev) => prev.filter((row) => row.id !== id));
+              return true;
+            }}
+            onAddContact={async (contact) => {
+              const { error } = await (supabase.from('trusted_contacts') as any).insert({
+                owner_id: user.id,
+                name: contact.name,
+                relationship: contact.relationship || null,
+                phone: contact.phone,
+                email: null,
+              });
+              if (error) return false;
+              const { data } = await (supabase.from('trusted_contacts') as any)
+                .select('id, name, relationship, phone')
+                .order('created_at', { ascending: true });
+              setContacts((data ?? []) as { id: string; name: string; relationship: string; phone: string }[]);
+              return true;
+            }}
+            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+          />
+        ) : (
+          <SettingsNeon
+            language={language}
+            theme={theme}
+            name={profile?.full_name || ''}
+            email={user?.email || ''}
+            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onLanguage={setLanguage}
+            onTheme={setTheme}
+            onHelp={() => setShowHelp(true)}
+            onSignOut={() => { void handleLogout(); }}
+            onDelete={() => setConfirmDelete(true)}
+          />
         )}
+        <Dialog
+          open={showHelp}
+          onClose={() => setShowHelp(false)}
+          title={copy.help}
+          description={copy.helpBody}
+          closeLabel={copy.tabSettings}
+          footer={<Button variant="secondary" onClick={() => setShowHelp(false)}>{copy.tabSettings}</Button>}
+        />
+        <Dialog
+          open={confirmDelete}
+          onClose={() => setConfirmDelete(false)}
+          title={copy.deleteTitle}
+          description={copy.deleteSentence}
+          closeLabel={copy.deleteCancel}
+          tone="danger"
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setConfirmDelete(false)}>{copy.deleteCancel}</Button>
+              <Button variant="primary" loading={deletingAccount} onClick={handleDeleteAccount}>{copy.deleteButton}</Button>
+            </>
+          }
+        />
       </div>
     );
   }
