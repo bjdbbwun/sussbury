@@ -34,6 +34,13 @@ interface Labels {
   placeholderMsg: string;
   scan: string;
   reasons: string;
+  riskLabel: string;
+  riskLow: string;
+  riskMedium: string;
+  riskHigh: string;
+  riskCritical: string;
+  details: string;
+  hideDetails: string;
   empty: string;
   entryLink: string;
   entryLinkSub: string;
@@ -62,6 +69,8 @@ const LABELS: Record<string, Labels> = {
     placeholderMsg: 'الصق نص الرسالة كاملة هنا',
     scan: 'افحص',
     reasons: 'الأسباب',
+    riskLabel: 'مستوى الخطر', riskLow: 'منخفض', riskMedium: 'متوسط', riskHigh: 'عالٍ', riskCritical: 'حرج',
+    details: 'التفاصيل', hideDetails: 'إخفاء التفاصيل',
     empty: 'لا نتيجة بعد. الصق رابطاً أو رسالة لنفحصها.',
     action: 'ما العمل الآن',
     nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
@@ -81,6 +90,8 @@ const LABELS: Record<string, Labels> = {
     placeholderMsg: 'Paste the whole message here',
     scan: 'Check',
     reasons: 'Why',
+    riskLabel: 'Risk level', riskLow: 'Low', riskMedium: 'Medium', riskHigh: 'High', riskCritical: 'Critical',
+    details: 'Details', hideDetails: 'Hide details',
     empty: 'No result yet. Paste a link or a message and we will check it.',
     action: 'What to do now',
     nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
@@ -100,6 +111,8 @@ const LABELS: Record<string, Labels> = {
     placeholderMsg: 'Collez le message entier ici',
     scan: 'Vérifier',
     reasons: 'Pourquoi',
+    riskLabel: 'Niveau de risque', riskLow: 'Faible', riskMedium: 'Moyen', riskHigh: 'Élevé', riskCritical: 'Critique',
+    details: 'Détails', hideDetails: 'Masquer les détails',
     empty: 'Pas encore de résultat. Collez un lien ou un message.',
     action: 'Que faire maintenant',
     nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
@@ -119,6 +132,8 @@ const LABELS: Record<string, Labels> = {
     placeholderMsg: 'Füge die ganze Nachricht hier ein',
     scan: 'Prüfen',
     reasons: 'Warum',
+    riskLabel: 'Risikostufe', riskLow: 'Niedrig', riskMedium: 'Mittel', riskHigh: 'Hoch', riskCritical: 'Kritisch',
+    details: 'Details', hideDetails: 'Details ausblenden',
     empty: 'Noch kein Ergebnis. Link oder Nachricht einfügen.',
     action: 'Was jetzt zu tun ist',
     nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
@@ -138,6 +153,8 @@ const LABELS: Record<string, Labels> = {
     placeholderMsg: 'Pega el mensaje completo aquí',
     scan: 'Revisar',
     reasons: 'Por qué',
+    riskLabel: 'Nivel de riesgo', riskLow: 'Bajo', riskMedium: 'Medio', riskHigh: 'Alto', riskCritical: 'Crítico',
+    details: 'Detalles', hideDetails: 'Ocultar detalles',
     empty: 'Aún no hay resultado. Pega un enlace o un mensaje.',
     action: 'Qué hacer ahora',
     nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Ajustes'],
@@ -157,6 +174,8 @@ const LABELS: Record<string, Labels> = {
     placeholderMsg: 'Plak hier het hele bericht',
     scan: 'Controleren',
     reasons: 'Waarom',
+    riskLabel: 'Risiconiveau', riskLow: 'Laag', riskMedium: 'Midden', riskHigh: 'Hoog', riskCritical: 'Kritiek',
+    details: 'Details', hideDetails: 'Details verbergen',
     empty: 'Nog geen resultaat. Plak een link of een bericht.',
     action: 'Wat nu te doen',
     nav: ['Start', 'Controleren', 'Gezin', 'Geschiedenis', 'Instellingen'],
@@ -225,6 +244,10 @@ export interface ScanNeonProps {
   preview?: string;
   meta?: string[];
   reasons?: string[];
+  /** The engine's risk level, so two dangerous checks with different weight do not look alike. */
+  riskLevel?: 'low' | 'medium' | 'high' | 'critical' | null;
+  /** The engine's 0-100 risk score, shown next to the risk level when it exists. */
+  score?: number | null;
   lastCheck?: { label: string; verdict: ScanVerdict; time: string };
   theme?: 'dark' | 'light';
   /** A wide screen: the rail moves to the side and the screen goes two panes. */
@@ -242,10 +265,11 @@ export interface ScanNeonProps {
   onNav?: (index: number) => void;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   const [mode, setMode] = useState<'link' | 'message'>('link');
+  const [showAllReasons, setShowAllReasons] = useState(false);
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
   const pickEntry = (kind: 'link' | 'message' | 'media') => {
@@ -398,6 +422,14 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     </Panel>
   );
 
+  const riskWordOf = (level: 'low' | 'medium' | 'high' | 'critical') =>
+    level === 'critical' ? labels.riskCritical : level === 'high' ? labels.riskHigh : level === 'medium' ? labels.riskMedium : labels.riskLow;
+  // A risk level only means something on a check that found something. On an
+  // unverified card the word would read as a claim the engine never made.
+  const riskChip = verdict && verdict !== 'unknown' && riskLevel ? riskWordOf(riskLevel) : riskWord;
+  // The score is the engine's own number and only exists when it scored.
+  const showScore = typeof score === 'number' && (verdict === 'dangerous' || verdict === 'suspicious');
+
   const resultPanel = (
     <Panel className="mt-3.5 overflow-hidden">
       {/* its own illustration, then the verdict inside the same card */}
@@ -441,22 +473,36 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             <Glyph d={ICON.shield} colour={colour} size={13} />
           </span>
           <span className="text-[15px]" style={{ color: colour, fontWeight: 600 }}>{word || verdictWord}</span>
-          {riskWord && (
+          {riskChip && (
             <span className="px-2 py-[3px] text-[11.5px]" style={{ borderRadius: 999, background: P.chip, border: `1px solid ${P.border}`, color: P.muted }}>
-              {riskWord}
+              {labels.riskLabel}: {riskChip}
             </span>
+          )}
+          {showScore && (
+            <span className="ms-auto text-[12px] tabular-nums" style={{ color: P.muted }}>{score}/100</span>
           )}
         </div>
 
         {reasons.length > 0 && (
           <ul className="mt-3.5 space-y-2.5">
-            {reasons.slice(0, 3).map((r, i) => (
+            {(showAllReasons ? reasons : reasons.slice(0, 3)).map((r, i) => (
               <li key={i} className="flex items-start gap-2">
                 <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
                 <span className={wide ? 'text-[14px] leading-[1.55]' : 'text-[13px] leading-[1.5]'} style={{ color: P.text }}>{r}</span>
               </li>
             ))}
           </ul>
+        )}
+
+        {reasons.length > 3 && (
+          <button
+            type="button"
+            onClick={() => setShowAllReasons((current) => !current)}
+            className="mt-2.5 inline-flex items-center gap-1 text-[12px]"
+            style={{ color: P.muted, background: 'transparent' }}
+          >
+            {showAllReasons ? labels.hideDetails : labels.details}
+          </button>
         )}
 
         {meta.length > 0 && (
