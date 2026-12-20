@@ -38,6 +38,8 @@ const KIND_WORD: Record<string, { url: string; message: string }> = {
 
 const LANG_CODE: Record<string, string> = { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
 
+const clock = (date: Date = new Date()) => date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 function toneOf(verdict: unknown): Tone {
   if (verdict === 'safe') return 'safe';
   if (verdict === 'suspicious') return 'suspicious';
@@ -74,7 +76,7 @@ export function ScanNeonScreen({
     ? {
         label: `${String(newest.content_preview ?? '').slice(0, 6)}…${String(newest.content_preview ?? '').slice(-4)}`,
         verdict: toneOf(newest.verdict) === 'unknown' ? 'suspicious' : (toneOf(newest.verdict) as 'safe' | 'suspicious' | 'dangerous'),
-        time: new Date(newest.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        time: clock(new Date(newest.timestamp)),
       }
     : undefined;
 
@@ -110,7 +112,7 @@ export function ScanNeonScreen({
           line: verdictLine[language].unknown,
           reasons: [],
           preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
-          meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })],
+          meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], clock()],
         });
         return;
       }
@@ -127,7 +129,7 @@ export function ScanNeonScreen({
         // repeat that sentence at best and read as an accusation at worst.
         reasons: tone === 'dangerous' || tone === 'suspicious' ? renderReasons(signals, language) : [],
         preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
-        meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })],
+        meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], clock()],
       });
       setField('');
     } catch {

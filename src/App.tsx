@@ -28,6 +28,9 @@ import { verdictMeta, type ScanRow, type Verdict } from './lib/types';
 
 type TabId = 'scanner' | 'scan' | 'history' | 'family' | 'settings' | 'owner';
 
+/** 24 hours, no Latin AM/PM in the middle of an Arabic screen. */
+const clock = (date: Date | string) => new Date(date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 /** The rail the new screens draw, in the order the design has it. */
 const NEON_ORDER: TabId[] = ['scanner', 'scan', 'family', 'history', 'settings'];
 
@@ -343,7 +346,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         label: String(row.content_preview ?? ''),
         verdict: rowTone,
         word: verdictMeta(rowTone, row.risk_level, copy, verdictLine[language]).label,
-        time: new Date(row.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        time: clock(row.timestamp),
       };
     });
     const newest = history[0];
@@ -351,6 +354,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       <div className="min-h-[100dvh]" style={{ background: '#050A12' }}>
         {activeTab === 'scanner' ? (
           <HomeNeon
+            className="flex-1"
             language={language}
             numbers={{
               checks: week.length,
@@ -361,7 +365,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             days={days}
             recent={recent}
             copy={overviewCopy[language] ?? overviewCopy.English}
-            lastCheck={newest ? new Date(newest.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+            lastCheck={newest ? clock(newest.timestamp) : ''}
             onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
             onOpenAlerts={() => setActiveTab('history')}
             actions={
