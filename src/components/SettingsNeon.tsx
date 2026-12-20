@@ -129,9 +129,15 @@ export interface SettingsNeonProps {
   className?: string;
   /** The rail is the navigation, so each item knows where it goes. */
   onNav?: (index: number) => void;
+  /** The rows do their real work: the language, the theme, and the two ways out. */
+  onLanguage?: (language: Language) => void;
+  onTheme?: (theme: 'dark' | 'light') => void;
+  onHelp?: () => void;
+  onSignOut?: () => void;
+  onDelete?: () => void;
 }
 
-export function SettingsNeon({ language, theme = 'dark', name = '', email = '', className = '', onNav }: SettingsNeonProps) {
+export function SettingsNeon({ language, theme = 'dark', name = '', email = '', className = '', onNav, onLanguage, onTheme, onHelp, onSignOut, onDelete }: SettingsNeonProps) {
   const labels = LABELS[language] ?? LABELS.Arabic;
   const initial = (name || email || 'S').slice(0, 1).toUpperCase();
 
@@ -170,8 +176,10 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
             {LANGUAGE_LABELS.map((entry) => {
               const active = entry.id === language;
               return (
-                <div
+                <button
                   key={entry.id}
+                  type="button"
+                  onClick={() => onLanguage?.(entry.id as Language)}
                   className="flex items-center justify-between px-3 py-2 text-[13.5px]"
                   style={{
                     borderRadius: 12,
@@ -182,7 +190,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
                 >
                   <span>{entry.label}</span>
                   {active ? <Glyph d={ICON.check} colour={GREEN} size={13} width={2} /> : null}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -194,8 +202,10 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
           {(['dark', 'light'] as const).map((mode) => {
             const active = theme === mode;
             return (
-              <div
+              <button
                 key={mode}
+                type="button"
+                onClick={() => onTheme?.(mode)}
                 className="flex flex-1 items-center justify-center gap-1.5 px-1 py-2.5 text-[13px]"
                 style={{
                   borderRadius: 12,
@@ -206,7 +216,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
               >
                 <span className="inline-block rounded-full" style={{ width: 10, height: 10, background: mode === 'dark' ? '#0A121C' : '#F4F7F6', border: `1px solid ${active ? GREEN : 'rgba(255,255,255,0.3)'}` }} />
                 {mode === 'dark' ? labels.dark : labels.light}
-              </div>
+              </button>
             );
           })}
         </Panel>
@@ -232,18 +242,18 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
 
         {/* The ways out. */}
         <div className="mt-4 flex flex-col gap-2">
-          <Panel className="flex items-center justify-between px-4 py-3">
+          <button type="button" onClick={onHelp} className="flex w-full items-center justify-between px-4 py-3" style={{ borderRadius: 18, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)' }}>
             <span className="text-[14px]">{labels.help}</span>
             <Glyph d={ICON.chevron} colour={FAINT} size={13} />
-          </Panel>
-          <Panel className="flex items-center justify-between px-4 py-3">
+          </button>
+          <button type="button" onClick={onSignOut} className="flex w-full items-center justify-between px-4 py-3" style={{ borderRadius: 18, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)' }}>
             <span className="text-[14px]">{labels.signOut}</span>
             <Glyph d={ICON.chevron} colour={FAINT} size={13} />
-          </Panel>
-          <div className="flex items-center justify-between px-4 py-3" style={{ borderRadius: 20, background: 'rgba(194,58,78,0.07)', border: `1px solid ${DANGER_TEXT}55` }}>
+          </button>
+          <button type="button" onClick={onDelete} className="flex w-full items-center justify-between px-4 py-3" style={{ borderRadius: 20, background: 'rgba(194,58,78,0.07)', border: `1px solid ${DANGER_TEXT}55` }}>
             <span className="text-[14px]" style={{ color: DANGER_TEXT }}>{labels.deleteAccount}</span>
             <Glyph d={ICON.chevron} colour={DANGER_TEXT} size={13} />
-          </div>
+          </button>
         </div>
       </div>
 

@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Language } from '../i18n';
 import { familyCopy } from '../i18n/family';
 import { NavIcon } from './HomeNeon';
-import { DANGER } from '../lib/neon-colors';
+import { DANGER, DANGER_TEXT } from '../lib/neon-colors';
 
 /* ---------------------------------------------------------------------------
    The family screen, as its own surface and in his order: the green status
@@ -159,6 +159,15 @@ const ICON = {
   users: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 0a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8ZM3.4 19c0-2.8 2.5-4.6 5.6-4.6s5.6 1.8 5.6 4.6m1.2-4.2c2.4.2 4.2 1.8 4.2 4.2',
 };
 
+const ADD_LABELS: Record<string, { name: string; relationship: string; phone: string; save: string; failed: string }> = {
+  Arabic: { name: 'الاسم', relationship: 'الصلة', phone: 'الرقم', save: 'أضف', failed: 'ما تزادش. عاود.' },
+  English: { name: 'Name', relationship: 'Relationship', phone: 'Number', save: 'Add', failed: 'Not added. Try again.' },
+  French: { name: 'Nom', relationship: 'Lien', phone: 'Numéro', save: 'Ajouter', failed: 'Non ajouté. Réessayez.' },
+  German: { name: 'Name', relationship: 'Beziehung', phone: 'Nummer', save: 'Hinzufügen', failed: 'Nicht hinzugefügt. Nochmal.' },
+  Spanish: { name: 'Nombre', relationship: 'Relación', phone: 'Número', save: 'Añadir', failed: 'No se añadió. Inténtalo otra vez.' },
+  Dutch: { name: 'Naam', relationship: 'Relatie', phone: 'Nummer', save: 'Toevoegen', failed: 'Niet toegevoegd. Probeer opnieuw.' },
+};
+
 export interface FamilyContact {
   id: string;
   name: string;
@@ -177,7 +186,8 @@ export interface FamilyNeonProps {
   locationTime?: string;
   onSos?: () => Promise<boolean>;
   onCall?: (phone: string) => void;
-  onAddContact?: () => void;
+  /** The add form's values, saved by the screen that owns the account. */
+  onAddContact?: (contact: { name: string; relationship: string; phone: string }) => Promise<boolean>;
   className?: string;
   /** The rail is the navigation, so each item knows where it goes. */
   onNav?: (index: number) => void;
@@ -199,6 +209,27 @@ export function FamilyNeon({
 }: FamilyNeonProps) {
   const c = familyCopy[language] ?? familyCopy.English;
   const labels = LABELS[language] ?? LABELS.English;
+  const addLabels = ADD_LABELS[language] ?? ADD_LABELS.English;
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState({ name: '', relationship: '', phone: '' });
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const saveContact = async () => {
+    if (!draft.name.trim() || !draft.phone.trim() || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    const ok = await onAddContact?.({ name: draft.name.trim(), relationship: draft.relationship.trim(), phone: draft.phone.trim() });
+    setSaving(false);
+    if (ok) {
+      setDraft({ name: '', relationship: '', phone: '' });
+      setAdding(false);
+      setSaved(true);
+    } else {
+      setSaveError(addLabels.failed);
+    }
+  };
   const chips = [
     { icon: ICON.person, label: labels.members, state: members > 0 ? String(members) : labels.nobody, live: members > 0 },
     { icon: ICON.clock, label: labels.lastCheck, state: lastCheck || labels.none, live: Boolean(lastCheck) },
@@ -331,7 +362,7 @@ export function FamilyNeon({
               ))}
             </div>
           ) : (
-            <button type="button" onClick={onAddContact} className="mt-2 flex w-full items-center gap-2 rounded-[14px] px-2 py-2.5" style={{ border: '1px dashed rgba(255,255,255,0.22)' }}>
+            <button type="button" onClick={() => setAdding(true)} className="mt-2 flex w-full items-center gap-2 rounded-[14px] px-2 py-2.5" style={{ border: '1px dashed rgba(255,255,255,0.22)' }}>
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[15.5px]" style={{ border: '1px dashed rgba(255,255,255,0.28)', color: MUTED }}>+</span>
               <span className="min-w-0 flex-1 text-start">
                 <span className="block text-[13px]" style={{ color: TEXT }}>{labels.noContacts}</span>
@@ -344,6 +375,47 @@ export function FamilyNeon({
 
         </div>
       </div>
+
+      {adding ? (
+        <div className="fixed inset-0 z-30 flex items-end justify-center" style={{ background: 'rgba(2,6,12,0.72)' }} onClick={() => setAdding(false)}>
+          <div
+            dir={language === 'Arabic' ? 'rtl' : 'ltr'}
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-[420px] px-4 pb-6 pt-5"
+            style={{ borderRadius: '22px 22px 0 0', background: '#0B1520', borderTop: '1px solid rgba(255,255,255,0.12)' }}
+          >
+            <p className="text-[16px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.addContact}</p>
+            <div className="mt-3 flex flex-col gap-2">
+              {([
+                ['name', addLabels.name],
+                ['relationship', addLabels.relationship],
+                ['phone', addLabels.phone],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="flex flex-col gap-1">
+                  <span className="text-[12px]" style={{ color: FAINT }}>{label}</span>
+                  <input
+                    value={draft[key]}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, [key]: event.target.value }))}
+                    dir={key === 'phone' ? 'ltr' : undefined}
+                    inputMode={key === 'phone' ? 'tel' : undefined}
+                    className="h-11 px-3 text-[14px] outline-none"
+                    style={{ borderRadius: 12, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', color: TEXT }}
+                  />
+                </label>
+              ))}
+            </div>
+            {saveError ? <p className="mt-2 text-[12px]" style={{ color: DANGER_TEXT }}>{saveError}</p> : null}
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setAdding(false)} className="flex-1 py-3 text-[14px]" style={{ borderRadius: 14, border: '1px solid rgba(255,255,255,0.16)', color: TEXT }}>
+                {labels.cancel}
+              </button>
+              <button type="button" onClick={() => void saveContact()} disabled={saving} className="flex-1 py-3 text-[14px] disabled:opacity-60" style={{ borderRadius: 14, background: 'linear-gradient(180deg,#5CF7A6,#12B7B7)', color: '#04120C', fontWeight: 600 }}>
+                {saving ? '…' : addLabels.save}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Rail: fixed outside the scroll area, so the cards run under it. */}
       <div

@@ -430,6 +430,21 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             contacts={contacts.map((row) => ({ ...row, relationship: row.relationship ?? '' }))}
             guardianLinked={contacts.length > 0}
             onCall={(phone) => { window.location.href = `tel:${phone}`; }}
+            onAddContact={async (contact) => {
+              const { error } = await (supabase.from('trusted_contacts') as any).insert({
+                owner_id: user.id,
+                name: contact.name,
+                relationship: contact.relationship || null,
+                phone: contact.phone,
+                email: null,
+              });
+              if (error) return false;
+              const { data } = await (supabase.from('trusted_contacts') as any)
+                .select('id, name, relationship, phone')
+                .order('created_at', { ascending: true });
+              setContacts((data ?? []) as { id: string; name: string; relationship: string; phone: string }[]);
+              return true;
+            }}
             onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
           />
         ) : (
@@ -439,8 +454,35 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             name={profile?.full_name || ''}
             email={user?.email || ''}
             onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onLanguage={setLanguage}
+            onTheme={setTheme}
+            onHelp={() => setShowHelp(true)}
+            onSignOut={() => { void handleLogout(); }}
+            onDelete={() => setConfirmDelete(true)}
           />
         )}
+        <Dialog
+          open={showHelp}
+          onClose={() => setShowHelp(false)}
+          title={copy.help}
+          description={copy.helpBody}
+          closeLabel={copy.tabSettings}
+          footer={<Button variant="secondary" onClick={() => setShowHelp(false)}>{copy.tabSettings}</Button>}
+        />
+        <Dialog
+          open={confirmDelete}
+          onClose={() => setConfirmDelete(false)}
+          title={copy.deleteTitle}
+          description={copy.deleteSentence}
+          closeLabel={copy.deleteCancel}
+          tone="danger"
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setConfirmDelete(false)}>{copy.deleteCancel}</Button>
+              <Button variant="primary" loading={deletingAccount} onClick={handleDeleteAccount}>{copy.deleteButton}</Button>
+            </>
+          }
+        />
       </div>
     );
   }
