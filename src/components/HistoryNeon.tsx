@@ -35,6 +35,8 @@ export interface HistoryRow {
   risk: 'low' | 'medium' | 'high' | 'critical';
   threat: string;
   preview: string;
+  /** HH:MM:SS, used only when two checks land in the same minute */
+  timeSec?: string;
 }
 
 interface Labels {
@@ -295,7 +297,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
                 }}
               >
                 <Glyph d={s.icon} colour={filter === s.key ? GREEN : MUTED} size={11} />
-                <span className="min-w-0 flex-1 truncate text-[11.5px]" style={{ color: TEXT }}>{s.label}</span>
+                <span className="min-w-0 flex-1 text-[11px] leading-[1.25]" style={{ color: TEXT }}>{s.label}</span>
                 <span className="text-[11.5px]" style={{ color: MUTED }}>{s.count}</span>
               </button>
             ))}
@@ -377,14 +379,21 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
           )}
           {shown.map((row) => {
             const colour = verdictColour(row.verdict);
+            const minuteCount: Record<string, number> = shown.reduce((acc, r) => ({ ...acc, [r.time]: (acc[r.time] || 0) + 1 }), {} as Record<string, number>);
             return (
               <Panel key={row.id} className="px-3.5 py-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 999, background: `${colour}1F`, border: `1px solid ${colour}66`, color: colour }}>
                     <span className="inline-block h-1 w-1 rounded-full" style={{ background: colour }} />
                     {verdictWord(row.verdict)}
                   </span>
-                  <span className="text-[11.5px]" style={{ color: FAINT }}>{row.time}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', color: MUTED }}>
+                      <Glyph d={sourceIcon(row.source)} colour={MUTED} size={9} />
+                      {sourceWord(row.source)}
+                    </span>
+                    <span className="text-[11.5px]" style={{ color: FAINT }}>{minuteCount[row.time] > 1 && row.timeSec ? row.timeSec : row.time}</span>
+                  </span>
                 </div>
 
                 <p className="mt-1.5 truncate text-[13px]" style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{row.preview}</p>
@@ -418,7 +427,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
           })}
         </div>
 
-        <div className="h-3" />
+        <div className="h-7" />
       </div>
 
       {/* Rail */}

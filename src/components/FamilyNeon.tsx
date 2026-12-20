@@ -246,7 +246,7 @@ export function FamilyNeon({
           filter: 'blur(12px)',
         }}
       />
-      <div className="relative flex-1 overflow-y-auto px-3.5 pb-2 pt-3">
+      <div className="relative flex-1 overflow-y-auto px-3.5 pb-5 pt-3">
         <div className="flex flex-col gap-3.5">
         {/* Top bar */}
         <div className="flex items-center justify-between">
