@@ -222,7 +222,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           <Panel className="mt-3.5 overflow-hidden">
             {/* its own illustration, then the verdict inside the same card */}
             <div
-              className="relative overflow-hidden px-3.5 pb-3 pt-3"
+              className="relative overflow-hidden p-3.5"
               style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, rgba(6,12,20,0) 70%)` }}
             >
               <div
@@ -231,18 +231,18 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)', backgroundSize: '24px 24px' }}
               />
               <div className="relative flex justify-center">
-                <svg width="150" height="96" viewBox="0 0 180 130" aria-hidden="true">
+                <svg width="188" height="120" viewBox="0 0 180 130" aria-hidden="true" style={{ filter: `drop-shadow(0 0 18px ${colour}55)` }}>
                   {[56, 44, 32].map((r, i) => (
-                    <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.14 + i * 0.08} strokeWidth="1.2" />
+                    <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.26 + i * 0.14} strokeWidth={i === 2 ? 1.8 : 1.3} />
                   ))}
-                  <circle cx="90" cy="66" r="22" fill={`${colour}1F`} stroke={colour} strokeOpacity="0.55" strokeWidth="1.2" />
-                  <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
+                  <circle cx="90" cy="66" r="22" fill={`${colour}2E`} stroke={colour} strokeOpacity="0.85" strokeWidth="1.6" />
+                  <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
                 </svg>
               </div>
               {preview && (
                 <p
-                  className="relative mt-1 text-[13px] leading-[1.5]"
-                  style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', wordBreak: 'break-word' }}
+                  className={`relative mt-3 ${language === 'Arabic' ? 'text-[14.5px] leading-[1.75]' : 'text-[13.5px] leading-[1.6]'}`}
+                  style={{ color: TEXT, wordBreak: 'break-word', fontFamily: language === 'Arabic' ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
                 >
                   {preview}
                 </p>
@@ -255,7 +255,11 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                   <Glyph d={ICON.shield} colour={colour} size={13} />
                 </span>
                 <span className="text-[15px]" style={{ color: colour, fontWeight: 600 }}>{word || verdictWord}</span>
-                <span className="ms-auto text-[11.5px]" style={{ color: MUTED }}>{riskWord}</span>
+                {riskWord && (
+                  <span className="px-2 py-[3px] text-[11.5px]" style={{ borderRadius: 999, background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
+                    {riskWord}
+                  </span>
+                )}
               </div>
 
               {reasons.length > 0 && (
