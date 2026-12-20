@@ -338,8 +338,14 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
               </div>
               {preview && (
                 <p
-                  className={`relative mt-3 ${language === 'Arabic' ? 'text-[14.5px] leading-[1.75]' : 'text-[13.5px] leading-[1.6]'}`}
-                  style={{ color: P.text, wordBreak: 'break-word', fontFamily: language === 'Arabic' ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
+                  dir="auto"
+                  className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? 'text-[14.5px] leading-[1.75]' : 'text-[13.5px] leading-[1.6]'}`}
+                  style={{
+                    color: P.text,
+                    wordBreak: 'break-word',
+                    textAlign: 'start',
+                    fontFamily: /[\u0600-\u06FF]/.test(preview) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  }}
                 >
                   {preview}
                 </p>
