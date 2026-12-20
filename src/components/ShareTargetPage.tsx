@@ -64,7 +64,7 @@ interface Copy {
 const COPY: Record<Lang, Copy> = {
   ar: {
     title: 'فحص ما شاركته',
-    checking: 'جارٍ فحص الرابط…',
+    checking: 'جارٍ الفحص…',
     checkingBody: 'لا حاجة لكتابة شيء. النتيجة تظهر أدناه.',
     score: 'درجة الخطر',
     why: 'السبب',
@@ -74,8 +74,8 @@ const COPY: Record<Lang, Copy> = {
     dangerous: verdictWord('dangerous', 'Arabic'),
     unknown: verdictWord('unknown', 'Arabic'),
     openApp: 'افتح Sussbury',
-    noLinkTitle: 'لا يوجد رابط فيما شاركته',
-    noLinkBody: 'Sussbury يفحص الروابط. وصلت الرسالة، لكنها لا تحتوي عنوان موقع لفحصه.',
+    noLinkTitle: 'لم يصل شيء لفحصه',
+    noLinkBody: 'Sussbury يفحص الروابط والرسائل. لم يصل أي رابط أو نص لفحصه.',
     sharedText: 'ما شاركته',
     signInTitle: 'سجّل الدخول مرة واحدة، ثم يُفحص تلقائياً',
     signInBody: 'ما شاركته محفوظ على هذا الجهاز. بعد الدخول يجري الفحص وتظهر النتيجة هنا.',
@@ -91,7 +91,7 @@ const COPY: Record<Lang, Copy> = {
   },
   en: {
     title: 'Checking what you shared',
-    checking: 'Checking the link…',
+    checking: 'Checking…',
     checkingBody: 'No need to type anything. The result appears below.',
     score: 'Risk score',
     why: 'Why',
@@ -101,8 +101,8 @@ const COPY: Record<Lang, Copy> = {
     dangerous: verdictWord('dangerous', 'English'),
     unknown: verdictWord('unknown', 'English'),
     openApp: 'Open Sussbury',
-    noLinkTitle: 'There was no link in what you shared',
-    noLinkBody: 'Sussbury checks links. The message arrived, but it does not contain a web address to check.',
+    noLinkTitle: 'Nothing arrived to check',
+    noLinkBody: 'Sussbury checks links and messages. No link or text arrived to check.',
     sharedText: 'What you shared',
     signInTitle: 'Sign in once, then it checks by itself',
     signInBody: 'Your share is saved on this device. After you sign in, the check runs and the result appears here.',
@@ -118,7 +118,7 @@ const COPY: Record<Lang, Copy> = {
   },
   fr: {
     title: 'Vérification de ce que vous avez partagé',
-    checking: 'Vérification du lien…',
+    checking: 'Vérification…',
     checkingBody: 'Rien à saisir. Le résultat apparaît ci-dessous.',
     score: 'Score de risque',
     why: 'Pourquoi',
@@ -128,8 +128,8 @@ const COPY: Record<Lang, Copy> = {
     dangerous: verdictWord('dangerous', 'French'),
     unknown: verdictWord('unknown', 'French'),
     openApp: 'Ouvrir Sussbury',
-    noLinkTitle: "Aucun lien dans ce que vous avez partagé",
-    noLinkBody: "Sussbury vérifie les liens. Le message est bien arrivé, mais il ne contient pas d'adresse web à vérifier.",
+    noLinkTitle: "Rien à vérifier",
+    noLinkBody: "Sussbury vérifie les liens et les messages. Aucun lien ni texte n'est arrivé à vérifier.",
     sharedText: 'Ce que vous avez partagé',
     signInTitle: 'Connectez-vous une fois, la vérification se fait seule',
     signInBody: 'Votre partage est enregistré sur cet appareil. Après connexion, la vérification se lance et le résultat s\'affiche ici.',
@@ -145,7 +145,7 @@ const COPY: Record<Lang, Copy> = {
   },
   es: {
     title: 'Comprobando lo que compartiste',
-    checking: 'Comprobando el enlace…',
+    checking: 'Comprobando…',
     checkingBody: 'No hace falta escribir nada. El resultado aparece abajo.',
     score: 'Puntuación de riesgo',
     why: 'Por qué',
@@ -155,8 +155,8 @@ const COPY: Record<Lang, Copy> = {
     dangerous: verdictWord('dangerous', 'Spanish'),
     unknown: verdictWord('unknown', 'Spanish'),
     openApp: 'Abrir Sussbury',
-    noLinkTitle: 'No había ningún enlace en lo que compartiste',
-    noLinkBody: 'Sussbury comprueba enlaces. El mensaje llegó, pero no contiene una dirección web que comprobar.',
+    noLinkTitle: 'No llegó nada que comprobar',
+    noLinkBody: 'Sussbury comprueba enlaces y mensajes. No llegó ningún enlace ni texto que comprobar.',
     sharedText: 'Lo que compartiste',
     signInTitle: 'Inicia sesión una vez y se comprueba solo',
     signInBody: 'Lo que compartiste queda guardado en este dispositivo. Al iniciar sesión, la comprobación se ejecuta y el resultado aparece aquí.',
@@ -172,7 +172,7 @@ const COPY: Record<Lang, Copy> = {
   },
   de: {
     title: 'Prüfung dessen, was du geteilt hast',
-    checking: 'Link wird geprüft…',
+    checking: 'Wird geprüft…',
     checkingBody: 'Du musst nichts eingeben. Das Ergebnis erscheint unten.',
     score: 'Risikowert',
     why: 'Warum',
@@ -182,8 +182,8 @@ const COPY: Record<Lang, Copy> = {
     dangerous: verdictWord('dangerous', 'German'),
     unknown: verdictWord('unknown', 'German'),
     openApp: 'Sussbury öffnen',
-    noLinkTitle: 'Im Geteilten war kein Link',
-    noLinkBody: 'Sussbury prüft Links. Die Nachricht ist angekommen, enthält aber keine Webadresse zum Prüfen.',
+    noLinkTitle: 'Nichts zum Prüfen angekommen',
+    noLinkBody: 'Sussbury prüft Links und Nachrichten. Es kam kein Link und kein Text zum Prüfen an.',
     sharedText: 'Was du geteilt hast',
     signInTitle: 'Einmal anmelden, danach prüft es sich selbst',
     signInBody: 'Dein geteilter Inhalt ist auf diesem Gerät gespeichert. Nach der Anmeldung läuft die Prüfung und das Ergebnis erscheint hier.',
@@ -199,7 +199,7 @@ const COPY: Record<Lang, Copy> = {
   },
   nl: {
     title: 'We controleren wat je hebt gedeeld',
-    checking: 'De link wordt gecontroleerd…',
+    checking: 'Bezig met controleren…',
     checkingBody: 'Je hoeft niets te typen. Het resultaat verschijnt hieronder.',
     score: 'Risicoscore',
     why: 'Waarom',
@@ -209,8 +209,8 @@ const COPY: Record<Lang, Copy> = {
     dangerous: verdictWord('dangerous', 'Dutch'),
     unknown: verdictWord('unknown', 'Dutch'),
     openApp: 'Sussbury openen',
-    noLinkTitle: 'Er zat geen link in wat je deelde',
-    noLinkBody: 'Sussbury controleert links. Het bericht kwam aan, maar bevat geen webadres om te controleren.',
+    noLinkTitle: 'Er kwam niets om te controleren',
+    noLinkBody: 'Sussbury controleert links en berichten. Er kwam geen link of tekst aan om te controleren.',
     sharedText: 'Wat je deelde',
     signInTitle: 'Eén keer inloggen, daarna gaat het vanzelf',
     signInBody: 'Wat je deelde is op dit apparaat bewaard. Na het inloggen start de controle en verschijnt het resultaat hier.',
@@ -248,6 +248,17 @@ export function ShareTargetPage({ user, language }: Props) {
   // are read, or a share from WhatsApp lands on "no link" with its link in hand.
   const [payload, setPayload] = useState<SharePayload | null>(() => readSharePayload(window.location.search));
   const sharedUrl = extractUrl(payload);
+  // A message with no link is still something to check: the same engine that
+  // reads a pasted message reads this one. Only a share that carried nothing is
+  // left with nothing to do.
+  const sharedText = (payload?.text || payload?.title || '').trim();
+  const target = sharedUrl
+    ? { contentType: 'url' as const, content: sharedUrl }
+    : sharedText
+      ? { contentType: 'message' as const, content: sharedText }
+      : null;
+  const targetContent = target?.content ?? null;
+  const targetKind = target?.contentType ?? null;
   const unsupported = shareTargetUnsupported(navigator.userAgent);
 
   const [state, setState] = useState<'idle' | 'checking' | 'done' | 'error'>('idle');
@@ -292,7 +303,7 @@ export function ShareTargetPage({ user, language }: Props) {
   }, [sharedUrl, user]);
 
   const runCheck = useCallback(async () => {
-    if (!sharedUrl || !user) return;
+    if (!targetContent || !targetKind || !user) return;
     setState('checking');
     try {
       const headers = await getAuthHeaders();
@@ -300,8 +311,8 @@ export function ShareTargetPage({ user, language }: Props) {
         method: 'POST',
         headers,
         body: JSON.stringify({
-          contentType: 'url',
-          content: sharedUrl,
+          contentType: targetKind,
+          content: targetContent,
           language: lang,
         }),
       });
@@ -347,7 +358,7 @@ export function ShareTargetPage({ user, language }: Props) {
     } catch {
       setState('error');
     }
-  }, [sharedUrl, user, lang, language]);
+  }, [targetContent, targetKind, user, lang, language]);
 
   // A picture arrives from the share sheet, not from the URL. It is read once,
   // the reading is shown, and the same message path answers.
@@ -417,10 +428,10 @@ export function ShareTargetPage({ user, language }: Props) {
 
   // One tap is the whole point: the check starts on its own.
   useEffect(() => {
-    if (!sharedUrl || !user || started) return;
+    if (!targetContent || !user || started) return;
     setStarted(true);
     void runCheck();
-  }, [sharedUrl, user, started, runCheck]);
+  }, [targetContent, user, started, runCheck]);
 
   const verdictLabel = copy[verdict];
   const style = VERDICT_STYLE[verdict];
@@ -439,17 +450,19 @@ export function ShareTargetPage({ user, language }: Props) {
     </div>
   );
 
-  const linkCard = sharedUrl ? (
+  const sharedCard = target ? (
     <div className="rounded-2xl border border-[var(--sussbury-border)] bg-[var(--sussbury-ground)] px-4 py-3 mb-5">
       <p className="text-[11px] text-[var(--sussbury-text)]/40 mb-1 flex items-center gap-1">
         <Link2 className="w-3 h-3" /> {copy.sharedText}
       </p>
-      <p className="text-sm text-[var(--sussbury-text)]/80 break-all">{sharedUrl}</p>
+      <p className="text-sm text-[var(--sussbury-text)]/80 break-all">
+        {target?.contentType === 'url' ? sharedUrl : target?.content.slice(0, 400)}
+      </p>
     </div>
   ) : null;
 
   // No link at all: nothing to check, and no pretending otherwise.
-  if (!sharedUrl) {
+  if (!target) {
     return shell(
       <>
         <h1 className="text-2xl font-normal mb-3">{copy.noLinkTitle}</h1>
@@ -478,7 +491,7 @@ export function ShareTargetPage({ user, language }: Props) {
       <>
         <h1 className="text-2xl font-normal mb-3">{copy.iosTitle}</h1>
         <p className="text-[var(--sussbury-text)]/60 text-sm leading-relaxed mb-5">{copy.iosBody}</p>
-        {linkCard}
+        {sharedCard}
         <a
           href="/"
           className="inline-flex items-center gap-2 rounded-xl bg-[var(--sussbury-accent)] text-[var(--sussbury-ground)] font-normal px-4 py-3"
@@ -494,7 +507,7 @@ export function ShareTargetPage({ user, language }: Props) {
       <>
         <h1 className="text-2xl font-normal mb-3">{copy.signInTitle}</h1>
         <p className="text-[var(--sussbury-text)]/60 text-sm leading-relaxed mb-5">{copy.signInBody}</p>
-        {linkCard}
+        {sharedCard}
         <a
           href="/"
           className="inline-flex items-center gap-2 rounded-xl bg-[var(--sussbury-accent)] text-[var(--sussbury-ground)] font-normal px-4 py-3"
@@ -509,7 +522,7 @@ export function ShareTargetPage({ user, language }: Props) {
 
   return shell(
     <>
-      {linkCard}
+      {sharedCard}
       {state === 'checking' || state === 'idle' ? (
         <div className="rounded-2xl border border-[var(--sussbury-border)] bg-[var(--sussbury-ground)] p-5">
           <div className="flex items-center gap-3 mb-2">
