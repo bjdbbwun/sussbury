@@ -179,6 +179,8 @@ export interface FamilyNeonProps {
   onCall?: (phone: string) => void;
   onAddContact?: () => void;
   className?: string;
+  /** The rail is the navigation, so each item knows where it goes. */
+  onNav?: (index: number) => void;
 }
 
 export function FamilyNeon({
@@ -193,6 +195,7 @@ export function FamilyNeon({
   onCall,
   onAddContact,
   className = '',
+  onNav,
 }: FamilyNeonProps) {
   const c = familyCopy[language] ?? familyCopy.English;
   const labels = LABELS[language] ?? LABELS.English;
@@ -344,14 +347,14 @@ export function FamilyNeon({
 
       {/* Rail: fixed outside the scroll area, so the cards run under it. */}
       <div
-        className="relative flex items-center justify-between px-3 pb-2 pt-1.5"
+        className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-3 pb-2 pt-1.5"
         style={{ background: 'linear-gradient(180deg, rgba(5,10,18,0.55), rgba(5,10,18,0.96))', borderTop: '1px solid rgba(255,255,255,0.06)' }}
       >
           {labels.nav.map((label, index) => (
-            <div key={label} className="flex flex-1 flex-col items-center gap-1">
+            <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
               <NavIcon index={index} active={index === 2} />
               <span className="text-[11.5px]" style={{ color: index === 2 ? GREEN : FAINT }}>{label}</span>
-            </div>
+            </button>
           ))}
         </div>
     </section>

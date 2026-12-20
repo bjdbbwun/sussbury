@@ -127,9 +127,11 @@ export interface SettingsNeonProps {
   name?: string;
   email?: string;
   className?: string;
+  /** The rail is the navigation, so each item knows where it goes. */
+  onNav?: (index: number) => void;
 }
 
-export function SettingsNeon({ language, theme = 'dark', name = '', email = '', className = '' }: SettingsNeonProps) {
+export function SettingsNeon({ language, theme = 'dark', name = '', email = '', className = '', onNav }: SettingsNeonProps) {
   const labels = LABELS[language] ?? LABELS.Arabic;
   const initial = (name || email || 'S').slice(0, 1).toUpperCase();
 
@@ -245,12 +247,12 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
         </div>
       </div>
 
-      <div className="flex items-center justify-between px-2 pb-2 pt-1">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-2 pb-2 pt-1" style={{ background: 'rgba(5,10,18,0.92)' }}>
         {labels.nav.map((label, index) => (
-          <div key={label} className="flex flex-1 flex-col items-center gap-1">
+          <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
             <NavIcon index={index} active={index === 4} />
             <span className="text-[11px]" style={{ color: index === 4 ? GREEN : FAINT }}>{label}</span>
-          </div>
+          </button>
         ))}
       </div>
     </section>

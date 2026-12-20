@@ -181,9 +181,11 @@ export interface HistoryNeonProps {
   rows: HistoryRow[];
   lastUpdate?: string;
   className?: string;
+  /** The rail is the navigation, so each item knows where it goes. */
+  onNav?: (index: number) => void;
 }
 
-export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }: HistoryNeonProps) {
+export function HistoryNeon({ language, rows, lastUpdate = '', className = '', onNav }: HistoryNeonProps) {
   const labels = LABELS[language] ?? LABELS.English;
   const rtl = language === 'Arabic';
   const [filter, setFilter] = useState<'all' | HistorySource>('all');
@@ -432,12 +434,12 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
       </div>
 
       {/* Rail */}
-      <div className="flex items-center justify-between px-2 pb-2 pt-1">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between px-2 pb-2 pt-1" style={{ background: 'rgba(5,10,18,0.92)' }}>
         {labels.nav.map((label, index) => (
-          <div key={label} className="flex flex-1 flex-col items-center gap-1">
+          <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
             <NavIcon index={index} active={index === 3} />
             <span className="text-[11.5px]" style={{ color: index === 3 ? GREEN : FAINT }}>{label}</span>
-          </div>
+          </button>
         ))}
       </div>
     </section>
