@@ -326,7 +326,11 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
                 />
               </svg>
             </span>
-            <span dir="auto" className="min-w-0 flex-1 truncate text-[13px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
+            <span
+              dir="auto"
+              className="min-w-0 flex-1 text-[13px] leading-[1.45]"
+              style={{ color: 'rgba(234,242,242,0.86)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+            >{row.label}</span>
             <span className="shrink-0 text-[11.5px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
             <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: FAINT }}>{row.time}</span>
           </li>
