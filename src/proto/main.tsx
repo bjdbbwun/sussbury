@@ -7,6 +7,7 @@ import { VerdictStage, type StageVerdict } from '../components/VerdictStage';
 import { OverviewStage, type OverviewCopy } from '../components/OverviewStage';
 import { HomeEditorial } from '../components/HomeEditorial';
 import { HomeGlass } from '../components/HomeGlass';
+import { FamilyNeon } from '../components/FamilyNeon';
 import { HomeNeon } from '../components/HomeNeon';
 import { HomeRapport, type RecentCheck } from '../components/HomeRapport';
 import { renderReasons } from '../lib/reasons';
@@ -349,7 +350,17 @@ const realRecent: RecentCheck[] = [
 
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
-    {screen === 'neon' ? (
+    {screen === 'family' ? (
+      <FamilyNeon
+        language={language}
+        members={0}
+        alerts={0}
+        lastCheck="22:53"
+        contacts={[]}
+        guardianLinked={false}
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+      />
+    ) : screen === 'neon' ? (
       <HomeNeon
         numbers={realNumbers}
         days={realDays}

@@ -113,7 +113,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
 }
 
 /** Seven arcs, one per day, in the green-to-teal-to-blue sweep. */
-function NeonRing({ days, total, size = 198, innerLabel = '', innerFoot = '' }: { days: number[]; total: number; size?: number; innerLabel?: string; innerFoot?: string }) {
+function NeonRing({ days, total, size = 218, innerLabel = '', innerFoot = '' }: { days: number[]; total: number; size?: number; innerLabel?: string; innerFoot?: string }) {
   const week = days.slice(-7);
   const stroke = 14;
   const radius = size / 2 - stroke / 2 - 6;
@@ -185,7 +185,7 @@ function NeonRing({ days, total, size = 198, innerLabel = '', innerFoot = '' }: 
   );
 }
 
-function NavIcon({ index, active }: { index: number; active: boolean }) {
+export function NavIcon({ index, active }: { index: number; active: boolean }) {
   const colour = active ? GREEN : 'rgba(234,242,242,0.42)';
   const paths = [
     'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8Z',
@@ -293,19 +293,21 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           </button>
         </div>
 
-        {/* 5. The family circle, empty and honest. */}
-        <Panel className="flex items-center justify-between px-3.5 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center rounded-full text-[15px]" style={{ width: 34, height: 34, border: '1px dashed rgba(255,255,255,0.28)', color: MUTED }}>+</span>
-            <div>
-              <p className="text-[12px]" style={{ color: TEXT }}>{labels.family}</p>
-              <p className="text-[10px]" style={{ color: MUTED }}>{copy.circleEmpty}</p>
-            </div>
-          </div>
-          <span className="rounded-full px-2.5 py-1 text-[10px]" style={{ background: 'rgba(34,224,122,0.12)', border: '1px solid rgba(34,224,122,0.35)', color: GREEN }}>
-            {labels.add}
+        {/* 5. One quiet line pointing at the family screen, not a card. */}
+        <button type="button" className="flex items-center justify-between px-1 py-1 text-start">
+          <span className="flex items-center gap-2 text-[11px]" style={{ color: MUTED }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke="rgba(234,242,242,0.5)" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg>
+            {labels.family}
           </span>
-        </Panel>
+          <span className="flex items-center gap-1.5 text-[10px]" style={{ color: FAINT }}>
+            <span className="tabular-nums">{numbers.circle}</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14.5 5.5 8 12l6.5 6.5" stroke="rgba(234,242,242,0.34)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
 
         {/* 6. Alerts log: the real rows. */}
         <Panel className="px-3.5 py-3">
@@ -315,7 +317,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           </div>
           <ul className="mt-1.5 space-y-1">
             {recent.slice(0, 5).map((row, index) => (
-              <li key={`${row.label}-${index}`} className="flex items-center gap-2 py-[1.5px]">
+              <li key={`${row.label}-${index}`} className="flex items-center gap-2 py-[2px]">
                 <span className="inline-flex shrink-0 items-center justify-center rounded-full" style={{ width: 22, height: 22, background: `${VERDICT_GLOW[row.verdict]}1F`, border: `1px solid ${VERDICT_GLOW[row.verdict]}55` }}>
                   <span className="inline-block rounded-full" style={{ width: 6, height: 6, background: VERDICT_GLOW[row.verdict] }} />
                 </span>
