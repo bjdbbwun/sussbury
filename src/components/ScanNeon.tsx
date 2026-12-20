@@ -222,7 +222,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           <Panel className="mt-3.5 overflow-hidden">
             {/* its own illustration, then the verdict inside the same card */}
             <div
-              className="relative flex h-[238px] items-center justify-center overflow-hidden"
+              className="relative overflow-hidden px-3.5 pb-3 pt-3"
               style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, rgba(6,12,20,0) 70%)` }}
             >
               <div
@@ -230,29 +230,33 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 className="absolute inset-0"
                 style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)', backgroundSize: '24px 24px' }}
               />
-              <svg width="260" height="186" viewBox="0 0 180 130" aria-hidden="true" className="relative">
-                {[56, 44, 32].map((r, i) => (
-                  <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.14 + i * 0.08} strokeWidth="1.2" />
-                ))}
-                <circle cx="90" cy="66" r="22" fill={`${colour}1F`} stroke={colour} strokeOpacity="0.55" strokeWidth="1.2" />
-                <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
-              </svg>
+              <div className="relative flex justify-center">
+                <svg width="150" height="96" viewBox="0 0 180 130" aria-hidden="true">
+                  {[56, 44, 32].map((r, i) => (
+                    <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.14 + i * 0.08} strokeWidth="1.2" />
+                  ))}
+                  <circle cx="90" cy="66" r="22" fill={`${colour}1F`} stroke={colour} strokeOpacity="0.55" strokeWidth="1.2" />
+                  <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
+                </svg>
+              </div>
+              {preview && (
+                <p
+                  className="relative mt-1 text-[13px] leading-[1.5]"
+                  style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', wordBreak: 'break-word' }}
+                >
+                  {preview}
+                </p>
+              )}
             </div>
 
             <div className="px-3.5 pb-3.5 pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-[15px]" style={{ color: colour, fontWeight: 600 }}>
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full" style={{ background: `${colour}22`, border: `1px solid ${colour}66` }}>
-                    <Glyph d={ICON.shield} colour={colour} size={12} />
-                  </span>
-                  {word || verdictWord}
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: `${colour}22`, border: `1px solid ${colour}66` }}>
+                  <Glyph d={ICON.shield} colour={colour} size={13} />
                 </span>
-                <span className="text-[11.5px]" style={{ color: MUTED }}>{riskWord}</span>
+                <span className="text-[15px]" style={{ color: colour, fontWeight: 600 }}>{word || verdictWord}</span>
+                <span className="ms-auto text-[11.5px]" style={{ color: MUTED }}>{riskWord}</span>
               </div>
-
-              {preview && (
-                <p className="mt-2 truncate text-[13px]" style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{preview}</p>
-              )}
 
               {reasons.length > 0 && (
                 <ul className="mt-3.5 space-y-2.5">
