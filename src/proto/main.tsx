@@ -393,7 +393,7 @@ const stage = (
           <button
             type="button"
             className="inline-flex min-h-[46px] items-center justify-center px-6 text-[14px]"
-            style={{ borderRadius: 16, background: `linear-gradient(150deg, #22E07A, #17C7C7)`, color: '#04120C', fontWeight: 600, boxShadow: '0 0 26px -4px rgba(34,224,122,0.7)' }}
+            style={{ borderRadius: 16, background: `linear-gradient(180deg, #5CF7A6 0%, #22E07A 38%, #12B7B7 100%)`, color: '#04120C', fontWeight: 600, boxShadow: '0 0 26px -4px rgba(34,224,122,0.7)' }}
           >
             {overviewCopy[language]?.primary ?? 'Check'}
           </button>

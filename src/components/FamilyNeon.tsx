@@ -236,7 +236,18 @@ export function FamilyNeon({
         className="pointer-events-none absolute inset-x-0 top-0"
         style={{ height: 360, background: 'radial-gradient(62% 55% at 32% 8%, rgba(34,224,122,0.24), rgba(23,199,199,0.09) 48%, transparent 78%)' }}
       />
-      <div className="relative flex flex-1 flex-col gap-2.5 px-3.5 pt-3 pb-2">
+      {/* One light streak across the field, the way his splash carries it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
+        style={{
+          transform: 'rotate(-11deg)',
+          background: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)',
+          filter: 'blur(12px)',
+        }}
+      />
+      <div className="relative flex-1 overflow-y-auto px-3.5 pb-2 pt-3">
+        <div className="flex flex-col gap-3.5">
         {/* Top bar */}
         <div className="flex items-center justify-between">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-[11px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}` }}>
@@ -250,8 +261,8 @@ export function FamilyNeon({
 
         {/* 1. The green status card. */}
         <Panel
-          className="px-3.5 py-3"
-          style={{ background: 'linear-gradient(150deg, rgba(34,224,122,0.34), rgba(23,199,199,0.12) 55%, rgba(5,10,18,0.2))', border: '1px solid rgba(34,224,122,0.48)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 50px -14px rgba(34,224,122,0.75), 0 0 30px -14px rgba(34,224,122,0.6)' }}
+          className="px-4 py-4"
+          style={{ background: 'linear-gradient(180deg, rgba(60,240,150,0.55) 0%, rgba(34,224,122,0.28) 26%, rgba(23,199,199,0.10) 58%, rgba(5,10,18,0.35) 100%)', border: '1px solid rgba(34,224,122,0.48)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 50px -14px rgba(34,224,122,0.75), 0 0 30px -14px rgba(34,224,122,0.6)' }}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
@@ -274,9 +285,9 @@ export function FamilyNeon({
               </svg>
             </span>
           </div>
-          <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+          <div className="mt-3.5 grid grid-cols-3 gap-2">
             {chips.map((chip) => (
-              <div key={chip.label} className="rounded-[12px] px-2 py-1.5" style={{ background: 'rgba(6,16,14,0.35)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div key={chip.label} className="rounded-[13px] px-2.5 py-2.5" style={{ background: 'rgba(6,16,14,0.35)', border: '1px solid rgba(255,255,255,0.08)' }}>
                 <div className="flex items-center gap-1">
                   <Glyph d={chip.icon} colour="rgba(234,242,242,0.45)" size={10} />
                   <span className="truncate text-[11px]" style={{ color: 'rgba(234,242,242,0.66)' }}>{chip.label}</span>
@@ -297,30 +308,30 @@ export function FamilyNeon({
             boxShadow: '0 0 36px -8px rgba(225,29,46,0.6), inset 0 1px 0 rgba(255,255,255,0.10)',
           }}
         >
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
+          <div className="flex flex-col items-center gap-1 text-center">
+            <div className="w-full">
               <p className="text-[11px] uppercase" style={{ color: 'rgba(255,255,255,0.6)' }}>{labels.emergency}</p>
               <p className="mt-0.5 text-[14px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{c.sosTitle}</p>
               <p className="mt-1 text-[12px] leading-[1.6]" style={{ color: 'rgba(255,255,255,0.66)' }}>
                 {sos === 'confirm' ? c.sosBody : c.sosBody}
               </p>
             </div>
-            <div className="flex shrink-0 flex-col items-center gap-1">
+            <div className="mt-3 flex flex-col items-center gap-2">
               <button
                 type="button"
                 onClick={sos === 'counting' ? reset : sos === 'confirm' ? fire : arm}
                 className="inline-flex flex-col items-center justify-center rounded-full"
                 style={{
-                  width: 78,
-                  height: 78,
+                  width: 136,
+                  height: 136,
                   background: sos === 'counting' || sos === 'confirm'
                     ? 'radial-gradient(circle at 50% 38%, #FF5A67, #A50F1B)'
                     : `radial-gradient(circle at 50% 38%, ${RED}, #8E0A16)`,
                   color: '#FFFFFF',
-                  boxShadow: '0 0 30px rgba(225,29,46,0.85), inset 0 1px 0 rgba(255,255,255,0.35)',
+                  boxShadow: '0 0 54px rgba(225,29,46,0.75), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -14px 26px rgba(90,0,8,0.5)',
                 }}
               >
-                <span className="text-[13.5px]" style={{ fontWeight: 600 }}>
+                <span className="text-[19px]" style={{ fontWeight: 600 }}>
                   {sos === 'counting' ? String(count) : sos === 'confirm' ? labels.confirm : 'SOS'}
                 </span>
                 {sos === 'counting' ? <span className="text-[7.5px]" style={{ color: 'rgba(255,255,255,0.85)' }}>{labels.cancel}</span> : null}
@@ -338,7 +349,7 @@ export function FamilyNeon({
         </div>
 
         {/* 3. The live location card. */}
-        <Panel className="px-3.5 py-3">
+        <Panel className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Glyph d={ICON.pin} colour={locationTime ? GREEN : MUTED} size={13} />
@@ -373,7 +384,7 @@ export function FamilyNeon({
         </Panel>
 
         {/* 4. Emergency contacts. */}
-        <Panel className="px-3.5 py-3">
+        <Panel className="px-4 py-4">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-1.5">
               <Glyph d={ICON.users} colour={MUTED} size={13} />
@@ -422,10 +433,14 @@ export function FamilyNeon({
           <p className="mt-2 text-center text-[11.5px]" style={{ color: FAINT }}>{labels.manage}</p>
         </Panel>
 
-        <div className="flex-1" />
+        </div>
+      </div>
 
-        {/* Rail */}
-        <div className="flex items-center justify-between px-2 pt-1">
+      {/* Rail: fixed outside the scroll area, so the cards run under it. */}
+      <div
+        className="relative flex items-center justify-between px-3 pb-2 pt-1.5"
+        style={{ background: 'linear-gradient(180deg, rgba(5,10,18,0.55), rgba(5,10,18,0.96))', borderTop: '1px solid rgba(255,255,255,0.06)' }}
+      >
           {labels.nav.map((label, index) => (
             <div key={label} className="flex flex-1 flex-col items-center gap-1">
               <NavIcon index={index} active={index === 2} />
@@ -433,7 +448,6 @@ export function FamilyNeon({
             </div>
           ))}
         </div>
-      </div>
     </section>
   );
 }

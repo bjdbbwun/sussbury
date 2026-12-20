@@ -232,6 +232,16 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
         className="pointer-events-none absolute inset-x-0 top-0"
         style={{ height: 460, background: `radial-gradient(62% 58% at 50% 32%, rgba(34,224,122,0.46), rgba(23,199,199,0.20) 46%, transparent 76%)` }}
       />
+      {/* One light streak across the field, the way his splash carries it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-[-25%] top-[96px] h-[210px]"
+        style={{
+          transform: 'rotate(-11deg)',
+          background: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)',
+          filter: 'blur(12px)',
+        }}
+      />
       <div className="relative flex flex-1 flex-col gap-2.5 px-3.5 pt-3 pb-2">
         {/* 1. Top bar. */}
         <div className="flex items-center justify-between">
