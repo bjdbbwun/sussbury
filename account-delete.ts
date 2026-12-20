@@ -42,8 +42,20 @@ export interface AccountDeleteResult {
   failed: string | null;
 }
 
-/** A table this deployment never created: nothing to delete, not a failure. */
-const MISSING_TABLE = '42P01';
+/**
+ * A table this deployment never created: nothing to delete, not a failure.
+ *
+ * Two codes mean that, and only two. Postgres says 42P01 ("relation does not
+ * exist"); PostgREST, which sits in front of it, answers PGRST205 ("could not
+ * find the table in the schema cache") and never reaches Postgres at all. The
+ * deletion only knew the first, so on 20 Dec 2026 every account stopped at
+ * ai_judge_usage, a table this deployment does not have, and the profile and the
+ * sign-in survived a deletion the screen said had failed.
+ *
+ * PGRST204 (a missing column) is not in this list on purpose: a table that is
+ * there but missing a column is a schema drift the operator has to see.
+ */
+const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
 
 /**
  * The reporter key a person's money reports are filed under. The same
@@ -104,7 +116,7 @@ export async function deleteAccountData(
       const result = await run();
       const error = result?.error ?? null;
       if (!error) return null;
-      if (error.code === MISSING_TABLE) return null;
+      if (error.code && MISSING_TABLE.has(error.code)) return null;
       console.error(`[Sussbury Account Delete] ${label} failed:`, error.message);
       return label;
     } catch (error: any) {

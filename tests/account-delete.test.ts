@@ -127,6 +127,22 @@ test('a step that fails stops the deletion and is named, and the account survive
   assert.equal(store.calls.some((call) => call.startsWith('profiles.delete')), false);
 });
 
+test('a table PostgREST cannot find is skipped too, not treated as a failure', async () => {
+  // PostgREST answers PGRST205 without ever reaching Postgres, so the 42P01
+  // check alone let ai_judge_usage stop every deletion in production.
+  const store = makeStore({
+    failure: {
+      table: 'ai_judge_usage',
+      verb: 'delete',
+      error: { message: "Could not find the table 'public.ai_judge_usage' in the schema cache", code: 'PGRST205' },
+    },
+  });
+  const result = await deleteAccountData(store, { userId: USER, moneyPepper: MONEY_PEPPER, feedbackPepper: FEEDBACK_PEPPER });
+  assert.equal(result.ok, true);
+  assert.equal(store.userDeleted(), true);
+  assert.equal(store.calls.some((call) => call.startsWith('profiles.delete')), true);
+});
+
 test('a table this deployment never created is skipped, not treated as a failure', async () => {
   const store = makeStore({
     failure: { table: 'notifications', verb: 'delete', error: { message: 'relation does not exist', code: '42P01' } },
