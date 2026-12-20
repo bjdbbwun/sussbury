@@ -6,6 +6,7 @@ import { verdictLine } from './i18n/check';
 import { AppShell, type ShellTab } from './components/AppShell';
 import { OverviewScreen, type WeekStatus } from './components/OverviewScreen';
 import { FamilyShield } from './components/FamilyShield';
+import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
 import { NotificationSystem } from './components/NotificationSystem';
 import { AuthPage } from './components/AuthPage';
@@ -346,7 +347,16 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
           />
         )}
 
-        {activeTab === 'family' && <FamilyShield language={language} />}
+        {activeTab === 'family' && (
+          <>
+            {/* The switch that lets an alert reach this phone. It renders
+                nothing for an account with no one linked to it. */}
+            <div className="mx-auto w-full max-w-[760px] pb-4">
+              <AlertDevice language={language} />
+            </div>
+            <FamilyShield language={language} />
+          </>
+        )}
 
         {activeTab === 'owner' && isOwner && (
           <OwnerDashboard language={language} dark={theme === 'dark'} onGoToCheck={() => setActiveTab('scanner')} />

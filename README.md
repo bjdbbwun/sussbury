@@ -94,6 +94,10 @@ npm run lint              # tsc --noEmit
 | `AI_DAILY_CAP` / `AI_USER_DAILY_CAP` | server | Optional. Model calls a day, app-wide (500) and per account (20). |
 | `FEEDBACK_PEPPER` | server | Salt for the feedback loop's deletion handle. Required: without it no feedback is stored, and account deletion refuses to start. |
 | `PUBLIC_REPORTS` / `PUBLIC_REPORTS_INDEX` | server | The public report pages are off unless `on`, and kept out of search engines unless that one is `on` too. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | server | The Web Push key pair (`npx web-push generate-vapid-keys`). Without both, the family alert is recorded but no notification leaves. |
+| `VAPID_SUBJECT` | server | Optional `mailto:` or `https:` contact for the push services. |
+| `SMS_PROVIDER` + `SMS_API_KEY` / `SMS_SENDER` | server | `adasms` turns on SMS through AdaSMS.ma (Moroccan, prepaid in MAD, about 0.49 MAD per segment). Off unless set: every message costs money. |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM` | server | The same SMS path through Twilio, about $0.2244 per segment to Morocco. `SMS_PROVIDER=twilio` chooses it. |
 
 The model layer only sees messages the rules do not recognise, and its answer
 can raise a verdict but never lower one. Measured on 19 Dec 2026 on the free

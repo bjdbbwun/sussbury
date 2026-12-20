@@ -42,6 +42,15 @@ export interface Copy {
   deleteSentence: string;
   deleteFailed: string;
   deleteUnavailable: string;
+  /** The switch that lets a family alert reach the guardian's own phone. */
+  alertTitle: string;
+  alertBody: string;
+  alertEnable: string;
+  alertOn: string;
+  alertTurnOff: string;
+  alertBlocked: string;
+  alertUnsupported: string;
+  alertFailed: string;
   deleteButton: string;
   deleteCancel: string;
   deletedTitle: string;
@@ -118,6 +127,14 @@ export const copy: Record<Language, Copy> = {
     "deleteSentence": "This deletes your account and everything in it: your profile, every check you have made, the reasons behind each one, your trusted contacts, your alerts, the reports you filed about a number or an account, and any message you chose to share to improve the checks. It cannot be undone.",
     "deleteFailed": "We could not delete everything. Your account is still here, and some of it may already be gone. Try again, or write to us.",
     "deleteUnavailable": "Deleting an account is not available right now. Nothing was deleted.",
+    "alertTitle": "Alerts on your phone",
+    "alertBody": "When someone in your circle checks something dangerous, this phone can tell you.",
+    "alertEnable": "Turn on alerts",
+    "alertOn": "Alerts are on for this phone.",
+    "alertTurnOff": "Turn off alerts",
+    "alertBlocked": "Your browser is blocking notifications for Sussbury. Allow them in the browser settings, then try again.",
+    "alertUnsupported": "This browser cannot receive alerts. On an iPhone, add Sussbury to the Home Screen first, then open it from there.",
+    "alertFailed": "That did not work. Try again in a moment.",
     "deleteButton": "Delete everything",
     "deleteCancel": "Keep my account",
     "deletedTitle": "Your account is deleted",
@@ -196,6 +213,14 @@ export const copy: Record<Language, Copy> = {
     "deleteSentence": "سيُحذف حسابك وكل ما فيه: ملفك، وكل فحص قمت به، وأسبابه، وجهات الاتصال الموثوقة، وتنبيهاتك، والتبليغات التي قدمتها عن رقم أو حساب، وأي رسالة اخترت مشاركتها لتحسين الفحص. لا يمكن استرجاعه.",
     "deleteFailed": "لم نتمكن من حذف كل شيء. حسابك ما زال موجوداً، وربما حُذف جزء منه. أعد المحاولة، أو اكتب إلينا.",
     "deleteUnavailable": "حذف الحساب غير متاح الآن. لم يُحذف أي شيء.",
+    "alertTitle": "التنبيهات على هاتفك",
+    "alertBody": "عندما يفحص أحد أفراد دائرتك شيئاً خطيراً، يستطيع هذا الهاتف أن يخبرك.",
+    "alertEnable": "شغّل التنبيهات",
+    "alertOn": "التنبيهات مشغّلة على هذا الهاتف.",
+    "alertTurnOff": "أوقف التنبيهات",
+    "alertBlocked": "متصفحك يمنع تنبيهات سُسبري. اسمح بها من إعدادات المتصفح ثم أعد المحاولة.",
+    "alertUnsupported": "هذا المتصفح لا يستقبل التنبيهات. على iPhone، أضف سُسبري إلى الشاشة الرئيسية أولاً ثم افتحها من هناك.",
+    "alertFailed": "لم ينجح ذلك. أعد المحاولة بعد لحظة.",
     "deleteButton": "احذف كل شيء",
     "deleteCancel": "أبقِ حسابي",
     "deletedTitle": "تم حذف الحساب",
@@ -272,6 +297,14 @@ export const copy: Record<Language, Copy> = {
     "deleteSentence": "Cela supprime votre compte et tout ce qu'il contient : votre profil, toutes vos vérifications, les raisons de chacune, vos contacts de confiance, vos alertes, les signalements que vous avez déposés sur un numéro ou un compte, et tout message que vous avez choisi de partager pour améliorer les vérifications. C'est définitif.",
     "deleteFailed": "Nous n'avons pas pu tout supprimer. Votre compte est toujours là, et une partie a peut-être déjà été effacée. Réessayez, ou écrivez-nous.",
     "deleteUnavailable": "La suppression de compte n'est pas disponible pour le moment. Rien n'a été supprimé.",
+    "alertTitle": "Alertes sur votre téléphone",
+    "alertBody": "Quand quelqu'un de votre cercle vérifie quelque chose de dangereux, ce téléphone peut vous prévenir.",
+    "alertEnable": "Activer les alertes",
+    "alertOn": "Les alertes sont activées sur ce téléphone.",
+    "alertTurnOff": "Désactiver les alertes",
+    "alertBlocked": "Votre navigateur bloque les notifications de Sussbury. Autorisez-les dans ses réglages, puis réessayez.",
+    "alertUnsupported": "Ce navigateur ne reçoit pas d'alertes. Sur iPhone, ajoutez d'abord Sussbury à l'écran d'accueil, puis ouvrez-le depuis là.",
+    "alertFailed": "Cela n'a pas marché. Réessayez dans un instant.",
     "deleteButton": "Tout supprimer",
     "deleteCancel": "Garder mon compte",
     "deletedTitle": "Votre compte est supprimé",
@@ -349,6 +382,14 @@ export const copy: Record<Language, Copy> = {
     "deleteSentence": "Esto elimina tu cuenta y todo lo que contiene: tu perfil, todas tus comprobaciones, los motivos de cada una, tus contactos de confianza, tus alertas, los avisos que presentaste sobre un número o una cuenta, y cualquier mensaje que hayas decidido compartir para mejorar las comprobaciones. No se puede deshacer.",
     "deleteFailed": "No pudimos borrarlo todo. Tu cuenta sigue aquí, y puede que parte ya se haya borrado. Inténtalo otra vez o escríbenos.",
     "deleteUnavailable": "Borrar la cuenta no está disponible ahora mismo. No se borró nada.",
+    "alertTitle": "Avisos en tu teléfono",
+    "alertBody": "Cuando alguien de tu círculo compruebe algo peligroso, este teléfono puede avisarte.",
+    "alertEnable": "Activar los avisos",
+    "alertOn": "Los avisos están activados en este teléfono.",
+    "alertTurnOff": "Desactivar los avisos",
+    "alertBlocked": "Tu navegador está bloqueando las notificaciones de Sussbury. Permítelas en sus ajustes y vuelve a intentarlo.",
+    "alertUnsupported": "Este navegador no recibe avisos. En iPhone, añade primero Sussbury a la pantalla de inicio y ábrela desde ahí.",
+    "alertFailed": "No funcionó. Inténtalo otra vez en un momento.",
     "deleteButton": "Eliminar todo",
     "deleteCancel": "Mantener mi cuenta",
     "deletedTitle": "Tu cuenta está eliminada",
@@ -426,6 +467,14 @@ export const copy: Record<Language, Copy> = {
     "deleteSentence": "Das löscht dein Konto und alles darin: dein Profil, jede Prüfung, die du gemacht hast, die Gründe dahinter, deine vertrauten Kontakte, deine Hinweise, die Meldungen, die du zu einer Nummer oder einem Konto abgegeben hast, und jede Nachricht, die du zur Verbesserung der Prüfungen geteilt hast. Es lässt sich nicht rückgängig machen.",
     "deleteFailed": "Wir konnten nicht alles löschen. Dein Konto ist noch da, und ein Teil ist vielleicht schon weg. Versuch es erneut oder schreib uns.",
     "deleteUnavailable": "Kontolöschung ist gerade nicht verfügbar. Es wurde nichts gelöscht.",
+    "alertTitle": "Hinweise auf deinem Telefon",
+    "alertBody": "Wenn jemand aus deinem Kreis etwas Gefährliches prüft, kann dich dieses Telefon benachrichtigen.",
+    "alertEnable": "Hinweise einschalten",
+    "alertOn": "Die Hinweise sind auf diesem Telefon an.",
+    "alertTurnOff": "Hinweise ausschalten",
+    "alertBlocked": "Dein Browser blockiert die Mitteilungen von Sussbury. Erlaube sie in den Browsereinstellungen und versuch es erneut.",
+    "alertUnsupported": "Dieser Browser kann keine Hinweise empfangen. Auf dem iPhone füge Sussbury zuerst zum Home-Bildschirm hinzu und öffne es von dort.",
+    "alertFailed": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
     "deleteButton": "Alles löschen",
     "deleteCancel": "Konto behalten",
     "deletedTitle": "Dein Konto ist gelöscht",
@@ -504,6 +553,14 @@ export const copy: Record<Language, Copy> = {
     "deleteSentence": "Dit verwijdert je account en alles erin: je profiel, elke controle die je hebt gedaan, de redenen erachter, je vertrouwde contacten, je meldingen, de meldingen die je deed over een nummer of rekening, en elk bericht dat je deelde om de controles te verbeteren. Het kan niet ongedaan worden gemaakt.",
     "deleteFailed": "We konden niet alles verwijderen. Je account bestaat nog, en een deel is misschien al weg. Probeer het opnieuw of schrijf ons.",
     "deleteUnavailable": "Account verwijderen is nu niet beschikbaar. Er is niets verwijderd.",
+    "alertTitle": "Meldingen op je telefoon",
+    "alertBody": "Als iemand uit je kring iets gevaarlijks controleert, kan deze telefoon je waarschuwen.",
+    "alertEnable": "Meldingen aanzetten",
+    "alertOn": "De meldingen staan aan op deze telefoon.",
+    "alertTurnOff": "Meldingen uitzetten",
+    "alertBlocked": "Je browser blokkeert de meldingen van Sussbury. Sta ze toe in de browserinstellingen en probeer het opnieuw.",
+    "alertUnsupported": "Deze browser kan geen meldingen ontvangen. Zet Sussbury op de iPhone eerst op het beginscherm en open het daar.",
+    "alertFailed": "Dat lukte niet. Probeer het zo opnieuw.",
     "deleteButton": "Alles verwijderen",
     "deleteCancel": "Mijn account houden",
     "deletedTitle": "Je account is verwijderd",

@@ -99,3 +99,46 @@ self.addEventListener('fetch', (event) => {
     }),
   );
 });
+
+// ---------------------------------------------------------------------------
+// Family alerts, when the app is not open
+// ---------------------------------------------------------------------------
+// The payload carries what the alert row carries: that someone in the circle
+// checked something dangerous, in the guardian's own language. Never the body of
+// a message. A tap opens the app on its first screen.
+self.addEventListener('push', (event) => {
+  let payload = { title: 'Sussbury', body: '', url: '/' };
+  try {
+    if (event.data) payload = { ...payload, ...event.data.json() };
+  } catch {
+    // A payload that is not JSON still deserves a notification with the default
+    // words rather than silence.
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title || 'Sussbury', {
+      body: payload.body || '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      dir: 'auto',
+      tag: 'sussbury-family-alert',
+      renotify: true,
+      data: { url: payload.url || '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ('focus' in client) {
+          if ('navigate' in client && url) client.navigate(url).catch(() => undefined);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});

@@ -47,6 +47,8 @@ import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
 import { notifyFamily } from "./family-alert.js";
 import { deleteAccountData } from "./account-delete.js";
+import { buildPushDeliverer, publicKey, pushPayloadFor } from "./push.js";
+import { sendSms, smsConfigured, smsTextFor } from "./sms.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching } from "./src/lib/wallet.js";
@@ -584,6 +586,70 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   });
 
+  // -------------------------------------------------------------------------
+  // Push subscriptions. The guardian's own device is what the family alert
+  // reaches when it is not the app being opened.
+  // -------------------------------------------------------------------------
+  app.get("/api/v1/push/key", async (_req, res) => {
+    const key = publicKey();
+    if (!key) {
+      // Not configured is a deployment state, not an error the person caused.
+      return res.status(503).json({ success: false, message: "Notifications are not set up yet." });
+    }
+    return res.json({ success: true, key });
+  });
+
+  app.post("/api/v1/push/subscribe", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const subscription = req.body?.subscription ?? {};
+    const endpoint = String(subscription?.endpoint ?? "").trim();
+    const p256dh = String(subscription?.keys?.p256dh ?? "").trim();
+    const auth = String(subscription?.keys?.auth ?? "").trim();
+    if (!endpoint || !p256dh || !auth) {
+      return res.status(400).json({ success: false, message: "That subscription is incomplete." });
+    }
+    // A push endpoint is a URL the browser's push service gave this device.
+    if (!/^https:\/\//i.test(endpoint) || endpoint.length > 1000) {
+      return res.status(400).json({ success: false, message: "That subscription is not a push endpoint." });
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error } = await supabase.from("push_subscriptions").upsert(
+        {
+          user_id: user.id,
+          endpoint,
+          p256dh,
+          auth,
+          user_agent: String(req.headers["user-agent"] ?? "").slice(0, 300),
+          last_seen_at: new Date().toISOString(),
+        },
+        { onConflict: "endpoint" },
+      );
+      if (error) throw new Error(error.message);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sussbury Push] subscribe failed:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The device could not be registered right now." });
+    }
+  });
+
+  app.post("/api/v1/push/unsubscribe", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    const endpoint = String(req.body?.endpoint ?? "").trim();
+    if (!endpoint) return res.status(400).json({ success: false, message: "Which device?" });
+    try {
+      await getSupabaseAdmin().from("push_subscriptions").delete().eq("endpoint", endpoint).eq("user_id", user.id);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sussbury Push] unsubscribe failed:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The device could not be removed right now." });
+    }
+  });
+
   // The offline copy: every known-bad host, packed into a Bloom filter so a
   // phone can keep it. Built once per feed version per running instance.
   let offlineFilter: { version: string; count: number; bytes: Uint8Array } | null = null;
@@ -854,6 +920,43 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   // URL scan. Deterministic: blocklists, domain age, redirects, TLS and page
   // content. No model is involved, and the verdict is the merge of the signals
   // that actually ran.
+
+  /**
+   * The push half of a family alert, or undefined when the keys are not set.
+   *
+   * The guardian's own profile language decides the words, so the notification
+   * arrives in the language they read the app in rather than in the language of
+   * the person who was checked.
+   */
+  const pushDeliverer = (supabase: any) => {
+    const push = buildPushDeliverer(supabase);
+    // SMS costs money per message and is off unless SMS_PROVIDER is set. When
+    // it is on, switching providers is a variable, not a code change.
+    const smsOn = smsConfigured();
+    if (!push && !smsOn) return undefined;
+
+    return async (guardianId: string) => {
+      let language: string | null = null;
+      let phone: string | null = null;
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("language, phone")
+          .eq("id", guardianId)
+          .maybeSingle();
+        language = (data as { language?: string } | null)?.language ?? null;
+        phone = (data as { phone?: string } | null)?.phone ?? null;
+      } catch {
+        language = null;
+        phone = null;
+      }
+      // The guardian's own language decides the words, not the language of the
+      // person who was checked.
+      if (push) await push(guardianId, pushPayloadFor(language));
+      if (smsOn) await sendSms(phone, smsTextFor(language));
+    };
+  };
+
   app.post("/api/v1/scans/analyze", async (req, res) => {
     // A system scan is the project measuring a site on its own account, with
     // no user behind it. It carries the ingest secret and no user reference.
@@ -1145,6 +1248,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         riskLevel: recordedRiskLevel(verdict),
         link: report.link ?? null,
         at: new Date(),
+        deliver: pushDeliverer(supabase),
       });
 
       return res.json({
@@ -1439,6 +1543,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       riskLevel,
       link: scanUrl,
       at: new Date(),
+      deliver: pushDeliverer(supabase),
     });
 
     return res.json({

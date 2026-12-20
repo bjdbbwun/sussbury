@@ -32,6 +32,12 @@ export interface FamilyAlertInput {
   /** The link, only when the thing checked is a link. */
   link?: string | null;
   at?: Date;
+  /**
+   * Sends the notification to the guardian's own devices. Called once the row
+   * exists, and only then: a push about an alert nobody recorded would be a
+   * claim with nothing behind it. A failure here never fails the scan.
+   */
+  deliver?: (guardianId: string) => Promise<unknown>;
 }
 
 export type FamilyAlertReason =
@@ -63,6 +69,19 @@ export function familyAlertMessage(input: FamilyAlertInput): string {
   const facts = [`${what} checked`, input.verdict, `risk ${input.riskLevel}`, when];
   if (input.link) facts.push(input.link);
   return facts.join(' · ');
+}
+
+/** A push that fails is a push that did not arrive; it is never a failed scan. */
+async function deliverQuietly(
+  deliver: ((guardianId: string) => Promise<unknown>) | undefined,
+  guardianId: string,
+): Promise<void> {
+  if (!deliver) return;
+  try {
+    await deliver(guardianId);
+  } catch (error: any) {
+    console.error('[Sussbury Family Alert] delivery failed:', error?.message || error);
+  }
 }
 
 export async function notifyFamily(
@@ -111,6 +130,9 @@ export async function notifyFamily(
       const first = Array.isArray(existing) ? existing[0] : existing;
       if (first && (first as { id?: string }).id) {
         await markScanNotified();
+        // The alert exists, so the guardian may never have been pushed for it
+        // (the first attempt could have died between the row and the send).
+        await deliverQuietly(input.deliver, guardianId);
         return { notified: true, alertId: (first as { id: string }).id, reason: 'already-sent' };
       }
     }
@@ -139,6 +161,7 @@ export async function notifyFamily(
       // alert exists, so the family was told.
       if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
         await markScanNotified();
+        await deliverQuietly(input.deliver, guardianId);
         return { notified: true, alertId: null, reason: 'already-sent' };
       }
       console.error('[Sussbury Family Alert]: insert rejected:', error.message);
@@ -146,6 +169,7 @@ export async function notifyFamily(
     }
 
     await markScanNotified();
+    await deliverQuietly(input.deliver, guardianId);
     return { notified: true, alertId: (data as { id?: string } | null)?.id ?? null, reason: 'sent' };
   } catch (error: any) {
     // The verdict is the person's answer and it already exists. A missing alert

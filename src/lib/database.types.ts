@@ -25,6 +25,7 @@ export interface Database {
           email: string | null
           full_name: string | null
           language: SupportedLanguage | null
+          phone: string | null
           role: UserRole | null
           guardian_id: string | null
           created_at: string
