@@ -5,6 +5,9 @@ import { copyFor, isRtl, languageCode, loadLanguage, loadTheme, saveLanguage, sa
 import { verdictLine } from './i18n/check';
 import { AppShell, type ShellTab } from './components/AppShell';
 import { OverviewScreen, type WeekStatus } from './components/OverviewScreen';
+import { HomeNeon } from './components/HomeNeon';
+import { ScanNeonScreen } from './components/ScanNeonScreen';
+import { overviewCopy } from './lib/overview-copy';
 import { FamilyShield } from './components/FamilyShield';
 import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
@@ -23,7 +26,13 @@ import { formatWhen } from './lib/when';
 import { PENDING_SHARE_KEY } from './lib/share';
 import { verdictMeta, type ScanRow, type Verdict } from './lib/types';
 
-type TabId = 'scanner' | 'history' | 'family' | 'settings' | 'owner';
+type TabId = 'scanner' | 'scan' | 'history' | 'family' | 'settings' | 'owner';
+
+/** 24 hours, no Latin AM/PM in the middle of an Arabic screen. */
+const clock = (date: Date | string) => new Date(date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+/** The rail the new screens draw, in the order the design has it. */
+const NEON_ORDER: TabId[] = ['scanner', 'scan', 'family', 'history', 'settings'];
 
 // ---------------------------------------------------------------------------
 // History
@@ -304,11 +313,82 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
 
   const tabs: ShellTab[] = [
     { id: 'scanner', label: copy.tabScanner, icon: ShieldCheck },
-    { id: 'history', label: copy.tabHistory, icon: HistoryIcon },
+    { id: 'scan', label: copy.tabScanner, icon: ShieldCheck },
     { id: 'family', label: copy.tabFamily, icon: Users },
+    { id: 'history', label: copy.tabHistory, icon: HistoryIcon },
     ...(isOwner ? [{ id: 'owner', label: copy.tabOwner, icon: BarChart3 }] : []),
     { id: 'settings', label: copy.tabSettings, icon: SettingsIcon },
   ];
+
+  // The two screens that moved to the new design draw their own top bar and
+  // their own rail, so they sit outside the shell: inside it the person would
+  // see two navigation bars stacked.
+  if (activeTab === 'scanner' || activeTab === 'scan') {
+    const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const week = history.filter((row) => row.timestamp.getTime() >= since);
+    const tone = (verdict: string): 'safe' | 'suspicious' | 'dangerous' | 'unknown' =>
+      verdict === 'safe' || verdict === 'suspicious' || verdict === 'dangerous' ? verdict : 'unknown';
+    const days = (() => {
+      const counts = [0, 0, 0, 0, 0, 0, 0];
+      const midnight = new Date();
+      midnight.setHours(0, 0, 0, 0);
+      for (const row of week) {
+        const day = new Date(row.timestamp);
+        day.setHours(0, 0, 0, 0);
+        const back = Math.round((midnight.getTime() - day.getTime()) / 86400000);
+        if (back >= 0 && back < 7) counts[6 - back] += 1;
+      }
+      return counts;
+    })();
+    const recent = history.slice(0, 5).map((row) => {
+      const rowTone = tone(row.verdict);
+      return {
+        label: String(row.content_preview ?? ''),
+        verdict: rowTone,
+        word: verdictMeta(rowTone, row.risk_level, copy, verdictLine[language]).label,
+        time: clock(row.timestamp),
+      };
+    });
+    const newest = history[0];
+    return (
+      <div className="min-h-[100dvh]" style={{ background: '#050A12' }}>
+        {activeTab === 'scanner' ? (
+          <HomeNeon
+            className="flex-1"
+            language={language}
+            numbers={{
+              checks: week.length,
+              dangerous: week.filter((row) => row.verdict === 'dangerous').length,
+              unconfirmed: week.filter((row) => row.verdict === 'suspicious' || row.verdict === 'unknown').length,
+              circle: 0,
+            }}
+            days={days}
+            recent={recent}
+            copy={overviewCopy[language] ?? overviewCopy.English}
+            lastCheck={newest ? clock(newest.timestamp) : ''}
+            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onOpenAlerts={() => setActiveTab('history')}
+            actions={
+              <button
+                type="button"
+                onClick={() => setActiveTab('scan')}
+                className="inline-flex min-h-[46px] items-center justify-center px-6 text-[14px]"
+                style={{ borderRadius: 16, background: 'linear-gradient(180deg, #5CF7A6 0%, #22E07A 38%, #12B7B7 100%)', color: '#04120C', fontWeight: 600, boxShadow: '0 0 26px -4px rgba(34,224,122,0.7)' }}
+              >
+                {overviewCopy[language]?.primary ?? overviewCopy.English.primary}
+              </button>
+            }
+          />
+        ) : (
+          <ScanNeonScreen
+            language={language}
+            history={history}
+            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <>
