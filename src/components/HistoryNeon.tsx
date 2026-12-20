@@ -66,6 +66,8 @@ interface Labels {
   riskCritical: string;
   empty: string;
   nav: string[];
+  exportCsv: string;
+  clearHistory: string;
 }
 
 const LABELS: Record<string, Labels> = {
@@ -79,6 +81,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'لا شيء معروف',
     riskLow: 'منخفض', riskMedium: 'متوسط', riskHigh: 'عالٍ', riskCritical: 'حرج',
     empty: 'لا فحوصات في هذه الفترة',
+    exportCsv: 'تصدير CSV', clearHistory: 'مسح السجل',
     nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
@@ -91,6 +94,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'none known',
     riskLow: 'Low', riskMedium: 'Medium', riskHigh: 'High', riskCritical: 'Critical',
     empty: 'No checks in this period',
+    exportCsv: 'Export CSV', clearHistory: 'Clear history',
     nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
@@ -103,6 +107,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'aucun connu',
     riskLow: 'Faible', riskMedium: 'Moyen', riskHigh: 'Élevé', riskCritical: 'Critique',
     empty: 'Aucun contrôle sur cette période',
+    exportCsv: 'Exporter CSV', clearHistory: 'Effacer l’historique',
     nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
@@ -115,6 +120,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'keine bekannt',
     riskLow: 'Niedrig', riskMedium: 'Mittel', riskHigh: 'Hoch', riskCritical: 'Kritisch',
     empty: 'Keine Prüfungen in diesem Zeitraum',
+    exportCsv: 'CSV exportieren', clearHistory: 'Verlauf löschen',
     nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
@@ -127,6 +133,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'ninguno conocido',
     riskLow: 'Bajo', riskMedium: 'Medio', riskHigh: 'Alto', riskCritical: 'Crítico',
     empty: 'No hay análisis en este periodo',
+    exportCsv: 'Exportar CSV', clearHistory: 'Borrar historial',
     nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
@@ -139,6 +146,7 @@ const LABELS: Record<string, Labels> = {
     noneThreat: 'geen bekend',
     riskLow: 'Laag', riskMedium: 'Midden', riskHigh: 'Hoog', riskCritical: 'Kritiek',
     empty: 'Geen controles in deze periode',
+    exportCsv: 'CSV exporteren', clearHistory: 'Logboek wissen',
     nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Instellingen'],
   },
 };
@@ -183,9 +191,12 @@ export interface HistoryNeonProps {
   className?: string;
   /** The rail is the navigation, so each item knows where it goes. */
   onNav?: (index: number) => void;
+  /** The two controls the old history screen had, kept on this one. */
+  onExport?: () => void;
+  onClear?: () => void;
 }
 
-export function HistoryNeon({ language, rows, lastUpdate = '', className = '', onNav }: HistoryNeonProps) {
+export function HistoryNeon({ language, rows, lastUpdate = '', className = '', onNav, onExport, onClear }: HistoryNeonProps) {
   const labels = LABELS[language] ?? LABELS.English;
   const rtl = language === 'Arabic';
   const [filter, setFilter] = useState<'all' | HistorySource>('all');
@@ -258,6 +269,15 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
             <span className="inline-block h-1 w-1 rounded-full" style={{ background: TEAL }} />
             {labels.today}
           </span>
+        </div>
+
+        <div className="mt-2 flex gap-2">
+          <button type="button" onClick={onExport} disabled={rows.length === 0} className="flex-1 py-2 text-[12.5px] disabled:opacity-45" style={{ borderRadius: 12, background: PANEL, border: `1px solid ${PANEL_BORDER}`, color: TEXT }}>
+            {labels.exportCsv}
+          </button>
+          <button type="button" onClick={onClear} disabled={rows.length === 0} className="flex-1 py-2 text-[12.5px] disabled:opacity-45" style={{ borderRadius: 12, background: 'rgba(194,58,78,0.10)', border: `1px solid ${DANGER_TEXT}55`, color: DANGER_TEXT }}>
+            {labels.clearHistory}
+          </button>
         </div>
 
         {/* 2. Summary: the donut with the total, then the source chips */}

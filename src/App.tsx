@@ -419,6 +419,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               preview: String(row.content_preview ?? ''),
             }))}
             lastUpdate={history[0] ? clock(history[0].timestamp) : ''}
+            onExport={exportCsv}
+            onClear={() => { void clearHistory(); }}
             onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
           />
         ) : activeTab === 'family' ? (
@@ -430,6 +432,13 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             contacts={contacts.map((row) => ({ ...row, relationship: row.relationship ?? '' }))}
             guardianLinked={contacts.length > 0}
             onCall={(phone) => { window.location.href = `tel:${phone}`; }}
+            onText={(phone) => { window.location.href = `sms:${phone}`; }}
+            onRemoveContact={async (id) => {
+              const { error } = await (supabase.from('trusted_contacts') as any).delete().eq('id', id);
+              if (error) return false;
+              setContacts((prev) => prev.filter((row) => row.id !== id));
+              return true;
+            }}
             onAddContact={async (contact) => {
               const { error } = await (supabase.from('trusted_contacts') as any).insert({
                 owner_id: user.id,
