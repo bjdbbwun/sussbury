@@ -9,6 +9,7 @@ import { HomeEditorial } from '../components/HomeEditorial';
 import { HomeGlass } from '../components/HomeGlass';
 import { FamilyNeon } from '../components/FamilyNeon';
 import { HistoryNeon } from '../components/HistoryNeon';
+import { ScanNeon } from '../components/ScanNeon';
 import type { HistoryRow } from '../components/HistoryNeon';
 import { HomeNeon } from '../components/HomeNeon';
 import { HomeRapport, type RecentCheck } from '../components/HomeRapport';
@@ -363,7 +364,18 @@ const realHistory: HistoryRow[] = [
 
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
-    {screen === 'history' ? (
+    {screen === 'scan' ? (
+      <ScanNeon
+        language={language}
+        verdict={state === 'safe' || state === 'noKnownSign' ? 'safe' : state === 'suspicious' ? 'suspicious' : state === 'unsure' ? 'unknown' : 'dangerous'}
+        verdictWord={words[state][language].headline}
+        riskWord={(state === 'dangerous' ? (language === 'Arabic' ? 'خطر عالٍ' : 'High risk') : state === 'suspicious' ? (language === 'Arabic' ? 'خطر متوسط' : 'Medium risk') : state === 'safe' || state === 'noKnownSign' ? (language === 'Arabic' ? 'خطر منخفض' : 'Low risk') : (language === 'Arabic' ? 'لم نتأكد' : 'Unconfirmed'))}
+        preview={previews[state]}
+        meta={copy.meta}
+        reasons={findings}
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+      />
+    ) : screen === 'history' ? (
       <HistoryNeon
         language={language}
         rows={realHistory}
