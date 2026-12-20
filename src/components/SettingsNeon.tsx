@@ -279,18 +279,18 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
         <Panel className="mt-4 p-4">
           <div className="flex items-baseline justify-between">
             <p className="text-[14px]" style={{ color: TEXT }}>{labels.learning}</p>
-            <span className="text-[11.5px]" style={{ color: FAINT }}>{stats?.total ?? 0}</span>
+            <span className="text-[11.5px]" style={{ color: FAINT }}>{stats ? stats.total : '—'}</span>
           </div>
           {stats && stats.total === 0 ? (
             <p className="mt-2 text-[12.5px] leading-[1.5]" style={{ color: MUTED }}>{labels.learningEmpty}</p>
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2">
               <div className="px-3 py-2.5" style={{ borderRadius: 14, background: 'rgba(34,224,122,0.07)', border: '1px solid rgba(34,224,122,0.22)' }}>
-                <p className="tabular-nums text-[18px]" style={{ color: GREEN, fontWeight: 600 }}>{stats?.total ?? 0}</p>
+                <p className="tabular-nums text-[18px]" style={{ color: GREEN, fontWeight: 600 }}>{stats ? stats.total : '—'}</p>
                 <p className="mt-1 text-[11.5px]" style={{ color: MUTED }}>{labels.learningTotal}</p>
               </div>
               <div className="px-3 py-2.5" style={{ borderRadius: 14, background: 'rgba(240,178,60,0.07)', border: '1px solid rgba(240,178,60,0.22)' }}>
-                <p className="tabular-nums text-[18px]" style={{ color: AMBER, fontWeight: 600 }}>{stats?.disagreed ?? 0}</p>
+                <p className="tabular-nums text-[18px]" style={{ color: AMBER, fontWeight: 600 }}>{stats ? stats.disagreed : '—'}</p>
                 <p className="mt-1 text-[11.5px]" style={{ color: MUTED }}>{labels.learningWrong}</p>
               </div>
             </div>

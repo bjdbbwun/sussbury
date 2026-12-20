@@ -259,21 +259,23 @@ export function ScanNeonScreen({
           if (kind === 'media') fileRef.current?.click();
           else setAnswer(null);
         }}
+        footer={
+          answer && answer.content ? (
+            <div className="mt-3 px-4 py-3" style={{ borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
+              <ResultFeedback
+                copy={copy}
+                language={language}
+                verdict={answer.tone === 'safe' || answer.tone === 'suspicious' || answer.tone === 'dangerous' ? answer.tone : 'unknown'}
+                content={answer.content}
+                kind={answer.kind ?? 'message'}
+                model={answer.model ?? 'rules-only'}
+                score={answer.score ?? null}
+                signals={answer.signalCodes ?? null}
+              />
+            </div>
+          ) : null
+        }
       />
-      {answer && answer.content ? (
-        <div className="mx-3.5 mt-3 px-4 py-3" style={{ borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
-          <ResultFeedback
-            copy={copy}
-            language={language}
-            verdict={answer.tone === 'safe' || answer.tone === 'suspicious' || answer.tone === 'dangerous' ? answer.tone : 'unknown'}
-            content={answer.content}
-            kind={answer.kind ?? 'message'}
-            model={answer.model ?? 'rules-only'}
-            score={answer.score ?? null}
-            signals={answer.signalCodes ?? null}
-          />
-        </div>
-      ) : null}
       {error ? (
         <p role="alert" className="px-4 pb-2 text-center text-[12.5px]" style={{ color: '#D9546A' }}>
           {error}

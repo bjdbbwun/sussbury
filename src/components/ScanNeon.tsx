@@ -261,9 +261,11 @@ export interface ScanNeonProps {
   busy?: boolean;
   /** The rail is the navigation, so each item knows where it goes. */
   onNav?: (index: number) => void;
+  /** Sits under the result card, inside the scroller, so the rail cannot cover it. */
+  footer?: ReactNode;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, footer }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   const [mode, setMode] = useState<'link' | 'message'>('link');
@@ -588,7 +590,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     >
       {wide && sideRail}
 
-      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-x-hidden overflow-y-auto px-3.5 pb-5 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]'}`}>
+      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-x-hidden overflow-y-auto px-3.5 pb-24 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]'}`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
@@ -605,7 +607,10 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                   {entries}
                   {lastCheckBlock}
                 </div>
-                <div>{verdict ? resultPanel : emptyPanel}</div>
+                <div>
+                  {verdict ? resultPanel : emptyPanel}
+                  {verdict ? footer : null}
+                </div>
               </div>
             </div>
           </div>
@@ -614,7 +619,10 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             {topBar}
             {hero}
             {verdict ? (
-              resultPanel
+              <>
+                {resultPanel}
+                {footer}
+              </>
             ) : (
               <>
                 {entries}
