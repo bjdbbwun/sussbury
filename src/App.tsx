@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { BarChart3, Download, History as HistoryIcon, Loader2, Settings as SettingsIcon, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { copyFor, isRtl, languageCode, loadLanguage, loadTheme, saveLanguage, saveTheme, type Language } from './i18n';
@@ -11,7 +11,9 @@ import { NotificationSystem } from './components/NotificationSystem';
 import { AuthPage } from './components/AuthPage';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
 import AuthCallbackPage from './components/AuthCallbackPage';
-import { OwnerDashboard } from './components/OwnerDashboard';
+// The owner dashboard is one screen, for one account. It loads when that
+// account opens it, so nobody else downloads it at startup.
+const OwnerDashboard = lazy(() => import('./components/OwnerDashboard').then((m) => ({ default: m.OwnerDashboard })));
 import { ShareTargetPage } from './components/ShareTargetPage';
 import { Button, Card, Dialog, EmptyState, StatusChip, ToastProvider, useToast } from './ui';
 import supabase from './lib/supabase';
@@ -344,7 +346,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         {activeTab === 'family' && <FamilyShield language={language} />}
 
         {activeTab === 'owner' && isOwner && (
-          <OwnerDashboard language={language} dark={theme === 'dark'} onGoToCheck={() => setActiveTab('scanner')} />
+          <Suspense fallback={null}>
+            <OwnerDashboard language={language} dark={theme === 'dark'} onGoToCheck={() => setActiveTab('scanner')} />
+          </Suspense>
         )}
 
         {activeTab === 'settings' && (
