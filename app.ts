@@ -1665,6 +1665,26 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         // the middle that fits both.
         let written = 0;
         const batchDeadline = Date.now() + budgetMs;
+        // A batch the database refuses because it ran past its own statement
+        // timeout is a batch that was too big, not a feed that failed: the same
+        // rows go in as two smaller statements. Measured 20 Dec 2026: the
+        // 129k-domain list died whole on one 25k statement, and the same rows
+        // land in a few seconds each when the statement is smaller.
+        const writeBatch = async (batch: typeof entries): Promise<number> => {
+          const { data: batchWritten, error } = await supabase.rpc("ingest_threat_entries", {
+            p_source: source.name,
+            p_kind: source.kind,
+            p_entries: batch,
+          });
+          if (!error) return typeof batchWritten === "number" ? batchWritten : batch.length;
+          const timedOut = /statement timeout|canceling statement/i.test(error.message);
+          if (timedOut && batch.length > 500) {
+            const half = Math.ceil(batch.length / 2);
+            console.warn(`[Sussbury Ingest] ${source.name}: a ${batch.length}-row statement timed out; splitting it.`);
+            return (await writeBatch(batch.slice(0, half))) + (await writeBatch(batch.slice(half)));
+          }
+          throw new Error(error.message);
+        };
         for (let i = 0; i < entries.length; i += 25000) {
           // Writing is the slow half. A feed that parses in a second can still
           // need minutes to land, and a run cut off here must say so rather than
@@ -1672,14 +1692,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           if (batchDeadline - Date.now() < 5000) {
             throw new Error(`time budget exhausted after ${written} of ${entries.length} entries`);
           }
-          const batch = entries.slice(i, i + 25000);
-          const { data: batchWritten, error } = await supabase.rpc("ingest_threat_entries", {
-            p_source: source.name,
-            p_kind: source.kind,
-            p_entries: batch,
-          });
-          if (error) throw new Error(error.message);
-          written += typeof batchWritten === "number" ? batchWritten : batch.length;
+          written += await writeBatch(entries.slice(i, i + 25000));
         }
 
         await supabase
