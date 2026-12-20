@@ -301,6 +301,34 @@ const overviewCopy: Record<string, OverviewCopy> = {
     secondary: 'Familie',
     lede: 'Jede Zahl hier stammt aus Zeilen, die es gibt. Kein Schutz-Score, keine geschützten Tage.',
   },
+  Spanish: {
+    eyebrow: 'Esta semana',
+    checksUnit: 'comprobaciones',
+    checksEmpty: 'aún no hay comprobaciones',
+    dangerous: 'peligrosas',
+    unconfirmed: 'sin confirmar',
+    circle: 'en el círculo',
+    circleEmpty: 'círculo vacío',
+    week: 'Los últimos siete días',
+    days: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
+    primary: 'Comprobar algo ahora',
+    secondary: 'Familia',
+    lede: 'Cada cifra viene de filas que existen. Sin puntuación de protección ni días protegidos.',
+  },
+  Dutch: {
+    eyebrow: 'Deze week',
+    checksUnit: 'controles',
+    checksEmpty: 'nog geen controles',
+    dangerous: 'gevaarlijk',
+    unconfirmed: 'onbevestigd',
+    circle: 'in de kring',
+    circleEmpty: 'kring leeg',
+    week: 'De laatste zeven dagen',
+    days: ['Z', 'M', 'D', 'W', 'D', 'V', 'Z'],
+    primary: 'Nu iets controleren',
+    secondary: 'Familie',
+    lede: 'Elk cijfer komt uit rijen die bestaan. Geen beschermingsscore, geen beschermde dagen.',
+  },
 };
 
 // The test account's own rows: seven checks this week, three dangerous, two
@@ -325,8 +353,7 @@ const stage = (
         numbers={realNumbers}
         days={realDays}
         recent={realRecent}
-        recentTitle={language === 'Arabic' ? 'آخر الفحوصات' : 'Last checks'}
-        circleAdd={language === 'Arabic' ? 'أضف شخصاً' : 'Add someone'}
+        clear={2}
         copy={overviewCopy[language] ?? overviewCopy.English}
         language={language}
         className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
