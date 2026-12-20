@@ -44,13 +44,13 @@ const VERDICT = {
 } as const;
 
 /** The three labels this frame adds, in every language the app ships. */
-export const HOME_LABELS: Record<string, { recentTitle: string; circleAdd: string; safeWord: string; perDay: string }> = {
-  Arabic: { recentTitle: 'آخر الفحوصات', circleAdd: 'أضف شخصاً', safeWord: 'سالم', perDay: 'فحوصات لكل يوم' },
-  English: { recentTitle: 'Last checks', circleAdd: 'Add someone', safeWord: 'Safe', perDay: 'checks per day' },
-  French: { recentTitle: 'Dernières vérifications', circleAdd: 'Ajouter quelqu’un', safeWord: 'Sûr', perDay: 'vérifications par jour' },
-  German: { recentTitle: 'Letzte Prüfungen', circleAdd: 'Person hinzufügen', safeWord: 'Sicher', perDay: 'Prüfungen pro Tag' },
-  Spanish: { recentTitle: 'Últimas comprobaciones', circleAdd: 'Añadir a alguien', safeWord: 'Segura', perDay: 'comprobaciones por día' },
-  Dutch: { recentTitle: 'Laatste controles', circleAdd: 'Iemand toevoegen', safeWord: 'Veilig', perDay: 'controles per dag' },
+export const HOME_LABELS: Record<string, { recentTitle: string; circleAdd: string; safeWord: string; perDay: string; total: string }> = {
+  Arabic: { recentTitle: 'آخر الفحوصات', circleAdd: 'أضف شخصاً', safeWord: 'سالم', perDay: 'فحوصات لكل يوم', total: 'المجموع' },
+  English: { recentTitle: 'Last checks', circleAdd: 'Add someone', safeWord: 'Safe', perDay: 'checks per day', total: 'total' },
+  French: { recentTitle: 'Dernières vérifications', circleAdd: 'Ajouter quelqu’un', safeWord: 'Sûr', perDay: 'vérifications par jour', total: 'total' },
+  German: { recentTitle: 'Letzte Prüfungen', circleAdd: 'Person hinzufügen', safeWord: 'Sicher', perDay: 'Prüfungen pro Tag', total: 'gesamt' },
+  Spanish: { recentTitle: 'Últimas comprobaciones', circleAdd: 'Añadir a alguien', safeWord: 'Segura', perDay: 'comprobaciones por día', total: 'total' },
+  Dutch: { recentTitle: 'Laatste controles', circleAdd: 'Iemand toevoegen', safeWord: 'Veilig', perDay: 'controles per dag', total: 'totaal' },
 };
 
 export interface RecentCheck {
@@ -182,7 +182,7 @@ export function HomeRapport({
       className={`relative isolate flex min-h-[520px] flex-col overflow-hidden ${className}`}
       style={{ background: GROUND, color: INK }}
     >
-      <div className="relative flex flex-1 flex-col gap-2.5 px-3.5 pt-3.5 pb-3.5">
+      <div className="relative flex flex-1 flex-col gap-[9px] px-3.5 pt-3.5 pb-3">
         {/* 1. Top strip: it anchors the screen as an app. */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -239,53 +239,60 @@ export function HomeRapport({
           ))}
         </div>
 
-        {/* 4. The week as an area chart, with its axis, in the coral sweep. */}
-        <Card padding="px-3.5 py-2.5">
+        {/* 4. The week as bars: the biggest block after the hero. An empty
+             day keeps its track, so nothing looks missing. */}
+        <Card padding="px-3.5 py-3">
           <div className="flex items-baseline justify-between">
             <p className="text-[10.5px]" style={{ color: MUTED }}>
               {labels.perDay}
             </p>
+            <p className="text-[9.5px]" style={{ color: MUTED, opacity: 0.7 }}>
+              {copy.week}
+            </p>
           </div>
-          <div className="mt-1">
-            <svg viewBox="0 0 320 54" width="100%" height="54" role="img" aria-label={copy.week} preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="weekFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={RED} stopOpacity="0.34" />
-                  <stop offset="100%" stopColor={CORAL} stopOpacity="0.02" />
-                </linearGradient>
-              </defs>
-              <line x1="0" y1="48" x2="320" y2="48" stroke="rgba(28,26,23,0.10)" strokeWidth="1" />
-              {(() => {
-                const step = 320 / Math.max(1, week.length - 1);
-                /* Time runs right to left, the way the page reads. */
-                const pts = week.map((count, index) => {
-                  const x = 320 - index * step;
-                  const y = 42 - (count / peak) * 32;
-                  return [x, y] as const;
-                });
-                const line = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-                const area = `${line} L 0 42 L 320 42 Z`;
+          <div className="relative mt-2 h-[76px]">
+            {[0, 33.33, 66.66].map((top) => (
+              <span
+                key={top}
+                aria-hidden="true"
+                className="absolute inset-x-0"
+                style={{ top: `${top}%`, borderTop: '1px solid rgba(28,26,23,0.055)' }}
+              />
+            ))}
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0" style={{ borderTop: '1px solid rgba(28,26,23,0.12)' }} />
+            <div className="relative flex h-full items-end justify-between gap-[6px]">
+              {week.map((count, index) => {
+                const height = count > 0 ? Math.max(12, (count / peak) * 84) : 0;
                 return (
-                  <>
-                    <path d={area} fill="url(#weekFill)" />
-                    <path d={line} fill="none" stroke={RED} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-                    {pts.map(([x, y], index) => (
-                      <circle
-                        key={index}
-                        cx={x}
-                        cy={y}
-                        r={week[index] > 0 ? 3.6 : 2.1}
-                        fill={week[index] > 0 ? RED : '#FFFFFF'}
-                        stroke={week[index] > 0 ? '#FFFFFF' : 'rgba(28,26,23,0.18)'}
-                        strokeWidth={week[index] > 0 ? 1.6 : 1.2}
-                      />
-                    ))}
-                  </>
+                  <div key={index} className="relative h-full flex-1">
+                    <span aria-hidden="true" className="absolute inset-0" style={{ borderRadius: 7, background: 'rgba(28,26,23,0.045)' }} />
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0"
+                      style={{
+                        height: count > 0 ? `${height}%` : 3,
+                        borderRadius: 7,
+                        background: count > 0 ? `linear-gradient(180deg, ${CORAL}, ${RED})` : 'rgba(28,26,23,0.16)',
+                      }}
+                    />
+                    {count > 0 ? (
+                      <span
+                        className="absolute inset-x-0 text-center text-[9.5px] tabular-nums"
+                        style={
+                          height > 45
+                            ? { bottom: `calc(${height}% - 16px)`, color: '#FFFFFF', fontWeight: 600 }
+                            : { bottom: `calc(${height}% + 2px)`, color: RED, fontWeight: 600 }
+                        }
+                      >
+                        {count}
+                      </span>
+                    ) : null}
+                  </div>
                 );
-              })()}
-            </svg>
+              })}
+            </div>
           </div>
-          <div className="mt-1 flex justify-between">
+          <div className="mt-1.5 flex justify-between gap-[6px]">
             {week.map((_, index) => (
               <span key={index} className="flex-1 text-center text-[9px]" style={{ color: MUTED }}>
                 {copy.days[index] ?? ''}
@@ -294,24 +301,36 @@ export function HomeRapport({
           </div>
         </Card>
 
-        {/* 5. What the week was made of, as one stacked bar. */}
+        {/* 5. What the week was made of: one thick bar, each count inside its
+             own segment, the total named in the card's corner. */}
         <Card padding="px-3.5 py-2.5">
           <div className="flex items-baseline justify-between">
             <p className="text-[10.5px]" style={{ color: MUTED }}>
-              {copy.dangerous} · {copy.unconfirmed}{` · ${safeWord || labels.safeWord}`}
+              {copy.dangerous} · {copy.unconfirmed} · {safeWord || labels.safeWord}
             </p>
-            <p className="text-[10px] tabular-nums" style={{ color: MUTED, opacity: 0.8 }}>
-              {numbers.dangerous + numbers.unconfirmed + clear}
+            <p className="text-[10px]" style={{ color: MUTED }}>
+              {labels.total}{' '}
+              <span className="tabular-nums" style={{ color: INK, fontWeight: 600 }}>
+                {numbers.dangerous + numbers.unconfirmed + clear}
+              </span>
             </p>
           </div>
-          <div className="mt-2 flex h-2.5 w-full overflow-hidden rounded-full" style={{ background: 'rgba(28,26,23,0.07)' }}>
-            {numbers.dangerous > 0 ? (
-              <span style={{ width: `${(numbers.dangerous / total) * 100}%`, background: VERDICT.dangerous }} />
-            ) : null}
-            {numbers.unconfirmed > 0 ? (
-              <span style={{ width: `${(numbers.unconfirmed / total) * 100}%`, background: VERDICT.suspicious }} />
-            ) : null}
-            {clear > 0 ? <span style={{ width: `${(clear / total) * 100}%`, background: VERDICT.safe }} /> : null}
+          <div className="mt-2 flex h-[18px] w-full overflow-hidden" style={{ borderRadius: 7, background: 'rgba(28,26,23,0.06)' }}>
+            {([
+              [numbers.dangerous, VERDICT.dangerous],
+              [numbers.unconfirmed, VERDICT.suspicious],
+              [clear, VERDICT.safe],
+            ] as const).map(([value, colour], index) =>
+              value > 0 ? (
+                <span
+                  key={index}
+                  className="flex items-center justify-center text-[9.5px] font-semibold text-white tabular-nums"
+                  style={{ width: `${(value / total) * 100}%`, background: colour }}
+                >
+                  {value}
+                </span>
+              ) : null,
+            )}
           </div>
         </Card>
 
@@ -358,7 +377,7 @@ export function HomeRapport({
         </Card>
 
         {/* 7. The family circle: solid mint, with its action. */}
-        <Card mint padding="px-3.5 py-2.5">
+        <Card mint padding="px-3.5 py-2">
           <div className="flex items-center justify-between">
             <p className="text-[12px] font-medium" style={{ color: MINT_INK }}>
               {numbers.circle === 0 ? copy.circleEmpty : copy.circle}
