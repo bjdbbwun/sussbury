@@ -56,6 +56,16 @@ export interface FileIdentity {
 
 const IMAGE_KINDS: FileKind[] = ['jpeg', 'png', 'gif', 'webp', 'heic', 'bmp', 'tiff'];
 
+/** True when the bytes are a picture the reader can try. */
+export function isPictureKind(kind: FileKind): boolean {
+  return IMAGE_KINDS.includes(kind);
+}
+
+/** True when the bytes are a program or a container, never a picture. */
+export function isPayloadKind(kind: FileKind): boolean {
+  return PAYLOAD_KINDS.includes(kind);
+}
+
 /** Programs and containers: never a picture, whatever the name says. */
 const PAYLOAD_KINDS: FileKind[] = ['apk', 'dex', 'elf', 'exe', 'zip', 'rar', '7z', 'pdf', 'html', 'svg'];
 

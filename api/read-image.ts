@@ -11,6 +11,8 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { looksLikeAMessage, readImageText } from '../src/lib/ocr-server.js';
+import { readPictureBody } from '../src/lib/read-image-body.js';
+import { isPayloadKind, sniffKind } from '../src/lib/file-identity.js';
 
 /** Vercel's request body limit is 4.5 MB; a screenshot is far under it. */
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -109,6 +111,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (image.length < 32) {
     return res.status(400).json({ success: false, message: 'That is not a picture.' });
+  }
+
+  // A form around the picture is not the picture. The bytes inside it are, and
+  // they are taken out here so a client that posts a form field still gets a
+  // reading instead of a failure that looks like a broken reader.
+  const carried = readPictureBody(image, req.headers['content-type']);
+  if (!carried.ok) {
+    return res.status(400).json({ success: false, message: 'The form carried no picture. Send the picture itself.' });
+  }
+  image = Buffer.from(carried.picture);
+
+  // A program or a container is never going to read as a picture, and handing
+  // it to the reader would spend the request to end in the same place.
+  const kind = sniffKind(image);
+  if (isPayloadKind(kind)) {
+    return res.status(415).json({ success: false, message: 'That is not a picture. Do not open it; send an image.' });
   }
 
   try {

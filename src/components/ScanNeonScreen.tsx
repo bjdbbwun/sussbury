@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { copyFor, type Language } from '../i18n';
-import { verdictLine } from '../i18n/check';
+import { fileVerdictLine, inputCopy, verdictLine } from '../i18n/check';
 import { getAuthHeaders } from '../lib/api';
 import { renderReasons } from '../lib/reasons';
+import { readImage } from '../lib/image-read';
+import { identifyFile } from '../lib/file-identity';
 import { verdictMeta, type ScanRow } from '../lib/types';
 import { ScanNeon } from './ScanNeon';
 
@@ -30,13 +32,13 @@ interface Answer {
   score?: number | null;
 }
 
-const KIND_WORD: Record<string, { url: string; message: string }> = {
-  Arabic: { url: 'رابط', message: 'رسالة' },
-  English: { url: 'Link', message: 'Message' },
-  French: { url: 'Lien', message: 'Message' },
-  German: { url: 'Link', message: 'Nachricht' },
-  Spanish: { url: 'Enlace', message: 'Mensaje' },
-  Dutch: { url: 'Link', message: 'Bericht' },
+const KIND_WORD: Record<string, { url: string; message: string; file: string }> = {
+  Arabic: { url: 'رابط', message: 'رسالة', file: 'ملف' },
+  English: { url: 'Link', message: 'Message', file: 'File' },
+  French: { url: 'Lien', message: 'Message', file: 'Fichier' },
+  German: { url: 'Link', message: 'Nachricht', file: 'Datei' },
+  Spanish: { url: 'Enlace', message: 'Mensaje', file: 'Archivo' },
+  Dutch: { url: 'Link', message: 'Bericht', file: 'Bestand' },
 };
 
 const LANG_CODE: Record<string, string> = { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
@@ -71,6 +73,8 @@ export function ScanNeonScreen({
   onScanned?: () => void;
 }) {
   const copy = copyFor(language);
+  // The word under the preview: a link, a message, or a file.
+  const word = (kind: 'url' | 'message' | 'file') => (KIND_WORD[language] ?? KIND_WORD.English)[kind];
   const [field, setField] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,9 +90,12 @@ export function ScanNeonScreen({
       }
     : undefined;
 
-  const submit = async (raw?: string, fromPicture = false) => {
-    const value = (raw ?? field).trim();
-    if (!value || busy) return;
+  // One check, whatever the entry point: the field, a message read out of a
+  // picture, or a link read out of a QR code. `fromPicture` travels with the
+  // request, so the record keeps the type the person actually used instead of
+  // calling a picture a message.
+  const runCheck = async (value: string, options: { isUrl: boolean; fromPicture: boolean }) => {
+    const { isUrl, fromPicture } = options;
     setBusy(true);
     setError(null);
     try {
@@ -97,12 +104,12 @@ export function ScanNeonScreen({
         setError(copy.needAuth);
         return;
       }
-      const isUrl = !fromPicture && looksLikeUrl(value);
+      const kind = isUrl ? 'url' : 'message';
       const response = await fetch('/api/v1/scans/analyze', {
         method: 'POST',
         headers,
         body: JSON.stringify({
-          contentType: isUrl ? 'url' : 'message',
+          contentType: kind,
           content: value,
           language: LANG_CODE[language] ?? 'en',
           ...(fromPicture ? { fromPicture: true } : {}),
@@ -114,11 +121,11 @@ export function ScanNeonScreen({
         setError(copy.serviceDown);
         setAnswer({
           tone: 'unknown',
-          label: verdictMeta('unknown', null, copy, verdictLine[language], isUrl ? 'url' : 'message').label,
+          label: verdictMeta('unknown', null, copy, verdictLine[language], kind).label,
           line: verdictLine[language].unknown,
           reasons: [],
           preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
-          meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], clock()],
+          meta: [word(kind), clock()],
           riskLevel: null,
           score: null,
         });
@@ -126,7 +133,6 @@ export function ScanNeonScreen({
       }
       const tone = toneOf(payload?.scan?.verdict);
       const basis = payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules';
-      const kind = isUrl ? 'url' : 'message';
       const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, verdictLine[language], kind, basis);
       const signals = Array.isArray(payload?.evidence?.signals) ? payload.evidence.signals : [];
       const level = payload?.scan?.riskLevel;
@@ -142,7 +148,7 @@ export function ScanNeonScreen({
         // whole list has to be rendered, not just the first three.
         reasons: tone === 'dangerous' || tone === 'suspicious' ? renderReasons(signals, language, 12) : [],
         preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
-        meta: [(KIND_WORD[language] ?? KIND_WORD.English)[isUrl ? 'url' : 'message'], clock()],
+        meta: [word(kind), clock()],
         riskLevel,
         score,
       });
@@ -155,23 +161,65 @@ export function ScanNeonScreen({
     }
   };
 
+  const submit = async (raw?: string, fromPicture = false) => {
+    const value = (raw ?? field).trim();
+    if (!value || busy) return;
+    await runCheck(value, { isUrl: !fromPicture && looksLikeUrl(value), fromPicture });
+  };
+
+  // A picture goes in, and one of the two existing paths runs: a QR code is a
+  // link, and a picture of a message is the message. What the file really is
+  // comes first, so a program with a photo's name is answered here and nothing
+  // opens it. The reading itself happens on the server, which takes the picture
+  // as raw bytes: posting it as a form field is what used to fail every time.
   const onPicture = async (file: File) => {
+    if (busy) return;
     setBusy(true);
     setError(null);
+    setAnswer(null);
     try {
-      const form = new FormData();
-      form.append('image', file);
-      const headers = await getAuthHeaders();
-      const response = await fetch('/api/read-image', { method: 'POST', headers, body: form });
-      const payload = await response.json().catch(() => ({}));
-      const text = String(payload?.text ?? '').trim();
-      if (!response.ok || !text) {
-        setError(copy.serviceDown);
+      const identity = await identifyFile(file);
+      if (identity.dangerous) {
+        const meta = verdictMeta('dangerous', 'high', copy, fileVerdictLine[language] ?? fileVerdictLine.English, 'file');
+        setAnswer({
+          tone: 'dangerous',
+          label: meta.label,
+          line: meta.line,
+          reasons: renderReasons(identity.findings as never, language, 12),
+          preview: file.name,
+          meta: [word('file'), clock()],
+          riskLevel: 'high',
+          score: 95,
+        });
         return;
       }
-      await submit(text, true);
-    } catch {
-      setError(copy.serviceDown);
+      const headers = await getAuthHeaders();
+      if (!headers.Authorization) {
+        setError(copy.needAuth);
+        return;
+      }
+      const read = await readImage(file, headers.Authorization);
+      if (read.kind === 'empty') {
+        const words = inputCopy[language];
+        setError(
+          read.reason === 'not-an-image'
+            ? words.imageWrongType
+            : read.reason === 'reader-unavailable'
+              ? words.imageReaderDown
+              : words.imageUnreadable,
+        );
+        return;
+      }
+      if (read.kind === 'qr') {
+        setField('');
+        await runCheck(read.url, { isUrl: true, fromPicture: true });
+        return;
+      }
+      setField('');
+      await runCheck(read.text, { isUrl: false, fromPicture: true });
+    } catch (err) {
+      console.error('[Sussbury Image]:', err);
+      setError(inputCopy[language].imageUnreadable);
     } finally {
       setBusy(false);
     }
