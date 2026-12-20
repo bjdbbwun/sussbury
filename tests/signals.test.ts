@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 
 import { MOROCCAN_BRANDS, isOfficialDomain, moroccanBrandInHost, moroccanBrandInTitle } from '../moroccan-brands.ts';
 import {
+  blocklistHitSeverity,
   brandInTitle,
   decideVerdict,
   detectCardField,
@@ -150,6 +151,31 @@ test('several independent signals can reach dangerous', () => {
 
 test('a blocklist hit is dangerous even with nothing else', () => {
   assert.equal(decideVerdict([signal('LISTED_BLOCKLIST', 'high')], true, []).verdict, 'dangerous');
+});
+
+test('a DNS-verified listing is a lead, not a finding', () => {
+  // destroylist's Primary Live file is domains that resolve. Every live site
+  // resolves, so a hit there may not reach dangerous on its own: the card would
+  // call a working site a scam. It is still not clean, so it lands on
+  // suspicious, and the person is told which list it came from.
+  assert.equal(blocklistHitSeverity('destroylist'), 'medium');
+  assert.equal(blocklistHitSeverity('destroylist_verified'), 'high');
+  assert.equal(blocklistHitSeverity('phishtank'), 'high');
+  assert.equal(blocklistHitSeverity(undefined), 'high');
+
+  const leadHit = { code: 'LISTED_BLOCKLIST', severity: 'medium', params: { source: 'destroylist' } } as Signal;
+  const lead = decideVerdict([leadHit], true, []);
+  assert.equal(lead.verdict, 'suspicious');
+  assert.equal(lead.riskScore, 15);
+
+  // A confirmed page, or the same lead with something else behind it, still
+  // carries the verdict to dangerous.
+  const confirmed = { code: 'LISTED_BLOCKLIST', severity: 'high', params: { source: 'destroylist_verified' } } as Signal;
+  assert.equal(decideVerdict([confirmed], true, []).verdict, 'dangerous');
+  assert.equal(
+    decideVerdict([leadHit, signal('BRAND_IMPERSONATION', 'high')], true, []).verdict,
+    'dangerous',
+  );
 });
 
 test('an ordinary shop with a redirect is still safe', () => {

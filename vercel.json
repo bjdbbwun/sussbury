@@ -45,12 +45,12 @@
       "schedule": "47 3 * * *"
     },
     {
-      "path": "/api/v1/internal/ingest/openphish",
-      "schedule": "17 4 * * *"
+      "path": "/api/v1/internal/ingest/destroylist",
+      "schedule": "7 5 * * *"
     },
     {
-      "path": "/api/v1/internal/ingest/phishing_army",
-      "schedule": "27 4 * * *"
+      "path": "/api/v1/internal/ingest/destroylist_verified",
+      "schedule": "27 5 * * *"
     },
     {
       "path": "/api/v1/internal/ingest/spam404",

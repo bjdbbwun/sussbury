@@ -1180,6 +1180,23 @@ async function fetchPage(url: string, pinned: PinnedAddress, bodyTimeoutMs: numb
 const SEVERITY_WEIGHT: Record<SignalSeverity, number> = { proof: 100, high: 40, medium: 15, low: 5, info: 0 };
 
 /**
+ * The feed whose hit is a lead rather than a finding.
+ *
+ * destroylist's Primary Live file is about 129k domains that still answer in
+ * DNS. A domain that resolves has not been caught doing anything: every live
+ * site resolves. So a hit there raises the verdict to suspicious and no
+ * further, and the card says which list it came from. Its Content-verified
+ * sibling only carries domains where the phishing page itself was fetched and
+ * confirmed, and every other feed lists URLs or hosts that were reported, so
+ * those keep the full weight.
+ */
+export const DNS_ONLY_FEED = "destroylist";
+
+export function blocklistHitSeverity(source: string | null | undefined): SignalSeverity {
+  return String(source ?? "").trim().toLowerCase() === DNS_ONLY_FEED ? "medium" : "high";
+}
+
+/**
  * The one place a verdict is decided.
  *
  * - A single heuristic can never reach "dangerous": the heaviest one weighs 40,
@@ -1195,11 +1212,18 @@ export function decideVerdict(
   sourcesFailed: string[] = [],
 ): { verdict: SignalReport["verdict"]; riskScore: number | null } {
   const score = Math.max(0, Math.min(100, signals.reduce((total, signal) => total + SEVERITY_WEIGHT[signal.severity], 0)));
-  const externalEvidence = signals.some(
-    (signal) =>
-      (signal.code === "LISTED_BLOCKLIST" && !signal.params?.downgraded) ||
-      signal.code === "BRAND_IMPERSONATION",
+  // A blocklist hit is external evidence only when the listing is a finding:
+  // a reported URL, or a domain where the phishing page was confirmed. A hit
+  // from the DNS-verified list is a domain that resolves, which is true of
+  // every live site, so it can raise a verdict to suspicious but never carries
+  // it to dangerous on its own.
+  const blocklistHits = signals.filter(
+    (signal) => signal.code === "LISTED_BLOCKLIST" && !signal.params?.downgraded,
   );
+  const confirmedHit = blocklistHits.some((signal) => signal.severity === "high");
+  const leadOnlyHit = blocklistHits.length > 0 && !confirmedHit;
+  const externalEvidence =
+    confirmedHit || signals.some((signal) => signal.code === "BRAND_IMPERSONATION");
   // Content is the easiest layer to get wrong, so it is held to a higher bar
   // than the rest: three separate content findings have to agree before page
   // wording alone can reach dangerous. One on its own is at most suspicious,
@@ -1214,7 +1238,7 @@ export function decideVerdict(
 
   let verdict: SignalReport["verdict"];
   if (proof || externalEvidence || score >= 70 || (contentAgreement && pageReached && score >= 45)) verdict = "dangerous";
-  else if (score >= 25) verdict = "suspicious";
+  else if (score >= 25 || leadOnlyHit) verdict = "suspicious";
   else if (!pageReached || sourcesFailed.length > 0) verdict = "unknown";
   else verdict = "safe";
 
@@ -1260,7 +1284,11 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
 
   if (table?.status === "hit") {
     sourcesChecked.push("threat-table");
-    signals.push({ code: "LISTED_BLOCKLIST", severity: "high", params: { source: table.source ?? "threat-table" } });
+    signals.push({
+      code: "LISTED_BLOCKLIST",
+      severity: blocklistHitSeverity(table.source),
+      params: { source: table.source ?? "threat-table" },
+    });
   } else if (table?.status === "clean") {
     sourcesChecked.push("threat-table");
   } else if (table) {
@@ -1446,7 +1474,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
       if (landed.threatTable?.status === "hit") {
         signals.push({
           code: "LISTED_BLOCKLIST",
-          severity: "high",
+          severity: blocklistHitSeverity(landed.threatTable.source),
           params: { source: landed.threatTable.source ?? "threat table", via: host },
         });
       }

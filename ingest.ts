@@ -10,6 +10,22 @@ export interface ThreatSource {
   kind: 'domains' | 'urls' | 'hosts' | 'csv';
 }
 
+/**
+ * The commercial_use values a feed may carry and still be read.
+ *
+ * 'conditional' is here because the conditions on those feeds are ones we meet
+ * (credit the source, link the licence). A feed whose terms are unconfirmed, or
+ * that forbids commercial use, is never read, whatever its enabled flag says.
+ * app.ts filters both the scan lookup and the ingest on this, so flipping a
+ * source's enabled flag back on is not enough to bring it back.
+ */
+export const LICENSED_COMMERCIAL_USE = ['allowed', 'conditional'] as const;
+
+export function isCommerciallyUsable(commercialUse: unknown): boolean {
+  if (typeof commercialUse !== 'string') return false;
+  return (LICENSED_COMMERCIAL_USE as readonly string[]).includes(commercialUse.trim().toLowerCase());
+}
+
 export interface ThreatEntry {
   entry: string;
   host: string;

@@ -59,7 +59,14 @@ import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
-import { isThreatTableStale, parseDohAnswer, parseFeed, type ThreatLookup } from "./ingest.js";
+import {
+  isCommerciallyUsable,
+  isThreatTableStale,
+  LICENSED_COMMERCIAL_USE,
+  parseDohAnswer,
+  parseFeed,
+  type ThreatLookup,
+} from "./ingest.js";
 
 
 async function authenticateUser(req: any, res: any): Promise<any | null> {
@@ -177,9 +184,19 @@ async function enabledSourceNames(): Promise<string[]> {
   if (enabledCache && enabledCache.expiresAt > Date.now()) return enabledCache.names;
   try {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase.from("threat_sources").select("name").eq("enabled", true);
+    // enabled is not the whole gate: a source whose terms do not permit
+    // commercial use is never read, however its enabled flag is set. The query
+    // and the filter below say the same thing on purpose, so a row with a null
+    // commercial_use cannot slip through either one.
+    const { data, error } = await supabase
+      .from("threat_sources")
+      .select("name, commercial_use")
+      .eq("enabled", true)
+      .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
     if (error) throw new Error(error.message);
-    const names = (data ?? []).map((row: any) => String(row.name));
+    const names = (data ?? [])
+      .filter((row: any) => isCommerciallyUsable(row.commercial_use))
+      .map((row: any) => String(row.name));
     enabledCache = { names, expiresAt: Date.now() + ENABLED_TTL_MS };
     return names;
   } catch (error: any) {
@@ -1564,8 +1581,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
     const { data: sources, error: sourcesError } = await supabase
       .from("threat_sources")
-      .select("name,url,kind")
-      .eq("enabled", true);
+      .select("name,url,kind,commercial_use")
+      .eq("enabled", true)
+      .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
     if (sourcesError) {
       return res.status(500).json({ success: false, message: "Could not read threat sources.", error: sourcesError.message });
     }
@@ -1662,7 +1680,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // A source with no feed behind it (a list seeded by hand) has nothing to
     // fetch. Pulling it would write a failed run and raise an alert every day
     // for a source that is working exactly as intended.
-    const fetchable = (sources ?? []).filter((source: any) => /^https?:\/\//i.test(String(source.url ?? "")));
+    const fetchable = (sources ?? [])
+      .filter((source: any) => isCommerciallyUsable(source.commercial_use))
+      .filter((source: any) => /^https?:\/\//i.test(String(source.url ?? "")));
     const selected = only ? fetchable.filter((source) => source.name === only) : fetchable;
     if (only && selected.length === 0) {
       return res.status(404).json({ success: false, message: "No enabled source with that name." });

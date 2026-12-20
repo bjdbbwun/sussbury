@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isThreatTableStale, MAX_ENTRY_LENGTH, parseCsvRow, parseDohAnswer, parseFeed, THREAT_TABLE_MAX_AGE_HOURS } from '../ingest.ts';
+import {
+  isCommerciallyUsable,
+  isThreatTableStale,
+  LICENSED_COMMERCIAL_USE,
+  MAX_ENTRY_LENGTH,
+  parseCsvRow,
+  parseDohAnswer,
+  parseFeed,
+  THREAT_TABLE_MAX_AGE_HOURS,
+} from '../ingest.ts';
 
 test('domain feeds drop comments, blanks and junk', () => {
   const body = `# comment
@@ -104,4 +113,19 @@ test('an over-long url is dropped, not widened to its whole host', () => {
   // A domain feed still keys by host, which is the whole domain by definition.
   const domain = parseFeed('domains', 'bad.example');
   assert.deepEqual(domain[0], { entry: 'bad.example', host: 'bad.example' });
+});
+
+test('a feed is readable only when its terms permit commercial use', () => {
+  // enabled is a flag someone can set by accident; this is the gate that a
+  // forbidden or unconfirmed feed can never pass, whatever the flag says.
+  assert.deepEqual([...LICENSED_COMMERCIAL_USE], ['allowed', 'conditional']);
+  assert.equal(isCommerciallyUsable('allowed'), true);
+  assert.equal(isCommerciallyUsable('conditional'), true);
+  assert.equal(isCommerciallyUsable(' CONDITIONAL '), true);
+  assert.equal(isCommerciallyUsable('forbidden'), false);
+  assert.equal(isCommerciallyUsable('unconfirmed'), false);
+  // A row written before the column existed, or a query that did not select it.
+  assert.equal(isCommerciallyUsable(null), false);
+  assert.equal(isCommerciallyUsable(undefined), false);
+  assert.equal(isCommerciallyUsable(''), false);
 });

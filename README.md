@@ -52,6 +52,7 @@ supabase_migration_family_alert.sql
 supabase_migration_family_invites.sql
 supabase_migration_feed_alerts.sql
 supabase_migration_feed_licences.sql
+supabase_migration_feed_licences_enforced.sql
 supabase_migration_learning_feedback.sql
 supabase_migration_money_reports.sql
 supabase_migration_owner_dashboard.sql
@@ -275,8 +276,13 @@ are gone.
 - The family alert reaches the guardian's account inside the app. There is no
   push, SMS or email channel yet, so a guardian who never opens the app does not
   hear about it.
-- The feed licences are unsettled. `supabase_migration_feed_licences.sql` turns
-  OpenPhish, Phishing Army, Spam404, StevenBlack and the retired URLhaus file
-  export off for licence reasons, and `supabase_migration_blocklists.sql` seeds
-  the first three back on. Which of them may be used commercially is a decision,
-  not a code detail.
+- The feed licences are settled, in the database and in the code.
+  `supabase_migration_feed_licences_enforced.sql` records what each feed's own
+  terms allow, and a source is read only when `commercial_use` is `allowed` or
+  `conditional`: the `enabled` flag alone is not enough, so a later migration
+  cannot bring a forbidden feed back into the scan by flipping a flag. OpenPhish,
+  Phishing Army, URLhaus and StevenBlack are off and their rows are deleted.
+  destroylist's Primary Live and Primary Content files replace the freshness
+  OpenPhish was providing: a live-list hit counts as medium (a domain that
+  resolves is not a page that was caught), a content-verified hit counts as
+  high. destroylist's Community files are never ingested.
