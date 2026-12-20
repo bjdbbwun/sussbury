@@ -8,14 +8,15 @@
 // in, it says so in plain words instead of showing an empty checker.
 // ---------------------------------------------------------------------------
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link2, Loader2, ShieldAlert, ShieldCheck, ShieldQuestion, ArrowLeft, Share2, LogIn } from 'lucide-react';
 import supabase from '../lib/supabase';
 import { getAuthHeaders } from '../lib/api';
 import { renderReasons, type ScanSignal } from '../lib/reasons';
 import { verdictWord } from '../lib/verdict-words';
 import { explainScanWithTemplates } from '../lib/explanations';
-import { PENDING_SHARE_KEY, extractUrl, readSharePayload, shareTargetUnsupported } from '../lib/share';
+import { deadDomain } from '../i18n/check';
+import { PENDING_SHARE_KEY, extractUrl, readSharePayload, shareTargetUnsupported, type SharePayload } from '../lib/share';
 import { clearSharedPayload, readSharedPayload } from '../lib/share-image';
 import { identifyFile } from '../lib/file-identity';
 import { readImage } from '../lib/image-read';
@@ -241,8 +242,12 @@ export function ShareTargetPage({ user, language }: Props) {
   const lang = LANG_BY_NAME[language] ?? 'en';
   const copy = COPY[lang];
 
-  const payload = useRef(readSharePayload(window.location.search));
-  const sharedUrl = extractUrl(payload.current);
+  // Two shapes arrive here. A GET share carries title, text and url in the query
+  // string; the Android share sheet posts a form instead, so the service worker
+  // keeps what it carried and sends the person here with nothing in the URL. Both
+  // are read, or a share from WhatsApp lands on "no link" with its link in hand.
+  const [payload, setPayload] = useState<SharePayload | null>(() => readSharePayload(window.location.search));
+  const sharedUrl = extractUrl(payload);
   const unsupported = shareTargetUnsupported(navigator.userAgent);
 
   const [state, setState] = useState<'idle' | 'checking' | 'done' | 'error'>('idle');
@@ -254,6 +259,18 @@ export function ShareTargetPage({ user, language }: Props) {
   const [sharedImage, setSharedImage] = useState<File | null>(null);
   const [imageNote, setImageNote] = useState<string | null>(null);
   const [imageStarted, setImageStarted] = useState(false);
+
+  // The fields a POSTed share left in the cache, used when the URL carried none.
+  // A share that also carried a picture is left to the picture path below.
+  useEffect(() => {
+    if (payload) return;
+    void (async () => {
+      const shared = await readSharedPayload();
+      if (!shared || shared.fields.hasImage) return;
+      const fields = { title: shared.fields.title, text: shared.fields.text, url: shared.fields.url };
+      if (fields.title || fields.text || fields.url) setPayload(fields);
+    })();
+  }, [payload]);
 
   // A share that arrives before sign-in is kept, so the check can run by itself
   // once the session exists instead of making the person share again.
@@ -289,6 +306,17 @@ export function ShareTargetPage({ user, language }: Props) {
         }),
       });
       if (!response.ok) {
+        // A domain that no longer resolves is an answer, not a failure: a scam
+        // site taken down is itself the sign. Saying "try again later" here hides
+        // the one fact the person shared the link for.
+        const failed = await response.json().catch(() => ({}));
+        if (failed?.code === 'DNS_NO_RECORD') {
+          setVerdict('unknown');
+          setScore(null);
+          setReasons([deadDomain[language] ?? deadDomain.English]);
+          setState('done');
+          return;
+        }
         setState('error');
         return;
       }
@@ -426,11 +454,11 @@ export function ShareTargetPage({ user, language }: Props) {
       <>
         <h1 className="text-2xl font-normal mb-3">{copy.noLinkTitle}</h1>
         <p className="text-[var(--sussbury-text)]/60 text-sm leading-relaxed mb-5">{copy.noLinkBody}</p>
-        {payload.current?.text || payload.current?.title ? (
+        {payload?.text || payload?.title ? (
           <div className="rounded-2xl border border-[var(--sussbury-border)] bg-[var(--sussbury-ground)] px-4 py-3 mb-5">
             <p className="text-[11px] text-[var(--sussbury-text)]/40 mb-1">{copy.sharedText}</p>
             <p className="text-sm text-[var(--sussbury-text)]/80 break-words">
-              {(payload.current.text || payload.current.title).slice(0, 400)}
+              {(payload.text || payload.title).slice(0, 400)}
             </p>
           </div>
         ) : null}
