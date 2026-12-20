@@ -1,0 +1,125 @@
+// The alert a dangerous scan raises by itself.
+//
+// The person presses nothing. When a check comes back dangerous, the account
+// that watches them is told: what was checked, what the answer was, when, and
+// the link when the thing checked was a link. It never carries the body of a
+// message. A private message must not land in someone else's alert list, and a
+// guardian needs the shape of the danger, not the words someone wrote to their
+// family.
+//
+// One alert per scan. The row carries the scan id, so a second attempt for the
+// same scan finds the first and stops.
+//
+// Nothing happens for a warning, for a safe result, for an anonymous scan, or
+// for an account with no guardian: no circle means no one to tell.
+
+export interface FamilyAlertStore {
+  from: (table: string) => any;
+}
+
+export interface FamilyAlertInput {
+  /** The account that ran the scan. */
+  seniorId: string | null;
+  /** The scan_history row, when it was written. */
+  scanId: string | null;
+  /** The recorded type: url, message, image or crypto_wallet. */
+  contentType: string;
+  verdict: string;
+  riskLevel: string;
+  /** The link, only when the thing checked is a link. */
+  link?: string | null;
+  at?: Date;
+}
+
+export type FamilyAlertReason =
+  | 'sent'
+  | 'not-dangerous'
+  | 'no-account'
+  | 'no-circle'
+  | 'already-sent'
+  | 'failed';
+
+export interface FamilyAlertResult {
+  notified: boolean;
+  alertId: string | null;
+  reason: FamilyAlertReason;
+}
+
+const WHAT_WAS_CHECKED: Record<string, string> = {
+  url: 'Link',
+  message: 'Message',
+  image: 'Picture',
+  crypto_wallet: 'Wallet address',
+};
+
+/** The one line the guardian reads. Facts only, never the message body. */
+export function familyAlertMessage(input: FamilyAlertInput): string {
+  const at = input.at ?? new Date();
+  const what = WHAT_WAS_CHECKED[input.contentType] ?? 'Check';
+  const when = `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  const facts = [`${what} checked`, input.verdict, `risk ${input.riskLevel}`, when];
+  if (input.link) facts.push(input.link);
+  return facts.join(' · ');
+}
+
+export async function notifyFamily(
+  store: FamilyAlertStore,
+  input: FamilyAlertInput,
+): Promise<FamilyAlertResult> {
+  if (input.verdict !== 'dangerous') {
+    return { notified: false, alertId: null, reason: 'not-dangerous' };
+  }
+  if (!input.seniorId) {
+    return { notified: false, alertId: null, reason: 'no-account' };
+  }
+
+  try {
+    const { data: profile } = await store
+      .from('profiles')
+      .select('guardian_id')
+      .eq('id', input.seniorId)
+      .maybeSingle();
+    const guardianId = (profile as { guardian_id?: string | null } | null)?.guardian_id ?? null;
+    if (!guardianId) {
+      return { notified: false, alertId: null, reason: 'no-circle' };
+    }
+
+    // One alert per scan: the scan id is the key, so a retry of the same scan
+    // finds the row it already wrote.
+    if (input.scanId) {
+      const { data: existing } = await store
+        .from('family_alerts')
+        .select('id')
+        .eq('threat_id', input.scanId)
+        .limit(1);
+      const first = Array.isArray(existing) ? existing[0] : existing;
+      if (first && (first as { id?: string }).id) {
+        return { notified: false, alertId: (first as { id: string }).id, reason: 'already-sent' };
+      }
+    }
+
+    const { data, error } = await store
+      .from('family_alerts')
+      .insert({
+        senior_id: input.seniorId,
+        guardian_id: guardianId,
+        alert_type: 'critical_threat',
+        threat_id: input.scanId ?? null,
+        message: familyAlertMessage(input),
+        is_read: false,
+      })
+      .select('id')
+      .single();
+
+    if (error) {
+      console.error('[Sussbury Family Alert]: insert rejected:', error.message);
+      return { notified: false, alertId: null, reason: 'failed' };
+    }
+    return { notified: true, alertId: (data as { id?: string } | null)?.id ?? null, reason: 'sent' };
+  } catch (error: any) {
+    // The verdict is the person's answer and it already exists. A missing alert
+    // must not turn a dangerous result into an error.
+    console.error('[Sussbury Family Alert]:', error?.message || error);
+    return { notified: false, alertId: null, reason: 'failed' };
+  }
+}

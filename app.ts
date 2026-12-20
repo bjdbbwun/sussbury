@@ -44,7 +44,8 @@ function getSupabaseAdmin(): SupabaseClient {
 
 import { checkMessage } from "./src/lib/message-check.js";
 import { judgeUndecidedMessage } from "./ai-judge-run.js";
-import { buildMessageHistoryRow, recordedContentType } from "./scan-history.js";
+import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
+import { notifyFamily } from "./family-alert.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching } from "./src/lib/wallet.js";
@@ -968,6 +969,8 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           threatType: "none",
           riskLevel: "medium",
           riskScore: demand ? 40 : null,
+          // A wallet address is never called dangerous, so no circle is told.
+          familyNotified: false,
           explanation: signals.map((signal) => signal.code).join("; "),
           processingStatus: "completed",
           processedAt: new Date().toISOString(),
@@ -1130,6 +1133,19 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         console.error("[Sussbury Scan Record Failed]:", dbErr?.message || dbErr);
       }
 
+      // A dangerous message tells the family circle by itself. One row per scan,
+      // the link inside the message and never its body, and nothing at all when
+      // there is no circle to tell.
+      const family = await notifyFamily(supabase, {
+        seniorId: user?.id ?? null,
+        scanId: scanId || null,
+        contentType: recordedContentType("message", fromPicture),
+        verdict,
+        riskLevel: recordedRiskLevel(verdict),
+        link: report.link ?? null,
+        at: new Date(),
+      });
+
       return res.json({
         success: true,
         scan: {
@@ -1137,13 +1153,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           contentType: recordedContentType("message", fromPicture),
           verdict,
           threatType: verdict === "dangerous" ? "phishing" : "none",
-          riskLevel:
-            verdict === "dangerous"
-              ? "high"
-              : verdict === "suspicious" || verdict === "unknown"
-                ? "medium"
-                : "low",
+          riskLevel: recordedRiskLevel(verdict),
           riskScore: proofSignal ? 100 : verdict === "unknown" ? null : mergedScore,
+          // Silent sharing is not acceptable: the screen says the circle was told.
+          familyNotified: family.notified,
           // Who decided. A green "safe" has to know whether a rule cleared the
           // message or only the model found nothing.
           verdictBasis:
@@ -1415,6 +1428,18 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       console.warn("[Sussbury Incident Query Warning]:", incidentError);
     }
 
+    // The verdict is on the row now, so the circle can be told. Nothing happens
+    // for a warning, for a safe page, or for an account with no guardian.
+    const family = await notifyFamily(supabase, {
+      seniorId: user?.id ?? null,
+      scanId: scanId || null,
+      contentType: recordedContentType("url", fromPicture),
+      verdict: report.verdict,
+      riskLevel,
+      link: scanUrl,
+      at: new Date(),
+    });
+
     return res.json({
       success: true,
       scan: {
@@ -1424,6 +1449,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         threatType,
         riskLevel,
         riskScore: report.riskScore,
+        familyNotified: family.notified,
         explanation: englishSummary,
         processingStatus: "completed",
         processedAt,

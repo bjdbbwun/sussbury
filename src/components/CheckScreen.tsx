@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ImagePlus, Loader2, WifiOff } from 'lucide-react';
+import { ImagePlus, Loader2, Users, WifiOff } from 'lucide-react';
 import { Button, Card, EmptyState, StatusChip, TextArea, TextField } from '../ui';
 import { copyFor, type Language } from '../i18n';
 import { deadDomain, fileVerdictLine, inputCopy, messageVerdictLine, parentShare, redirectLine as redirectCopy, verdictLine } from '../i18n/check';
@@ -197,6 +197,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           // rule's clear may use the word safe.
           basis: payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules',
           aiModel: payload?.ai?.model ?? null,
+          familyNotified: payload?.scan?.familyNotified === true,
           // A safe message says why it is safe, in the verdict line above, and
           // nothing else: a list under "سالم" repeats that sentence at best and
           // reads as an accusation at worst.
@@ -470,6 +471,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         // rule cleared the message or only the model found nothing.
         basis: scan.verdictBasis === 'model' ? 'model' : 'rules',
         aiModel: data?.ai?.model ?? null,
+        familyNotified: scan.familyNotified === true,
         signals,
         reasons: reasons.slice(0, 3),
         notes,
@@ -505,22 +507,8 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         }
       }
 
-      // The alert is recorded after the verdict is on screen, and a failure to
-      // record it is not a failure to check the link: the person still gets the
-      // answer they asked for, and the alert simply did not happen.
-      if (profile?.role === 'senior' && profile.guardian_id && (verdict === 'dangerous' || scan.riskLevel === 'high' || scan.riskLevel === 'critical')) {
-        try {
-          await (supabase.from('family_alerts') as any).insert({
-            senior_id: profile.id,
-            guardian_id: profile.guardian_id,
-            alert_type: 'critical_threat',
-            message: `${profile.full_name || 'Family member'} checked a dangerous link: ${submitted.slice(0, 120)}`,
-            is_read: false,
-          });
-        } catch (alertError) {
-          console.error('[Sussbury Alert]: could not record the family alert', alertError);
-        }
-      }
+      // The family alert is raised by the server, in the analyze path, so a
+      // client that forgets cannot skip it. The reply says whether it happened.
 
       setUrl('');
       setMessage('');
@@ -929,6 +917,15 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-faint">{copy.nextSteps}</p>
               <p className="text-[13.5px] leading-relaxed text-ink">{meta.next}</p>
             </div>
+
+            {/* Silent sharing is not acceptable: if the circle was told, the
+                person is told that it was. */}
+            {result.familyNotified ? (
+              <p className="flex items-start gap-2 border-t border-line pt-4 text-[12.5px] leading-relaxed text-muted">
+                <Users className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{copy.familyNotified}</span>
+              </p>
+            ) : null}
 
             <ResultFeedback
               copy={copy}

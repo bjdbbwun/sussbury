@@ -68,6 +68,8 @@ export interface Copy {
   // The feedback loop. The consent sentence is the condition, not a nicety:
   // nothing is stored unless the person reads it and agrees.
   noKnownSign: string;
+  /** Said on the card when a dangerous scan told the family circle. */
+  familyNotified: string;
   /** Why a model-only safe says what it says, in place of the link sentence. */
   noKnownSignReason: string;
   unsure: string;
@@ -158,6 +160,7 @@ export const copy: Record<Language, Copy> = {
     "feedbackSend": "Send",
     "feedbackCancel": "Cancel",
     "feedbackThanks": "Thank you, that helps.",
+    "familyNotified": "Your family circle was told about this check.",
     "feedbackError": "It did not send. Try again in a moment.",
   },
   Arabic: {
@@ -232,6 +235,7 @@ export const copy: Record<Language, Copy> = {
     "feedbackSend": "أرسل",
     "feedbackCancel": "إلغاء",
     "feedbackThanks": "شكراً، ساعدتنا.",
+    "familyNotified": "أُبلغت دائرة عائلتك بهذا الفحص.",
     "feedbackError": "تعذر الإرسال. أعد المحاولة بعد قليل.",
   },
   French: {
@@ -306,6 +310,7 @@ export const copy: Record<Language, Copy> = {
     "feedbackSend": "Envoyer",
     "feedbackCancel": "Annuler",
     "feedbackThanks": "Merci, cela nous aide.",
+    "familyNotified": "Votre cercle familial a été prévenu de cette vérification.",
     "feedbackError": "L'envoi a échoué. Réessayez dans un instant.",
   },
   Spanish: {
@@ -380,6 +385,7 @@ export const copy: Record<Language, Copy> = {
     "feedbackSend": "Enviar",
     "feedbackCancel": "Cancelar",
     "feedbackThanks": "Gracias, eso ayuda.",
+    "familyNotified": "Tu círculo familiar ha sido avisado de esta comprobación.",
     "feedbackError": "No se envió. Inténtalo de nuevo en un momento.",
   },
   German: {
@@ -454,6 +460,7 @@ export const copy: Record<Language, Copy> = {
     "feedbackSend": "Senden",
     "feedbackCancel": "Abbrechen",
     "feedbackThanks": "Danke, das hilft.",
+    "familyNotified": "Dein Familienkreis wurde über diese Prüfung informiert.",
     "feedbackError": "Es wurde nicht gesendet. Versuch es gleich noch einmal.",
   },
   Dutch: {
@@ -528,6 +535,7 @@ export const copy: Record<Language, Copy> = {
     "feedbackSend": "Versturen",
     "feedbackCancel": "Annuleren",
     "feedbackThanks": "Dank je, dat helpt.",
+    "familyNotified": "Je familiekring is over deze controle geïnformeerd.",
     "feedbackError": "Het is niet verstuurd. Probeer het zo opnieuw.",
   },
 };

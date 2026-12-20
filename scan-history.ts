@@ -25,6 +25,12 @@ export type ScanKind = 'url' | 'message' | 'wallet';
  * the values they always had, and 'image' is already in the table's CHECK list,
  * so this needs no migration.
  */
+export function recordedRiskLevel(verdict: HistoryVerdict | string): 'low' | 'medium' | 'high' {
+  if (verdict === 'dangerous') return 'high';
+  if (verdict === 'suspicious' || verdict === 'unknown') return 'medium';
+  return 'low';
+}
+
 export function recordedContentType(kind: ScanKind, fromPicture: boolean): string {
   if (fromPicture) return 'image';
   return kind === 'wallet' ? 'crypto_wallet' : kind;
@@ -68,12 +74,7 @@ export function buildMessageHistoryRow(input: MessageHistoryInput) {
     content_preview: messageHistoryLabel(input.language),
     verdict: input.verdict,
     threat_type: input.verdict === 'dangerous' ? 'phishing' : 'none',
-    risk_level:
-      input.verdict === 'dangerous'
-        ? 'high'
-        : input.verdict === 'suspicious' || input.verdict === 'unknown'
-          ? 'medium'
-          : 'low',
+    risk_level: recordedRiskLevel(input.verdict),
     explanation: input.signals.map((signal) => signal.code).join('; ') || 'NO_SIGNALS',
     language_detected: input.detectedLanguage ?? null,
     risk_score: input.score,

@@ -42,6 +42,8 @@ export interface CheckResult {
   basis?: 'rules' | 'model' | null;
   /** The model that answered, when one did. Null means the rules alone. */
   aiModel?: string | null;
+  /** True when a dangerous scan told the person's family circle by itself. */
+  familyNotified?: boolean;
 }
 
 import { cardStateFor } from './verdict-card';
