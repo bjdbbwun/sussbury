@@ -128,7 +128,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
     };
   }, []);
 
-  const handleCheck = async (event: FormEvent, override?: { message?: string; url?: string }) => {
+  const handleCheck = async (
+    event: FormEvent,
+    override?: { message?: string; url?: string; fromPicture?: boolean },
+  ) => {
     event.preventDefault();
     if (isChecking) return;
 
@@ -139,6 +142,9 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
     // does not know the difference, which is the point: one message path.
     const typedMessage = (override?.message ?? message).trim();
     const typedUrl = (override?.url ?? url).trim();
+    // A picture check is the same check: what changes is only what the history
+    // calls it, so the row can say "image" instead of "message" or "url".
+    const fromPicture = override?.fromPicture === true;
     const submitted = typedMessage || typedUrl;
     const fromMessageField = typedMessage.length > 0;
     setMoney(null);
@@ -163,6 +169,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
             contentType: 'message',
             content: submitted,
             language: { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' }[language] || 'en',
+            ...(fromPicture ? { fromPicture: true } : {}),
           }),
         });
         const payload = await response.json().catch(() => ({}));
@@ -223,6 +230,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
             contentType: 'wallet',
             content: submitted,
             language: { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' }[language] || 'en',
+            ...(fromPicture ? { fromPicture: true } : {}),
           }),
         });
         const payload = await response.json().catch(() => ({}));
@@ -390,6 +398,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           contentType: 'url',
           content: submitted,
           language: languageCodeMap[language] || 'en',
+          ...(fromPicture ? { fromPicture: true } : {}),
         }),
       });
 
@@ -574,12 +583,12 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
       if (read.kind === 'qr') {
         setMessage('');
         setUrl(read.url);
-        await handleCheck({ preventDefault() {} } as FormEvent, { url: read.url });
+        await handleCheck({ preventDefault() {} } as FormEvent, { url: read.url, fromPicture: true });
         return;
       }
       setUrl('');
       setMessage(read.text);
-      await handleCheck({ preventDefault() {} } as FormEvent, { message: read.text });
+      await handleCheck({ preventDefault() {} } as FormEvent, { message: read.text, fromPicture: true });
     } catch (err) {
       console.error('[Sussbury Image]:', err);
       setError(fields.imageUnreadable);

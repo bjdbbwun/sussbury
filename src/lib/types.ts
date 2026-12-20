@@ -4,6 +4,8 @@ export type Verdict = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 
 export interface ScanRow {
   id: string;
+  /** What was checked: 'url', 'message', 'image' or 'crypto_wallet'. */
+  content_type: string | null;
   content_preview: string | null;
   verdict: Verdict;
   risk_level: string | null;

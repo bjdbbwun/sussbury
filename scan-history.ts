@@ -1,4 +1,4 @@
-// What a message scan leaves in the history.
+// What a scan leaves in the history.
 //
 // A link is a public address: the person checked it and expects to see it again,
 // so it stays. A message is words that belong to them and to whoever wrote them,
@@ -12,6 +12,23 @@
 // holds the notice and this row together.
 
 export type HistoryVerdict = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
+
+/** The three entry points the scan screen offers, before a picture is read. */
+export type ScanKind = 'url' | 'message' | 'wallet';
+
+/**
+ * The type a scan is recorded as.
+ *
+ * A picture is a picture whatever was read out of it: the person held up their
+ * phone at a screenshot, and a row that says "message" or "url" hides that. So
+ * the picture wins over the path the content then takes. The other three keep
+ * the values they always had, and 'image' is already in the table's CHECK list,
+ * so this needs no migration.
+ */
+export function recordedContentType(kind: ScanKind, fromPicture: boolean): string {
+  if (fromPicture) return 'image';
+  return kind === 'wallet' ? 'crypto_wallet' : kind;
+}
 
 /** The one word a message row shows instead of the message. */
 const MESSAGE_LABEL: Record<string, string> = {
@@ -38,6 +55,8 @@ export interface MessageHistoryInput {
   /** What the detector thought the message was written in. */
   detectedLanguage?: string | null;
   score: number;
+  /** True when the text was read out of a picture rather than typed. */
+  fromPicture?: boolean;
 }
 
 /** The scan_history row for a message. No field carries the text. */
@@ -45,7 +64,7 @@ export function buildMessageHistoryRow(input: MessageHistoryInput) {
   return {
     user_id: input.userId,
     source: input.source,
-    content_type: 'message',
+    content_type: recordedContentType('message', input.fromPicture === true),
     content_preview: messageHistoryLabel(input.language),
     verdict: input.verdict,
     threat_type: input.verdict === 'dangerous' ? 'phishing' : 'none',

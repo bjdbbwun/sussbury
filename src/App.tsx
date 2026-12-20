@@ -163,7 +163,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     try {
       const { data, error } = await supabase
         .from('scan_history')
-        .select('id, content_preview, verdict, risk_level, threat_type, processing_status, risk_score, explanation, created_at')
+        .select('id, content_type, content_preview, verdict, risk_level, threat_type, processing_status, risk_score, explanation, created_at')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(100);
@@ -176,6 +176,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       setHistory(
         (data ?? []).map((row: any) => ({
           id: row.id,
+          content_type: row.content_type ?? null,
           content_preview: row.content_preview,
           verdict:
             row.verdict === 'safe' || row.verdict === 'suspicious' || row.verdict === 'dangerous'

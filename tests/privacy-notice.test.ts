@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { buildMessageHistoryRow, messageHistoryLabel } from '../message-history.ts';
+import { buildMessageHistoryRow, messageHistoryLabel } from '../scan-history.ts';
 import { buildRequestBody } from '../ai-judge.ts';
 import { inputCopy } from '../src/i18n/check.ts';
 

@@ -44,7 +44,7 @@ function getSupabaseAdmin(): SupabaseClient {
 
 import { checkMessage } from "./src/lib/message-check.js";
 import { judgeUndecidedMessage } from "./ai-judge-run.js";
-import { buildMessageHistoryRow } from "./message-history.js";
+import { buildMessageHistoryRow, recordedContentType } from "./scan-history.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching } from "./src/lib/wallet.js";
@@ -888,7 +888,11 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       }
     }
 
-    const { contentType, content, language = "en" } = req.body ?? {};
+    const { contentType, content, language = "en", fromPicture: fromPictureRaw } = req.body ?? {};
+    // A picture check arrives as the text or the link read out of the image, so
+    // it takes the same path as a typed one. Only the record says where it came
+    // from: the history labels the row by what the person actually did.
+    const fromPicture = fromPictureRaw === true;
 
     if (contentType === "wallet") {
       // A wallet address is not a page. There is no host to fetch, no title to
@@ -934,7 +938,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           .insert({
             user_id: user?.id ?? null,
             source: scanSource,
-            content_type: "crypto_wallet",
+            content_type: recordedContentType("wallet", fromPicture),
             content_preview: sanitizePreview("wallet", wallet.address),
             verdict,
             threat_type: "none",
@@ -1115,6 +1119,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
               language,
               detectedLanguage: report.language,
               score: proofSignal ? 100 : mergedScore,
+              fromPicture,
             }),
           )
           .select("id")
@@ -1254,7 +1259,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         .insert({
           user_id: user?.id ?? null,
           source: scanSource,
-          content_type: "url",
+          content_type: recordedContentType("url", fromPicture),
           content_preview: sanitizePreview("url", scanUrl),
           verdict: "suspicious",
           threat_type: "none",

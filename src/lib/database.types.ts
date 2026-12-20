@@ -8,7 +8,7 @@ export type Json =
 
 export type SupportedLanguage = 'en' | 'ar' | 'fr' | 'es' | 'de' | 'nl'
 export type UserRole = 'senior' | 'guardian' | 'admin'
-export type ContentType = 'url' | 'email' | 'phone' | 'crypto_wallet' | 'message'
+export type ContentType = 'url' | 'email' | 'phone' | 'crypto_wallet' | 'message' | 'image' | 'qr' | 'text' | 'sms'
 export type Verdict = 'safe' | 'suspicious' | 'dangerous' | 'unknown'
 export type ThreatType = 'phishing' | 'scam' | 'social_engineering' | 'malware' | 'none'
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical'
