@@ -233,6 +233,16 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
           style={{ background: `radial-gradient(120% 70% at 50% -10%, rgba(23,199,199,0.20), rgba(5,10,18,0) 62%)` }}
         />
 
+        {/* one light streak across the field, as on home and family */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
+          style={{
+            transform: 'rotate(-11deg)',
+            background: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)',
+          }}
+        />
+
         {/* 1. Header */}
         <div className="relative flex items-center justify-between">
           <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: PANEL, border: `1px solid ${PANEL_BORDER}` }} aria-label="back">
@@ -246,7 +256,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
         </div>
 
         {/* 2. Summary: the donut with the total, then the source chips */}
-        <Panel className="mt-3 p-3">
+        <Panel className="mt-3.5 p-3.5">
           <div className="flex items-center gap-3">
             <div className="relative h-[52px] w-[52px] shrink-0">
               <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
@@ -293,7 +303,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
         </Panel>
 
         {/* 3. Severity strip: our three verdicts, with real counts */}
-        <div className="mt-2 grid grid-cols-3 gap-1.5">
+        <div className="mt-2.5 grid grid-cols-3 gap-2">
           {bands.map((b) => (
             <div
               key={b.label}
@@ -310,10 +320,10 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
         </div>
 
         {/* 4. The gauge: the real share, named for what it is */}
-        <Panel className="mt-2 px-3 pb-2.5 pt-3">
+        <Panel className="mt-3 px-3.5 pb-3 pt-3.5">
           <div className="flex items-center justify-between">
             <p className="text-[12px]" style={{ color: MUTED }}>{labels.gaugePill}</p>
-            <span className="text-[11.5px]" style={{ color: FAINT }}>{total > 0 ? `${dangerous} / ${total}` : labels.empty}</span>
+            <span dir="ltr" className="text-[11.5px]" style={{ color: FAINT }}>{total > 0 ? `${dangerous} / ${total}` : labels.empty}</span>
           </div>
           <div className="relative mt-1 flex justify-center">
             <svg width="200" height="112" viewBox="0 0 200 112" aria-hidden="true">
@@ -339,7 +349,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
             </svg>
           </div>
           <div className="mt-0.5 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: total > 0 ? 'rgba(232,169,58,0.12)' : 'rgba(255,255,255,0.05)', border: `1px solid ${total > 0 ? 'rgba(232,169,58,0.4)' : PANEL_BORDER}`, color: total > 0 ? AMBER : FAINT }}>
+            <span dir="ltr" className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: total > 0 ? 'rgba(232,169,58,0.12)' : 'rgba(255,255,255,0.05)', border: `1px solid ${total > 0 ? 'rgba(232,169,58,0.4)' : PANEL_BORDER}`, color: total > 0 ? AMBER : FAINT }}>
               <span className="inline-block h-1 w-1 rounded-full" style={{ background: total > 0 ? AMBER : FAINT }} />
               {total > 0 ? `${dangerous} / ${total}` : labels.gaugeEmptyPill}
             </span>
@@ -354,12 +364,12 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
         </Panel>
 
         {/* 5. The events, one card each */}
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3.5 flex items-center justify-between">
           <p className="text-[13.5px]" style={{ fontWeight: 500 }}>{labels.events}</p>
           <p className="text-[11.5px]" style={{ color: FAINT }}>{filter === 'all' ? `${shown.length}` : `${sourceWord(filter as HistorySource)} · ${shown.length}`}</p>
         </div>
 
-        <div className="mt-2 flex flex-col gap-2">
+        <div className="mt-2.5 flex flex-col gap-2.5">
           {shown.length === 0 && (
             <Panel className="px-3 py-5 text-center">
               <p className="text-[13px]" style={{ color: MUTED }}>{labels.empty}</p>
@@ -368,7 +378,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }:
           {shown.map((row) => {
             const colour = verdictColour(row.verdict);
             return (
-              <Panel key={row.id} className="px-3 py-2.5">
+              <Panel key={row.id} className="px-3.5 py-3">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 999, background: `${colour}1F`, border: `1px solid ${colour}66`, color: colour }}>
                     <span className="inline-block h-1 w-1 rounded-full" style={{ background: colour }} />
