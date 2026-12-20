@@ -165,9 +165,57 @@ export function parseFeed(kind: ThreatSource['kind'], body: string): ThreatEntry
 }
 
 export interface ThreatLookup {
-  /** hit: the host is listed. clean: the table answered and did not list it. stale: no recent successful pull. unavailable: the table could not be read. */
+  /** hit: the host is listed. clean: the table answered and did not list it. stale: a source we run has not reported inside the window. unavailable: the table could not be read. */
   status: 'hit' | 'clean' | 'stale' | 'unavailable';
   source?: string;
+  /** The listed entry that matched, which for a parent match is not the host. */
+  matched?: string;
+}
+
+/** One row of a threat_entries lookup, as much of it as choosing a hit needs. */
+export interface ThreatRow {
+  source: string;
+  kind: string;
+  entry: string;
+}
+
+/**
+ * Which row of a lookup is the hit.
+ *
+ * An exact match always wins: a URL feed reported that page, or a domain feed
+ * listed that host. A parent match is only ever against a domain-kind feed,
+ * because a domain feed lists the registrable domain its owner controls and a
+ * URL feed reported one page. Widening a URL feed to its host is the mistake
+ * that once made google.com a known-bad domain.
+ */
+export function chooseThreatHit(
+  rows: ThreatRow[],
+  exactKeys: string[],
+  parentKeys: string[],
+): { source: string; entry: string } | null {
+  const exact = rows.find((row) => exactKeys.includes(row.entry));
+  if (exact) return { source: exact.source, entry: exact.entry };
+  const parent = rows.find(
+    (row) => String(row.kind).toLowerCase() === 'domains' && parentKeys.includes(row.entry),
+  );
+  return parent ? { source: parent.source, entry: parent.entry } : null;
+}
+
+/**
+ * The sources that have not reported inside the freshness window.
+ *
+ * Every source we run has to answer, not just one of them. Reading the newest
+ * successful run across the whole table let one small feed keep it looking
+ * fresh while the biggest one failed every day, and a scan then trusted a table
+ * that was missing the feed it was relying on. A source with no successful run
+ * at all counts as stale, which is what a feed added minutes ago is.
+ */
+export function staleSources(
+  enabled: string[],
+  latestOkBySource: Record<string, string | null | undefined>,
+  now = Date.now(),
+): string[] {
+  return enabled.filter((name) => isThreatTableStale(latestOkBySource[name] ?? null, now));
 }
 
 /** A table older than this is not trusted, and the scanner says so. */

@@ -38,8 +38,36 @@ destroylist's Primary Live file is about 129k domains that answer in DNS. Every
 live site answers in DNS, so a hit there is a lead: it raises the verdict to
 suspicious and no further. Its Primary Content file holds about 27k domains
 where the phishing page itself was fetched and confirmed, and that keeps the
-full weight. Both are read from jsDelivr, which the project recommends; the raw
-GitHub host returns 429 under load.
+full weight.
+
+Both are read from the raw GitHub host first, with the project's jsDelivr URL as
+`fallback_url`. Measured at 16:18 UTC on 20 Dec 2026, the CDN copy was generated
+2026-12-19 23:17 UTC with 129,405 domains while the raw copy was generated
+2026-12-20 11:17 UTC with 129,542: twelve hours is the freshness the feed was
+taken for. The CDN is the fallback because it is what the project recommends
+against a 429, and one request a day is not the load that causes one. Every run
+records the url that served it in `threat_feed_runs.served_from`, so the log
+tells freshness from the host.
+
+## How a lookup matches
+
+1. The exact URL, normalised.
+2. The host, as an entry of its own.
+3. For a domain-kind feed only, the parents of the host down to the registrable
+   domain: a listed `listed-domain.tk` covers `secure.login.listed-domain.tk`.
+   Never above the registrable domain, so `co.uk` is not a key, and never for a
+   URL or hosts feed: those reported one page or one host, and widening them is
+   the mistake that once made `google.com` a known-bad domain.
+
+## Freshness
+
+Every source we run has to have a successful pull inside the window
+(`THREAT_TABLE_MAX_AGE_HOURS`, 36). Reading only the newest successful run
+across the whole table let one small feed keep it looking fresh while the
+biggest one failed every day. A source with no successful run yet counts as
+stale, which is what a feed added minutes ago is: until its first pull lands,
+every scan says the blocklist check did not run rather than trusting a table
+that is missing a feed.
 
 **Never ingested: destroylist's Community files.** They aggregate other
 people's feeds, and OpenPhish is among them.

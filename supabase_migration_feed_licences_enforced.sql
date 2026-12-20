@@ -30,6 +30,15 @@
 -- aggregate other people's feeds, OpenPhish among them, which is the whole
 -- problem this file settles. Only the Primary files are listed here.
 --
+-- Each source may carry a fallback_url. The ingest reads url first and only
+-- falls back when it refuses, and it records which host answered on the run
+-- (threat_feed_runs.served_from), so a reader can tell freshness from the log.
+-- For destroylist the primary is the raw GitHub host and the fallback is the
+-- CDN: measured at 16:18 UTC on 20 Dec 2026, the CDN copy was generated
+-- 2026-12-19 23:17 UTC with 129,405 domains while the raw copy was generated
+-- 2026-12-20 11:17 UTC with 129,542. Twelve hours is the freshness the feed was
+-- taken for.
+--
 -- Safe to re-run.
 -- ---------------------------------------------------------------------------
 
@@ -90,8 +99,14 @@ UPDATE public.threat_sources SET enabled = false, commercial_use = 'unconfirmed'
   licence = 'Aggregator: MIT covers its build code, not the data. One upstream list (someonewhocares.org) permits copying and distribution for non-commercial uses only, so the merged file carries that limit.'
   WHERE name = 'stevenblack';
 
--- The replacement: destroylist's Primary files, served from the CDN the project
--- recommends (raw.githubusercontent returns 429 under load).
+-- Two columns the ingest needs: where to look when the primary url refuses, and
+-- which url actually served a run.
+ALTER TABLE public.threat_sources ADD COLUMN IF NOT EXISTS fallback_url TEXT;
+ALTER TABLE public.threat_feed_runs ADD COLUMN IF NOT EXISTS served_from TEXT;
+
+-- The replacement: destroylist's Primary files. The raw host is read first
+-- because it is the fresh one; the CDN the project recommends is the fallback,
+-- for the days raw.githubusercontent answers 429 under load.
 --
 --   destroylist           Primary Live: domains that resolve in DNS right now.
 --                         Read at medium weight: resolving is not a finding.
@@ -101,25 +116,27 @@ UPDATE public.threat_sources SET enabled = false, commercial_use = 'unconfirmed'
 --
 -- Both are fetched from jsDelivr, both plain one-domain-per-line files, so the
 -- existing 'domains' parser reads them unchanged.
-INSERT INTO public.threat_sources (name, url, kind, licence, commercial_use, enabled, notes)
+INSERT INTO public.threat_sources (name, url, kind, licence, commercial_use, enabled, notes, fallback_url)
 VALUES
     (
         'destroylist',
-        'https://cdn.jsdelivr.net/gh/phishdestroy/destroylist@main/rootlist/formats/primary_active/domains.txt',
+        'https://raw.githubusercontent.com/phishdestroy/destroylist/main/rootlist/formats/primary_active/domains.txt',
         'domains',
         'MIT, (c) 2019 PhishDestroy. phishdestroy.io/copyright releases the data and any database rights under the same MIT terms. Condition: credit PhishDestroy and link the licence. The PhishDestroy name and logo may not be used to imply endorsement.',
         'conditional',
         TRUE,
-        'Primary Live: about 129k domains, DNS-verified to resolve right now. Community files are never ingested. Measured 20 Dec 2026: 2.97 MB, 129,405 domains, 1.1 s fetch, 84 ms parse.'
+        'Primary Live: about 129k domains, DNS-verified to resolve right now. Community files are never ingested. Measured 20 Dec 2026 from the raw host: 2.98 MB, 129,542 domains, 0.2 s fetch, 87 ms parse.',
+        'https://cdn.jsdelivr.net/gh/phishdestroy/destroylist@main/rootlist/formats/primary_active/domains.txt'
     ),
     (
         'destroylist_verified',
-        'https://cdn.jsdelivr.net/gh/phishdestroy/destroylist@main/dns/content_active.txt',
+        'https://raw.githubusercontent.com/phishdestroy/destroylist/main/dns/content_active.txt',
         'domains',
         'MIT, (c) 2019 PhishDestroy. phishdestroy.io/copyright releases the data and any database rights under the same MIT terms. Condition: credit PhishDestroy and link the licence. The PhishDestroy name and logo may not be used to imply endorsement.',
         'conditional',
         TRUE,
-        'Primary Content: about 27k domains where the phishing page was fetched and confirmed. Measured 20 Dec 2026: 485 KB, 27,040 domains, 0.07 s fetch, 6 ms parse.'
+        'Primary Content: about 27k domains where the phishing page was fetched and confirmed. Measured 20 Dec 2026 from the raw host: 482 KB, 26,913 domains, 0.3 s fetch, 7 ms parse.',
+        'https://cdn.jsdelivr.net/gh/phishdestroy/destroylist@main/dns/content_active.txt'
     )
 ON CONFLICT (name) DO UPDATE
     SET url = EXCLUDED.url,
@@ -127,7 +144,8 @@ ON CONFLICT (name) DO UPDATE
         licence = EXCLUDED.licence,
         commercial_use = EXCLUDED.commercial_use,
         enabled = EXCLUDED.enabled,
-        notes = EXCLUDED.notes;
+        notes = EXCLUDED.notes,
+        fallback_url = EXCLUDED.fallback_url;
 
 -- The rows those feeds already wrote. Deleting them is what makes switching a
 -- source off mean something for the entries it produced while it was on.

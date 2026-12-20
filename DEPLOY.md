@@ -39,6 +39,23 @@ process. The environment variables are the same for both.
    written to be re-run. Two files touch the same setting (the feed licences) and
    the file that wins says so at the top.
 
+   Then pull the two destroylist feeds once, by hand, before the first scan. A
+   source with no successful run makes the table stale, so until that pull lands
+   every scan says the blocklist check did not run. Either open the Vercel
+   project's Cron Jobs list and press **Run** on `destroylist` and then on
+   `destroylist_verified`, or call them:
+
+   ```bash
+   curl -sS -H "Authorization: Bearer $CRON_SECRET" https://<your-domain>/api/v1/internal/ingest/destroylist
+   curl -sS -H "Authorization: Bearer $CRON_SECRET" https://<your-domain>/api/v1/internal/ingest/destroylist_verified
+   ```
+
+   Each answers with `fetched`, `written` and `servedFrom` (the host that served
+   the file: the raw GitHub host, or the CDN when the raw one refused). If
+   `destroylist` comes back with "time budget exhausted after N of 129542
+   entries", that is the 45-second function budget: the fix is the batch size in
+   `app.ts` (25000) or `INGEST_BUDGET_MS`, not a bigger function.
+
 2. **Have the values ready** (table below). The two `VITE_` ones must be set
    before the first build, because Vite inlines them into the browser bundle.
 

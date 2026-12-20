@@ -181,9 +181,14 @@ Stack: TypeScript, React 19, Vite 6, Tailwind 4, Express 4, Supabase
    flipped to `processing`.
 4. The checks run in this order, each with a timeout:
    1. Sussbury's own `threat_entries` table, which the daily crons fill from the
-      enabled rows of `threat_sources`. One indexed lookup, and it does not
-      depend on a third party being up. When that table is stale or empty the
-      scan falls back to live feed fetches and records which ones answered.
+      `threat_sources` rows that are enabled *and* whose licence permits
+      commercial use. One indexed lookup, and it does not depend on a third
+      party being up. The lookup tries the exact URL, the host, and, for a
+      domain feed, the registrable parent of the host, so a listed
+      `listed-domain.tk` covers `secure.listed-domain.tk`. Every source we run
+      has to have reported inside the freshness window: one failing feed makes
+      the table stale rather than being covered by another feed's success. When
+      the table is stale or empty the scan says the blocklist check did not run.
    2. DNS, then URLhaus when `URLHAUS_AUTH_KEY` is set (a live API lookup, not a
       feed).
    3. The RDAP registration date.
@@ -285,4 +290,6 @@ are gone.
   destroylist's Primary Live and Primary Content files replace the freshness
   OpenPhish was providing: a live-list hit counts as medium (a domain that
   resolves is not a page that was caught), a content-verified hit counts as
-  high. destroylist's Community files are never ingested.
+  high, and a medium hit raises a verdict to suspicious but never carries it to
+  dangerous on its own. destroylist's Community files are never ingested. Each
+  source may carry a `fallback_url`, and the run records which host served it.

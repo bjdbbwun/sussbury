@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  chooseThreatHit,
   isCommerciallyUsable,
   isThreatTableStale,
   LICENSED_COMMERCIAL_USE,
@@ -9,6 +10,7 @@ import {
   parseCsvRow,
   parseDohAnswer,
   parseFeed,
+  staleSources,
   THREAT_TABLE_MAX_AGE_HOURS,
 } from '../ingest.ts';
 
@@ -128,4 +130,49 @@ test('a feed is readable only when its terms permit commercial use', () => {
   assert.equal(isCommerciallyUsable(null), false);
   assert.equal(isCommerciallyUsable(undefined), false);
   assert.equal(isCommerciallyUsable(''), false);
+});
+
+test('a parent domain only ever matches a domain-kind feed', () => {
+  const exactKeys = ['https://secure.listed-domain.tk/login', 'secure.listed-domain.tk'];
+  const parentKeys = ['listed-domain.tk'];
+
+  // An exact hit always wins, even when a parent is listed too.
+  assert.deepEqual(
+    chooseThreatHit(
+      [
+        { source: 'spam404', kind: 'domains', entry: 'listed-domain.tk' },
+        { source: 'phishtank', kind: 'csv', entry: 'secure.listed-domain.tk' },
+      ],
+      exactKeys,
+      parentKeys,
+    ),
+    { source: 'phishtank', entry: 'secure.listed-domain.tk' },
+  );
+
+  // A listed registrable domain covers the host under it.
+  assert.deepEqual(
+    chooseThreatHit([{ source: 'destroylist', kind: 'domains', entry: 'listed-domain.tk' }], exactKeys, parentKeys),
+    { source: 'destroylist', entry: 'listed-domain.tk' },
+  );
+
+  // A url feed reported one page. Its row is never used to condemn the host or
+  // a parent of it, which is the mistake that once made google.com known-bad.
+  assert.equal(
+    chooseThreatHit([{ source: 'phishtank', kind: 'urls', entry: 'listed-domain.tk' }], exactKeys, parentKeys),
+    null,
+  );
+  assert.equal(chooseThreatHit([], exactKeys, parentKeys), null);
+});
+
+test('every source we run has to have reported, not just the newest one', () => {
+  const now = Date.parse('2026-12-20T16:00:00Z');
+  const fresh = new Date(now - 60 * 60 * 1000).toISOString();
+  const old = new Date(now - 48 * 60 * 60 * 1000).toISOString();
+
+  assert.deepEqual(staleSources(['a', 'b'], { a: fresh, b: fresh }, now), []);
+  // One source failing every day used to be covered by another's success.
+  assert.deepEqual(staleSources(['a', 'b'], { a: fresh, b: old }, now), ['b']);
+  // A feed added minutes ago has no successful run yet, and that is stale.
+  assert.deepEqual(staleSources(['a', 'b'], { a: fresh }, now), ['b']);
+  assert.deepEqual(staleSources(['a'], {}, now), ['a']);
 });

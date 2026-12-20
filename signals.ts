@@ -506,6 +506,31 @@ export function threatLookupKeys(url: string, host: string): string[] {
   return [entry, host];
 }
 
+/**
+ * The parent domains a listed domain stands for.
+ *
+ * A domain feed lists the registrable domain its owner controls, so a scam page
+ * on secure.login.listed-domain.tk is the entry listed-domain.tk. These keys are
+ * only ever compared against rows from a domain-kind feed: a URL feed reported
+ * one page, and widening it to the whole host is the mistake that once made
+ * google.com a known-bad domain. Nothing above the registrable domain is
+ * included, so a suffix like co.uk or com is never a lookup key.
+ */
+export function parentDomainKeys(hostname: string): string[] {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  if (!host) return [];
+  const registrable = registrableDomain(host);
+  if (host === registrable) return [];
+  const labels = host.split(".");
+  const keys: string[] = [];
+  for (let i = 1; i < labels.length; i += 1) {
+    const parent = labels.slice(i).join(".");
+    keys.push(parent);
+    if (parent === registrable) break;
+  }
+  return keys;
+}
+
 async function fetchFeed(feed: Feed): Promise<CacheEntry> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);

@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { MOROCCAN_BRANDS, isOfficialDomain, moroccanBrandInHost, moroccanBrandInTitle } from '../moroccan-brands.ts';
 import {
   blocklistHitSeverity,
+  parentDomainKeys,
   brandInTitle,
   decideVerdict,
   detectCardField,
@@ -429,4 +430,14 @@ test('the brand own domains never fire on the host check either', () => {
   assert.equal(moroccanBrandInHost('attijarinet.attijariwafa.com'), null);
   assert.equal(moroccanBrandInHost('groupecp.com'), null);
   assert.equal(moroccanBrandInHost('hotelatlas.ma'), null);
+});
+
+test('a listed domain covers its subdomains and stops at the registrable domain', () => {
+  assert.deepEqual(parentDomainKeys('secure.listed-domain.tk'), ['listed-domain.tk']);
+  assert.deepEqual(parentDomainKeys('a.b.listed-domain.tk'), ['b.listed-domain.tk', 'listed-domain.tk']);
+  assert.deepEqual(parentDomainKeys('listed-domain.tk'), []);
+  // A public suffix is never a lookup key.
+  assert.deepEqual(parentDomainKeys('a.example.co.uk'), ['example.co.uk']);
+  assert.deepEqual(parentDomainKeys('shop.a.example.co.uk'), ['a.example.co.uk', 'example.co.uk']);
+  assert.deepEqual(parentDomainKeys(''), []);
 });

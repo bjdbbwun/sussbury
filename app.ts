@@ -54,17 +54,18 @@ import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/lear
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
-import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
+import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import {
+  chooseThreatHit,
   isCommerciallyUsable,
-  isThreatTableStale,
   LICENSED_COMMERCIAL_USE,
   parseDohAnswer,
   parseFeed,
+  staleSources,
   type ThreatLookup,
 } from "./ingest.js";
 
@@ -208,16 +209,6 @@ async function enabledSourceNames(): Promise<string[]> {
 async function lookupThreatTable(url: string, host: string): Promise<ThreatLookup> {
   try {
     const supabase = getSupabaseAdmin();
-    const { data: lastRun, error: runError } = await supabase
-      .from("threat_feed_runs")
-      .select("finished_at")
-      .eq("ok", true)
-      .order("finished_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (runError) throw new Error(runError.message);
-    if (isThreatTableStale(lastRun?.finished_at)) return { status: "stale" };
-
     // Only feeds we currently run may produce a verdict. Without this, a feed
     // switched off for its licence kept answering lookups from the rows it had
     // already written, which is exactly the thing switching it off is meant to
@@ -225,15 +216,34 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
     const enabled = await enabledSourceNames();
     if (enabled.length === 0) return { status: "unavailable" };
 
-    const { data: hit, error: hitError } = await supabase
-      .from("threat_entries")
-      .select("source")
-      .in("entry", threatLookupKeys(url, host))
+    // Every source we run has to have reported inside the window, not just the
+    // newest one of them: a feed that fails every day must make the table stale
+    // rather than let a smaller feed's success cover for it.
+    const { data: runs, error: runError } = await supabase
+      .from("threat_feed_runs")
+      .select("source, finished_at")
+      .eq("ok", true)
       .in("source", enabled)
-      .limit(1)
-      .maybeSingle();
+      .order("finished_at", { ascending: false })
+      .limit(200);
+    if (runError) throw new Error(runError.message);
+    const latest: Record<string, string | null> = {};
+    for (const row of runs ?? []) {
+      if (!(row.source in latest)) latest[row.source] = row.finished_at ?? null;
+    }
+    if (staleSources(enabled, latest).length > 0) return { status: "stale" };
+
+    const keys = threatLookupKeys(url, host);
+    const parents = parentDomainKeys(host);
+    const { data: rows, error: hitError } = await supabase
+      .from("threat_entries")
+      .select("source, kind, entry")
+      .in("entry", [...keys, ...parents])
+      .in("source", enabled)
+      .limit(20);
     if (hitError) throw new Error(hitError.message);
-    return hit ? { status: "hit", source: hit.source } : { status: "clean" };
+    const hit = chooseThreatHit(rows ?? [], keys, parents);
+    return hit ? { status: "hit", source: hit.source, matched: hit.entry } : { status: "clean" };
   } catch (error: any) {
     console.error("[Sussbury Threat Table Error]:", error?.message || error);
     return { status: "unavailable" };
@@ -1581,7 +1591,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
     const { data: sources, error: sourcesError } = await supabase
       .from("threat_sources")
-      .select("name,url,kind,commercial_use")
+      .select("name,url,kind,commercial_use,fallback_url")
       .eq("enabled", true)
       .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
     if (sourcesError) {
@@ -1591,7 +1601,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // Each source is pulled on its own, so one slow feed cannot eat another's
     // budget: the cron calls this endpoint once per source (see vercel.json),
     // and a call with no ?source= still pulls everything for a manual run.
-    const pullSource = async (source: { name: string; url: string; kind: string }, budgetMs = 45000) => {
+    const pullSource = async (
+      source: { name: string; url: string; kind: string; fallback_url?: string | null },
+      budgetMs = 45000,
+    ) => {
       const startedAt = new Date().toISOString();
       const { data: run } = await supabase
         .from("threat_feed_runs")
@@ -1612,12 +1625,33 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       };
 
       try {
-        const response = await fetch(source.url, {
-          headers: { "User-Agent": "Mozilla/5.0 (compatible; sussbury-ingest/1.0; +https://sussbury.vercel.app)" },
-          signal: AbortSignal.timeout(Math.max(5000, Math.min(45000, budgetMs))),
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const body = await response.text();
+        // The primary url first, and the fallback only if it refuses. For
+        // destroylist the primary is the raw GitHub host, because the CDN copy
+        // was measured twelve hours and 137 domains behind, which defeats the
+        // reason for taking the feed; the CDN is the fallback because it is the
+        // host the project recommends against a 429, and one request a day is
+        // not the load that causes one. Which host answered goes on the run.
+        const candidates = [source.url, source.fallback_url]
+          .map((candidate) => String(candidate ?? "").trim())
+          .filter((candidate, index, all) => /^https?:\/\//i.test(candidate) && all.indexOf(candidate) === index);
+        let body: string | null = null;
+        let servedFrom: string | null = null;
+        const attempts: string[] = [];
+        for (const candidate of candidates) {
+          try {
+            const response = await fetch(candidate, {
+              headers: { "User-Agent": "Mozilla/5.0 (compatible; sussbury-ingest/1.0; +https://sussbury.vercel.app)" },
+              signal: AbortSignal.timeout(Math.max(5000, Math.min(45000, budgetMs))),
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            body = await response.text();
+            servedFrom = candidate;
+            break;
+          } catch (error: any) {
+            attempts.push(`${new URL(candidate).host}: ${error?.message || error}`);
+          }
+        }
+        if (body === null) throw new Error(attempts.join("; ") || "no url to fetch");
         const entries = parseFeed(source.kind as any, body);
         if (entries.length === 0) throw new Error("Feed returned no usable entries");
 
@@ -1646,9 +1680,15 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
         await supabase
           .from("threat_feed_runs")
-          .update({ finished_at: new Date().toISOString(), ok: true, fetched: entries.length, written })
+          .update({
+            finished_at: new Date().toISOString(),
+            ok: true,
+            fetched: entries.length,
+            written,
+            served_from: servedFrom,
+          })
           .eq("id", run?.id);
-        return { source: source.name, ok: true, fetched: entries.length, written };
+        return { source: source.name, ok: true, fetched: entries.length, written, servedFrom };
       } catch (error: any) {
         const message = String(error?.message || error).slice(0, 500);
         await supabase
