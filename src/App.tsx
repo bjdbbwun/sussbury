@@ -255,7 +255,10 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       const response = await fetch('/api/v1/account/delete', { method: 'POST', headers });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setDeleteError(payload?.message || copy.serviceDown);
+        // The server says whether it deleted nothing or stopped halfway. Either
+        // way the account is still here, and the screen says so in the person's
+        // own language instead of repeating an English operator message.
+        setDeleteError(payload?.code === 'not_configured' ? copy.deleteUnavailable : copy.deleteFailed);
         return;
       }
       await supabase.auth.signOut();

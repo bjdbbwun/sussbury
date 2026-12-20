@@ -40,6 +40,8 @@ export interface Copy {
   nextDangerousMessage: string;
   deleteTitle: string;
   deleteSentence: string;
+  deleteFailed: string;
+  deleteUnavailable: string;
   deleteButton: string;
   deleteCancel: string;
   deletedTitle: string;
@@ -113,7 +115,9 @@ export const copy: Record<Language, Copy> = {
     "nextDangerous": "Do not open it. Delete the message, and tell the person who sent it that their link is unsafe.",
     "nextDangerousMessage": "Do not reply and do not pay anything. Delete the message, and block the number it came from.",
     "deleteTitle": "Delete my account",
-    "deleteSentence": "This deletes your account and everything in it: your profile, every check you have made, the reasons behind each one, your trusted contacts and your alerts. It cannot be undone.",
+    "deleteSentence": "This deletes your account and everything in it: your profile, every check you have made, the reasons behind each one, your trusted contacts, your alerts, the reports you filed about a number or an account, and any message you chose to share to improve the checks. It cannot be undone.",
+    "deleteFailed": "We could not delete everything. Your account is still here, and some of it may already be gone. Try again, or write to us.",
+    "deleteUnavailable": "Deleting an account is not available right now. Nothing was deleted.",
     "deleteButton": "Delete everything",
     "deleteCancel": "Keep my account",
     "deletedTitle": "Your account is deleted",
@@ -189,7 +193,9 @@ export const copy: Record<Language, Copy> = {
     "nextDangerous": "لا تفتحه. احذف الرسالة، وأخبر المُرسل أن رابطه غير آمن.",
     "nextDangerousMessage": "لا تُجب ولا ترسل مالاً. احذف الرسالة، واحظر الرقم الذي أتت منه.",
     "deleteTitle": "حذف حسابي",
-    "deleteSentence": "سيُحذف حسابك وكل ما فيه: ملفك، وكل فحص قمت به، وأسبابه، وجهات الاتصال الموثوقة، وتنبيهاتك. لا يمكن استرجاعه.",
+    "deleteSentence": "سيُحذف حسابك وكل ما فيه: ملفك، وكل فحص قمت به، وأسبابه، وجهات الاتصال الموثوقة، وتنبيهاتك، والتبليغات التي قدمتها عن رقم أو حساب، وأي رسالة اخترت مشاركتها لتحسين الفحص. لا يمكن استرجاعه.",
+    "deleteFailed": "لم نتمكن من حذف كل شيء. حسابك ما زال موجوداً، وربما حُذف جزء منه. أعد المحاولة، أو اكتب إلينا.",
+    "deleteUnavailable": "حذف الحساب غير متاح الآن. لم يُحذف أي شيء.",
     "deleteButton": "احذف كل شيء",
     "deleteCancel": "أبقِ حسابي",
     "deletedTitle": "تم حذف الحساب",
@@ -263,7 +269,9 @@ export const copy: Record<Language, Copy> = {
     "nextDangerous": "Ne l'ouvrez pas. Supprimez le message et prévenez la personne qui vous l'a envoyé.",
     "nextDangerousMessage": "Ne répondez pas et n'envoyez pas d'argent. Supprimez le message et bloquez le numéro.",
     "deleteTitle": "Supprimer mon compte",
-    "deleteSentence": "Cela supprime votre compte et tout ce qu'il contient : votre profil, toutes vos vérifications, les raisons de chacune, vos contacts de confiance et vos alertes. C'est définitif.",
+    "deleteSentence": "Cela supprime votre compte et tout ce qu'il contient : votre profil, toutes vos vérifications, les raisons de chacune, vos contacts de confiance, vos alertes, les signalements que vous avez déposés sur un numéro ou un compte, et tout message que vous avez choisi de partager pour améliorer les vérifications. C'est définitif.",
+    "deleteFailed": "Nous n'avons pas pu tout supprimer. Votre compte est toujours là, et une partie a peut-être déjà été effacée. Réessayez, ou écrivez-nous.",
+    "deleteUnavailable": "La suppression de compte n'est pas disponible pour le moment. Rien n'a été supprimé.",
     "deleteButton": "Tout supprimer",
     "deleteCancel": "Garder mon compte",
     "deletedTitle": "Votre compte est supprimé",
@@ -338,7 +346,9 @@ export const copy: Record<Language, Copy> = {
     "nextDangerous": "No lo abras. Borra el mensaje y avisa a quien te lo envió de que su enlace no es seguro.",
     "nextDangerousMessage": "No respondas y no pagues nada. Borra el mensaje y bloquea el número.",
     "deleteTitle": "Eliminar mi cuenta",
-    "deleteSentence": "Esto elimina tu cuenta y todo lo que contiene: tu perfil, todas tus comprobaciones, los motivos de cada una, tus contactos de confianza y tus alertas. No se puede deshacer.",
+    "deleteSentence": "Esto elimina tu cuenta y todo lo que contiene: tu perfil, todas tus comprobaciones, los motivos de cada una, tus contactos de confianza, tus alertas, los avisos que presentaste sobre un número o una cuenta, y cualquier mensaje que hayas decidido compartir para mejorar las comprobaciones. No se puede deshacer.",
+    "deleteFailed": "No pudimos borrarlo todo. Tu cuenta sigue aquí, y puede que parte ya se haya borrado. Inténtalo otra vez o escríbenos.",
+    "deleteUnavailable": "Borrar la cuenta no está disponible ahora mismo. No se borró nada.",
     "deleteButton": "Eliminar todo",
     "deleteCancel": "Mantener mi cuenta",
     "deletedTitle": "Tu cuenta está eliminada",
@@ -413,7 +423,9 @@ export const copy: Record<Language, Copy> = {
     "nextDangerous": "Nicht öffnen. Lösche die Nachricht und sage der Person, die sie geschickt hat, dass ihr Link unsicher ist.",
     "nextDangerousMessage": "Antworte nicht und zahle nichts. Lösche die Nachricht und blockiere die Nummer.",
     "deleteTitle": "Mein Konto löschen",
-    "deleteSentence": "Das löscht dein Konto und alles darin: dein Profil, jede Prüfung, die du gemacht hast, die Gründe dahinter, deine vertrauten Kontakte und deine Hinweise. Es lässt sich nicht rückgängig machen.",
+    "deleteSentence": "Das löscht dein Konto und alles darin: dein Profil, jede Prüfung, die du gemacht hast, die Gründe dahinter, deine vertrauten Kontakte, deine Hinweise, die Meldungen, die du zu einer Nummer oder einem Konto abgegeben hast, und jede Nachricht, die du zur Verbesserung der Prüfungen geteilt hast. Es lässt sich nicht rückgängig machen.",
+    "deleteFailed": "Wir konnten nicht alles löschen. Dein Konto ist noch da, und ein Teil ist vielleicht schon weg. Versuch es erneut oder schreib uns.",
+    "deleteUnavailable": "Kontolöschung ist gerade nicht verfügbar. Es wurde nichts gelöscht.",
     "deleteButton": "Alles löschen",
     "deleteCancel": "Konto behalten",
     "deletedTitle": "Dein Konto ist gelöscht",
@@ -489,7 +501,9 @@ export const copy: Record<Language, Copy> = {
     "nextDangerous": "Open hem niet. Verwijder het bericht en zeg tegen de afzender dat de link onveilig is.",
     "nextDangerousMessage": "Antwoord niet en betaal niets. Verwijder het bericht en blokkeer het nummer.",
     "deleteTitle": "Mijn account verwijderen",
-    "deleteSentence": "Dit verwijdert je account en alles erin: je profiel, elke controle die je hebt gedaan, de redenen erachter, je vertrouwde contacten en je meldingen. Het kan niet ongedaan worden gemaakt.",
+    "deleteSentence": "Dit verwijdert je account en alles erin: je profiel, elke controle die je hebt gedaan, de redenen erachter, je vertrouwde contacten, je meldingen, de meldingen die je deed over een nummer of rekening, en elk bericht dat je deelde om de controles te verbeteren. Het kan niet ongedaan worden gemaakt.",
+    "deleteFailed": "We konden niet alles verwijderen. Je account bestaat nog, en een deel is misschien al weg. Probeer het opnieuw of schrijf ons.",
+    "deleteUnavailable": "Account verwijderen is nu niet beschikbaar. Er is niets verwijderd.",
     "deleteButton": "Alles verwijderen",
     "deleteCancel": "Mijn account houden",
     "deletedTitle": "Je account is verwijderd",

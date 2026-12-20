@@ -1,0 +1,165 @@
+// Deleting an account, and being able to say what happened.
+//
+// The first version walked a list of tables and deleted rows by a user_id
+// column. Two of those columns do not exist: money_reports has no user_id (it
+// keeps a salted reporter_key, because a report carries no identity), and
+// app_settings is not a table at all. The code swallowed every "does not
+// exist" error on purpose, to survive a deployment that lacks a table, so the
+// endpoint answered success while the reports someone filed stayed behind, and
+// the screen told them their account and its data were gone.
+//
+// This module is the one owner of that work. It deletes what actually exists,
+// in an order where a retry can finish the job, and it names the step that
+// stopped it instead of pretending.
+
+import { createHash } from 'node:crypto';
+import { deleteLearningRows } from './src/lib/learning.js';
+
+export interface AccountDeleteStore {
+  from: (table: string) => any;
+  rpc: (
+    name: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: { message: string; code?: string } | null }>;
+  auth: { admin: { deleteUser: (id: string) => Promise<{ error: { message: string } | null }> } };
+}
+
+export interface AccountDeleteInput {
+  userId: string;
+  /** The salt the money reports were filed under. */
+  moneyPepper: string;
+  /** The salt the learning rows were written under. */
+  feedbackPepper: string;
+}
+
+export interface AccountDeleteResult {
+  ok: boolean;
+  /** The step that stopped the deletion, in words a screen can show. */
+  failed: string | null;
+}
+
+/** A table this deployment never created: nothing to delete, not a failure. */
+const MISSING_TABLE = '42P01';
+
+/**
+ * The reporter key a person's money reports are filed under. The same
+ * derivation as the report endpoint, so the rows can be found by the account
+ * that filed them and by nobody else.
+ */
+export function reporterKeyFor(userId: string, pepper: string): string {
+  return createHash('sha256').update(`${userId}:${pepper}`).digest('hex').slice(0, 32);
+}
+
+/** Tables that carry the account id in a column that exists. */
+export const ACCOUNT_ROWS: Array<{ table: string; column: string; label: string }> = [
+  { table: 'incident_cases', column: 'user_id', label: 'your cases' },
+  { table: 'notifications', column: 'user_id', label: 'your notifications' },
+  { table: 'family_alerts', column: 'senior_id', label: 'your family alerts' },
+  { table: 'family_alerts', column: 'guardian_id', label: 'the family alerts you received' },
+  { table: 'trusted_contacts', column: 'owner_id', label: 'your trusted contacts' },
+  // blocked_senders has no guardian_id: the column is blocked_by, and its
+  // foreign key is ON DELETE SET NULL on purpose. A block a guardian set for
+  // someone else is that person's protection, so it stays and loses the
+  // attribution. The old loop aimed at blocked_senders.guardian_id, which is
+  // the same kind of phantom column as money_reports.user_id.
+  { table: 'blocked_senders', column: 'senior_id', label: 'your blocked numbers' },
+  { table: 'scan_history', column: 'user_id', label: 'your checks' },
+];
+
+export async function deleteAccountData(
+  store: AccountDeleteStore,
+  input: AccountDeleteInput,
+): Promise<AccountDeleteResult> {
+  const { userId, moneyPepper, feedbackPepper } = input;
+
+  // Both salts are needed to find rows that carry no id of their own. Without
+  // them the deletion cannot be complete, so it does not start: a half-finished
+  // deletion the person cannot retry is worse than none.
+  if (!moneyPepper.trim() || !feedbackPepper.trim()) {
+    return { ok: false, failed: 'configuration' };
+  }
+
+  const step = async (
+    label: string,
+    run: () => Promise<{ error: { message: string; code?: string } | null } | null>,
+  ): Promise<string | null> => {
+    try {
+      const result = await run();
+      const error = result?.error ?? null;
+      if (!error) return null;
+      if (error.code === MISSING_TABLE) return null;
+      console.error(`[Sussbury Account Delete] ${label} failed:`, error.message);
+      return label;
+    } catch (error: any) {
+      console.error(`[Sussbury Account Delete] ${label} threw:`, error?.message || error);
+      return label;
+    }
+  };
+
+  // The evidence rows hang off the scans, so they go first while the scans are
+  // still there to be found.
+  try {
+    const { data: scans } = await store.from('scan_history').select('id').eq('user_id', userId);
+    const scanIds = ((scans ?? []) as Array<{ id: string }>).map((row) => row.id);
+    if (scanIds.length > 0) {
+      const failed = await step('the evidence behind your checks', () =>
+        store.from('scan_evidence').delete().in('scan_id', scanIds),
+      );
+      if (failed) return { ok: false, failed };
+    }
+  } catch (error: any) {
+    console.error('[Sussbury Account Delete] could not list scans:', error?.message || error);
+    return { ok: false, failed: 'your checks' };
+  }
+
+  for (const row of ACCOUNT_ROWS) {
+    const failed = await step(row.label, () => store.from(row.table).delete().eq(row.column, userId));
+    if (failed) return { ok: false, failed };
+  }
+
+  // The reports this person filed. They carry no user id, only the salted key
+  // they were filed under, so they are found by recomputing it.
+  const failedReports = await step('the reports you filed', () =>
+    store.from('money_reports').delete().eq('reporter_key', reporterKeyFor(userId, moneyPepper)),
+  );
+  if (failedReports) return { ok: false, failed: failedReports };
+
+  // The model allowance rows are keyed by scope, and one of those scopes is
+  // this account.
+  const failedUsage = await step('your check allowance', () =>
+    store.from('ai_judge_usage').delete().eq('scope', `user:${userId}`),
+  );
+  if (failedUsage) return { ok: false, failed: failedUsage };
+
+  // The messages this person chose to share, keyed by the same kind of salted
+  // hash and found by recomputing it.
+  try {
+    await deleteLearningRows(store as any, userId, feedbackPepper);
+  } catch (error: any) {
+    console.error('[Sussbury Account Delete] learning rows failed:', error?.message || error);
+    return { ok: false, failed: 'the messages you shared to improve the checks' };
+  }
+
+  // Anyone this person was the guardian of loses the link, not their account.
+  const failedUnlink = await step('the family links you set', () =>
+    store.from('profiles').update({ guardian_id: null }).eq('guardian_id', userId),
+  );
+  if (failedUnlink) return { ok: false, failed: failedUnlink };
+
+  const failedProfile = await step('your profile', () => store.from('profiles').delete().eq('id', userId));
+  if (failedProfile) return { ok: false, failed: failedProfile };
+
+  // Last, and only once everything else is gone: the sign-in itself.
+  try {
+    const { error } = await store.auth.admin.deleteUser(userId);
+    if (error) {
+      console.error('[Sussbury Account Delete] auth user failed:', error.message);
+      return { ok: false, failed: 'your sign-in' };
+    }
+  } catch (error: any) {
+    console.error('[Sussbury Account Delete] auth user threw:', error?.message || error);
+    return { ok: false, failed: 'your sign-in' };
+  }
+
+  return { ok: true, failed: null };
+}

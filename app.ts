@@ -46,6 +46,7 @@ import { checkMessage } from "./src/lib/message-check.js";
 import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
 import { notifyFamily } from "./family-alert.js";
+import { deleteAccountData } from "./account-delete.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching } from "./src/lib/wallet.js";
@@ -1746,74 +1747,40 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     const user = await authenticateUser(req, res);
     if (!user) return;
 
-    const supabase = getSupabaseAdmin();
-    const userId = user.id;
+    // Two salts find the rows that carry no id of their own: the reports this
+    // person filed, and the messages they chose to share. Without both, the
+    // deletion cannot be complete, so it does not start.
+    const moneyPepper = (process.env.MONEY_REPORT_PEPPER ?? "").trim();
+    const feedbackPepper = (process.env.FEEDBACK_PEPPER ?? "").trim();
+    if (!moneyPepper || !feedbackPepper) {
+      console.error("[Sussbury Account Delete] a pepper is missing; nothing was deleted.");
+      return res.status(503).json({
+        success: false,
+        code: "not_configured",
+        message: "Account deletion is not available right now. Nothing was deleted.",
+      });
+    }
 
-    const fail = async (step: string, message?: string) => {
-      console.error(`[Sussbury Account Delete] ${step} failed:`, message || "unknown");
+    const result = await deleteAccountData(getSupabaseAdmin() as any, {
+      userId: user.id,
+      moneyPepper,
+      feedbackPepper,
+    });
+
+    if (!result.ok) {
+      // The screen must not claim the account is gone when it is not. The
+      // account still exists; a retry finishes what is left, because every step
+      // above is safe to run twice.
       return res.status(500).json({
         success: false,
-        message: "Nothing more was deleted. Try again, or write to us and we will finish it by hand.",
+        code: "incomplete",
+        failed: result.failed,
+        message: `Your account was not deleted. We could not remove: ${result.failed}. Some of it may already be gone, and a retry finishes the rest.`,
       });
-    };
-
-    try {
-      const { data: scans } = await supabase.from("scan_history").select("id").eq("user_id", userId);
-      const scanIds = (scans ?? []).map((row: any) => row.id);
-      if (scanIds.length > 0) {
-        const { error } = await supabase.from("scan_evidence").delete().in("scan_id", scanIds);
-        if (error) return fail("scan_evidence", error.message);
-      }
-
-      for (const [table, column] of [
-        ["incident_cases", "user_id"],
-        ["notifications", "user_id"],
-        ["family_alerts", "senior_id"],
-        ["family_alerts", "guardian_id"],
-        ["trusted_contacts", "owner_id"],
-        ["blocked_senders", "senior_id"],
-        ["blocked_senders", "guardian_id"],
-        ["app_settings", "user_id"],
-        ["money_reports", "user_id"],
-        ["scan_history", "user_id"],
-      ] as const) {
-        const { error } = await supabase.from(table).delete().eq(column, userId);
-        // A table this user has nothing in is not a failure.
-        if (error && !/does not exist|schema cache/i.test(error.message)) {
-          return fail(table, error.message);
-        }
-      }
-
-      // The learning rows this person contributed. They are keyed by a salted
-      // hash, so they are found by recomputing it, not by an id we stored.
-      const feedbackPepper = (process.env.FEEDBACK_PEPPER ?? "").trim();
-      if (feedbackPepper) {
-        try {
-          await deleteLearningRows(supabase, userId, feedbackPepper);
-        } catch (deleteError: any) {
-          return fail("learning_feedback", deleteError?.message);
-        }
-      }
-
-      // Anyone this person was the guardian of loses the link, not their account.
-      const { error: unlinkError } = await supabase
-        .from("profiles")
-        .update({ guardian_id: null })
-        .eq("guardian_id", userId);
-      if (unlinkError) return fail("unlink guardians", unlinkError.message);
-
-      const { error: profileError } = await supabase.from("profiles").delete().eq("id", userId);
-      if (profileError) return fail("profiles", profileError.message);
-
-      const { error: authError } = await supabase.auth.admin.deleteUser(userId);
-      if (authError) return fail("auth user", authError.message);
-
-      return res.json({ success: true });
-    } catch (error: any) {
-      return fail("unexpected", error?.message);
     }
-  });
 
+    return res.json({ success: true });
+  });
 
   /**
    * Monthly re-verification of brand domain ownership. A domain can change hands,
