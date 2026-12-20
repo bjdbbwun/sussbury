@@ -915,7 +915,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (chains.length > 1) {
         return res.json({
           success: true,
-          scan: { id: "", contentType: "wallet", verdict: "unknown", threatType: "none", riskLevel: "medium", riskScore: null,
+          scan: { id: "", contentType: recordedContentType("wallet", fromPicture), verdict: "unknown", threatType: "none", riskLevel: "medium", riskScore: null,
             explanation: "WALLET_ADDRESS_AMBIGUOUS", processingStatus: "completed", processedAt: new Date().toISOString(), createdAt: new Date().toISOString() },
           evidence: { signals: [{ code: "WALLET_ADDRESS_AMBIGUOUS", severity: "info", params: { chains: chains.join(", ") } }], sourcesChecked: ["format"], sourcesFailed: [] },
         });
@@ -962,7 +962,8 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         success: true,
         scan: {
           id: scanId,
-          contentType: "wallet",
+          // The response and the row tell one story about the same check.
+          contentType: recordedContentType("wallet", fromPicture),
           verdict,
           threatType: "none",
           riskLevel: "medium",
@@ -1133,7 +1134,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         success: true,
         scan: {
           id: scanId,
-          contentType: "message",
+          contentType: recordedContentType("message", fromPicture),
           verdict,
           threatType: verdict === "dangerous" ? "phishing" : "none",
           riskLevel:
@@ -1418,7 +1419,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       success: true,
       scan: {
         id: scanId,
-        contentType: "url",
+        contentType: recordedContentType("url", fromPicture),
         verdict: report.verdict,
         threatType,
         riskLevel,

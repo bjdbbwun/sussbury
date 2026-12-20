@@ -50,9 +50,12 @@ test('the analyze path reads the flag and writes the type through one function',
   assert.ok(appSource.includes('fromPicture: fromPictureRaw'), 'the route does not read the flag');
   assert.equal(appSource.includes('const fromPicture = fromPictureRaw === true'), true);
   // The url and wallet rows call recordedContentType directly; the message row
-  // goes through the builder, which calls it. Three write points, one function.
-  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 2);
+  // goes through the builder, which calls it. Every response echoes the same
+  // value, so the reply and the row cannot tell different stories.
+  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 6);
   assert.match(appSource, /buildMessageHistoryRow\(\{[\s\S]{0,400}?fromPicture,/, 'the message row does not carry the picture flag');
+  // No response may hardcode a type again.
+  assert.equal(/contentType: "/.test(appSource), false, 'a response still hardcodes a contentType');
   assert.equal(appSource.includes('content_type: "url"'), false);
   assert.equal(appSource.includes('content_type: "crypto_wallet"'), false);
   assert.equal(appSource.includes('content_type: "message"'), false);
