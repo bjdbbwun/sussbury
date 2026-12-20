@@ -1,21 +1,32 @@
 # Sussbury
 
-A link-safety app for families, in two parts: check a link and get a verdict
-with the reasons behind it, and a family view showing who is linked to whom and
-which alerts came in. That is the whole app on purpose: everything else that
-used to sit next to it has been removed rather than left in as a demo.
+A safety app for families in Morocco: paste a link, a message or a picture of
+one, or a wallet address, and get a verdict with the reasons behind it, and a
+family view showing who is linked to whom and which alerts came in. When a check
+comes back dangerous, the family circle is told without anyone pressing a
+button. That is the whole app on purpose: everything else that used to sit next
+to it has been removed rather than left in as a demo.
 
 Intended domain: **sussbury.com** (this project does not own it yet).
 
 ## Status
 
-- The scan pipeline works end to end with no API key and no model: public
-  phishing blocklists, the domain's registration date, the redirect chain, TLS
+- The scan pipeline works end to end with no API key and no model: Sussbury's
+  own threat table, DNS, the domain's registration date, the redirect chain, TLS
   and what the page asks for, merged into a verdict and stored in Supabase.
-- The database migration matches the code and can be applied from scratch or
+- Messages the rules do not recognise go to a model, which can raise a verdict
+  and never lower one. A model-only clear is not allowed to say "safe": the card
+  says what was actually established. `docs/ai-layer.md` has the design and the
+  measured cost.
+- A dangerous verdict raises the family alert on the server, in the analyze
+  path, once per scan, and the person is told on the card that it happened.
+- The database migrations match the code and can be applied from scratch or
   re-run on an existing project.
-- The app has four tabs: check a link, history, family, settings. Everything a
-  user sees is either measured or clearly labelled as a simulation.
+- The app has five tabs: Overview (what was checked this week, then the check
+  itself), History, Family, Settings, and Owner for an allowlisted account.
+  Everything a user sees is either measured or clearly labelled as a simulation.
+- 268 automated tests (`npm test`), and the Vercel build runs them before it
+  builds: `npm run lint && npm test && npm run build:client`.
 
 ## Quick start
 
@@ -35,20 +46,23 @@ owner:
 # paste each file in this order; every one is safe to re-run
 supabase_migration.sql
 supabase_migration_addendum.sql
+supabase_migration_ai_judge.sql
+supabase_migration_blocklists.sql
+supabase_migration_family_alert.sql
+supabase_migration_family_invites.sql
+supabase_migration_feed_alerts.sql
+supabase_migration_feed_licences.sql
+supabase_migration_learning_feedback.sql
+supabase_migration_money_reports.sql
+supabase_migration_owner_dashboard.sql
+supabase_migration_public_reports.sql
+supabase_migration_scan_source.sql
+supabase_migration_schema_gaps.sql
+supabase_migration_security_hardening.sql
 supabase_migration_threat_ingest.sql
 supabase_migration_threat_ingest_rpc.sql
 supabase_migration_threat_sources_permitted.sql
-supabase_migration_feed_licences.sql
-supabase_migration_blocklists.sql
-supabase_migration_feed_alerts.sql
-supabase_migration_scan_source.sql
 supabase_migration_verdict_unknown.sql
-supabase_migration_money_reports.sql
-supabase_migration_public_reports.sql
-supabase_migration_owner_dashboard.sql
-supabase_migration_family_invites.sql
-supabase_migration_schema_gaps.sql
-supabase_migration_security_hardening.sql
 ```
 
 Production build:
@@ -78,6 +92,8 @@ npm run lint              # tsc --noEmit
 | `CLOUDFLARE_AI_TOKEN` | server | Workers AI: Read token. Without it the model layer stays off and the rules answer alone. |
 | `CLOUDFLARE_AI_MODEL` | server | Optional. Defaults to `@cf/google/gemma-4-26b-a4b-it`. |
 | `AI_DAILY_CAP` / `AI_USER_DAILY_CAP` | server | Optional. Model calls a day, app-wide (500) and per account (20). |
+| `FEEDBACK_PEPPER` | server | Salt for the feedback loop's deletion handle. Required: without it no feedback is stored, and account deletion refuses to start. |
+| `PUBLIC_REPORTS` / `PUBLIC_REPORTS_INDEX` | server | The public report pages are off unless `on`, and kept out of search engines unless that one is `on` too. |
 
 The model layer only sees messages the rules do not recognise, and its answer
 can raise a verdict but never lower one. Measured on 19 Dec 2026 on the free
@@ -134,6 +150,12 @@ src/fastScan.ts        Layer 1/2 heuristics: TLD, typosquatting, URL shape.
 src/lib/supabase.ts    Supabase client (env driven, no hardcoded credentials)
 src/lib/api.ts         Adds the signed-in user's token to API calls
 src/lib/reasons.ts     Turns signal codes into one sentence per language
+ai-judge.ts            The model layer: prompt, parsing, the merge rule
+ai-judge-run.ts        One message through budget, cache, call and decision
+ai-judge-store.ts      The answer cache and the daily allowance
+family-alert.ts        The alert a dangerous scan raises by itself
+scan-history.ts        What a scan row says, and the type it is recorded as
+account-delete.ts      Deleting an account's rows, in an order a retry can finish
 supabase_migration*.sql   Schema, then one file per later change: blocklists,
                        money reports, public reports, security hardening.
                        Apply them in filename order; all are safe to re-run.
@@ -152,11 +174,17 @@ Stack: TypeScript, React 19, Vite 6, Tailwind 4, Express 4, Supabase
    credentials, 2000 character ceiling).
 3. A `scan_history` row is written with `processing_status = queued`, then
    flipped to `processing`.
-4. The checks run in parallel, each with a timeout: the blocklist feeds
-   (OpenPhish, Phishing Army, Spam404, plus URLhaus when `URLHAUS_AUTH_KEY` is
-   set), typosquatting against a brand list, the RDAP registration date, then
-   the page itself for its redirect chain, TLS, password or card fields and any
-   cross-origin form.
+4. The checks run in this order, each with a timeout:
+   1. Sussbury's own `threat_entries` table, which the daily crons fill from the
+      enabled rows of `threat_sources`. One indexed lookup, and it does not
+      depend on a third party being up. When that table is stale or empty the
+      scan falls back to live feed fetches and records which ones answered.
+   2. DNS, then URLhaus when `URLHAUS_AUTH_KEY` is set (a live API lookup, not a
+      feed).
+   3. The RDAP registration date.
+   4. Typosquatting against the brand list.
+   5. The page itself: the redirect chain, TLS, password or card fields, and any
+      cross-origin form.
 5. A feed that fails is listed in `sourcesFailed` and the scan says so; it is
    never counted as clean. A page that cannot be opened is reported as
    unchecked, not as safe.
@@ -181,8 +209,18 @@ and misses for an hour. When the registry cannot be reached the answer is
 | Route | Auth | Notes |
 | --- | --- | --- |
 | `GET /api/v1/system/supabase-health` | none | Connectivity probe. |
-| `POST /api/v1/scans/analyze` | Supabase user | The scan pipeline. |
+| `POST /api/v1/scans/analyze` | Supabase user | The scan pipeline: `url`, `message` or `wallet`, with `fromPicture` when the content was read out of an image. |
 | `GET /api/v1/domain-age` | none (rate limited) | RDAP registration age. |
+| `GET /api/v1/threat-filter` | none | The offline blocklist as a Bloom filter, versioned by the last good ingest. |
+| `POST /api/v1/money/check` | Supabase user | Report count, dates and reasons for a number or an account. |
+| `POST /api/v1/money/report` | Supabase user | Files one report. One per account per value. |
+| `POST /api/v1/feedback` | Supabase user | The consent-gated correction from the result card. Writes nothing without consent. |
+| `GET /api/v1/learning/export` | owner allowlist | The feedback corpus as JSONL. |
+| `POST /api/v1/account/delete` | Supabase user | Deletes the account's data, then the sign-in. Refuses rather than half-deleting. |
+| `GET /api/v1/owner/dashboard` | admin role + `OWNER_EMAILS` | The owner figures. |
+| `GET /api/v1/internal/ingest/:source` | `CRON_SECRET` | Feed crons, one per source. |
+| `GET /api/v1/internal/verify-brands` | `CRON_SECRET` | Monthly re-check of proven brand domains. |
+| `POST /api/read-image` | Supabase user | OCR and QR reading for a picture check (its own Vercel function). |
 Rate limits are per IP: 120 requests/minute across `/api`.
 
 The Gemini proxy, the Safe Browsing lookup and the enterprise API routes are
@@ -230,4 +268,11 @@ are gone.
 - `src/lib/reasons.ts` covers every signal code the server emits. A code with no
   sentence is dropped from the list rather than shown raw, so a new code needs a
   line there.
-- No automated tests yet. See `ROADMAP.md`.
+- The family alert reaches the guardian's account inside the app. There is no
+  push, SMS or email channel yet, so a guardian who never opens the app does not
+  hear about it.
+- The feed licences are unsettled. `supabase_migration_feed_licences.sql` turns
+  OpenPhish, Phishing Army, Spam404, StevenBlack and the retired URLhaus file
+  export off for licence reasons, and `supabase_migration_blocklists.sql` seeds
+  the first three back on. Which of them may be used commercially is a decision,
+  not a code detail.
