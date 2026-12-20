@@ -113,7 +113,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
 }
 
 /** Seven arcs, one per day, in the green-to-teal-to-blue sweep. */
-function NeonRing({ days, total, size = 218, innerLabel = '', innerFoot = '' }: { days: number[]; total: number; size?: number; innerLabel?: string; innerFoot?: string }) {
+function NeonRing({ days, total, size = 200, innerLabel = '', innerFoot = '' }: { days: number[]; total: number; size?: number; innerLabel?: string; innerFoot?: string }) {
   const week = days.slice(-7);
   const stroke = 14;
   const radius = size / 2 - stroke / 2 - 6;
@@ -280,7 +280,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
 
         {/* 4. The one red panel. */}
         <div
-          className="relative flex items-center justify-between px-3.5 py-3"
+          className="relative flex items-center justify-between px-4 py-3.5"
           style={{
             borderRadius: 20,
             background: 'linear-gradient(145deg, rgba(225,29,46,0.22), rgba(120,10,20,0.35))',
@@ -297,7 +297,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
             type="button"
             onClick={onSos}
             className="inline-flex shrink-0 items-center justify-center rounded-full text-[15.5px]"
-            style={{ width: 62, height: 62, background: `radial-gradient(circle at 50% 40%, ${RED}, #9E0C1B)`, color: '#FFFFFF', fontWeight: 600, boxShadow: '0 0 26px rgba(225,29,46,0.85), inset 0 1px 0 rgba(255,255,255,0.35)' }}
+            style={{ width: 76, height: 76, background: `radial-gradient(circle at 50% 40%, ${RED}, #9E0C1B)`, color: '#FFFFFF', fontWeight: 600, boxShadow: '0 0 26px rgba(225,29,46,0.85), inset 0 1px 0 rgba(255,255,255,0.35)' }}
           >
             SOS
           </button>
@@ -325,11 +325,20 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
             <p className="text-[14px]" style={{ color: TEXT }}>{labels.alerts}</p>
             <p className="text-[12px]" style={{ color: FAINT }}>{labels.seeAll}</p>
           </div>
-          <ul className="mt-1.5 space-y-1">
+          <ul className="mt-1 space-y-0.5">
             {recent.slice(0, 5).map((row, index) => (
               <li key={`${row.label}-${index}`} className="flex items-center gap-2 py-[2px]">
-                <span className="inline-flex shrink-0 items-center justify-center rounded-full" style={{ width: 22, height: 22, background: `${VERDICT_GLOW[row.verdict]}1F`, border: `1px solid ${VERDICT_GLOW[row.verdict]}55` }}>
-                  <span className="inline-block rounded-full" style={{ width: 6, height: 6, background: VERDICT_GLOW[row.verdict] }} />
+                <span className="inline-flex shrink-0 items-center justify-center rounded-[9px]" style={{ width: 26, height: 26, background: `${VERDICT_GLOW[row.verdict]}1F`, border: `1px solid ${VERDICT_GLOW[row.verdict]}55` }}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d={row.verdict === 'safe'
+                        ? 'm6.4 12.4 3.4 3.4 7.8-8'
+                        : row.verdict === 'dangerous'
+                          ? 'M12 4.8 21 20H3L12 4.8Zm0 4.6v5.2m0 2.8v.6'
+                          : 'M12 4.8 21 20H3L12 4.8Zm0 4.6v5.2m0 2.8v.6'}
+                      stroke={VERDICT_GLOW[row.verdict]} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"
+                    />
+                  </svg>
                 </span>
                 <span dir="auto" className="min-w-0 flex-1 truncate text-[13.5px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
                 <span className="shrink-0 text-[11.5px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
