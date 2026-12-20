@@ -1,0 +1,18 @@
+# Deployed by hand through the Cloudflare API on 2026-12-20; this file is what a
+# `wrangler deploy` would use if the Worker is ever rebuilt that way.
+name = "sussbury-watch"
+main = "sussbury-watch.js"
+compatibility_date = "2026-12-15"
+
+# Every five minutes. Cloudflare's cron granularity is one minute; the free plan
+# gives 10 ms of CPU per run and 100,000 runs a day, and this job uses ~288.
+[triggers]
+crons = ["*/5 * * * *"]
+
+# No route, no workers.dev subdomain: the Worker only ever runs on the trigger.
+[observability]
+enabled = true
+
+# Secrets, set once with `wrangler secret put <NAME>`:
+#   SUPABASE_URL               https://<project>.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY  the service_role key (server-side only)
