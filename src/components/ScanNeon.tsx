@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
+import { verdictWord as wordForVerdict } from '../lib/verdict-words';
 
 /* ---------------------------------------------------------------------------
    The scan screen: the field with the globe, the result card with its own
@@ -186,14 +187,11 @@ const LABELS: Record<string, Labels> = {
 const DARK = { bg: BG, panel: PANEL, border: PANEL_BORDER, text: TEXT, muted: MUTED, faint: FAINT, chip: 'rgba(255,255,255,0.05)', chipLine: 'rgba(255,255,255,0.09)', grid: 'rgba(255,255,255,0.04)', edge: 'rgba(6,12,20,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)' };
 const LIGHT = { bg: '#F4F7F6', panel: 'rgba(10,22,28,0.05)', border: 'rgba(10,22,28,0.14)', text: '#0A161C', muted: 'rgba(10,22,28,0.72)', faint: 'rgba(10,22,28,0.52)', chip: 'rgba(10,22,28,0.05)', chipLine: 'rgba(10,22,28,0.12)', grid: 'rgba(10,22,28,0.05)', edge: 'rgba(244,247,246,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(23,199,199,0.05) 44%, rgba(23,199,199,0.12) 50%, rgba(23,199,199,0.04) 57%, transparent 70%)' };
 
-const VERDICT_WORD: Record<string, Record<ScanVerdict, string>> = {
-  Arabic: { dangerous: 'خطر', suspicious: 'خطر', safe: 'سالم', unknown: 'لم نتأكد' },
-  English: { dangerous: 'Danger', suspicious: 'Suspicious', safe: 'Safe', unknown: 'Unconfirmed' },
-  French: { dangerous: 'Danger', suspicious: 'Douteux', safe: 'Sûr', unknown: 'Non confirmé' },
-  German: { dangerous: 'Gefahr', suspicious: 'Verdächtig', safe: 'Sicher', unknown: 'Unbestätigt' },
-  Spanish: { dangerous: 'Peligro', suspicious: 'Dudoso', safe: 'Seguro', unknown: 'Sin confirmar' },
-  Dutch: { dangerous: 'Gevaar', suspicious: 'Verdacht', safe: 'Veilig', unknown: 'Onbevestigd' },
-};
+// The four words come from lib/verdict-words, the one table the card, the
+// history and the share screen all read. They used to be written out here as
+// well, and the two copies disagreed: an Arabic suspicious result read "خطر"
+// here and "لم نتأكد" in the history, and a green card said "سالم" for a message
+// nothing had actually cleared.
 
 const ICON = {
   back: 'M14.5 5.5 8 12l6.5 6.5',
@@ -279,7 +277,9 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     requestAnimationFrame(() => fieldRef.current?.focus());
   };
   const colour = verdict ? verdictColour(verdict) : TEAL;
-  const word = verdict ? (VERDICT_WORD[language] ?? VERDICT_WORD.English)[verdict] : '';
+  // The table decides the word, not the caller: a card that took its word
+  // from somewhere else is how the same check ended up with two of them.
+  const word = verdict ? wordForVerdict(verdict, language) : '';
 
   const railItems = labels.nav.map((label, index) => ({ label, index }));
 

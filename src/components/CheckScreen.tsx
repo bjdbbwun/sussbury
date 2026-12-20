@@ -203,7 +203,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           // nothing else: a list under "سالم" repeats that sentence at best and
           // reads as an accusation at worst.
           reasons: (messageVerdict === 'dangerous' || messageVerdict === 'suspicious')
-            ? renderReasons(messageSignals.filter((s) => s.severity !== 'info' || s.code === 'MSG_LINK'), language)
+            ? renderReasons(messageSignals.filter((s) => s.severity !== 'info' || s.code === 'MSG_LINK'), language, 3)
             : [],
           notes: [],
           checkedAt: new Date(),
@@ -250,7 +250,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           verdict: payload?.scan?.verdict === 'suspicious' ? 'suspicious' : 'unknown',
           riskScore: typeof payload?.scan?.riskScore === 'number' ? payload.scan.riskScore : null,
           riskLevel: typeof payload?.scan?.riskLevel === 'string' ? payload.scan.riskLevel : null,
-          reasons: renderReasons(walletSignals, language),
+          reasons: renderReasons(walletSignals, language, 3),
           notes: [],
           checkedAt: new Date(),
           url: submitted,
@@ -446,6 +446,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         reasons = renderReasons(
           signals.length > 0 ? signals : [{ code: 'PAGE_UNREACHABLE', severity: 'info' }],
           language,
+          3,
         );
       } else if (verdict === 'safe') {
         // A safe verdict says why it is safe. A signal that reads like an
@@ -457,7 +458,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         reasons = [scan.verdictBasis === 'model' ? copy.noKnownSignReason : copy.whySafe];
         notes = renderReasons(informational, language, 2);
       } else if (supporting.length > 0) {
-        reasons = renderReasons(supporting, language);
+        reasons = renderReasons(supporting, language, 3);
         notes = renderReasons(informational, language, 2);
       } else {
         reasons = renderReasons([{ code: 'NO_SIGNALS', severity: 'info' }], language);

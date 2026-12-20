@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Language } from '../i18n';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
+import { verdictWord as wordFor } from '../lib/verdict-words';
 
 /* ---------------------------------------------------------------------------
    The history screen: the summary donut with its source chips, the severity
@@ -32,7 +33,7 @@ export interface HistoryRow {
   id: string;
   time: string;
   source: HistorySource;
-  verdict: 'dangerous' | 'unknown' | 'safe';
+  verdict: 'dangerous' | 'suspicious' | 'unknown' | 'safe';
   risk: 'low' | 'medium' | 'high' | 'critical';
   threat: string;
   preview: string;
@@ -48,6 +49,7 @@ interface Labels {
   srcMessage: string;
   srcMedia: string;
   bandDanger: string;
+  bandSuspicious: string;
   bandUnknown: string;
   bandSafe: string;
   gaugePill: string;
@@ -80,7 +82,7 @@ const LABELS: Record<string, Labels> = {
   Arabic: {
     title: 'السجل', today: 'اليوم', checks: 'فحوصات',
     srcUrl: 'رابط', srcMessage: 'رسالة', srcMedia: 'صورة/محفظة',
-    bandDanger: 'خطر', bandUnknown: 'لم نتأكد', bandSafe: 'سالم',
+    bandDanger: wordFor('dangerous', 'Arabic'), bandSuspicious: wordFor('suspicious', 'Arabic'), bandUnknown: wordFor('unknown', 'Arabic'), bandSafe: wordFor('safe', 'Arabic'),
     gaugePill: 'نسبة الفحوصات الخطرة', gaugeEmptyPill: 'لا شيء بعد',
     lastUpdate: 'آخر تحديث', details: 'التفاصيل', events: 'الفحوصات',
     typeLabel: 'النوع', riskLabel: 'مستوى الخطر', threatLabel: 'النوع المكتشف', timeLabel: 'الوقت',
@@ -94,7 +96,7 @@ const LABELS: Record<string, Labels> = {
   English: {
     title: 'History', today: 'Today', checks: 'checks',
     srcUrl: 'Link', srcMessage: 'Message', srcMedia: 'Image/wallet',
-    bandDanger: 'Danger', bandUnknown: 'Unconfirmed', bandSafe: 'Safe',
+    bandDanger: wordFor('dangerous', 'English'), bandSuspicious: wordFor('suspicious', 'English'), bandUnknown: wordFor('unknown', 'English'), bandSafe: wordFor('safe', 'English'),
     gaugePill: 'Share of dangerous checks', gaugeEmptyPill: 'nothing yet',
     lastUpdate: 'Last update', details: 'Details', events: 'Checks',
     typeLabel: 'Type', riskLabel: 'Risk level', threatLabel: 'Threat type', timeLabel: 'Time',
@@ -108,7 +110,7 @@ const LABELS: Record<string, Labels> = {
   French: {
     title: 'Historique', today: "Aujourd'hui", checks: 'contrôles',
     srcUrl: 'Lien', srcMessage: 'Message', srcMedia: 'Image/portefeuille',
-    bandDanger: 'Danger', bandUnknown: 'Incertain', bandSafe: 'Sûr',
+    bandDanger: wordFor('dangerous', 'French'), bandSuspicious: wordFor('suspicious', 'French'), bandUnknown: wordFor('unknown', 'French'), bandSafe: wordFor('safe', 'French'),
     gaugePill: 'Part des contrôles dangereux', gaugeEmptyPill: 'rien encore',
     lastUpdate: 'Dernière mise à jour', details: 'Détails', events: 'Contrôles',
     typeLabel: 'Type', riskLabel: 'Niveau de risque', threatLabel: 'Type de menace', timeLabel: 'Heure',
@@ -122,7 +124,7 @@ const LABELS: Record<string, Labels> = {
   German: {
     title: 'Verlauf', today: 'Heute', checks: 'Prüfungen',
     srcUrl: 'Link', srcMessage: 'Nachricht', srcMedia: 'Bild/Wallet',
-    bandDanger: 'Gefahr', bandUnknown: 'Unklar', bandSafe: 'Sicher',
+    bandDanger: wordFor('dangerous', 'German'), bandSuspicious: wordFor('suspicious', 'German'), bandUnknown: wordFor('unknown', 'German'), bandSafe: wordFor('safe', 'German'),
     gaugePill: 'Anteil gefährlicher Prüfungen', gaugeEmptyPill: 'noch nichts',
     lastUpdate: 'Letzte Aktualisierung', details: 'Details', events: 'Prüfungen',
     typeLabel: 'Art', riskLabel: 'Risikostufe', threatLabel: 'Bedrohungsart', timeLabel: 'Zeit',
@@ -136,7 +138,7 @@ const LABELS: Record<string, Labels> = {
   Spanish: {
     title: 'Historial', today: 'Hoy', checks: 'análisis',
     srcUrl: 'Enlace', srcMessage: 'Mensaje', srcMedia: 'Imagen/cartera',
-    bandDanger: 'Peligro', bandUnknown: 'Sin confirmar', bandSafe: 'Seguro',
+    bandDanger: wordFor('dangerous', 'Spanish'), bandSuspicious: wordFor('suspicious', 'Spanish'), bandUnknown: wordFor('unknown', 'Spanish'), bandSafe: wordFor('safe', 'Spanish'),
     gaugePill: 'Proporción de análisis peligrosos', gaugeEmptyPill: 'nada todavía',
     lastUpdate: 'Última actualización', details: 'Detalles', events: 'Análisis',
     typeLabel: 'Tipo', riskLabel: 'Nivel de riesgo', threatLabel: 'Tipo de amenaza', timeLabel: 'Hora',
@@ -150,7 +152,7 @@ const LABELS: Record<string, Labels> = {
   Dutch: {
     title: 'Logboek', today: 'Vandaag', checks: 'controles',
     srcUrl: 'Link', srcMessage: 'Bericht', srcMedia: 'Foto/wallet',
-    bandDanger: 'Gevaar', bandUnknown: 'Onzeker', bandSafe: 'Veilig',
+    bandDanger: wordFor('dangerous', 'Dutch'), bandSuspicious: wordFor('suspicious', 'Dutch'), bandUnknown: wordFor('unknown', 'Dutch'), bandSafe: wordFor('safe', 'Dutch'),
     gaugePill: 'Aandeel gevaarlijke controles', gaugeEmptyPill: 'nog niets',
     lastUpdate: 'Laatste update', details: 'Details', events: 'Controles',
     typeLabel: 'Soort', riskLabel: 'Risiconiveau', threatLabel: 'Soort dreiging', timeLabel: 'Tijd',
@@ -232,6 +234,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
 
   const total = rows.length;
   const dangerous = rows.filter((r) => r.verdict === 'dangerous').length;
+  const suspicious = rows.filter((r) => r.verdict === 'suspicious').length;
   const unknown = rows.filter((r) => r.verdict === 'unknown').length;
   const safe = rows.filter((r) => r.verdict === 'safe').length;
   const share = total > 0 ? Math.round((dangerous / total) * 100) : 0;
@@ -248,12 +251,18 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
 
   const bands: { label: string; count: number; colour: string }[] = [
     { label: labels.bandDanger, count: dangerous, colour: RED },
+    { label: labels.bandSuspicious, count: suspicious, colour: AMBER },
     { label: labels.bandUnknown, count: unknown, colour: AMBER },
     { label: labels.bandSafe, count: safe, colour: GREEN },
   ];
 
-  const verdictColour = (v: HistoryRow['verdict']) => (v === 'dangerous' ? RED : v === 'unknown' ? AMBER : GREEN);
-  const verdictWord = (v: HistoryRow['verdict']) => (v === 'dangerous' ? labels.bandDanger : v === 'unknown' ? labels.bandUnknown : labels.bandSafe);
+  const verdictColour = (v: HistoryRow['verdict']) =>
+    v === 'dangerous' ? RED : v === 'suspicious' || v === 'unknown' ? AMBER : GREEN;
+  // A row shows the same word the card showed for the same check: both come
+  // from lib/verdict-words, so a suspicious check cannot read "خطر" on the card
+  // and "لم نتأكد" here.
+  const verdictWord = (v: HistoryRow['verdict']) =>
+    v === 'dangerous' ? labels.bandDanger : v === 'suspicious' ? labels.bandSuspicious : v === 'unknown' ? labels.bandUnknown : labels.bandSafe;
   const riskWord = (r: HistoryRow['risk']) =>
     r === 'critical' ? labels.riskCritical : r === 'high' ? labels.riskHigh : r === 'medium' ? labels.riskMedium : labels.riskLow;
   const sourceWord = (s: HistorySource) => (s === 'url' ? labels.srcUrl : s === 'message' ? labels.srcMessage : labels.srcMedia);
@@ -362,8 +371,10 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
           </div>
         </Panel>
 
-        {/* 3. Severity strip: our three verdicts, with real counts */}
-        <div className="mt-2.5 grid grid-cols-3 gap-2">
+        {/* 3. Severity strip: the four verdicts, with real counts. Two columns,
+            not three: four words on one row pushed the last one into a clipped
+            second row as soon as the words stopped being one syllable each. */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
           {bands.map((b) => (
             <div
               key={b.label}
