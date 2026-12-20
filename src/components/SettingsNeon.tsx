@@ -1,0 +1,258 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { NavIcon } from './HomeNeon';
+import { DANGER_TEXT } from '../lib/neon-colors';
+import type { Language } from '../i18n';
+
+/* ---------------------------------------------------------------------------
+   Settings, in the same language as the rest.
+
+   Nothing here is a preference the app cannot honour: the language, the theme,
+   the account, what is kept of a check, and the two ways out. Every value shown
+   is one the app already holds.
+--------------------------------------------------------------------------- */
+
+const BG = '#050A12';
+const PANEL = 'rgba(255,255,255,0.07)';
+const PANEL_BORDER = 'rgba(255,255,255,0.16)';
+const TEXT = '#EAF2F2';
+const MUTED = 'rgba(234,242,242,0.72)';
+const FAINT = 'rgba(234,242,242,0.52)';
+const GREEN = '#22E07A';
+const TEAL = '#17C7C7';
+
+interface Labels {
+  title: string;
+  account: string;
+  language: string;
+  appearance: string;
+  dark: string;
+  light: string;
+  privacy: string;
+  keepsTitle: string;
+  keepsBody: string;
+  notKeptTitle: string;
+  notKeptBody: string;
+  help: string;
+  signOut: string;
+  deleteAccount: string;
+  nav: string[];
+}
+
+const LABELS: Record<string, Labels> = {
+  Arabic: {
+    title: 'الإعدادات', account: 'الحساب', language: 'اللغة', appearance: 'المظهر',
+    dark: 'داكن', light: 'فاتح', privacy: 'الخصوصية',
+    keepsTitle: 'ما يُحفظ', keepsBody: 'نتيجة الفحص، ونوعه، ومعاينة قصيرة، والتاريخ.',
+    notKeptTitle: 'ما لا يُحفظ', notKeptBody: 'الرسالة نفسها لا تُخزَّن ولا تُسجَّل.',
+    help: 'المساعدة', signOut: 'تسجيل الخروج', deleteAccount: 'حذف الحساب',
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
+  },
+  English: {
+    title: 'Settings', account: 'Account', language: 'Language', appearance: 'Appearance',
+    dark: 'Dark', light: 'Light', privacy: 'Privacy',
+    keepsTitle: 'What is kept', keepsBody: 'The verdict, what kind of check it was, a short preview, and the time.',
+    notKeptTitle: 'What is not kept', notKeptBody: 'The message itself is not stored or logged.',
+    help: 'Help', signOut: 'Sign out', deleteAccount: 'Delete account',
+    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
+  },
+  French: {
+    title: 'Réglages', account: 'Compte', language: 'Langue', appearance: 'Apparence',
+    dark: 'Sombre', light: 'Clair', privacy: 'Confidentialité',
+    keepsTitle: 'Ce qui est gardé', keepsBody: 'Le verdict, le type de vérification, un court aperçu et la date.',
+    notKeptTitle: 'Ce qui ne l’est pas', notKeptBody: 'Le message lui-même n’est ni stocké ni journalisé.',
+    help: 'Aide', signOut: 'Se déconnecter', deleteAccount: 'Supprimer le compte',
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
+  },
+  German: {
+    title: 'Einstellungen', account: 'Konto', language: 'Sprache', appearance: 'Darstellung',
+    dark: 'Dunkel', light: 'Hell', privacy: 'Privatsphäre',
+    keepsTitle: 'Was gespeichert wird', keepsBody: 'Das Ergebnis, die Art der Prüfung, eine kurze Vorschau und die Zeit.',
+    notKeptTitle: 'Was nicht gespeichert wird', notKeptBody: 'Die Nachricht selbst wird nicht gespeichert und nicht protokolliert.',
+    help: 'Hilfe', signOut: 'Abmelden', deleteAccount: 'Konto löschen',
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
+  },
+  Spanish: {
+    title: 'Ajustes', account: 'Cuenta', language: 'Idioma', appearance: 'Apariencia',
+    dark: 'Oscuro', light: 'Claro', privacy: 'Privacidad',
+    keepsTitle: 'Qué se guarda', keepsBody: 'El resultado, el tipo de comprobación, una vista corta y la fecha.',
+    notKeptTitle: 'Qué no se guarda', notKeptBody: 'El mensaje en sí no se almacena ni se registra.',
+    help: 'Ayuda', signOut: 'Cerrar sesión', deleteAccount: 'Eliminar cuenta',
+    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
+  },
+  Dutch: {
+    title: 'Instellingen', account: 'Account', language: 'Taal', appearance: 'Weergave',
+    dark: 'Donker', light: 'Licht', privacy: 'Privacy',
+    keepsTitle: 'Wat wordt bewaard', keepsBody: 'Het oordeel, het soort controle, een korte voorbeeldtekst en de tijd.',
+    notKeptTitle: 'Wat niet wordt bewaard', notKeptBody: 'Het bericht zelf wordt niet opgeslagen en niet gelogd.',
+    help: 'Help', signOut: 'Afmelden', deleteAccount: 'Account verwijderen',
+    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Radar', 'Instellingen'],
+  },
+};
+
+const ICON = {
+  shield: 'M12 3.6 5.4 6v5.4c0 3.6 2.7 6.6 6.6 7.9 3.9-1.3 6.6-4.3 6.6-7.9V6L12 3.6Z',
+  chevron: 'M9.5 6.5 15 12l-5.5 5.5',
+  check: 'm5.5 12.5 4.2 4.2 8.8-9.4',
+  lock: 'M7.6 10.4V8.2a4.4 4.4 0 0 1 8.8 0v2.2M5.8 10.4h12.4v8.2H5.8v-8.2Z',
+};
+
+function Glyph({ d, colour = MUTED, size = 13, width = 1.6 }: { d: string; colour?: string; size?: number; width?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d={d} stroke={colour} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Panel({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <div className={className} style={{ borderRadius: 20, background: PANEL, border: `1px solid ${PANEL_BORDER}`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)', ...style }}>
+      {children}
+    </div>
+  );
+}
+
+const LANGUAGE_LABELS: { id: Language; label: string }[] = [
+  { id: 'Arabic', label: 'العربية' },
+  { id: 'English', label: 'English' },
+  { id: 'French', label: 'Français' },
+  { id: 'German', label: 'Deutsch' },
+  { id: 'Spanish', label: 'Español' },
+  { id: 'Dutch', label: 'Nederlands' },
+];
+
+export interface SettingsNeonProps {
+  language: Language;
+  theme?: 'dark' | 'light';
+  name?: string;
+  email?: string;
+  className?: string;
+}
+
+export function SettingsNeon({ language, theme = 'dark', name = '', email = '', className = '' }: SettingsNeonProps) {
+  const labels = LABELS[language] ?? LABELS.Arabic;
+  const initial = (name || email || 'S').slice(0, 1).toUpperCase();
+
+  return (
+    <section
+      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
+      className={`flex w-full flex-col ${className}`}
+      style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+    >
+      <div className="relative flex-1 overflow-y-auto px-3.5 pb-4 pt-3">
+        <div className="relative flex items-center justify-between">
+          <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+          <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
+            <Glyph d={ICON.shield} colour={MUTED} size={14} />
+          </span>
+        </div>
+
+        {/* Account: the real identity on this device, nothing more. */}
+        <Panel className="mt-3.5 flex items-center gap-3 px-4 py-3">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[16px]" style={{ background: 'rgba(34,224,122,0.12)', border: '1px solid rgba(34,224,122,0.35)', color: GREEN, fontWeight: 600 }}>
+            {initial}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px]" style={{ color: FAINT }}>{labels.account}</p>
+            <p dir="auto" className="mt-0.5 truncate text-[15px]" style={{ fontWeight: 500 }}>{name || email}</p>
+            {name && email ? (
+              <p dir="ltr" className="mt-0.5 truncate text-[12px]" style={{ color: FAINT, textAlign: 'start' }}>{email}</p>
+            ) : null}
+          </div>
+        </Panel>
+
+        {/* Language: the six the app speaks, the current one marked. */}
+        <p className="mt-4 px-1 text-[12px]" style={{ color: FAINT }}>{labels.language}</p>
+        <Panel className="mt-1.5 overflow-hidden">
+          <div className="grid grid-cols-2 gap-2 p-3">
+            {LANGUAGE_LABELS.map((entry) => {
+              const active = entry.id === language;
+              return (
+                <div
+                  key={entry.id}
+                  className="flex items-center justify-between px-3 py-2 text-[13.5px]"
+                  style={{
+                    borderRadius: 12,
+                    background: active ? 'rgba(34,224,122,0.10)' : 'rgba(255,255,255,0.04)',
+                    border: `1px solid ${active ? 'rgba(34,224,122,0.42)' : 'rgba(255,255,255,0.10)'}`,
+                    color: active ? GREEN : TEXT,
+                  }}
+                >
+                  <span>{entry.label}</span>
+                  {active ? <Glyph d={ICON.check} colour={GREEN} size={13} width={2} /> : null}
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+
+        {/* Appearance: two, and the one in use is the one marked. */}
+        <p className="mt-4 px-1 text-[12px]" style={{ color: FAINT }}>{labels.appearance}</p>
+        <Panel className="mt-1.5 flex items-center gap-2 p-2">
+          {(['dark', 'light'] as const).map((mode) => {
+            const active = theme === mode;
+            return (
+              <div
+                key={mode}
+                className="flex flex-1 items-center justify-center gap-2 py-2.5 text-[13.5px]"
+                style={{
+                  borderRadius: 12,
+                  background: active ? 'rgba(34,224,122,0.10)' : 'transparent',
+                  border: `1px solid ${active ? 'rgba(34,224,122,0.42)' : 'transparent'}`,
+                  color: active ? GREEN : MUTED,
+                }}
+              >
+                <span className="inline-block rounded-full" style={{ width: 10, height: 10, background: mode === 'dark' ? '#0A121C' : '#F4F7F6', border: `1px solid ${active ? GREEN : 'rgba(255,255,255,0.3)'}` }} />
+                {mode === 'dark' ? labels.dark : labels.light}
+              </div>
+            );
+          })}
+        </Panel>
+
+        {/* Privacy: what a check leaves behind, in two plain lines. */}
+        <p className="mt-4 px-1 text-[12px]" style={{ color: FAINT }}>{labels.privacy}</p>
+        <Panel className="mt-1.5 px-4 py-3.5">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-0.5 shrink-0"><Glyph d={ICON.lock} colour={TEAL} size={13} /></span>
+            <div>
+              <p className="text-[13px]" style={{ fontWeight: 500 }}>{labels.keepsTitle}</p>
+              <p className="mt-1 text-[12.5px] leading-[1.6]" style={{ color: MUTED }}>{labels.keepsBody}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-start gap-2.5" style={{ borderTop: '1px solid rgba(255,255,255,0.09)', paddingTop: 12 }}>
+            <span className="mt-0.5 shrink-0"><Glyph d={ICON.lock} colour={FAINT} size={13} /></span>
+            <div>
+              <p className="text-[13px]" style={{ fontWeight: 500 }}>{labels.notKeptTitle}</p>
+              <p className="mt-1 text-[12.5px] leading-[1.6]" style={{ color: MUTED }}>{labels.notKeptBody}</p>
+            </div>
+          </div>
+        </Panel>
+
+        {/* The ways out. */}
+        <div className="mt-4 flex flex-col gap-2">
+          <Panel className="flex items-center justify-between px-4 py-3">
+            <span className="text-[14px]">{labels.help}</span>
+            <Glyph d={ICON.chevron} colour={FAINT} size={13} />
+          </Panel>
+          <Panel className="flex items-center justify-between px-4 py-3">
+            <span className="text-[14px]">{labels.signOut}</span>
+            <Glyph d={ICON.chevron} colour={FAINT} size={13} />
+          </Panel>
+          <div className="flex items-center justify-between px-4 py-3" style={{ borderRadius: 20, background: 'rgba(194,58,78,0.07)', border: `1px solid ${DANGER_TEXT}55` }}>
+            <span className="text-[14px]" style={{ color: DANGER_TEXT }}>{labels.deleteAccount}</span>
+            <Glyph d={ICON.chevron} colour={DANGER_TEXT} size={13} />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between px-2 pb-2 pt-1">
+        {labels.nav.map((label, index) => (
+          <div key={label} className="flex flex-1 flex-col items-center gap-1">
+            <NavIcon index={index} active={index === 5} />
+            <span className="text-[11px]" style={{ color: index === 5 ? GREEN : FAINT }}>{label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

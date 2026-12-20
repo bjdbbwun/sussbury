@@ -1,0 +1,445 @@
+import { useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import type { Language } from '../i18n';
+import { NavIcon } from './HomeNeon';
+import { DANGER_TEXT } from '../lib/neon-colors';
+
+/* ---------------------------------------------------------------------------
+   The history screen: the summary donut with its source chips, the severity
+   strip, the gauge, and one card per stored check.
+
+   Every figure is counted from the rows handed in. The gauge is not a risk
+   score: it is the share of dangerous checks out of the total for the rows
+   shown, and it says so. With no rows it keeps its shape and reads empty.
+   The radar diagram from the reference is not here: it would be invented
+   vertices, so the cards get the space instead.
+--------------------------------------------------------------------------- */
+
+const BG = '#050A12';
+const PANEL = 'rgba(255,255,255,0.07)';
+const PANEL_BORDER = 'rgba(255,255,255,0.16)';
+const TEXT = '#EAF2F2';
+const MUTED = 'rgba(234,242,242,0.72)';
+const FAINT = 'rgba(234,242,242,0.52)';
+const GREEN = '#22E07A';
+const TEAL = '#17C7C7';
+const AMBER = '#E8A93A';
+const RED = DANGER_TEXT;
+
+export type HistorySource = 'url' | 'message' | 'media';
+
+export interface HistoryRow {
+  id: string;
+  time: string;
+  source: HistorySource;
+  verdict: 'dangerous' | 'unknown' | 'safe';
+  risk: 'low' | 'medium' | 'high' | 'critical';
+  threat: string;
+  preview: string;
+  /** HH:MM:SS, used only when two checks land in the same minute */
+  timeSec?: string;
+}
+
+interface Labels {
+  title: string;
+  today: string;
+  checks: string;
+  srcUrl: string;
+  srcMessage: string;
+  srcMedia: string;
+  bandDanger: string;
+  bandUnknown: string;
+  bandSafe: string;
+  gaugePill: string;
+  gaugeEmptyPill: string;
+  lastUpdate: string;
+  details: string;
+  events: string;
+  typeLabel: string;
+  riskLabel: string;
+  threatLabel: string;
+  timeLabel: string;
+  noneThreat: string;
+  riskLow: string;
+  riskMedium: string;
+  riskHigh: string;
+  riskCritical: string;
+  empty: string;
+  nav: string[];
+}
+
+const LABELS: Record<string, Labels> = {
+  Arabic: {
+    title: 'السجل', today: 'اليوم', checks: 'فحوصات',
+    srcUrl: 'رابط', srcMessage: 'رسالة', srcMedia: 'صورة/محفظة',
+    bandDanger: 'خطر', bandUnknown: 'لم نتأكد', bandSafe: 'سالم',
+    gaugePill: 'نسبة الفحوصات الخطرة', gaugeEmptyPill: 'لا شيء بعد',
+    lastUpdate: 'آخر تحديث', details: 'التفاصيل', events: 'الفحوصات',
+    typeLabel: 'النوع', riskLabel: 'مستوى الخطر', threatLabel: 'النوع المكتشف', timeLabel: 'الوقت',
+    noneThreat: 'لا شيء معروف',
+    riskLow: 'منخفض', riskMedium: 'متوسط', riskHigh: 'عالٍ', riskCritical: 'حرج',
+    empty: 'لا فحوصات في هذه الفترة',
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
+  },
+  English: {
+    title: 'History', today: 'Today', checks: 'checks',
+    srcUrl: 'Link', srcMessage: 'Message', srcMedia: 'Image/wallet',
+    bandDanger: 'Danger', bandUnknown: 'Unconfirmed', bandSafe: 'Safe',
+    gaugePill: 'Share of dangerous checks', gaugeEmptyPill: 'nothing yet',
+    lastUpdate: 'Last update', details: 'Details', events: 'Checks',
+    typeLabel: 'Type', riskLabel: 'Risk level', threatLabel: 'Threat type', timeLabel: 'Time',
+    noneThreat: 'none known',
+    riskLow: 'Low', riskMedium: 'Medium', riskHigh: 'High', riskCritical: 'Critical',
+    empty: 'No checks in this period',
+    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
+  },
+  French: {
+    title: 'Historique', today: "Aujourd'hui", checks: 'contrôles',
+    srcUrl: 'Lien', srcMessage: 'Message', srcMedia: 'Image/portefeuille',
+    bandDanger: 'Danger', bandUnknown: 'Incertain', bandSafe: 'Sûr',
+    gaugePill: 'Part des contrôles dangereux', gaugeEmptyPill: 'rien encore',
+    lastUpdate: 'Dernière mise à jour', details: 'Détails', events: 'Contrôles',
+    typeLabel: 'Type', riskLabel: 'Niveau de risque', threatLabel: 'Type de menace', timeLabel: 'Heure',
+    noneThreat: 'aucun connu',
+    riskLow: 'Faible', riskMedium: 'Moyen', riskHigh: 'Élevé', riskCritical: 'Critique',
+    empty: 'Aucun contrôle sur cette période',
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
+  },
+  German: {
+    title: 'Verlauf', today: 'Heute', checks: 'Prüfungen',
+    srcUrl: 'Link', srcMessage: 'Nachricht', srcMedia: 'Bild/Wallet',
+    bandDanger: 'Gefahr', bandUnknown: 'Unklar', bandSafe: 'Sicher',
+    gaugePill: 'Anteil gefährlicher Prüfungen', gaugeEmptyPill: 'noch nichts',
+    lastUpdate: 'Letzte Aktualisierung', details: 'Details', events: 'Prüfungen',
+    typeLabel: 'Art', riskLabel: 'Risikostufe', threatLabel: 'Bedrohungsart', timeLabel: 'Zeit',
+    noneThreat: 'keine bekannt',
+    riskLow: 'Niedrig', riskMedium: 'Mittel', riskHigh: 'Hoch', riskCritical: 'Kritisch',
+    empty: 'Keine Prüfungen in diesem Zeitraum',
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
+  },
+  Spanish: {
+    title: 'Historial', today: 'Hoy', checks: 'análisis',
+    srcUrl: 'Enlace', srcMessage: 'Mensaje', srcMedia: 'Imagen/cartera',
+    bandDanger: 'Peligro', bandUnknown: 'Sin confirmar', bandSafe: 'Seguro',
+    gaugePill: 'Proporción de análisis peligrosos', gaugeEmptyPill: 'nada todavía',
+    lastUpdate: 'Última actualización', details: 'Detalles', events: 'Análisis',
+    typeLabel: 'Tipo', riskLabel: 'Nivel de riesgo', threatLabel: 'Tipo de amenaza', timeLabel: 'Hora',
+    noneThreat: 'ninguno conocido',
+    riskLow: 'Bajo', riskMedium: 'Medio', riskHigh: 'Alto', riskCritical: 'Crítico',
+    empty: 'No hay análisis en este periodo',
+    nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
+  },
+  Dutch: {
+    title: 'Logboek', today: 'Vandaag', checks: 'controles',
+    srcUrl: 'Link', srcMessage: 'Bericht', srcMedia: 'Foto/wallet',
+    bandDanger: 'Gevaar', bandUnknown: 'Onzeker', bandSafe: 'Veilig',
+    gaugePill: 'Aandeel gevaarlijke controles', gaugeEmptyPill: 'nog niets',
+    lastUpdate: 'Laatste update', details: 'Details', events: 'Controles',
+    typeLabel: 'Soort', riskLabel: 'Risiconiveau', threatLabel: 'Soort dreiging', timeLabel: 'Tijd',
+    noneThreat: 'geen bekend',
+    riskLow: 'Laag', riskMedium: 'Midden', riskHigh: 'Hoog', riskCritical: 'Kritiek',
+    empty: 'Geen controles in deze periode',
+    nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Radar', 'Instellingen'],
+  },
+};
+
+const ICON = {
+  back: 'M14.5 5.5 8 12l6.5 6.5',
+  link: 'M10 14.2a3.6 3.6 0 0 1 0-5.1l2-2a3.6 3.6 0 0 1 5.1 5.1l-1 1M14 9.8a3.6 3.6 0 0 1 0 5.1l-2 2a3.6 3.6 0 0 1-5.1-5.1l1-1',
+  message: 'M4.6 6.4h14.8v9.2H9.8L5.8 19v-3.4H4.6V6.4Z',
+  media: 'M4.6 6.6h14.8v10.8H4.6V6.6Zm2.6 7.6 3-3 2.4 2.4 2-2 2.2 2.2M8.6 10a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2Z',
+  filter: 'M5 7.4h14M7.6 12h8.8M10.4 16.6h3.2',
+};
+
+function Panel({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties; key?: string | number }) {
+  return (
+    <div
+      className={`relative ${className}`}
+      style={{
+        borderRadius: 20,
+        background: PANEL,
+        border: `1px solid ${PANEL_BORDER}`,
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(34,224,122,0.55), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Glyph({ d, colour = MUTED, size = 12 }: { d: string; colour?: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d={d} stroke={colour} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export interface HistoryNeonProps {
+  language: Language;
+  rows: HistoryRow[];
+  lastUpdate?: string;
+  className?: string;
+}
+
+export function HistoryNeon({ language, rows, lastUpdate = '', className = '' }: HistoryNeonProps) {
+  const labels = LABELS[language] ?? LABELS.English;
+  const rtl = language === 'Arabic';
+  const [filter, setFilter] = useState<'all' | HistorySource>('all');
+
+  const total = rows.length;
+  const dangerous = rows.filter((r) => r.verdict === 'dangerous').length;
+  const unknown = rows.filter((r) => r.verdict === 'unknown').length;
+  const safe = rows.filter((r) => r.verdict === 'safe').length;
+  const share = total > 0 ? Math.round((dangerous / total) * 100) : 0;
+
+  const sources: { key: HistorySource; label: string; icon: string; count: number }[] = [
+    { key: 'url', label: labels.srcUrl, icon: ICON.link, count: rows.filter((r) => r.source === 'url').length },
+    { key: 'message', label: labels.srcMessage, icon: ICON.message, count: rows.filter((r) => r.source === 'message').length },
+    { key: 'media', label: labels.srcMedia, icon: ICON.media, count: rows.filter((r) => r.source === 'media').length },
+  ];
+
+  const bands: { label: string; count: number; colour: string }[] = [
+    { label: labels.bandDanger, count: dangerous, colour: RED },
+    { label: labels.bandUnknown, count: unknown, colour: AMBER },
+    { label: labels.bandSafe, count: safe, colour: GREEN },
+  ];
+
+  const verdictColour = (v: HistoryRow['verdict']) => (v === 'dangerous' ? RED : v === 'unknown' ? AMBER : GREEN);
+  const verdictWord = (v: HistoryRow['verdict']) => (v === 'dangerous' ? labels.bandDanger : v === 'unknown' ? labels.bandUnknown : labels.bandSafe);
+  const riskWord = (r: HistoryRow['risk']) =>
+    r === 'critical' ? labels.riskCritical : r === 'high' ? labels.riskHigh : r === 'medium' ? labels.riskMedium : labels.riskLow;
+  const sourceWord = (s: HistorySource) => (s === 'url' ? labels.srcUrl : s === 'message' ? labels.srcMessage : labels.srcMedia);
+  const sourceIcon = (s: HistorySource) => (s === 'url' ? ICON.link : s === 'message' ? ICON.message : ICON.media);
+
+  const shown = filter === 'all' ? rows : rows.filter((r) => r.source === filter);
+
+  // The half ring: 200 wide, 110 tall, one arc from the left end to the right end.
+  const R = 78;
+  const CX = 100;
+  const CY = 100;
+  const arc = `M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`;
+  const len = Math.PI * R;
+  const filled = (share / 100) * len;
+
+  return (
+    <section
+      dir={rtl ? 'rtl' : 'ltr'}
+      className={`flex w-full flex-col ${className}`}
+      style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+    >
+      <div className="relative flex-1 overflow-y-auto px-3 pt-3">
+        {/* the bloom behind the summary, as on the other two screens */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[320px]"
+          style={{ background: `radial-gradient(120% 70% at 50% -10%, rgba(23,199,199,0.20), rgba(5,10,18,0) 62%)` }}
+        />
+
+        {/* one light streak across the field, as on home and family */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
+          style={{
+            transform: 'rotate(-11deg)',
+            background: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)',
+          }}
+        />
+
+        {/* 1. Header */}
+        <div className="relative flex items-center justify-between">
+          <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: PANEL, border: `1px solid ${PANEL_BORDER}` }} aria-label="back">
+            <Glyph d={ICON.back} colour={TEXT} size={15} />
+          </button>
+          <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
+            <span className="inline-block h-1 w-1 rounded-full" style={{ background: TEAL }} />
+            {labels.today}
+          </span>
+        </div>
+
+        {/* 2. Summary: the donut with the total, then the source chips */}
+        <Panel className="mt-3.5 p-3.5">
+          <div className="flex items-center gap-3">
+            <div className="relative h-[52px] w-[52px] shrink-0">
+              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+                <circle cx="26" cy="26" r="21" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="5" />
+                <circle
+                  cx="26" cy="26" r="21" fill="none" stroke="url(#histRing)" strokeWidth="5" strokeLinecap="round"
+                  strokeDasharray={`${(total > 0 ? Math.max(total / Math.max(total, 1), 0.02) : 0) * 2 * Math.PI * 21} ${2 * Math.PI * 21}`}
+                  transform="rotate(-90 26 26)"
+                />
+                <defs>
+                  <linearGradient id="histRing" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={TEAL} />
+                    <stop offset="100%" stopColor={GREEN} />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center text-[15.5px]" style={{ fontWeight: 600 }}>{total}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15.5px]" style={{ fontWeight: 500 }}>{total} {labels.checks}</p>
+              <p className="mt-0.5 text-[11.5px]" style={{ color: FAINT }}>{labels.gaugePill} · {share}%</p>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 gap-1.5">
+            {sources.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => setFilter(filter === s.key ? 'all' : s.key)}
+                className="flex h-[30px] items-center gap-1.5 px-2 text-start"
+                style={{
+                  borderRadius: 11,
+                  background: filter === s.key ? 'rgba(34,224,122,0.10)' : 'rgba(255,255,255,0.035)',
+                  border: `1px solid ${filter === s.key ? 'rgba(34,224,122,0.45)' : 'rgba(255,255,255,0.09)'}`,
+                }}
+              >
+                <Glyph d={s.icon} colour={filter === s.key ? GREEN : MUTED} size={11} />
+                <span className="flex-1 whitespace-nowrap text-[11px]" style={{ color: TEXT }}>{s.label}</span>
+                <span className="text-[11.5px]" style={{ color: MUTED }}>{s.count}</span>
+              </button>
+            ))}
+          </div>
+        </Panel>
+
+        {/* 3. Severity strip: our three verdicts, with real counts */}
+        <div className="mt-2.5 grid grid-cols-3 gap-2">
+          {bands.map((b) => (
+            <div
+              key={b.label}
+              className="px-2.5 py-2"
+              style={{ borderRadius: 14, background: 'rgba(255,255,255,0.04)', border: `1px solid ${PANEL_BORDER}` }}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: b.colour, boxShadow: `0 0 8px ${b.colour}` }} />
+                <span className="truncate text-[11.5px]" style={{ color: MUTED }}>{b.label}</span>
+              </div>
+              <p className="mt-1 text-[20px]" style={{ color: b.colour, fontWeight: 600 }}>{b.count}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* 4. The gauge: the real share, named for what it is */}
+        <Panel className="mt-3 px-3.5 pb-3 pt-3.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[12px]" style={{ color: MUTED }}>{labels.gaugePill}</p>
+            <span dir="ltr" className="text-[11.5px]" style={{ color: FAINT }}>{total > 0 ? `${dangerous} / ${total}` : labels.empty}</span>
+          </div>
+          <div className="relative mt-1 flex justify-center">
+            <svg width="200" height="112" viewBox="0 0 200 112" aria-hidden="true">
+              <defs>
+                <linearGradient id="histGauge" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor={TEAL} />
+                  <stop offset="45%" stopColor={GREEN} />
+                  <stop offset="75%" stopColor={AMBER} />
+                  <stop offset="100%" stopColor={RED} />
+                </linearGradient>
+              </defs>
+              <path d={arc} fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="13" strokeLinecap="round" />
+              {total > 0 && (
+                <path
+                  d={arc} fill="none" stroke="url(#histGauge)" strokeWidth="13" strokeLinecap="round"
+                  strokeDasharray={`${filled} ${len}`}
+                  style={{ filter: 'drop-shadow(0 0 10px rgba(34,224,122,0.45))' }}
+                />
+              )}
+              <text x="100" y="88" textAnchor="middle" fontSize="30" fontWeight="600" fill={TEXT}>
+                {total > 0 ? `${share}%` : '—'}
+              </text>
+            </svg>
+          </div>
+          <div className="mt-0.5 flex justify-center">
+            <span dir="ltr" className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: total > 0 ? 'rgba(232,169,58,0.12)' : 'rgba(255,255,255,0.05)', border: `1px solid ${total > 0 ? 'rgba(232,169,58,0.4)' : PANEL_BORDER}`, color: total > 0 ? AMBER : FAINT }}>
+              <span className="inline-block h-1 w-1 rounded-full" style={{ background: total > 0 ? AMBER : FAINT }} />
+              {total > 0 ? `${dangerous} / ${total}` : labels.gaugeEmptyPill}
+            </span>
+          </div>
+          <div className="mt-2 flex items-center justify-between border-t pt-2" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+            <span className="text-[11.5px]" style={{ color: FAINT }}>{labels.lastUpdate} {lastUpdate || '—'}</span>
+            <button type="button" className="inline-flex items-center gap-1 text-[11.5px]" style={{ color: MUTED }}>
+              <Glyph d={ICON.filter} colour={MUTED} size={11} />
+              {labels.details}
+            </button>
+          </div>
+        </Panel>
+
+        {/* 5. The events, one card each */}
+        <div className="mt-3.5 flex items-center justify-between">
+          <p className="text-[13.5px]" style={{ fontWeight: 500 }}>{labels.events}</p>
+          <p className="text-[11.5px]" style={{ color: FAINT }}>{filter === 'all' ? `${shown.length}` : `${sourceWord(filter as HistorySource)} · ${shown.length}`}</p>
+        </div>
+
+        <div className="mt-2.5 flex flex-col gap-2.5">
+          {shown.length === 0 && (
+            <Panel className="px-3 py-5 text-center">
+              <p className="text-[13px]" style={{ color: MUTED }}>{labels.empty}</p>
+            </Panel>
+          )}
+          {shown.map((row) => {
+            const colour = verdictColour(row.verdict);
+            const minuteCount: Record<string, number> = shown.reduce((acc, r) => ({ ...acc, [r.time]: (acc[r.time] || 0) + 1 }), {} as Record<string, number>);
+            return (
+              <Panel key={row.id} className="px-3.5 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 999, background: `${colour}1F`, border: `1px solid ${colour}66`, color: colour }}>
+                    <span className="inline-block h-1 w-1 rounded-full" style={{ background: colour }} />
+                    {verdictWord(row.verdict)}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', color: MUTED }}>
+                      <Glyph d={sourceIcon(row.source)} colour={MUTED} size={9} />
+                      {sourceWord(row.source)}
+                    </span>
+                    <span className="text-[11.5px]" style={{ color: FAINT }}>{minuteCount[row.time] > 1 && row.timeSec ? row.timeSec : row.time}</span>
+                  </span>
+                </div>
+
+                <p className="mt-1.5 truncate text-[13px]" style={{ color: TEXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{row.preview}</p>
+
+                <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[11px]" style={{ color: FAINT }}>{labels.typeLabel}</span>
+                    <span className="text-[11.5px]" style={{ color: TEXT }}>{sourceWord(row.source)}</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[11px]" style={{ color: FAINT }}>{labels.riskLabel}</span>
+                    <span className="text-[11.5px]" style={{ color: TEXT }}>{riskWord(row.risk)}</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[11px]" style={{ color: FAINT }}>{labels.threatLabel}</span>
+                    <span className="text-[11.5px]" style={{ color: MUTED }}>{row.threat && row.threat !== 'none' ? row.threat : labels.noneThreat}</span>
+                  </div>
+                </div>
+
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, color: MUTED }}>
+                    <Glyph d={sourceIcon(row.source)} colour={MUTED} size={9} />
+                    {sourceWord(row.source)}
+                  </span>
+                  <span className="px-1.5 py-0.5 text-[11px]" style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, color: MUTED }}>
+                    {labels.riskLabel}: {riskWord(row.risk)}
+                  </span>
+                </div>
+              </Panel>
+            );
+          })}
+        </div>
+
+        <div className="h-7" />
+      </div>
+
+      {/* Rail */}
+      <div className="flex items-center justify-between px-2 pb-2 pt-1">
+        {labels.nav.map((label, index) => (
+          <div key={label} className="flex flex-1 flex-col items-center gap-1">
+            <NavIcon index={index} active={index === 3} />
+            <span className="text-[11.5px]" style={{ color: index === 3 ? GREEN : FAINT }}>{label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

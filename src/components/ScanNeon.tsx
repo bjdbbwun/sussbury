@@ -1,0 +1,502 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { NavIcon } from './HomeNeon';
+import { DANGER_TEXT } from '../lib/neon-colors';
+
+/* ---------------------------------------------------------------------------
+   The scan screen: the field with the globe, the result card with its own
+   illustration panel, the coloured verdict banner, the reasons the engine
+   returned, and one full-width action.
+
+   Nothing here is invented: the verdict word, the risk word, the preview and
+   the reasons all arrive as props from the same engine payload the check
+   screen uses. With no result yet the card keeps its shape and says so.
+--------------------------------------------------------------------------- */
+
+const BG = '#050A12';
+const PANEL = 'rgba(255,255,255,0.07)';
+const PANEL_BORDER = 'rgba(255,255,255,0.16)';
+const TEXT = '#EAF2F2';
+const MUTED = 'rgba(234,242,242,0.72)';
+const FAINT = 'rgba(234,242,242,0.52)';
+const GREEN = '#22E07A';
+const TEAL = '#17C7C7';
+const AMBER = '#E8A93A';
+const RED = DANGER_TEXT;
+
+export type ScanVerdict = 'dangerous' | 'suspicious' | 'safe' | 'unknown';
+
+interface Labels {
+  title: string;
+  hero: string;
+  placeholder: string;
+  scan: string;
+  reasons: string;
+  empty: string;
+  entryLink: string;
+  entryLinkSub: string;
+  entryMsg: string;
+  entryMsgSub: string;
+  entryMedia: string;
+  entryMediaSub: string;
+  lastCheck: string;
+  action: string;
+  nav: string[];
+}
+
+const LABELS: Record<string, Labels> = {
+  Arabic: {
+    entryLink: 'رابط',
+    entryLinkSub: 'الصق رابطاً أو عنوان موقع',
+    entryMsg: 'رسالة',
+    entryMsgSub: 'الصق الرسالة كاملة كما وصلت',
+    entryMedia: 'صورة أو محفظة',
+    entryMediaSub: 'اختر لقطة شاشة أو ملف محفظة',
+    lastCheck: 'آخر فحص',
+    hero: 'افحص رابطاً قبل أن تفتحه',
+    title: 'افحص',
+    placeholder: 'الصق الرابط هنا',
+    scan: 'افحص',
+    reasons: 'الأسباب',
+    empty: 'لا نتيجة بعد. الصق رابطاً أو رسالة لنفحصها.',
+    action: 'ما العمل الآن',
+    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الرادار', 'الإعدادات'],
+  },
+  English: {
+    entryLink: 'Link',
+    entryLinkSub: 'Paste a link or a site address',
+    entryMsg: 'Message',
+    entryMsgSub: 'Paste the whole message as it arrived',
+    entryMedia: 'Picture or wallet',
+    entryMediaSub: 'Choose a screenshot or a wallet file',
+    lastCheck: 'Last check',
+    hero: 'Check a link before you open it',
+    title: 'Check',
+    placeholder: 'Paste the link here',
+    scan: 'Check',
+    reasons: 'Why',
+    empty: 'No result yet. Paste a link or a message and we will check it.',
+    action: 'What to do now',
+    nav: ['Home', 'Check', 'Family', 'History', 'Radar', 'Settings'],
+  },
+  French: {
+    entryLink: 'Lien',
+    entryLinkSub: 'Collez un lien ou une adresse de site',
+    entryMsg: 'Message',
+    entryMsgSub: 'Collez le message entier tel qu’il est arrivé',
+    entryMedia: 'Image ou portefeuille',
+    entryMediaSub: 'Choisissez une capture ou un fichier de portefeuille',
+    lastCheck: 'Dernière vérification',
+    hero: 'Vérifiez un lien avant de l’ouvrir',
+    title: 'Vérifier',
+    placeholder: 'Collez le lien ici',
+    scan: 'Vérifier',
+    reasons: 'Pourquoi',
+    empty: 'Pas encore de résultat. Collez un lien ou un message.',
+    action: 'Que faire maintenant',
+    nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Radar', 'Réglages'],
+  },
+  German: {
+    entryLink: 'Link',
+    entryLinkSub: 'Link oder Website-Adresse einfügen',
+    entryMsg: 'Nachricht',
+    entryMsgSub: 'Die ganze Nachricht so einfügen, wie sie kam',
+    entryMedia: 'Bild oder Wallet',
+    entryMediaSub: 'Screenshot oder Wallet-Datei wählen',
+    lastCheck: 'Letzte Prüfung',
+    hero: 'Prüfe einen Link, bevor du ihn öffnest',
+    title: 'Prüfen',
+    placeholder: 'Link hier einfügen',
+    scan: 'Prüfen',
+    reasons: 'Warum',
+    empty: 'Noch kein Ergebnis. Link oder Nachricht einfügen.',
+    action: 'Was jetzt zu tun ist',
+    nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Radar', 'Einstellungen'],
+  },
+  Spanish: {
+    entryLink: 'Enlace',
+    entryLinkSub: 'Pega un enlace o una dirección de sitio',
+    entryMsg: 'Mensaje',
+    entryMsgSub: 'Pega el mensaje completo tal como llegó',
+    entryMedia: 'Imagen o cartera',
+    entryMediaSub: 'Elige una captura o un archivo de cartera',
+    lastCheck: 'Última revisión',
+    hero: 'Revisa un enlace antes de abrirlo',
+    title: 'Revisar',
+    placeholder: 'Pega el enlace aquí',
+    scan: 'Revisar',
+    reasons: 'Por qué',
+    empty: 'Aún no hay resultado. Pega un enlace o un mensaje.',
+    action: 'Qué hacer ahora',
+    nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Radar', 'Ajustes'],
+  },
+  Dutch: {
+    entryLink: 'Link',
+    entryLinkSub: 'Plak een link of een siteadres',
+    entryMsg: 'Bericht',
+    entryMsgSub: 'Plak het hele bericht zoals het aankwam',
+    entryMedia: 'Foto of wallet',
+    entryMediaSub: 'Kies een schermafbeelding of wallet-bestand',
+    lastCheck: 'Laatste controle',
+    hero: 'Controleer een link voordat je hem opent',
+    title: 'Controleren',
+    placeholder: 'Plak de link hier',
+    scan: 'Controleren',
+    reasons: 'Waarom',
+    empty: 'Nog geen resultaat. Plak een link of een bericht.',
+    action: 'Wat nu te doen',
+    nav: ['Start', 'Controleren', 'Gezin', 'Geschiedenis', 'Radar', 'Instellingen'],
+  },
+};
+
+
+const DARK = { bg: BG, panel: PANEL, border: PANEL_BORDER, text: TEXT, muted: MUTED, faint: FAINT, chip: 'rgba(255,255,255,0.05)', chipLine: 'rgba(255,255,255,0.09)', grid: 'rgba(255,255,255,0.04)', edge: 'rgba(6,12,20,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)' };
+const LIGHT = { bg: '#F4F7F6', panel: 'rgba(10,22,28,0.05)', border: 'rgba(10,22,28,0.14)', text: '#0A161C', muted: 'rgba(10,22,28,0.72)', faint: 'rgba(10,22,28,0.52)', chip: 'rgba(10,22,28,0.05)', chipLine: 'rgba(10,22,28,0.12)', grid: 'rgba(10,22,28,0.05)', edge: 'rgba(244,247,246,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(23,199,199,0.05) 44%, rgba(23,199,199,0.12) 50%, rgba(23,199,199,0.04) 57%, transparent 70%)' };
+
+const VERDICT_WORD: Record<string, Record<ScanVerdict, string>> = {
+  Arabic: { dangerous: 'خطر', suspicious: 'خطر', safe: 'سالم', unknown: 'لم نتأكد' },
+  English: { dangerous: 'Danger', suspicious: 'Suspicious', safe: 'Safe', unknown: 'Unconfirmed' },
+  French: { dangerous: 'Danger', suspicious: 'Douteux', safe: 'Sûr', unknown: 'Non confirmé' },
+  German: { dangerous: 'Gefahr', suspicious: 'Verdächtig', safe: 'Sicher', unknown: 'Unbestätigt' },
+  Spanish: { dangerous: 'Peligro', suspicious: 'Dudoso', safe: 'Seguro', unknown: 'Sin confirmar' },
+  Dutch: { dangerous: 'Gevaar', suspicious: 'Verdacht', safe: 'Veilig', unknown: 'Onbevestigd' },
+};
+
+const ICON = {
+  back: 'M14.5 5.5 8 12l6.5 6.5',
+  globe: 'M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 0 0 0-17.2Zm0 0c2.4 2 3.6 5 3.6 8.6s-1.2 6.6-3.6 8.6c-2.4-2-3.6-5-3.6-8.6S9.6 5.4 12 3.4ZM4 12h16',
+  arrow: 'M9.5 6.5 15 12l-5.5 5.5',
+  shield: 'M12 3.6 5.4 6v5.4c0 3.6 2.7 6.6 6.6 7.9 3.9-1.3 6.6-4.3 6.6-7.9V6L12 3.6Z',
+  link: 'M10 14.2a3.6 3.6 0 0 1 0-5.1l2-2a3.6 3.6 0 0 1 5.1 5.1l-1 1M14 9.8a3.6 3.6 0 0 1 0 5.1l-2 2a3.6 3.6 0 0 1-5.1-5.1l1-1',
+  message: 'M4.6 6.4h14.8v9.2H9.8L5.8 19v-3.4H4.6V6.4Z',
+  media: 'M4.6 6.6h14.8v10.8H4.6V6.6Zm2.6 7.6 3-3 2.4 2.4 2-2 2.2 2.2M8.6 10a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2Z',
+  chevron: 'M9.5 6.5 15 12l-5.5 5.5',
+};
+
+function verdictColour(v: ScanVerdict) {
+  return v === 'dangerous' ? RED : v === 'suspicious' ? AMBER : v === 'safe' ? GREEN : TEAL;
+}
+
+function Panel({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <div
+      className={`relative ${className}`}
+      style={{
+        borderRadius: 20,
+        background: PANEL,
+        border: `1px solid ${PANEL_BORDER}`,
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(34,224,122,0.55), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Glyph({ d, colour = MUTED, size = 13, width = 1.6 }: { d: string; colour?: string; size?: number; width?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d={d} stroke={colour} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export interface ScanNeonProps {
+  language: string;
+  /** null until a check has run */
+  verdict: ScanVerdict | null;
+  verdictWord?: string;
+  riskWord?: string;
+  preview?: string;
+  meta?: string[];
+  reasons?: string[];
+  lastCheck?: { label: string; verdict: ScanVerdict; time: string };
+  theme?: 'dark' | 'light';
+  /** A wide screen: the rail moves to the side and the screen goes two panes. */
+  wide?: boolean;
+  className?: string;
+}
+
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], lastCheck, theme = 'dark', wide = false, className = '' }: ScanNeonProps) {
+  const P = theme === 'light' ? LIGHT : DARK;
+  const labels = LABELS[language] ?? LABELS.English;
+  const colour = verdict ? verdictColour(verdict) : TEAL;
+  const word = verdict ? (VERDICT_WORD[language] ?? VERDICT_WORD.English)[verdict] : '';
+
+  const railItems = labels.nav.map((label, index) => ({ label, index }));
+
+  const topBar = (
+    <div className="relative flex items-center justify-between">
+      {wide ? (
+        <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
+      ) : (
+        <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
+          <Glyph d={ICON.back} colour={P.text} size={15} />
+        </button>
+      )}
+      {!wide && <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>}
+      <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
+        <Glyph d={ICON.shield} colour={P.muted} size={14} />
+      </span>
+    </div>
+  );
+
+  const hero = (
+    <Panel className="relative mt-3.5 overflow-hidden">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
+        style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(23,199,199,0.30), rgba(5,10,18,0) 70%)` }}
+      />
+      <div className="relative px-3.5 pb-3.5 pt-4">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(23,199,199,0.14)', border: '1px solid rgba(23,199,199,0.45)' }}>
+            <Glyph d={ICON.shield} colour={TEAL} size={16} />
+          </span>
+          <p className="text-[16px]" style={{ fontWeight: 500 }}>{labels.hero}</p>
+        </div>
+
+        <div className="mt-3 flex h-[48px] items-center gap-2.5 px-3" style={{ borderRadius: 14, background: P.chip, border: `1px solid ${P.border}` }}>
+          <Glyph d={ICON.globe} colour={P.muted} size={16} width={1.4} />
+          <span className="min-w-0 flex-1 truncate text-[14px]" style={{ color: P.faint }}>{labels.placeholder}</span>
+          <span
+            className="inline-flex h-8 items-center justify-center px-3 text-[13px]"
+            style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
+          >
+            {labels.scan}
+          </span>
+        </div>
+      </div>
+    </Panel>
+  );
+
+  const entries = (
+    <Panel className="mt-4 overflow-hidden">
+      {[
+        { key: 'link', icon: ICON.link, title: labels.entryLink, sub: labels.entryLinkSub },
+        { key: 'message', icon: ICON.message, title: labels.entryMsg, sub: labels.entryMsgSub },
+        { key: 'media', icon: ICON.media, title: labels.entryMedia, sub: labels.entryMediaSub },
+      ].map((entry, index) => (
+        <div key={entry.key} className="flex items-center gap-3 px-4 py-4" style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}` }}>
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
+            <Glyph d={entry.icon} colour={TEAL} size={15} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px]" style={{ color: P.text, fontWeight: 500 }}>{entry.title}</p>
+            <p className="mt-1 text-[12.5px] leading-[1.35]" style={{ color: P.faint }}>{entry.sub}</p>
+          </div>
+          <Glyph d={ICON.chevron} colour={P.faint} size={13} />
+        </div>
+      ))}
+    </Panel>
+  );
+
+  const lastCheckBlock = lastCheck ? (
+    <>
+      <p className="mt-6 px-1 text-[12px]" style={{ color: P.faint }}>{labels.lastCheck}</p>
+      <Panel className="mt-2 flex items-center gap-3 px-4 py-3.5">
+        <span className="inline-block shrink-0 rounded-full" style={{ width: 8, height: 8, background: verdictColour(lastCheck.verdict), boxShadow: `0 0 10px ${verdictColour(lastCheck.verdict)}` }} />
+        <span
+          className="min-w-0 flex-1 truncate text-[13.5px]"
+          dir={/[\u0600-\u06FF]/.test(lastCheck.label) ? 'rtl' : 'ltr'}
+          style={{
+            color: P.text,
+            textAlign: 'start',
+            fontFamily: /[\u0600-\u06FF]/.test(lastCheck.label) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          }}
+        >{lastCheck.label}</span>
+        <span className="text-[11.5px]" style={{ color: P.faint }}>{lastCheck.time}</span>
+        <Glyph d={ICON.chevron} colour={P.faint} size={13} />
+      </Panel>
+    </>
+  ) : null;
+
+  const emptyPanel = (
+    <Panel className="mt-3.5 px-4 py-10 text-center">
+      <p className="text-[13.5px]" style={{ color: P.muted }}>{labels.empty}</p>
+    </Panel>
+  );
+
+  const resultPanel = (
+    <Panel className="mt-3.5 overflow-hidden">
+      {/* its own illustration, then the verdict inside the same card */}
+      <div
+        className={`relative overflow-hidden ${wide ? 'px-4 pb-4 pt-2' : 'p-3.5'}`}
+        style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, ${P.edge} 70%)` }}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{ backgroundImage: `linear-gradient(${P.grid} 1px, transparent 1px), linear-gradient(90deg, ${P.grid} 1px, transparent 1px)`, backgroundSize: '24px 24px' }}
+        />
+        <div className="relative flex justify-center">
+          <svg width={wide ? 156 : 188} height={wide ? 104 : 120} viewBox="0 0 180 130" aria-hidden="true" style={{ filter: `drop-shadow(0 0 18px ${colour}55)` }}>
+            {[56, 44, 32].map((r, i) => (
+              <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.26 + i * 0.14} strokeWidth={i === 2 ? 1.8 : 1.3} />
+            ))}
+            <circle cx="90" cy="66" r="22" fill={`${colour}2E`} stroke={colour} strokeOpacity="0.85" strokeWidth="1.6" />
+            <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
+          </svg>
+        </div>
+        {preview && (
+          <p
+            dir="auto"
+            className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? (wide ? 'text-[15px] leading-[1.8]' : 'text-[13.5px] leading-[1.75]') : (wide ? 'text-[14px] leading-[1.65]' : 'text-[13.5px] leading-[1.6]')}`}
+            style={{
+              color: P.text,
+              wordBreak: 'break-word',
+              textAlign: 'start',
+              fontFamily: /[\u0600-\u06FF]/.test(preview) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            }}
+          >
+            {preview}
+          </p>
+        )}
+      </div>
+
+      <div className={wide ? 'px-5 pb-5 pt-4' : 'px-3.5 pb-3.5 pt-3'}>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: `${colour}22`, border: `1px solid ${colour}66` }}>
+            <Glyph d={ICON.shield} colour={colour} size={13} />
+          </span>
+          <span className="text-[15px]" style={{ color: colour, fontWeight: 600 }}>{word || verdictWord}</span>
+          {riskWord && (
+            <span className="px-2 py-[3px] text-[11.5px]" style={{ borderRadius: 999, background: P.chip, border: `1px solid ${P.border}`, color: P.muted }}>
+              {riskWord}
+            </span>
+          )}
+        </div>
+
+        {reasons.length > 0 && (
+          <ul className="mt-3.5 space-y-2.5">
+            {reasons.slice(0, 3).map((r, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
+                <span className={wide ? 'text-[14px] leading-[1.55]' : 'text-[13px] leading-[1.5]'} style={{ color: P.text }}>{r}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {meta.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {meta.slice(0, 4).map((m) => (
+              <span key={m} className="px-2 py-0.5 text-[11px]" style={{ borderRadius: 7, background: P.chip, border: `1px solid ${P.chipLine}`, color: P.muted }}>{m}</span>
+            ))}
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="mt-3.5 flex h-[50px] w-full items-center justify-center text-[15px]"
+          style={{
+            borderRadius: 14,
+            background: `linear-gradient(180deg, ${GREEN} 0%, #12B765 55%, #0C8F4E 100%)`,
+            color: '#04120B',
+            fontWeight: 600,
+            boxShadow: '0 0 26px -8px rgba(34,224,122,0.6), inset 0 1px 0 rgba(255,255,255,0.45)',
+          }}
+        >
+          {labels.action}
+        </button>
+      </div>
+    </Panel>
+  );
+
+  const bottomRail = (
+    <div className="flex items-center justify-between px-2 pb-2 pt-1">
+      {railItems.map(({ label, index }) => (
+        <div key={label} className="flex flex-1 flex-col items-center gap-1">
+          <NavIcon index={index} active={index === 1} />
+          <span className="text-[11.5px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const sideRail = (
+    <aside
+      className="flex shrink-0 flex-col items-center py-4"
+      style={{ width: 96, borderInlineEnd: `1px solid ${P.chipLine}`, background: 'rgba(255,255,255,0.02)' }}
+    >
+      <span
+        className="inline-flex items-center justify-center"
+        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
+      >
+        <Glyph d={ICON.shield} colour={GREEN} size={19} />
+      </span>
+      <div className="mt-6 flex w-full flex-col items-center gap-1">
+        {railItems.map(({ label, index }) => (
+          <button
+            key={label}
+            type="button"
+            className="flex w-full flex-col items-center gap-1.5 py-2.5"
+            style={{ background: 'transparent' }}
+          >
+            <span
+              className="inline-flex items-center justify-center"
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 13,
+                background: index === 1 ? 'rgba(34,224,122,0.14)' : 'transparent',
+                border: `1px solid ${index === 1 ? 'rgba(34,224,122,0.45)' : 'transparent'}`,
+              }}
+            >
+              <NavIcon index={index} active={index === 1} />
+            </span>
+            <span className="text-[11px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
+          </button>
+        ))}
+      </div>
+    </aside>
+  );
+
+  return (
+    <section
+      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
+      className={`flex w-full ${wide ? 'flex-row' : 'flex-col'} ${className}`}
+      style={{ background: P.bg, color: P.text, height: '100%', minHeight: wide ? undefined : 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+    >
+      {wide && sideRail}
+
+      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-y-auto px-3.5 pb-5 pt-3'}`}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
+          style={{ transform: 'rotate(-11deg)', background: P.streak }}
+        />
+
+        {wide ? (
+          <div className="relative mx-auto flex w-full flex-col" style={{ maxWidth: 1180, minHeight: '100%', padding: '28px 32px 32px' }}>
+            {topBar}
+            <div className="flex flex-1 items-center">
+              <div className="grid w-full items-start" style={{ gridTemplateColumns: 'minmax(0, 440px) minmax(0, 1fr)', gap: 26 }}>
+                <div>
+                  {hero}
+                  {entries}
+                  {lastCheckBlock}
+                </div>
+                <div>{verdict ? resultPanel : emptyPanel}</div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative flex min-h-full flex-col">
+            {topBar}
+            {hero}
+            {verdict ? (
+              resultPanel
+            ) : (
+              <>
+                {entries}
+                <div className="mt-auto">{lastCheckBlock}</div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!wide && bottomRail}
+    </section>
+  );
+}
