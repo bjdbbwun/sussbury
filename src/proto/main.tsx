@@ -7,6 +7,7 @@ import { VerdictStage, type StageVerdict } from '../components/VerdictStage';
 import { OverviewStage, type OverviewCopy } from '../components/OverviewStage';
 import { HomeEditorial } from '../components/HomeEditorial';
 import { HomeGlass } from '../components/HomeGlass';
+import { HomeNeon } from '../components/HomeNeon';
 import { HomeRapport, type RecentCheck } from '../components/HomeRapport';
 import { renderReasons } from '../lib/reasons';
 import type { Language } from '../i18n';
@@ -348,7 +349,26 @@ const realRecent: RecentCheck[] = [
 
 const stage = (
   <div className="mx-auto flex w-full flex-1 flex-col sm:max-w-[680px] lg:max-w-[1180px]" style={{ height: '100dvh' }}>
-    {screen === 'rapport' ? (
+    {screen === 'neon' ? (
+      <HomeNeon
+        numbers={realNumbers}
+        days={realDays}
+        recent={realRecent}
+        copy={overviewCopy[language] ?? overviewCopy.English}
+        language={language}
+        lastCheck="22:53"
+        className="flex-1 rounded-none sm:rounded-[var(--r-xl)]"
+        actions={
+          <button
+            type="button"
+            className="inline-flex min-h-[46px] items-center justify-center px-6 text-[14px]"
+            style={{ borderRadius: 16, background: `linear-gradient(150deg, #22E07A, #17C7C7)`, color: '#04120C', fontWeight: 600, boxShadow: '0 0 26px -4px rgba(34,224,122,0.7)' }}
+          >
+            {overviewCopy[language]?.primary ?? 'Check'}
+          </button>
+        }
+      />
+    ) : screen === 'rapport' ? (
       <HomeRapport
         numbers={realNumbers}
         days={realDays}
