@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
+import { getAuthHeaders } from '../lib/api';
 import type { Language } from '../i18n';
 
 /* ---------------------------------------------------------------------------
@@ -17,6 +19,7 @@ const PANEL_BORDER = 'rgba(255,255,255,0.16)';
 const TEXT = '#EAF2F2';
 const MUTED = 'rgba(234,242,242,0.72)';
 const FAINT = 'rgba(234,242,242,0.52)';
+const AMBER = '#F0B23C';
 const GREEN = '#22E07A';
 const TEAL = '#17C7C7';
 
@@ -35,6 +38,10 @@ interface Labels {
   help: string;
   signOut: string;
   deleteAccount: string;
+  learning: string;
+  learningTotal: string;
+  learningWrong: string;
+  learningEmpty: string;
   nav: string[];
 }
 
@@ -45,6 +52,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'ما يُحفظ', keepsBody: 'نتيجة الفحص، ونوعه، ومعاينة قصيرة، والتاريخ.',
     notKeptTitle: 'ما لا يُحفظ', notKeptBody: 'الرسالة نفسها لا تُخزَّن ولا تُسجَّل.',
     help: 'المساعدة', signOut: 'تسجيل الخروج', deleteAccount: 'حذف الحساب',
+    learning: 'التعلم', learningTotal: 'مثال محفوظ', learningWrong: 'قالو بلي غلطنا', learningEmpty: 'ما كاين حتى مثال بعد. جاوب تحت نتيجة وأول واحد كيوصل.',
     nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
@@ -53,6 +61,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'What is kept', keepsBody: 'The verdict, what kind of check it was, a short preview, and the time.',
     notKeptTitle: 'What is not kept', notKeptBody: 'The message itself is not stored or logged.',
     help: 'Help', signOut: 'Sign out', deleteAccount: 'Delete account',
+    learning: 'Learning', learningTotal: 'examples we keep', learningWrong: 'said we were wrong', learningEmpty: 'No example yet. Answer under a result and the first one arrives.',
     nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
@@ -61,6 +70,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Ce qui est gardé', keepsBody: 'Le verdict, le type de vérification, un court aperçu et la date.',
     notKeptTitle: 'Ce qui ne l’est pas', notKeptBody: 'Le message lui-même n’est ni stocké ni journalisé.',
     help: 'Aide', signOut: 'Se déconnecter', deleteAccount: 'Supprimer le compte',
+    learning: 'Apprentissage', learningTotal: 'exemples gardés', learningWrong: 'ont dit que nous avions tort', learningEmpty: 'Aucun exemple pour l’instant. Répondez sous un résultat.',
     nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
@@ -69,6 +79,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Was gespeichert wird', keepsBody: 'Das Ergebnis, die Art der Prüfung, eine kurze Vorschau und die Zeit.',
     notKeptTitle: 'Was nicht gespeichert wird', notKeptBody: 'Die Nachricht selbst wird nicht gespeichert und nicht protokolliert.',
     help: 'Hilfe', signOut: 'Abmelden', deleteAccount: 'Konto löschen',
+    learning: 'Lernen', learningTotal: 'gespeicherte Beispiele', learningWrong: 'sagten, wir lagen falsch', learningEmpty: 'Noch kein Beispiel. Antworte unter einem Ergebnis.',
     nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
@@ -77,6 +88,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Qué se guarda', keepsBody: 'El resultado, el tipo de comprobación, una vista corta y la fecha.',
     notKeptTitle: 'Qué no se guarda', notKeptBody: 'El mensaje en sí no se almacena ni se registra.',
     help: 'Ayuda', signOut: 'Cerrar sesión', deleteAccount: 'Eliminar cuenta',
+    learning: 'Aprendizaje', learningTotal: 'ejemplos guardados', learningWrong: 'dijeron que nos equivocamos', learningEmpty: 'Aún no hay ejemplos. Responde bajo un resultado.',
     nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
@@ -85,6 +97,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'Wat wordt bewaard', keepsBody: 'Het oordeel, het soort controle, een korte voorbeeldtekst en de tijd.',
     notKeptTitle: 'Wat niet wordt bewaard', notKeptBody: 'Het bericht zelf wordt niet opgeslagen en niet gelogd.',
     help: 'Help', signOut: 'Afmelden', deleteAccount: 'Account verwijderen',
+    learning: 'Leren', learningTotal: 'bewaarde voorbeelden', learningWrong: 'zeiden dat we fout zaten', learningEmpty: 'Nog geen voorbeeld. Antwoord onder een resultaat.',
     nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Instellingen'],
   },
 };
@@ -139,6 +152,26 @@ export interface SettingsNeonProps {
 
 export function SettingsNeon({ language, theme = 'dark', name = '', email = '', className = '', onNav, onLanguage, onTheme, onHelp, onSignOut, onDelete }: SettingsNeonProps) {
   const labels = LABELS[language] ?? LABELS.Arabic;
+  // Two counts, read from the server: the screen never guesses how many examples
+  // exist, and it says zero when the answer is zero.
+  const [stats, setStats] = useState<{ total: number; agreed: number; disagreed: number } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const headers = await getAuthHeaders();
+        const response = await fetch('/api/v1/learning/stats', { headers });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!cancelled && typeof payload?.total === 'number') {
+          setStats({ total: payload.total, agreed: payload.agreed ?? 0, disagreed: payload.disagreed ?? 0 });
+        }
+      } catch {
+        /* a count that cannot be read stays absent rather than invented */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
   const initial = (name || email || 'S').slice(0, 1).toUpperCase();
 
   return (
@@ -238,6 +271,30 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
               <p className="mt-1 text-[12.5px] leading-[1.6]" style={{ color: MUTED }}>{labels.notKeptBody}</p>
             </div>
           </div>
+        </Panel>
+
+        {/* The measure: how many examples exist, and how many say we were wrong.
+            Two numbers and no text of anyone's, read from the same rows the
+            export writes. */}
+        <Panel className="mt-4 p-4">
+          <div className="flex items-baseline justify-between">
+            <p className="text-[14px]" style={{ color: TEXT }}>{labels.learning}</p>
+            <span className="text-[11.5px]" style={{ color: FAINT }}>{stats?.total ?? 0}</span>
+          </div>
+          {stats && stats.total === 0 ? (
+            <p className="mt-2 text-[12.5px] leading-[1.5]" style={{ color: MUTED }}>{labels.learningEmpty}</p>
+          ) : (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="px-3 py-2.5" style={{ borderRadius: 14, background: 'rgba(34,224,122,0.07)', border: '1px solid rgba(34,224,122,0.22)' }}>
+                <p className="tabular-nums text-[18px]" style={{ color: GREEN, fontWeight: 600 }}>{stats?.total ?? 0}</p>
+                <p className="mt-1 text-[11.5px]" style={{ color: MUTED }}>{labels.learningTotal}</p>
+              </div>
+              <div className="px-3 py-2.5" style={{ borderRadius: 14, background: 'rgba(240,178,60,0.07)', border: '1px solid rgba(240,178,60,0.22)' }}>
+                <p className="tabular-nums text-[18px]" style={{ color: AMBER, fontWeight: 600 }}>{stats?.disagreed ?? 0}</p>
+                <p className="mt-1 text-[11.5px]" style={{ color: MUTED }}>{labels.learningWrong}</p>
+              </div>
+            </div>
+          )}
         </Panel>
 
         {/* The ways out. */}

@@ -32,6 +32,12 @@ export interface FeedbackPayload {
   model?: string | null;
   /** What was checked: a message, a link, a wallet address or a file. */
   contentKind?: string | null;
+  /** The 0-100 score the engine gave, when it gave one. */
+  score?: number | null;
+  /** The rule codes that fired. Codes only, never page text. */
+  signals?: string[] | null;
+  /** Which mistake it was, when the person disagreed. */
+  reason?: string | null;
   /** The only thing that permits a write. */
   consent: boolean;
 }
@@ -46,6 +52,9 @@ export interface LearningRow {
   language: string;
   model: string;
   content_kind: string;
+  risk_score: number | null;
+  signals: string[] | null;
+  reason: string | null;
   created_at: string;
 }
 
@@ -114,6 +123,27 @@ export function buildLearningRow(
     : "message";
   const model = String(payload.model ?? "").trim().slice(0, 80) || "rules-only";
 
+  // The score is the engine's own number, so a value that is not a number is
+  // dropped rather than guessed at.
+  const score =
+    typeof payload.score === "number" && Number.isFinite(payload.score)
+      ? Math.max(0, Math.min(100, Math.round(payload.score)))
+      : null;
+
+  // Signals are rule codes: short, upper case, and never the message itself.
+  const signals = Array.isArray(payload.signals)
+    ? payload.signals
+        .map((code) => String(code ?? "").trim())
+        .filter((code) => /^[A-Z][A-Z0-9_]{1,63}$/.test(code))
+        .slice(0, 40)
+    : null;
+
+  // The quick reason is only meaningful on a disagreement, and only one of the
+  // two mistakes the card offers.
+  const reason = !payload.agreed && ["scam_missed", "normal_flagged"].includes(String(payload.reason ?? ""))
+    ? String(payload.reason)
+    : null;
+
   let subjectKey: string;
   try {
     subjectKey = subjectKeyFor(options.userId, options.pepper);
@@ -133,6 +163,9 @@ export function buildLearningRow(
       language,
       model,
       content_kind: contentKind,
+      risk_score: score,
+      signals: signals && signals.length > 0 ? signals : null,
+      reason,
       created_at: (options.now ?? new Date()).toISOString(),
     },
   };
@@ -153,6 +186,9 @@ export function toJsonLine(row: Record<string, unknown>): string {
     "language",
     "model",
     "content_kind",
+    "risk_score",
+    "signals",
+    "reason",
     "created_at",
   ];
   const picked: Record<string, unknown> = {};

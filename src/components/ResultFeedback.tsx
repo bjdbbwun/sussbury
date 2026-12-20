@@ -16,10 +16,12 @@ import { Button } from '../ui';
 import { getAuthHeaders } from '../lib/api';
 import type { Verdict } from '../lib/types';
 
-const CORRECTIONS: Array<{ value: 'safe' | 'suspicious' | 'dangerous'; key: keyof Copy }> = [
-  { value: 'safe', key: 'safe' },
-  { value: 'suspicious', key: 'suspicious' },
-  { value: 'dangerous', key: 'dangerous' },
+// Two mistakes, in the person's own terms. A scam we did not catch is a miss;
+// a normal thing we flagged is a false alarm. The correction follows from the
+// reason, so the person answers once instead of translating into our words.
+const REASONS: Array<{ value: 'scam_missed' | 'normal_flagged'; key: keyof Copy; correction: 'safe' | 'suspicious' | 'dangerous' }> = [
+  { value: 'scam_missed', key: 'feedbackReasonMissed', correction: 'dangerous' },
+  { value: 'normal_flagged', key: 'feedbackReasonFlagged', correction: 'safe' },
 ];
 
 export interface ResultFeedbackProps {
@@ -29,12 +31,15 @@ export interface ResultFeedbackProps {
   content: string;
   kind: 'url' | 'wallet' | 'message' | 'file';
   model: string;
+  /** The engine's own numbers, so the row says what the card said. */
+  score?: number | null;
+  signals?: string[] | null;
 }
 
-export function ResultFeedback({ copy, language, verdict, content, kind, model }: ResultFeedbackProps) {
+export function ResultFeedback({ copy, language, verdict, content, kind, model, score = null, signals = null }: ResultFeedbackProps) {
   const [step, setStep] = useState<'ask' | 'why' | 'consent' | 'sent'>('ask');
   const [agreed, setAgreed] = useState<boolean | null>(null);
-  const [correction, setCorrection] = useState<'safe' | 'suspicious' | 'dangerous' | ''>('');
+  const [reason, setReason] = useState<'scam_missed' | 'normal_flagged' | ''>('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -70,8 +75,11 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model }
           contentKind: kind,
           productVerdict: verdict,
           agreed,
-          correction: agreed ? null : correction || null,
+          correction: agreed ? null : (REASONS.find((option) => option.value === reason)?.correction ?? null),
+          reason: agreed ? null : reason || null,
           note: note.trim() || null,
+          score,
+          signals,
           language,
           model,
           consent: true,
@@ -120,13 +128,13 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model }
         <div className="space-y-3">
           <p className="text-[13px] text-muted">{copy.feedbackCorrection}</p>
           <div className="flex flex-wrap gap-2">
-            {CORRECTIONS.map((option) => (
+            {REASONS.map((option) => (
               <Fragment key={option.value}>
                 <Button
                   type="button"
-                  variant={correction === option.value ? 'primary' : 'secondary'}
+                  variant={reason === option.value ? 'primary' : 'secondary'}
                   size="sm"
-                  onClick={() => setCorrection(option.value)}
+                  onClick={() => setReason(option.value)}
                 >
                   {copy[option.key] as string}
                 </Button>
@@ -142,7 +150,7 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model }
             className="w-full rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 py-2 text-[13px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="primary" size="sm" disabled={!correction} onClick={() => setStep('consent')}>
+            <Button type="button" variant="primary" size="sm" disabled={!reason} onClick={() => setStep('consent')}>
               {copy.feedbackSend}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setStep('ask')}>

@@ -7,6 +7,7 @@ import { readImage } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
 import { verdictMeta, type ScanRow } from '../lib/types';
 import { ScanNeon } from './ScanNeon';
+import { ResultFeedback } from './ResultFeedback';
 
 /* ---------------------------------------------------------------------------
    The scan screen, wired to the same endpoints the check screen uses.
@@ -30,6 +31,12 @@ interface Answer {
   /** The engine's own risk level and score, so two checks of the same verdict can differ on the card. */
   riskLevel?: 'low' | 'medium' | 'high' | 'critical' | null;
   score?: number | null;
+  /** What the person actually checked, kept for the feedback control only. */
+  content?: string;
+  kind?: 'url' | 'message';
+  model?: string;
+  /** The rule codes, never the page text. */
+  signalCodes?: string[];
 }
 
 const KIND_WORD: Record<string, { url: string; message: string; file: string }> = {
@@ -151,6 +158,10 @@ export function ScanNeonScreen({
         meta: [word(kind), clock()],
         riskLevel,
         score,
+        content: value,
+        kind,
+        model: typeof payload?.scan?.aiModel === 'string' ? payload.scan.aiModel : 'rules-only',
+        signalCodes: signals.map((signal: { code?: string }) => String(signal?.code ?? '')).filter(Boolean),
       });
       setField('');
       onScanned?.();
@@ -249,6 +260,20 @@ export function ScanNeonScreen({
           else setAnswer(null);
         }}
       />
+      {answer && answer.content ? (
+        <div className="mx-3.5 mt-3 px-4 py-3" style={{ borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
+          <ResultFeedback
+            copy={copy}
+            language={language}
+            verdict={answer.tone === 'safe' || answer.tone === 'suspicious' || answer.tone === 'dangerous' ? answer.tone : 'unknown'}
+            content={answer.content}
+            kind={answer.kind ?? 'message'}
+            model={answer.model ?? 'rules-only'}
+            score={answer.score ?? null}
+            signals={answer.signalCodes ?? null}
+          />
+        </div>
+      ) : null}
       {error ? (
         <p role="alert" className="px-4 pb-2 text-center text-[12.5px]" style={{ color: '#D9546A' }}>
           {error}
