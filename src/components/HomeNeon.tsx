@@ -14,10 +14,10 @@ import type { RecentCheck } from './HomeRapport';
 --------------------------------------------------------------------------- */
 
 const BG = '#050A12';
-const PANEL = 'rgba(255,255,255,0.045)';
-const PANEL_BORDER = 'rgba(255,255,255,0.11)';
+const PANEL = 'rgba(255,255,255,0.07)';
+const PANEL_BORDER = 'rgba(255,255,255,0.16)';
 const TEXT = '#EAF2F2';
-const MUTED = 'rgba(234,242,242,0.55)';
+const MUTED = 'rgba(234,242,242,0.72)';
 const FAINT = 'rgba(234,242,242,0.32)';
 const GREEN = '#22E07A';
 const TEAL = '#17C7C7';
@@ -103,7 +103,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(34,224,122,0.55), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -175,11 +175,11 @@ function NeonRing({ days, total, size = 218, innerLabel = '', innerFoot = '' }: 
         })()}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-        <span className="text-[10px]" style={{ color: 'rgba(234,242,242,0.55)' }}>{innerLabel}</span>
-        <span className="tabular-nums leading-none" style={{ fontSize: 46, color: '#FFFFFF', fontWeight: 500 }}>
+        <span className="text-[11.5px]" style={{ color: 'rgba(234,242,242,0.55)' }}>{innerLabel}</span>
+        <span className="tabular-nums leading-none" style={{ fontSize: 46, color: '#FFFFFF', fontWeight: 600 }}>
           {total}
         </span>
-        <span className="text-[9.5px]" style={{ color: 'rgba(234,242,242,0.42)' }}>{innerFoot}</span>
+        <span className="text-[11px]" style={{ color: 'rgba(234,242,242,0.42)' }}>{innerFoot}</span>
       </div>
     </div>
   );
@@ -241,8 +241,8 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           >
             <Shield size={18} />
           </span>
-          <h1 className="text-[15px]" style={{ color: TEXT, fontWeight: 500 }}>{labels.title}</h1>
-          <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9.5px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
+          <h1 className="text-[17px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
+          <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
             <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GREEN }} />
             {labels.last} {lastCheck}
           </span>
@@ -261,9 +261,9 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
                 className="inline-flex items-center justify-center"
                 style={{ width: 44, height: 44, borderRadius: 22, background: 'rgba(255,255,255,0.05)', border: `1px solid ${chip.colour}44`, boxShadow: `0 0 20px ${chip.colour}33` }}
               >
-                <span className="tabular-nums text-[15px]" style={{ color: chip.colour, fontWeight: 600 }}>{chip.value}</span>
+                <span className="tabular-nums text-[17px]" style={{ color: chip.colour, fontWeight: 600 }}>{chip.value}</span>
               </span>
-              <span className="text-[10px]" style={{ color: MUTED }}>{chip.label}</span>
+              <span className="text-[11.5px]" style={{ color: MUTED }}>{chip.label}</span>
             </div>
           ))}
         </div>
@@ -279,14 +279,14 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           }}
         >
           <div className="min-w-0">
-            <p className="text-[9px] uppercase" style={{ color: 'rgba(255,255,255,0.6)', letterSpacing: 0 }}>{labels.sosEyebrow}</p>
-            <p className="mt-0.5 text-[14px]" style={{ color: '#FFFFFF', fontWeight: 500 }}>{labels.sosTitle}</p>
-            <p className="mt-1 text-[10px]" style={{ color: 'rgba(255,255,255,0.62)' }}>{labels.sosFoot}</p>
+            <p className="text-[10.5px] uppercase" style={{ color: 'rgba(255,255,255,0.6)', letterSpacing: 0 }}>{labels.sosEyebrow}</p>
+            <p className="mt-0.5 text-[15.5px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{labels.sosTitle}</p>
+            <p className="mt-1 text-[11.5px]" style={{ color: 'rgba(255,255,255,0.62)' }}>{labels.sosFoot}</p>
           </div>
           <button
             type="button"
             onClick={onSos}
-            className="inline-flex shrink-0 items-center justify-center rounded-full text-[13px]"
+            className="inline-flex shrink-0 items-center justify-center rounded-full text-[15px]"
             style={{ width: 62, height: 62, background: `radial-gradient(circle at 50% 40%, ${RED}, #9E0C1B)`, color: '#FFFFFF', fontWeight: 600, boxShadow: '0 0 26px rgba(225,29,46,0.85), inset 0 1px 0 rgba(255,255,255,0.35)' }}
           >
             SOS
@@ -295,13 +295,13 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
 
         {/* 5. One quiet line pointing at the family screen, not a card. */}
         <button type="button" className="flex items-center justify-between px-1 py-1 text-start">
-          <span className="flex items-center gap-2 text-[11px]" style={{ color: MUTED }}>
+          <span className="flex items-center gap-2 text-[12.5px]" style={{ color: MUTED }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke="rgba(234,242,242,0.5)" strokeWidth="1.7" strokeLinejoin="round" />
             </svg>
             {labels.family}
           </span>
-          <span className="flex items-center gap-1.5 text-[10px]" style={{ color: FAINT }}>
+          <span className="flex items-center gap-1.5 text-[11.5px]" style={{ color: FAINT }}>
             <span className="tabular-nums">{numbers.circle}</span>
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M14.5 5.5 8 12l6.5 6.5" stroke="rgba(234,242,242,0.34)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -312,8 +312,8 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
         {/* 6. Alerts log: the real rows. */}
         <Panel className="px-3.5 py-3">
           <div className="flex items-baseline justify-between">
-            <p className="text-[12px]" style={{ color: TEXT }}>{labels.alerts}</p>
-            <p className="text-[10px]" style={{ color: FAINT }}>{labels.seeAll}</p>
+            <p className="text-[13.5px]" style={{ color: TEXT }}>{labels.alerts}</p>
+            <p className="text-[11.5px]" style={{ color: FAINT }}>{labels.seeAll}</p>
           </div>
           <ul className="mt-1.5 space-y-1">
             {recent.slice(0, 5).map((row, index) => (
@@ -321,9 +321,9 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
                 <span className="inline-flex shrink-0 items-center justify-center rounded-full" style={{ width: 22, height: 22, background: `${VERDICT_GLOW[row.verdict]}1F`, border: `1px solid ${VERDICT_GLOW[row.verdict]}55` }}>
                   <span className="inline-block rounded-full" style={{ width: 6, height: 6, background: VERDICT_GLOW[row.verdict] }} />
                 </span>
-                <span dir="auto" className="min-w-0 flex-1 truncate text-[11px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
-                <span className="shrink-0 text-[9.5px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
-                <span className="shrink-0 text-[9.5px] tabular-nums" style={{ color: FAINT }}>{row.time}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate text-[12.5px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{row.label}</span>
+                <span className="shrink-0 text-[11px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
+                <span className="shrink-0 text-[11px] tabular-nums" style={{ color: FAINT }}>{row.time}</span>
               </li>
             ))}
           </ul>
@@ -337,7 +337,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           {labels.nav.map((label, index) => (
             <div key={label} className="flex flex-1 flex-col items-center gap-1">
               <NavIcon index={index} active={index === 0} />
-              <span className="text-[9px]" style={{ color: index === 0 ? GREEN : FAINT }}>{label}</span>
+              <span className="text-[10.5px]" style={{ color: index === 0 ? GREEN : FAINT }}>{label}</span>
             </div>
           ))}
         </div>

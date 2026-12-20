@@ -15,11 +15,11 @@ import { NavIcon } from './HomeNeon';
 --------------------------------------------------------------------------- */
 
 const BG = '#050A12';
-const PANEL = 'rgba(255,255,255,0.045)';
-const PANEL_BORDER = 'rgba(255,255,255,0.11)';
+const PANEL = 'rgba(255,255,255,0.07)';
+const PANEL_BORDER = 'rgba(255,255,255,0.16)';
 const TEXT = '#EAF2F2';
-const MUTED = 'rgba(234,242,242,0.55)';
-const FAINT = 'rgba(234,242,242,0.34)';
+const MUTED = 'rgba(234,242,242,0.72)';
+const FAINT = 'rgba(234,242,242,0.52)';
 const GREEN = '#22E07A';
 const TEAL = '#17C7C7';
 const RED = '#E11D2E';
@@ -131,7 +131,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(34,224,122,0.55), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -244,23 +244,23 @@ export function FamilyNeon({
               <path d="M14.5 5.5 8 12l6.5 6.5" stroke={TEXT} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <h1 className="text-[15px]" style={{ color: TEXT, fontWeight: 500 }}>{c.title}</h1>
-          <span className="text-[9.5px]" style={{ color: FAINT }}>{labels.manage}</span>
+          <h1 className="text-[17px]" style={{ color: TEXT, fontWeight: 600 }}>{c.title}</h1>
+          <span className="text-[11px]" style={{ color: FAINT }}>{labels.manage}</span>
         </div>
 
         {/* 1. The green status card. */}
         <Panel
           className="px-3.5 py-3"
-          style={{ background: 'linear-gradient(150deg, rgba(34,224,122,0.17), rgba(23,199,199,0.05))', border: '1px solid rgba(34,224,122,0.28)' }}
+          style={{ background: 'linear-gradient(150deg, rgba(34,224,122,0.34), rgba(23,199,199,0.12) 55%, rgba(5,10,18,0.2))', border: '1px solid rgba(34,224,122,0.48)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 50px -14px rgba(34,224,122,0.75), 0 0 30px -14px rgba(34,224,122,0.6)' }}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-[3px] text-[8.5px]" style={{ background: 'rgba(34,224,122,0.16)', border: '1px solid rgba(34,224,122,0.4)', color: '#8CF3B8' }}>
+              <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-[3px] text-[10px]" style={{ background: 'rgba(34,224,122,0.16)', border: '1px solid rgba(34,224,122,0.4)', color: '#8CF3B8' }}>
                 <span className="inline-block rounded-full" style={{ width: 4, height: 4, background: GREEN }} />
                 {labels.active}
               </span>
-              <p className="mt-1.5 text-[15px]" style={{ color: '#FFFFFF', fontWeight: 500 }}>{c.circle}</p>
-              <p className="mt-1 text-[10px]" style={{ color: 'rgba(234,242,242,0.62)' }}>
+              <p className="mt-1.5 text-[17px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{c.circle}</p>
+              <p className="mt-1 text-[11.5px]" style={{ color: 'rgba(234,242,242,0.78)' }}>
                 {members > 0 ? `${members}` : labels.nobody}
               </p>
             </div>
@@ -279,9 +279,9 @@ export function FamilyNeon({
               <div key={chip.label} className="rounded-[12px] px-2 py-1.5" style={{ background: 'rgba(6,16,14,0.35)', border: '1px solid rgba(255,255,255,0.08)' }}>
                 <div className="flex items-center gap-1">
                   <Glyph d={chip.icon} colour="rgba(234,242,242,0.45)" size={10} />
-                  <span className="truncate text-[8.5px]" style={{ color: 'rgba(234,242,242,0.5)' }}>{chip.label}</span>
+                  <span className="truncate text-[10px]" style={{ color: 'rgba(234,242,242,0.66)' }}>{chip.label}</span>
                 </div>
-                <p className="mt-0.5 truncate text-[10px] tabular-nums" style={{ color: chip.live ? '#FFFFFF' : MUTED }}>{chip.state}</p>
+                <p className="mt-0.5 truncate text-[11.5px] tabular-nums" style={{ color: chip.live ? '#FFFFFF' : MUTED }}>{chip.state}</p>
               </div>
             ))}
           </div>
@@ -292,16 +292,16 @@ export function FamilyNeon({
           className="relative px-3.5 py-3"
           style={{
             borderRadius: 20,
-            background: 'linear-gradient(150deg, rgba(225,29,46,0.24), rgba(110,8,18,0.42))',
+            background: 'linear-gradient(150deg, rgba(225,29,46,0.34), rgba(110,8,18,0.5))',
             border: '1px solid rgba(225,29,46,0.45)',
             boxShadow: '0 0 36px -8px rgba(225,29,46,0.6), inset 0 1px 0 rgba(255,255,255,0.10)',
           }}
         >
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[8.5px] uppercase" style={{ color: 'rgba(255,255,255,0.6)' }}>{labels.emergency}</p>
-              <p className="mt-0.5 text-[13.5px]" style={{ color: '#FFFFFF', fontWeight: 500 }}>{c.sosTitle}</p>
-              <p className="mt-1 text-[10px] leading-[1.6]" style={{ color: 'rgba(255,255,255,0.66)' }}>
+              <p className="text-[10px] uppercase" style={{ color: 'rgba(255,255,255,0.6)' }}>{labels.emergency}</p>
+              <p className="mt-0.5 text-[13.5px]" style={{ color: '#FFFFFF', fontWeight: 600 }}>{c.sosTitle}</p>
+              <p className="mt-1 text-[11.5px] leading-[1.6]" style={{ color: 'rgba(255,255,255,0.66)' }}>
                 {sos === 'confirm' ? c.sosBody : c.sosBody}
               </p>
             </div>
@@ -326,14 +326,14 @@ export function FamilyNeon({
                 {sos === 'counting' ? <span className="text-[7.5px]" style={{ color: 'rgba(255,255,255,0.85)' }}>{labels.cancel}</span> : null}
               </button>
               {sos === 'confirm' ? (
-                <span className="text-[8.5px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{labels.confirmNow}</span>
+                <span className="text-[10px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{labels.confirmNow}</span>
               ) : null}
             </div>
           </div>
-          {sos === 'sent' ? <p role="status" className="mt-2 text-[10.5px]" style={{ color: '#7BF2B0' }}>{c.sosSent}</p> : null}
-          {sos === 'failed' ? <p role="alert" className="mt-2 text-[10.5px]" style={{ color: '#FFB3B8' }}>{c.sosFailed}</p> : null}
+          {sos === 'sent' ? <p role="status" className="mt-2 text-[12px]" style={{ color: '#7BF2B0' }}>{c.sosSent}</p> : null}
+          {sos === 'failed' ? <p role="alert" className="mt-2 text-[12px]" style={{ color: '#FFB3B8' }}>{c.sosFailed}</p> : null}
           {sos === 'confirm' || sos === 'counting' ? (
-            <button type="button" onClick={reset} className="mt-2 text-[9.5px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{labels.cancel}</button>
+            <button type="button" onClick={reset} className="mt-2 text-[11px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{labels.cancel}</button>
           ) : null}
         </div>
 
@@ -343,8 +343,8 @@ export function FamilyNeon({
             <div className="flex items-center gap-1.5">
               <Glyph d={ICON.pin} colour={locationTime ? GREEN : MUTED} size={13} />
               <div>
-                <p className="text-[11.5px]" style={{ color: TEXT }}>{labels.liveLocation}</p>
-                <p className="text-[9px]" style={{ color: FAINT }}>{labels.liveSub}</p>
+                <p className="text-[13px]" style={{ color: TEXT }}>{labels.liveLocation}</p>
+                <p className="text-[10.5px]" style={{ color: FAINT }}>{labels.liveSub}</p>
               </div>
             </div>
             <span className="inline-block rounded-full" style={{ width: 30, height: 17, background: locationTime ? 'rgba(34,224,122,0.45)' : 'rgba(255,255,255,0.10)', border: `1px solid ${PANEL_BORDER}` }} />
@@ -364,7 +364,7 @@ export function FamilyNeon({
               </span>
             </div>
             <span
-              className="absolute bottom-2 start-2 rounded-full px-2 py-[3px] text-[8.5px]"
+              className="absolute bottom-2 start-2 rounded-full px-2 py-[3px] text-[10px]"
               style={{ background: 'rgba(6,12,20,0.8)', border: `1px solid ${PANEL_BORDER}`, color: locationTime ? TEXT : MUTED }}
             >
               {locationTime || labels.noLocation}
@@ -378,11 +378,11 @@ export function FamilyNeon({
             <div className="flex items-center gap-1.5">
               <Glyph d={ICON.users} colour={MUTED} size={13} />
               <div>
-                <p className="text-[11.5px]" style={{ color: TEXT }}>{labels.contacts}</p>
-                <p className="text-[9px]" style={{ color: FAINT }}>{labels.contactsSub}</p>
+                <p className="text-[13px]" style={{ color: TEXT }}>{labels.contacts}</p>
+                <p className="text-[10.5px]" style={{ color: FAINT }}>{labels.contactsSub}</p>
               </div>
             </div>
-            <span className="rounded-full px-2 py-0.5 text-[9px]" style={{ background: 'rgba(34,224,122,0.12)', border: '1px solid rgba(34,224,122,0.35)', color: GREEN }}>
+            <span className="rounded-full px-2 py-0.5 text-[10.5px]" style={{ background: 'rgba(34,224,122,0.12)', border: '1px solid rgba(34,224,122,0.35)', color: GREEN }}>
               {labels.addContact}
             </span>
           </div>
@@ -391,19 +391,19 @@ export function FamilyNeon({
               {contacts.slice(0, 2).map((contact) => (
                 <div key={contact.id} className="rounded-[14px] px-2 py-2" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${PANEL_BORDER}` }}>
                   <div className="flex items-center gap-1.5">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[10px]" style={{ background: 'rgba(34,224,122,0.14)', color: GREEN }}>
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[11.5px]" style={{ background: 'rgba(34,224,122,0.14)', color: GREEN }}>
                       {contact.name.trim().charAt(0) || '·'}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-[10.5px]" style={{ color: TEXT }}>{contact.name}</span>
-                      <span className="block truncate text-[8.5px]" style={{ color: FAINT }}>{contact.relationship}</span>
+                      <span className="block truncate text-[12px]" style={{ color: TEXT }}>{contact.name}</span>
+                      <span className="block truncate text-[10px]" style={{ color: FAINT }}>{contact.relationship}</span>
                     </span>
                   </div>
                   <div className="mt-1.5 flex gap-1">
-                    <button type="button" onClick={() => onCall?.(contact.phone)} className="flex flex-1 items-center justify-center gap-1 rounded-full py-[3px] text-[8.5px]" style={{ border: `1px solid ${PANEL_BORDER}`, color: TEXT }}>
+                    <button type="button" onClick={() => onCall?.(contact.phone)} className="flex flex-1 items-center justify-center gap-1 rounded-full py-[3px] text-[10px]" style={{ border: `1px solid ${PANEL_BORDER}`, color: TEXT }}>
                       <Glyph d={ICON.phone} size={9} colour={TEXT} />{labels.call}
                     </button>
-                    <button type="button" className="flex flex-1 items-center justify-center gap-1 rounded-full py-[3px] text-[8.5px]" style={{ border: `1px solid ${PANEL_BORDER}`, color: TEXT }}>
+                    <button type="button" className="flex flex-1 items-center justify-center gap-1 rounded-full py-[3px] text-[10px]" style={{ border: `1px solid ${PANEL_BORDER}`, color: TEXT }}>
                       <Glyph d={ICON.chat} size={9} colour={TEXT} />{labels.text}
                     </button>
                   </div>
@@ -412,14 +412,14 @@ export function FamilyNeon({
             </div>
           ) : (
             <button type="button" onClick={onAddContact} className="mt-2 flex w-full items-center gap-2 rounded-[14px] px-2 py-2.5" style={{ border: '1px dashed rgba(255,255,255,0.22)' }}>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[13px]" style={{ border: '1px dashed rgba(255,255,255,0.28)', color: MUTED }}>+</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[15px]" style={{ border: '1px dashed rgba(255,255,255,0.28)', color: MUTED }}>+</span>
               <span className="min-w-0 flex-1 text-start">
-                <span className="block text-[10.5px]" style={{ color: TEXT }}>{labels.noContacts}</span>
-                <span className="block text-[9px]" style={{ color: FAINT }}>{c.circleEmpty}</span>
+                <span className="block text-[12px]" style={{ color: TEXT }}>{labels.noContacts}</span>
+                <span className="block text-[10.5px]" style={{ color: FAINT }}>{c.circleEmpty}</span>
               </span>
             </button>
           )}
-          <p className="mt-2 text-center text-[9px]" style={{ color: FAINT }}>{labels.manage}</p>
+          <p className="mt-2 text-center text-[10.5px]" style={{ color: FAINT }}>{labels.manage}</p>
         </Panel>
 
         <div className="flex-1" />
@@ -429,7 +429,7 @@ export function FamilyNeon({
           {labels.nav.map((label, index) => (
             <div key={label} className="flex flex-1 flex-col items-center gap-1">
               <NavIcon index={index} active={index === 2} />
-              <span className="text-[9px]" style={{ color: index === 2 ? GREEN : FAINT }}>{label}</span>
+              <span className="text-[10.5px]" style={{ color: index === 2 ? GREEN : FAINT }}>{label}</span>
             </div>
           ))}
         </div>
