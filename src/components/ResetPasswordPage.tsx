@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
 import supabase from '../lib/supabase';
 import { authErrorText } from '../lib/auth-error';
 import { useNavigate } from 'react-router-dom';
@@ -15,7 +15,7 @@ const COPY = {
     done: 'Your password is updated',
     doneBody: 'Taking you back to sign in.',
     title: 'Set a new password',
-    body: 'Enter your new password twice.',
+    body: 'Enter your new password twice, at least 8 characters.',
     password: 'New password',
     confirm: 'Confirm password',
     submit: 'Update password',
@@ -33,7 +33,7 @@ const COPY = {
     done: 'تم تحديث كلمة المرور',
     doneBody: 'سنعيدك إلى صفحة الدخول.',
     title: 'ضع كلمة مرور جديدة',
-    body: 'اكتب كلمة المرور الجديدة مرتين.',
+    body: 'اكتب كلمة المرور الجديدة مرتين، بـ8 أحرف على الأقل.',
     password: 'كلمة المرور الجديدة',
     confirm: 'تأكيد كلمة المرور',
     submit: 'تحديث كلمة المرور',
@@ -51,7 +51,7 @@ const COPY = {
     done: 'Votre mot de passe est mis à jour',
     doneBody: 'Retour à la connexion.',
     title: 'Définir un nouveau mot de passe',
-    body: 'Entrez votre nouveau mot de passe deux fois.',
+    body: 'Entrez votre nouveau mot de passe deux fois, au moins 8 caractères.',
     password: 'Nouveau mot de passe',
     confirm: 'Confirmer le mot de passe',
     submit: 'Mettre à jour le mot de passe',
@@ -69,7 +69,7 @@ const COPY = {
     done: 'Dein Passwort ist aktualisiert',
     doneBody: 'Zurück zur Anmeldung.',
     title: 'Neues Passwort festlegen',
-    body: 'Gib dein neues Passwort zweimal ein.',
+    body: 'Gib dein neues Passwort zweimal ein, mindestens 8 Zeichen.',
     password: 'Neues Passwort',
     confirm: 'Passwort bestätigen',
     submit: 'Passwort aktualisieren',
@@ -87,7 +87,7 @@ const COPY = {
     done: 'Tu contraseña está actualizada',
     doneBody: 'Volvemos al inicio de sesión.',
     title: 'Poner una contraseña nueva',
-    body: 'Escribe la contraseña nueva dos veces.',
+    body: 'Escribe la contraseña nueva dos veces, al menos 8 caracteres.',
     password: 'Contraseña nueva',
     confirm: 'Confirmar contraseña',
     submit: 'Actualizar la contraseña',
@@ -105,7 +105,7 @@ const COPY = {
     done: 'Je wachtwoord is bijgewerkt',
     doneBody: 'We sturen je terug naar inloggen.',
     title: 'Nieuw wachtwoord instellen',
-    body: 'Vul je nieuwe wachtwoord twee keer in.',
+    body: 'Vul je nieuwe wachtwoord twee keer in, minstens 8 tekens.',
     password: 'Nieuw wachtwoord',
     confirm: 'Wachtwoord bevestigen',
     submit: 'Wachtwoord bijwerken',
@@ -245,7 +245,6 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
 
               <form onSubmit={handleReset} className="space-y-3">
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--sussbury-text-muted)] ltr:left-4 rtl:right-4" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     className={`${field} ltr:pl-11 ltr:pr-11 rtl:pr-11 rtl:pl-11`}
@@ -265,7 +264,6 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
                 </div>
 
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--sussbury-text-muted)] ltr:left-4 rtl:right-4" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     className={`${field} ltr:pl-11 rtl:pr-11`}
