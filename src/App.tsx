@@ -16,7 +16,7 @@ import { FamilyShield } from './components/FamilyShield';
 import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
 import { NotificationSystem } from './components/NotificationSystem';
-import { AuthPage } from './components/AuthPage';
+import { LoginV3 } from './components/login-v3';
 import { LegalPage } from './components/LegalPage';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
 import AuthCallbackPage from './components/AuthCallbackPage';
@@ -767,7 +767,7 @@ export default function App() {
                   setTheme={setTheme}
                 />
               ) : (
-                <AuthPage
+                <LoginV3
                   language={language}
                   dark={theme === 'dark'}
                   onLanguageChange={(next) => setLanguage(next)}
