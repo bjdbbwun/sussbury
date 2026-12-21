@@ -19,6 +19,8 @@ export interface HistoryItem {
 
 export interface HistoryProps {
   language: Language;
+  /** The four verdict words, taken from the one table the engine writes them in. */
+  words: { safe: string; suspicious: string; dangerous: string; unknown: string };
   rows: HistoryItem[];
   onExport: () => void;
   onClear: () => void;
@@ -28,7 +30,7 @@ export interface HistoryProps {
 const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
 type Filter = 'all' | 'safe' | 'suspicious' | 'dangerous';
 
-export function HistoryScreen({ language, rows, onExport, onClear, onCheck }: HistoryProps) {
+export function HistoryScreen({ language, words, rows, onExport, onClear, onCheck }: HistoryProps) {
   const copy = shellCopy(language);
   const [filter, setFilter] = useState<Filter>('all');
   const [confirm, setConfirm] = useState(false);
@@ -43,9 +45,9 @@ export function HistoryScreen({ language, rows, onExport, onClear, onCheck }: Hi
 
   const filters: { id: Filter; label: string }[] = [
     { id: 'all', label: copy.history.all },
-    { id: 'safe', label: copy.history.safe },
-    { id: 'suspicious', label: copy.history.suspicious },
-    { id: 'dangerous', label: copy.history.dangerous },
+    { id: 'safe', label: words.safe },
+    { id: 'suspicious', label: words.suspicious },
+    { id: 'dangerous', label: words.dangerous },
   ];
 
   return (

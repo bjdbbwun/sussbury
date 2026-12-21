@@ -18,6 +18,8 @@ export interface RecentItem {
 
 export interface HomeProps {
   language: Language;
+  /** The four verdict words, taken from the one table the engine writes them in. */
+  words: { safe: string; suspicious: string; dangerous: string; unknown: string };
   week: { checks: number; safe: number; suspicious: number; dangerous: number };
   lastCheck: string;
   recent: RecentItem[];
@@ -28,7 +30,7 @@ export interface HomeProps {
 
 const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
 
-export function HomeScreen({ language, week, lastCheck, recent, alerts, onCheck, onSeeAll }: HomeProps) {
+export function HomeScreen({ language, words, week, lastCheck, recent, alerts, onCheck, onSeeAll }: HomeProps) {
   const copy = shellCopy(language);
   const rtl = isRtl(language);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
@@ -47,9 +49,9 @@ export function HomeScreen({ language, week, lastCheck, recent, alerts, onCheck,
   const unknown = Math.max(0, week.checks - week.safe - week.suspicious - week.dangerous);
 
   const chips = [
-    { value: week.dangerous, label: copy.history.dangerous, tone: 'dangerous' },
-    { value: week.suspicious, label: copy.history.suspicious, tone: 'suspicious' },
-    { value: week.safe, label: copy.history.safe, tone: 'safe' },
+    { value: week.dangerous, label: words.dangerous, tone: 'dangerous' },
+    { value: week.suspicious, label: words.suspicious, tone: 'suspicious' },
+    { value: week.safe, label: words.safe, tone: 'safe' },
   ];
 
   return (
@@ -121,7 +123,7 @@ export function HomeScreen({ language, week, lastCheck, recent, alerts, onCheck,
           {unknown > 0 ? (
             <p className="mt-2.5 flex items-center gap-1.5 text-[11.5px]" style={{ color: 'var(--nb-faint)' }}>
               <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: 'var(--faint)' }} aria-hidden="true" />
-              {unknown} {copy.history.unknown}
+              {unknown} {words.unknown}
             </p>
           ) : null}
         </div>

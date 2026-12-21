@@ -34,10 +34,6 @@ export interface ShellCopy {
   history: {
     title: string;
     all: string;
-    safe: string;
-    suspicious: string;
-    dangerous: string;
-    unknown: string;
     empty: string;
     emptyBody: string;
     goCheck: string;
@@ -120,10 +116,6 @@ const AR: ShellCopy = {
   history: {
     title: 'السجل',
     all: 'الكل',
-    safe: 'سالم',
-    suspicious: 'مشبوه',
-    dangerous: 'خطر',
-    unknown: 'غير معروف',
     empty: 'لا سجل بعد',
     emptyBody: 'كل فحص تقوم به يُحفظ هنا بنتيجته ووقته.',
     goCheck: 'افحص الآن',
@@ -206,10 +198,6 @@ const EN: ShellCopy = {
   history: {
     title: 'History',
     all: 'All',
-    safe: 'Safe',
-    suspicious: 'Suspicious',
-    dangerous: 'Dangerous',
-    unknown: 'Unknown',
     empty: 'No history yet',
     emptyBody: 'Every check you run is kept here with its result and time.',
     goCheck: 'Check now',
@@ -292,10 +280,6 @@ const FR: ShellCopy = {
   history: {
     title: 'Historique',
     all: 'Tout',
-    safe: 'Sûr',
-    suspicious: 'Douteux',
-    dangerous: 'Dangereux',
-    unknown: 'Inconnu',
     empty: 'Aucun historique',
     emptyBody: 'Chaque vérification est gardée ici avec son résultat et son heure.',
     goCheck: 'Vérifier',
@@ -378,10 +362,6 @@ const DE: ShellCopy = {
   history: {
     title: 'Verlauf',
     all: 'Alle',
-    safe: 'Sicher',
-    suspicious: 'Verdächtig',
-    dangerous: 'Gefährlich',
-    unknown: 'Unbekannt',
     empty: 'Noch kein Verlauf',
     emptyBody: 'Jede Prüfung wird hier mit Ergebnis und Zeit aufbewahrt.',
     goCheck: 'Jetzt prüfen',
@@ -464,10 +444,6 @@ const ES: ShellCopy = {
   history: {
     title: 'Historial',
     all: 'Todo',
-    safe: 'Seguro',
-    suspicious: 'Dudoso',
-    dangerous: 'Peligroso',
-    unknown: 'Desconocido',
     empty: 'Aún no hay historial',
     emptyBody: 'Cada comprobación se guarda aquí con su resultado y su hora.',
     goCheck: 'Comprobar ahora',
@@ -550,10 +526,6 @@ const NL: ShellCopy = {
   history: {
     title: 'Geschiedenis',
     all: 'Alles',
-    safe: 'Veilig',
-    suspicious: 'Verdacht',
-    dangerous: 'Gevaarlijk',
-    unknown: 'Onbekend',
     empty: 'Nog geen geschiedenis',
     emptyBody: 'Elke controle wordt hier bewaard met resultaat en tijd.',
     goCheck: 'Nu controleren',

@@ -371,6 +371,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       verdict === 'safe' || verdict === 'suspicious' || verdict === 'dangerous' ? verdict : 'unknown';
     const kindOf = (row: ScanRow): 'url' | 'message' | 'image' =>
       row.content_type === 'url' ? 'url' : row.content_type === 'image' ? 'image' : 'message';
+    const TONE_RANK: Record<string, number> = { dangerous: 0, suspicious: 1, safe: 2, unknown: 3 };
     const labelOf = (row: ScanRow) =>
       verdictMeta(toneOf(row.verdict), row.risk_level, copy, verdictLine[language]).label;
     // A row from another day keeps its date: a bare «23:58» in a list that spans
@@ -386,13 +387,36 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       label: labelOf(row),
       time: whenOf(row),
       kind: kindOf(row),
+      at: row.timestamp.getTime(),
+      rank: TONE_RANK[toneOf(row.verdict)],
     }));
+
+    // The verdict words come from the one table the engine writes them in, so
+    // «تعذر التحقق» means the same thing on the home card and in the history.
+    const words = { safe: copy.safe, suspicious: copy.suspicious, dangerous: copy.dangerous, unknown: copy.unknown };
+
+    // The home list leads with what has to be seen: within a day, a dangerous
+    // result comes before a suspicious one, and both before a check that could
+    // not be verified. The history itself stays in time order.
+    const dayOf = (at: number) => {
+      const date = new Date(at);
+      return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    };
+    const recentRows = [...rows]
+      .sort((a, b) => {
+        const byDay = dayOf(b.at).localeCompare(dayOf(a.at));
+        if (byDay !== 0) return byDay;
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        return b.at - a.at;
+      })
+      .slice(0, 3);
 
     return (
       <AppFrame language={language} title={shellTitle()} active={active} onNav={goTab}>
         {activeTab === 'scanner' ? (
           <HomeScreen
             language={language}
+            words={words}
             week={{
               checks: weekStatus.checks,
               safe: weekStatus.safe,
@@ -400,7 +424,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               dangerous: weekStatus.dangerous,
             }}
             lastCheck={newest ? clock(newest.timestamp) : ''}
-            recent={rows.slice(0, 3)}
+            recent={recentRows}
             alerts={unreadAlerts}
             onCheck={() => setActiveTab('scan')}
             onSeeAll={() => setActiveTab('history')}
@@ -418,6 +442,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         ) : activeTab === 'history' ? (
           <HistoryScreen
             language={language}
+            words={words}
             rows={rows}
             onExport={exportCsv}
             onClear={() => {
