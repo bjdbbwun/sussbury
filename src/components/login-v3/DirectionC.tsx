@@ -89,7 +89,7 @@ export function DirectionC({ language, onSuccess, onLanguageChange }: LoginV3Pro
                 {SAMPLE_TAG[language] ?? SAMPLE_TAG.English}
               </span>
 
-              <div className="relative p-4 pb-3">
+              <div className="relative px-4 pb-3 pt-7">
                 <div className="flex items-start gap-2.5">
                   <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.4h14.8v9.2H9.8L5.8 19v-3.4H4.6V6.4Z" fill="none" stroke={MUTED} strokeWidth="1.5" strokeLinejoin="round" /></svg>
