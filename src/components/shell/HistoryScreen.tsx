@@ -1,0 +1,180 @@
+// History: one clean list. The filter is a row of chips that count the rows
+// they would show, so a chip never promises a row that is not there.
+
+import { useState } from 'react';
+import { Download, Image as ImageIcon, Link2, MessageSquare, Trash2 } from 'lucide-react';
+import { type Language } from '../../i18n';
+import { Button, Dialog } from '../../ui';
+import { Card, VerdictChip } from './AppFrame';
+import { shellCopy, withCount, type Tone } from './copy';
+
+export interface HistoryItem {
+  id: string;
+  preview: string;
+  tone: Tone;
+  label: string;
+  time: string;
+  kind: 'url' | 'message' | 'image';
+}
+
+export interface HistoryProps {
+  language: Language;
+  /** The four verdict words, taken from the one table the engine writes them in. */
+  words: { safe: string; suspicious: string; dangerous: string; unknown: string };
+  rows: HistoryItem[];
+  onExport: () => void;
+  onClear: () => void;
+  onCheck: () => void;
+}
+
+const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
+type Filter = 'all' | 'safe' | 'suspicious' | 'dangerous';
+
+export function HistoryScreen({ language, words, rows, onExport, onClear, onCheck }: HistoryProps) {
+  const copy = shellCopy(language);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [confirm, setConfirm] = useState(false);
+
+  const counts = {
+    all: rows.length,
+    safe: rows.filter((row) => row.tone === 'safe').length,
+    suspicious: rows.filter((row) => row.tone === 'suspicious').length,
+    dangerous: rows.filter((row) => row.tone === 'dangerous').length,
+  };
+  const shown = filter === 'all' ? rows : rows.filter((row) => row.tone === filter);
+
+  const filters: { id: Filter; label: string }[] = [
+    { id: 'all', label: copy.history.all },
+    { id: 'safe', label: words.safe },
+    { id: 'suspicious', label: words.suspicious },
+    { id: 'dangerous', label: words.dangerous },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
+          {withCount(counts.all, language, 'checks')}
+        </p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onExport}
+            disabled={rows.length === 0}
+            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:opacity-45"
+            style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--nb-muted)' }}
+          >
+            <Download size={13} aria-hidden="true" />
+            {copy.history.export}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirm(true)}
+            disabled={rows.length === 0}
+            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:opacity-45"
+            style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--danger-ink)' }}
+          >
+            <Trash2 size={13} aria-hidden="true" />
+            {copy.history.clear}
+          </button>
+        </div>
+      </div>
+
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {filters.map((item) => {
+          const on = filter === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setFilter(item.id)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] transition-colors duration-150"
+              style={{
+                background: on ? 'var(--nb-accent-soft)' : 'var(--nb-panel)',
+                border: `1px solid ${on ? 'var(--nb-accent)' : 'var(--nb-border)'}`,
+                color: on ? 'var(--nb-accent)' : 'var(--nb-muted)',
+              }}
+            >
+              {item.label}
+              <span className="tabular-nums text-[11px]" style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}>
+                {counts[item.id]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {rows.length === 0 ? (
+        <Card>
+          <div className="px-5 py-10 text-center">
+            <p className="text-[15px] font-semibold">{copy.history.empty}</p>
+            <p className="mx-auto mt-1.5 max-w-[280px] text-[12.5px] leading-relaxed" style={{ color: 'var(--nb-muted)' }}>
+              {copy.history.emptyBody}
+            </p>
+            <Button variant="primary" className="mt-4" onClick={onCheck}>
+              {copy.history.goCheck}
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        <Card>
+          <ul>
+            {shown.map((row, index) => {
+              const Icon = KIND_ICON[row.kind] ?? MessageSquare;
+              return (
+                <li
+                  key={row.id}
+                  className="flex items-start gap-3 px-4 py-3.5"
+                  style={index > 0 ? { borderTop: '1px solid var(--nb-border)' } : undefined}
+                >
+                  <span
+                    className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px]"
+                    style={{ background: 'var(--nb-panel)' }}
+                  >
+                    <Icon size={15} strokeWidth={1.8} color="var(--nb-muted)" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-[13px] leading-relaxed" dir="auto">
+                      {row.preview || '—'}
+                    </p>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <VerdictChip tone={row.tone} label={row.label} />
+                      <span className="text-[11px] tabular-nums" style={{ color: 'var(--nb-faint)' }}>
+                        {row.time}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
+
+      <Dialog
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title={copy.history.clear}
+        description={copy.history.emptyBody}
+        closeLabel={copy.settings.close}
+        tone="danger"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirm(false)}>
+              {copy.family.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setConfirm(false);
+                onClear();
+              }}
+            >
+              {copy.history.clear}
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}

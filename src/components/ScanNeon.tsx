@@ -3,6 +3,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
 import { verdictWord as wordForVerdict } from '../lib/verdict-words';
+import { EXPLANATION_LABELS, type EvidenceItem, type ExplainLanguage } from '../lib/verdict-explanation';
+import { resolveLanguage } from '../lib/reasons';
 
 /* ---------------------------------------------------------------------------
    The scan screen: the field with the globe, the result card with its own
@@ -14,15 +16,22 @@ import { verdictWord as wordForVerdict } from '../lib/verdict-words';
    screen uses. With no result yet the card keeps its shape and says so.
 --------------------------------------------------------------------------- */
 
-const BG = '#050A12';
-const PANEL = 'rgba(255,255,255,0.07)';
-const PANEL_BORDER = 'rgba(255,255,255,0.16)';
-const TEXT = '#EAF2F2';
-const MUTED = 'rgba(234,242,242,0.72)';
-const FAINT = 'rgba(234,242,242,0.52)';
+const BG = 'var(--nb-bg)';
+const PANEL = 'var(--nb-panel)';
+const PANEL_BORDER = 'var(--nb-border)';
+const TEXT = 'var(--nb-text)';
+const MUTED = 'var(--nb-muted)';
+const FAINT = 'var(--nb-faint)';
+// The identity is navy and gold; green stays the word for safe. Gold is the
+// action colour (buttons, the active rail item, the rings) and the hairline
+// accent. It is deliberately far from the orange that means suspicious.
+const GOLD = 'var(--nb-accent)';
+const GOLD_BRIGHT = 'var(--nb-accent-bright)';
+const GOLD_DEEP = 'var(--nb-accent-deep)';
+const GOLD_SOFT = 'var(--nb-accent-soft)';
+const UNVERIFIED = '#8FA6BC';
 const GREEN = '#22E07A';
-const TEAL = '#17C7C7';
-const AMBER = '#E8A93A';
+const AMBER = '#FF8A3D';
 const RED = DANGER_TEXT;
 
 export type ScanVerdict = 'dangerous' | 'suspicious' | 'safe' | 'unknown';
@@ -67,7 +76,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'افحص رسالة قبل أن تثق بها',
     title: 'افحص',
     placeholder: 'الصق الرابط هنا',
-    placeholderMsg: 'الصق نص الرسالة كاملة هنا',
+    placeholderMsg: 'الصق الرسالة هنا',
     scan: 'افحص',
     reasons: 'الأسباب',
     riskLabel: 'مستوى الخطر', riskLow: 'منخفض', riskMedium: 'متوسط', riskHigh: 'عالٍ', riskCritical: 'حرج',
@@ -88,7 +97,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Check a message before you trust it',
     title: 'Check',
     placeholder: 'Paste the link here',
-    placeholderMsg: 'Paste the whole message here',
+    placeholderMsg: 'Paste the message here',
     scan: 'Check',
     reasons: 'Why',
     riskLabel: 'Risk level', riskLow: 'Low', riskMedium: 'Medium', riskHigh: 'High', riskCritical: 'Critical',
@@ -109,7 +118,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Vérifiez un message avant de lui faire confiance',
     title: 'Vérifier',
     placeholder: 'Collez le lien ici',
-    placeholderMsg: 'Collez le message entier ici',
+    placeholderMsg: 'Collez le message ici',
     scan: 'Vérifier',
     reasons: 'Pourquoi',
     riskLabel: 'Niveau de risque', riskLow: 'Faible', riskMedium: 'Moyen', riskHigh: 'Élevé', riskCritical: 'Critique',
@@ -130,7 +139,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Prüfe eine Nachricht, bevor du ihr vertraust',
     title: 'Prüfen',
     placeholder: 'Link hier einfügen',
-    placeholderMsg: 'Füge die ganze Nachricht hier ein',
+    placeholderMsg: 'Nachricht hier einfügen',
     scan: 'Prüfen',
     reasons: 'Warum',
     riskLabel: 'Risikostufe', riskLow: 'Niedrig', riskMedium: 'Mittel', riskHigh: 'Hoch', riskCritical: 'Kritisch',
@@ -151,7 +160,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Comprueba un mensaje antes de confiar en él',
     title: 'Revisar',
     placeholder: 'Pega el enlace aquí',
-    placeholderMsg: 'Pega el mensaje completo aquí',
+    placeholderMsg: 'Pega el mensaje aquí',
     scan: 'Revisar',
     reasons: 'Por qué',
     riskLabel: 'Nivel de riesgo', riskLow: 'Bajo', riskMedium: 'Medio', riskHigh: 'Alto', riskCritical: 'Crítico',
@@ -172,7 +181,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Controleer een bericht voordat je het vertrouwt',
     title: 'Controleren',
     placeholder: 'Plak de link hier',
-    placeholderMsg: 'Plak hier het hele bericht',
+    placeholderMsg: 'Plak hier het bericht',
     scan: 'Controleren',
     reasons: 'Waarom',
     riskLabel: 'Risiconiveau', riskLow: 'Laag', riskMedium: 'Midden', riskHigh: 'Hoog', riskCritical: 'Kritiek',
@@ -185,7 +194,7 @@ const LABELS: Record<string, Labels> = {
 
 
 const DARK = { bg: BG, panel: PANEL, border: PANEL_BORDER, text: TEXT, muted: MUTED, faint: FAINT, chip: 'rgba(255,255,255,0.05)', chipLine: 'rgba(255,255,255,0.09)', grid: 'rgba(255,255,255,0.04)', edge: 'rgba(6,12,20,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)' };
-const LIGHT = { bg: '#F4F7F6', panel: 'rgba(10,22,28,0.05)', border: 'rgba(10,22,28,0.14)', text: '#0A161C', muted: 'rgba(10,22,28,0.72)', faint: 'rgba(10,22,28,0.52)', chip: 'rgba(10,22,28,0.05)', chipLine: 'rgba(10,22,28,0.12)', grid: 'rgba(10,22,28,0.05)', edge: 'rgba(244,247,246,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(23,199,199,0.05) 44%, rgba(23,199,199,0.12) 50%, rgba(23,199,199,0.04) 57%, transparent 70%)' };
+const LIGHT = { bg: '#F4F7F6', panel: 'rgba(10,22,28,0.05)', border: 'rgba(10,22,28,0.14)', text: '#0A161C', muted: 'rgba(10,22,28,0.72)', faint: 'rgba(10,22,28,0.52)', chip: 'rgba(10,22,28,0.05)', chipLine: 'rgba(10,22,28,0.12)', grid: 'rgba(10,22,28,0.05)', edge: 'rgba(244,247,246,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(23,199,199,0.05) 44%, rgba(126,196,255,0.12) 50%, rgba(23,199,199,0.04) 57%, transparent 70%)' };
 
 // The four words come from lib/verdict-words, the one table the card, the
 // history and the share screen all read. They used to be written out here as
@@ -205,7 +214,7 @@ const ICON = {
 };
 
 function verdictColour(v: ScanVerdict) {
-  return v === 'dangerous' ? RED : v === 'suspicious' ? AMBER : v === 'safe' ? GREEN : TEAL;
+  return v === 'dangerous' ? RED : v === 'suspicious' ? AMBER : v === 'safe' ? GREEN : UNVERIFIED;
 }
 
 function Panel({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
@@ -216,7 +225,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(34,224,122,0.55), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(126,196,255,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -241,7 +250,16 @@ export interface ScanNeonProps {
   riskWord?: string;
   preview?: string;
   meta?: string[];
+  /** The other findings, one sentence each, after the headline. */
   reasons?: string[];
+  /** The one sentence that says why, in the reader's words. */
+  headline?: string;
+  /** The facts behind it: the domain, the brand, the age, the number. */
+  evidence?: EvidenceItem[];
+  /** What the check could not establish, kept out of the reasons. */
+  notes?: string[];
+  /** How many findings the explanation carries, headline included. */
+  findingCount?: number;
   /** The engine's risk level, so two dangerous checks with different weight do not look alike. */
   riskLevel?: 'low' | 'medium' | 'high' | 'critical' | null;
   /** The engine's 0-100 risk score, shown next to the risk level when it exists. */
@@ -261,13 +279,19 @@ export interface ScanNeonProps {
   busy?: boolean;
   /** The rail is the navigation, so each item knows where it goes. */
   onNav?: (index: number) => void;
+  /** The top bar's back control. Without it the control is not drawn at all. */
+  onBack?: () => void;
   /** Sits under the result card, inside the scroller, so the rail cannot cover it. */
   footer?: ReactNode;
+  /** Drawn inside the app frame: no top bar and no rail of its own. */
+  bare?: boolean;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, footer }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
+  // The labels are keyed by language code; the app passes the language name.
+  const why = EXPLANATION_LABELS[resolveLanguage(language) as ExplainLanguage];
   const [mode, setMode] = useState<'link' | 'message'>('link');
   const [showAllReasons, setShowAllReasons] = useState(false);
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -278,7 +302,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     setMode(kind);
     requestAnimationFrame(() => fieldRef.current?.focus());
   };
-  const colour = verdict ? verdictColour(verdict) : TEAL;
+  const colour = verdict ? verdictColour(verdict) : GOLD;
   // The table decides the word, not the caller: a card that took its word
   // from somewhere else is how the same check ended up with two of them.
   const word = verdict ? wordForVerdict(verdict, language) : '';
@@ -290,9 +314,11 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
       {wide ? (
         <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
       ) : (
-        <button type="button" className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
-          <Glyph d={ICON.back} colour={P.text} size={15} />
-        </button>
+        onBack ? (
+          <button type="button" onClick={onBack} className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
+            <Glyph d={ICON.back} colour={P.text} size={15} />
+          </button>
+        ) : <span />
       )}
       {!wide && <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>}
       <span className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${P.chipLine}` }}>
@@ -305,12 +331,12 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     <Panel className="relative mt-3.5 overflow-hidden">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
-        style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(23,199,199,0.30), rgba(5,10,18,0) 70%)` }}
+        style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(126,196,255,0.26), rgba(5,10,18,0) 70%)` }}
       />
       <div className="relative px-3.5 pb-3.5 pt-4">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(23,199,199,0.14)', border: '1px solid rgba(23,199,199,0.45)' }}>
-            <Glyph d={ICON.shield} colour={TEAL} size={16} />
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(126,196,255,0.14)', border: '1px solid rgba(126,196,255,0.42)' }}>
+            <Glyph d={ICON.shield} colour={GOLD} size={16} />
           </span>
           <p className="text-[16px]" style={{ fontWeight: 500 }}>{mode === 'message' ? labels.heroMsg : labels.hero}</p>
         </div>
@@ -326,7 +352,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 placeholder={labels.placeholderMsg}
                 aria-label={labels.entryMsg}
                 rows={4}
-                className="min-h-[92px] min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-[1.55] outline-none"
+                className="min-h-[92px] w-full min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-[1.55] outline-none placeholder:text-[12.5px]"
                 style={{ color: P.text }}
               />
             </div>
@@ -336,7 +362,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 onClick={onFieldSubmit}
                 disabled={busy}
                 className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
-                style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
+                style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GOLD_BRIGHT}, ${GOLD_DEEP})`, color: '#0A1526', fontWeight: 700 }}
               >
                 {busy ? '…' : labels.scan}
               </button>
@@ -360,7 +386,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
               onClick={onFieldSubmit}
               disabled={busy}
               className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
-              style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GREEN}, #10A85C)`, color: '#04120B', fontWeight: 600 }}
+              style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GOLD_BRIGHT}, ${GOLD_DEEP})`, color: '#0A1526', fontWeight: 700 }}
             >
               {busy ? '…' : labels.scan}
             </button>
@@ -385,8 +411,8 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           className="flex w-full items-center gap-3 px-4 py-4 text-start"
           style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}`, background: entry.key === mode ? 'rgba(23,199,199,0.07)' : 'transparent' }}
         >
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${entry.key === mode ? 'rgba(23,199,199,0.55)' : P.chipLine}` }}>
-            <Glyph d={entry.icon} colour={TEAL} size={15} />
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${entry.key === mode ? 'rgba(126,196,255,0.45)' : P.chipLine}` }}>
+            <Glyph d={entry.icon} colour={GOLD} size={15} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[15px]" style={{ color: P.text, fontWeight: 500 }}>{entry.title}</p>
@@ -485,27 +511,117 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           )}
         </div>
 
-        {reasons.length > 0 && (
-          <ul className="mt-3.5 space-y-2.5">
-            {(showAllReasons ? reasons : reasons.slice(0, 3)).map((r, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
-                <span className={wide ? 'text-[14px] leading-[1.55]' : 'text-[13px] leading-[1.5]'} style={{ color: P.text }}>{r}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* The one sentence that says why. Everything else is underneath it,
+            closed, because a person who has just been told a message is a scam
+            wants the reason in their own words, not seven of them at once. */}
+        {headline ? (
+          <div className="mt-3.5 flex items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              className="mt-1 w-[3px] shrink-0 self-stretch rounded-full"
+              style={{ background: colour, opacity: 0.85 }}
+            />
+            <p
+              dir="auto"
+              className={wide ? 'text-[16.5px] leading-[1.7]' : 'text-[15px] leading-[1.75]'}
+              style={{ color: P.text, fontWeight: 500 }}
+            >
+              {headline}
+            </p>
+          </div>
+        ) : null}
 
-        {reasons.length > 3 && (
+        {/* The evidence: the facts the person can check for themselves. */}
+        {evidence.length > 0 ? (
+          <dl
+            className="mt-3 grid gap-x-4 gap-y-1.5"
+            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}
+          >
+            {evidence.map((item) => (
+              <div key={`${item.kind}:${item.value}`} className="flex min-w-0 items-baseline gap-2">
+                <dt className="shrink-0 text-[11px]" style={{ color: P.faint }}>
+                  {why[item.kind]}
+                </dt>
+                <dd
+                  dir="auto"
+                  // A domain breaks where it was written to break: at its
+                  // hyphens. Breaking inside a word ("veri / fication.com")
+                  // reads like a typo, so a name with no hyphen is cut with an
+                  // ellipsis instead, and the full value stays in the title.
+                  className={`min-w-0 text-[12.5px] ${
+                    item.kind === 'domain' && item.value.includes('-') ? 'break-normal' : 'truncate'
+                  }`}
+                  style={{
+                    color: P.muted,
+                    fontFamily:
+                      item.kind === 'domain' || item.kind === 'number' || item.kind === 'chain'
+                        ? 'ui-monospace, SFMono-Regular, Menlo, monospace'
+                        : 'inherit',
+                  }}
+                  title={item.value}
+                >
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        {reasons.length > 0 ? (
           <button
             type="button"
             onClick={() => setShowAllReasons((current) => !current)}
-            className="mt-2.5 inline-flex items-center gap-1 text-[12px]"
+            aria-expanded={showAllReasons}
+            className="mt-3.5 inline-flex items-center gap-1.5 text-[12.5px]"
             style={{ color: P.muted, background: 'transparent' }}
           >
-            {showAllReasons ? labels.hideDetails : labels.details}
+            <span
+              style={{
+                display: 'inline-block',
+                transform: showAllReasons ? 'rotate(-90deg)' : 'rotate(90deg)',
+                transition: 'transform 160ms ease',
+              }}
+              aria-hidden="true"
+            >
+              <Glyph d={ICON.chevron} colour={P.muted} size={11} />
+            </span>
+            {showAllReasons
+              ? why.less
+              : why.more.replace('{count}', String(findingCount > 1 ? findingCount - 1 : reasons.length))}
           </button>
-        )}
+        ) : null}
+
+        {showAllReasons && reasons.length > 0 ? (
+          <ol className="mt-2 space-y-1.5">
+            {reasons.map((reason, index) => (
+              <li key={index} className="flex items-start gap-2">
+                <span className="mt-[3px] w-5 shrink-0 text-[11px] tabular-nums" style={{ color: P.faint }}>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span
+                  dir="auto"
+                  className={wide ? 'text-[13.5px] leading-[1.6]' : 'text-[13px] leading-[1.6]'}
+                  style={{ color: P.text }}
+                >
+                  {reason}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+
+        {showAllReasons && notes.length > 0 ? (
+          <div className="mt-3 pt-2.5" style={{ borderTop: `1px solid ${P.chipLine}` }}>
+            <p className="text-[11.5px]" style={{ color: P.faint }}>{why.notChecked}</p>
+            <ul className="mt-1.5 space-y-1">
+              {notes.map((note, index) => (
+                <li key={index} dir="auto" className="text-[12px] leading-[1.55]" style={{ color: P.muted }}>
+                  {note}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {meta.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -520,10 +636,10 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           className="mt-3.5 flex h-[50px] w-full items-center justify-center text-[15px]"
           style={{
             borderRadius: 14,
-            background: `linear-gradient(180deg, ${GREEN} 0%, #12B765 55%, #0C8F4E 100%)`,
-            color: '#04120B',
-            fontWeight: 600,
-            boxShadow: '0 0 26px -8px rgba(34,224,122,0.6), inset 0 1px 0 rgba(255,255,255,0.45)',
+            background: `linear-gradient(180deg, ${GOLD_BRIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
+            color: '#0A1526',
+            fontWeight: 700,
+            boxShadow: '0 0 26px -8px rgba(126,196,255,0.55), inset 0 1px 0 rgba(255,255,255,0.45)',
           }}
         >
           {labels.action}
@@ -537,7 +653,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
       {railItems.map(({ label, index }) => (
         <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
           <NavIcon index={index} active={index === 1} />
-          <span className="text-[11.5px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
+          <span className="text-[11.5px]" style={{ color: index === 1 ? GOLD : P.faint }}>{label}</span>
         </button>
       ))}
     </div>
@@ -550,9 +666,9 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     >
       <span
         className="inline-flex items-center justify-center"
-        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
+        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(126,196,255,0.12)', border: '1px solid rgba(126,196,255,0.38)', boxShadow: '0 0 18px rgba(126,196,255,0.38)' }}
       >
-        <Glyph d={ICON.shield} colour={GREEN} size={19} />
+        <Glyph d={ICON.shield} colour={GOLD} size={19} />
       </span>
       <div className="mt-6 flex w-full flex-col items-center gap-1">
         {railItems.map(({ label, index }) => (
@@ -569,13 +685,13 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 width: 40,
                 height: 40,
                 borderRadius: 13,
-                background: index === 1 ? 'rgba(34,224,122,0.14)' : 'transparent',
+                background: index === 1 ? 'rgba(126,196,255,0.16)' : 'transparent',
                 border: `1px solid ${index === 1 ? 'rgba(34,224,122,0.45)' : 'transparent'}`,
               }}
             >
               <NavIcon index={index} active={index === 1} />
             </span>
-            <span className="text-[11px]" style={{ color: index === 1 ? GREEN : P.faint }}>{label}</span>
+            <span className="text-[11px]" style={{ color: index === 1 ? GOLD : P.faint }}>{label}</span>
           </button>
         ))}
       </div>
@@ -586,11 +702,17 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     <section
       dir={language === 'Arabic' ? 'rtl' : 'ltr'}
       className={`flex w-full ${wide ? 'flex-row' : 'flex-col'} ${className}`}
-      style={{ background: P.bg, color: P.text, height: '100%', minHeight: wide ? undefined : 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+      style={{
+        background: bare ? 'transparent' : P.bg,
+        color: P.text,
+        height: bare ? undefined : '100%',
+        minHeight: bare ? undefined : wide ? undefined : 844,
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      }}
     >
-      {wide && sideRail}
+      {wide && !bare && sideRail}
 
-      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-x-hidden overflow-y-auto px-3.5 pb-24 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]'}`}>
+      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-x-hidden overflow-y-auto lg:mx-auto lg:w-full lg:max-w-[900px]'} ${bare ? 'px-0 pb-0 pt-0' : 'px-3.5 pb-24 pt-3'}`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
@@ -599,7 +721,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
 
         {wide ? (
           <div className="relative mx-auto flex w-full flex-col" style={{ maxWidth: 1180, minHeight: '100%', padding: '28px 32px 32px' }}>
-            {topBar}
+            {bare ? null : topBar}
             <div className="flex flex-1 items-center">
               <div className="grid w-full items-start" style={{ gridTemplateColumns: 'minmax(0, 440px) minmax(0, 1fr)', gap: 26 }}>
                 <div>
@@ -616,7 +738,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           </div>
         ) : (
           <div className="relative flex min-h-full flex-col">
-            {topBar}
+            {bare ? null : topBar}
             {hero}
             {verdict ? (
               <>
@@ -633,7 +755,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         )}
       </div>
 
-      {!wide && bottomRail}
+      {!wide && !bare && bottomRail}
     </section>
   );
 }
