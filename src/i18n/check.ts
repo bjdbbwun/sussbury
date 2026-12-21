@@ -239,7 +239,7 @@ export const parentShare = {
     "dangerous": "بابا، هذا الرابط احتيالي. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري",
     "suspicious": "بابا، هذا الرابط مشبوه. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري",
     "button": "أرسل التحذير إلى والدك",
-    "hint": "يفتح واتساب والنص جاهز فيه، ويمكنك تعديله قبل الإرسال."
+    "hint": "يفتح واتساب والنص جاهز، ويمكنك تعديله قبل الإرسال."
   },
   "French": {
     "dangerous": "Papa, ce lien est une arnaque. Ne paie rien et ne donne aucun code à personne. Appelle-moi si autre chose arrive. De la part de Sussbury",
