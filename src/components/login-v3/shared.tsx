@@ -5,6 +5,7 @@ import { LANGUAGES, isRtl, type Language } from '../../i18n';
 import supabase from '../../lib/supabase';
 import { ACCENT, type Accent } from './accent';
 import { AUTH, type AuthCopy } from '../auth/copy';
+import { authErrorKind } from '../../lib/auth-error';
 
 /* ---------------------------------------------------------------------------
    The three sign-in directions share one form, one auth path and one copy
@@ -68,6 +69,24 @@ export function ShieldHalo({ size }: { size: number }) {
   );
 }
 
+/* Supabase answers in its own words. The screen gets the sentence from the copy
+   table; the raw text goes to the console and never onto the screen. */
+const ERR_KEY: Record<string, keyof AuthCopy> = {
+  invalid: 'errMismatch',
+  rate: 'errRate',
+  network: 'errServer',
+  notConfirmed: 'errNotConfirmed',
+  expired: 'errExpired',
+  weakPassword: 'errShort',
+  samePassword: 'errSamePassword',
+  unknown: 'errServer',
+};
+
+export function authErrorCopy(err: unknown, c: AuthCopy): string {
+  console.error('Auth error:', (err as { message?: string })?.message ?? err);
+  return c[ERR_KEY[authErrorKind(err)]];
+}
+
 export function useLoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -85,8 +104,7 @@ export function useLoginForm() {
       if (authError) throw authError;
       onSuccess();
     } catch (err: any) {
-      const raw = String(err?.message ?? '');
-      fail(/invalid|credential/i.test(raw) ? c.errMismatch : /rate|too many/i.test(raw) ? c.errRate : c.errServer);
+      fail(authErrorCopy(err, c));
     }
   };
 

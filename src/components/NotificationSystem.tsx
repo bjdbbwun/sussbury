@@ -157,8 +157,8 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
   }, []); // Run only once on mount
 
   const showBrowserNotification = (alert: AlertWithSenior) => {
- const title =  'Sussbury Alert';
-    const body = `${alert.senior_name} ${ 'received a dangerous message'}: ${alert.message || alert.alert_type}`;
+ const title =  'Sussbury';
+    const body = `${alert.senior_name}: وصلت رسالة خطيرة. ${alert.message || alert.alert_type}`;
     
     const notification = new Notification(title, {
       body,
