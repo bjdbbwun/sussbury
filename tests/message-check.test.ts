@@ -139,3 +139,39 @@ test('an ordinary message between two people stays clean', () => {
     assert.equal(report.verdict, 'clean', `${text} -> ${report.verdict} ${report.riskScore}`);
   }
 });
+
+
+test('a claimed institution with the wrong sender number is a finding, and the same message without a sender is not', () => {
+  const text = 'CIH: تم إيقاف بطاقتك مؤقتاً. أكد معلوماتك البنكية من هنا.';
+  const withSender = checkMessage(text, 'ar', { sender: '0661234567' });
+  const signal = withSender.signals.find((s) => s.code === 'MSG_SENDER_MISMATCH');
+  assert.ok(signal, 'the sender mismatch must be reported');
+  assert.equal(signal!.severity, 'high');
+  assert.deepEqual(signal!.params, { institution: 'CIH Bank', number: '0661234567' });
+  assert.ok(withSender.verdict === 'dangerous' || withSender.verdict === 'suspicious');
+
+  const without = checkMessage(text, 'ar');
+  assert.equal(without.signals.some((s) => s.code === 'MSG_SENDER_MISMATCH'), false);
+
+  // The institution's own published number says nothing at all.
+  const official = checkMessage(text, 'ar', { sender: '4747' });
+  assert.equal(official.signals.some((s) => s.code === 'MSG_SENDER_MISMATCH'), false);
+});
+
+test('an ordinary message from a mobile is not accused of impersonating anybody', () => {
+  const report = checkMessage('السلام خويا، واش غادي تجي العشية؟', 'ar', { sender: '0661234567' });
+  assert.equal(report.signals.some((s) => s.code === 'MSG_SENDER_MISMATCH'), false);
+  assert.equal(report.verdict, 'clean');
+});
+
+test('the sentence for a sender mismatch exists in all six languages with the same placeholders', async () => {
+  const { renderReasons, REASON_TEMPLATES } = await import('../src/lib/reasons.ts');
+  const languages = Object.keys(REASON_TEMPLATES);
+  assert.equal(languages.length, 6);
+  for (const lang of languages) {
+    const sentence = renderReasons([{ code: 'MSG_SENDER_MISMATCH', severity: 'medium', params: { institution: 'CIH Bank', number: '0661234567' } }], lang as any);
+    assert.ok(sentence.length > 0, lang);
+    assert.ok(sentence.some((line) => line.includes('CIH Bank')), `${lang} must name the institution`);
+    assert.ok(sentence.some((line) => line.includes('0661234567')), `${lang} must name the number`);
+  }
+});
