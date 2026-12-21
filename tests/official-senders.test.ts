@@ -22,15 +22,27 @@ test('an official number inside a scam message does not lower the risk', () => {
   assert.equal(withNumber.phone?.code, 'PHONE_OFFICIAL_CHANNEL');
 });
 
-test('a number the registry does not hold is reported as not held, nothing more', () => {
+test('a number the registry does not hold is reported by its network, never by a name', () => {
   const report = checkMessage('البنك: عيّط ليا على 0661234567 من بعد.', 'ar');
 
-  assert.equal(report.phone?.code, 'PHONE_NOT_IN_REGISTRY');
+  // The plan places the number, so the sentence says who carries it. It says
+  // nothing about who is calling, and it names no institution.
+  assert.equal(report.phone?.code, 'PHONE_NETWORK_LABEL');
   assert.equal(report.phone?.params.number, '0661234567');
+  assert.equal(report.phone?.params.network, 'اتصالات المغرب');
+  assert.equal(report.phone?.params.line, 'هاتف محمول');
   assert.equal(report.phone?.params.institution, undefined);
   // A mobile number is not a verdict: the message is ordinary, so it stays ordinary.
   assert.equal(report.verdict, 'clean');
   assert.equal(report.phone?.kind, 'mobile');
+});
+
+test('a number the plan does not place keeps the older sentence', () => {
+  // 0799 is outside the numbering plan, so there is nothing true to say about
+  // its network and the app says it holds nothing instead.
+  const report = checkMessage('البنك: عيّط ليا على 0799123456 من بعد.', 'ar');
+  assert.equal(report.phone?.code, 'PHONE_NOT_IN_REGISTRY');
+  assert.equal(report.verdict, 'clean');
 });
 
 test('a mobile number in an ordinary message says nothing at all', () => {

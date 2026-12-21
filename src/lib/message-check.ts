@@ -15,6 +15,7 @@
 import { extractUrl } from './share.js';
 import { detectProofAsk } from './proof-asks.js';
 import { parseMoroccanNumbers, type MoroccanNumberKind } from './moroccan-numbers.js';
+import { describeMoroccanNumber, labelWords } from './moroccan-prefixes.js';
 import { OFFICIAL_SENDERS, findOfficialSender } from './official-senders.js';
 import { isVerifiedBrandDomain } from './verified-brand-domains.js';
 import { numberVariants } from './ocr-digits.js';
@@ -62,7 +63,7 @@ export type MessageSignalCode =
   | 'MSG_PRIVATE_HANDOFF'
   | 'MSG_NOTHING_FOUND';
 
-export type PhoneFindingCode = 'PHONE_OFFICIAL_CHANNEL' | 'PHONE_NOT_IN_REGISTRY';
+export type PhoneFindingCode = 'PHONE_OFFICIAL_CHANNEL' | 'PHONE_NOT_IN_REGISTRY' | 'PHONE_NETWORK_LABEL';
 
 export interface PhoneFinding {
   code: PhoneFindingCode;
@@ -815,6 +816,20 @@ function findPhoneFinding(text: string, lang: MessageLanguage): PhoneFinding | n
           institution: lang === 'ar' ? sender.institutionAr : sender.institution,
           purpose: lang === 'ar' ? sender.purposeAr : sender.purpose,
         },
+      };
+    }
+    // A Moroccan number the plan places is still not a known sender: the label
+    // says who carries the line, never who is calling. It replaces the bare
+    // "we hold nothing" sentence only because the plan gives us something true
+    // to say instead of nothing.
+    const label = number.national ? describeMoroccanNumber(number.national) : null;
+    if (label) {
+      const words = labelWords(label, lang);
+      return {
+        code: 'PHONE_NETWORK_LABEL',
+        raw: number.raw,
+        kind: number.kind,
+        params: { number: number.raw, network: words.network, line: words.line, area: words.area },
       };
     }
     return { code: 'PHONE_NOT_IN_REGISTRY', raw: number.raw, kind: number.kind, params: { number: number.raw } };

@@ -135,6 +135,7 @@ const RANK: Record<string, number> = {
   MSG_SHORTENER: 12,
   MSG_LINK: 10,
   PHONE_NOT_IN_REGISTRY: 10,
+  PHONE_NETWORK_LABEL: 10,
   PHONE_OFFICIAL_CHANNEL: 8,
   FILE_NOT_READ: 8,
   FILE_HOST_UNKNOWN: 8,
@@ -455,6 +456,7 @@ function evidenceFrom(signals: ScanSignal[], host: string | null, language: stri
         }
         break;
       case 'PHONE_NOT_IN_REGISTRY':
+      case 'PHONE_NETWORK_LABEL':
       case 'PHONE_OFFICIAL_CHANNEL':
         if (params.number) add('number', String(params.number));
         break;
