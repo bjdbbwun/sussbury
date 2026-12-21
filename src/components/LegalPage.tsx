@@ -1,10 +1,11 @@
 // /terms and /privacy.
 //
-// Neither document exists yet, and a page that invents legal text is worse than
-// a page that says it has none: it would look like something the person agreed
-// to. So both routes open a real page that says, in their own language, that
-// the document is being written. The routes are public: a person reads what
-// they are asked to agree to before they have an account.
+// Neither document is written yet, and a page that invents legal text is worse
+// than a page that says so: it would look like something the person agreed to.
+// So both routes open a real page that says, in their own language, that the
+// document is being prepared, what the app collects today, and when the full
+// text will appear. The routes are public: a person reads what they are asked
+// to agree to before they have an account.
 
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
@@ -24,15 +25,15 @@ const COPY: Record<Language, {
     terms: 'شروط الاستخدام',
     privacy: 'سياسة الخصوصية',
     pending: 'المستند قيد الإعداد',
-    body: 'لم يُكتب هذا المستند بعد. لن ننشر نصاً مؤقتاً يشبه النص القانوني وهو ليس كذلك. إلى أن يُكتب، تقول هذه الصفحة الحقيقة: لا شيء هنا بعد.',
+    body: 'هذا المستند قيد الإعداد ولم يُنشر بعد. التطبيق اليوم يجمع الحد الأدنى اللازم لتشغيل الحساب والفحص. وسيُنشر النص الكامل قبل أن تُفتح الخدمة للعموم.',
     back: 'العودة',
     other: 'المستند الآخر',
   },
   English: {
     terms: 'Terms of use',
     privacy: 'Privacy policy',
-    pending: 'This document is being written',
-    body: 'It does not exist yet. We will not publish placeholder text that looks legal and is not. Until it is written, this page says the true thing: there is nothing here yet.',
+    pending: 'This document is being prepared',
+    body: 'This document is being prepared and has not been published yet. The app currently collects only the minimum needed to run the account and the check. The full text will be published before the service opens to the public.',
     back: 'Back',
     other: 'The other document',
   },
@@ -40,31 +41,31 @@ const COPY: Record<Language, {
     terms: 'Conditions d’utilisation',
     privacy: 'Politique de confidentialité',
     pending: 'Ce document est en préparation',
-    body: 'Il n’existe pas encore. Nous ne publierons pas un texte provisoire qui ressemble à du droit sans en être. En attendant, cette page dit la vérité : il n’y a rien ici pour l’instant.',
+    body: 'Ce document est en préparation et n’a pas encore été publié. L’application ne collecte aujourd’hui que le minimum nécessaire au fonctionnement du compte et du contrôle. Le texte complet sera publié avant l’ouverture du service au public.',
     back: 'Retour',
     other: 'L’autre document',
   },
   German: {
     terms: 'Nutzungsbedingungen',
     privacy: 'Datenschutzerklärung',
-    pending: 'Dieses Dokument wird geschrieben',
-    body: 'Es gibt es noch nicht. Wir veröffentlichen keinen Platzhaltertext, der wie Recht aussieht und keines ist. Bis dahin sagt diese Seite die Wahrheit: hier ist noch nichts.',
+    pending: 'Dieses Dokument wird vorbereitet',
+    body: 'Dieses Dokument wird vorbereitet und ist noch nicht veröffentlicht. Die App erhebt derzeit nur das Minimum, das für den Betrieb des Kontos und der Prüfung nötig ist. Der vollständige Text wird veröffentlicht, bevor der Dienst für die Öffentlichkeit öffnet.',
     back: 'Zurück',
     other: 'Das andere Dokument',
   },
   Spanish: {
     terms: 'Términos de uso',
     privacy: 'Política de privacidad',
-    pending: 'Este documento se está redactando',
-    body: 'Todavía no existe. No publicaremos un texto provisional que parezca legal sin serlo. Mientras tanto, esta página dice la verdad: aquí no hay nada todavía.',
+    pending: 'Este documento está en preparación',
+    body: 'Este documento está en preparación y todavía no se ha publicado. La aplicación recoge por ahora solo lo mínimo necesario para el funcionamiento de la cuenta y de la comprobación. El texto completo se publicará antes de que el servicio se abra al público.',
     back: 'Volver',
     other: 'El otro documento',
   },
   Dutch: {
     terms: 'Gebruiksvoorwaarden',
     privacy: 'Privacybeleid',
-    pending: 'Dit document wordt geschreven',
-    body: 'Het bestaat nog niet. We publiceren geen plaatsvervangende tekst die op recht lijkt maar het niet is. Tot die tijd zegt deze pagina de waarheid: hier staat nog niets.',
+    pending: 'Dit document wordt voorbereid',
+    body: 'Dit document wordt nog opgesteld en is niet gepubliceerd. De app verzamelt op dit moment alleen het minimum dat nodig is om het account en de controle te laten werken. De volledige tekst wordt gepubliceerd voordat de dienst voor het publiek opengaat.',
     back: 'Terug',
     other: 'Het andere document',
   },
@@ -112,12 +113,12 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
             className="inline-flex h-11 w-11 items-center justify-center rounded-full"
             style={{ background: 'rgba(126,196,255,0.10)', border: '1px solid rgba(126,196,255,0.22)' }}
           >
-            <FileText size={18} color="#F2C96B" aria-hidden="true" />
+            <FileText size={18} color="#7EC4FF" aria-hidden="true" />
           </span>
           <h1 className="mt-4 text-[22px] font-semibold" style={{ letterSpacing: 0 }}>
             {title}
           </h1>
-          <p className="mt-1.5 text-[13px] font-medium" style={{ color: '#F2C96B' }}>
+          <p className="mt-1.5 text-[13px] font-medium" style={{ color: '#7EC4FF' }}>
             {c.pending}
           </p>
           <p className="mt-3 text-[13px] leading-relaxed" style={{ color: '#8FA3B8' }}>
@@ -127,7 +128,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
           <Link
             to={otherKind === 'terms' ? '/terms' : '/privacy'}
             className="mt-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px]"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(126,196,255,0.18)', color: '#F2C96B' }}
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(126,196,255,0.18)', color: '#7EC4FF' }}
           >
             {otherKind === 'terms' ? c.terms : c.privacy}
           </Link>
@@ -143,7 +144,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
               style={{
                 background: entry.id === language ? 'rgba(126,196,255,0.14)' : 'transparent',
                 border: `1px solid ${entry.id === language ? 'rgba(126,196,255,0.4)' : 'transparent'}`,
-                color: entry.id === language ? '#F2C96B' : '#8FA3B8',
+                color: entry.id === language ? '#7EC4FF' : '#8FA3B8',
               }}
             >
               {entry.label}
