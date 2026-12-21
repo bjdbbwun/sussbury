@@ -638,19 +638,42 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   app.get("/api/v1/threat-filter", async (_req, res) => {
     try {
       const supabase = getSupabaseAdmin();
-      const { data: run } = await supabase
-        .from("threat_feed_runs")
-        .select("finished_at")
-        .eq("ok", true)
-        .order("finished_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      const version = (run?.finished_at ?? "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+      // The snapshot is written once per feed change by
+      // refresh_threat_hosts_cache, and this path reads it. It used to run
+      // string_agg(DISTINCT host) over every enabled entry on each cold
+      // instance: at 270k hosts that put the first request of the day near ten
+      // seconds and answered 503 when the aggregate did not finish.
+      const readHead = async () => {
+        const { data, error } = await supabase
+          .from("threat_hosts_cache")
+          .select("version")
+          .order("built_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        return (data?.version as string | undefined) ?? null;
+      };
+
+      let version = await readHead();
+      if (!version) {
+        // A database that has never built the snapshot: build it once, then
+        // serve it from the table like every later request.
+        const { error: refreshError } = await supabase.rpc("refresh_threat_hosts_cache");
+        if (refreshError) throw new Error(refreshError.message);
+        version = await readHead();
+      }
+      if (!version) throw new Error("empty threat cache");
 
       if (!offlineFilter || offlineFilter.version !== version) {
-        const { data: hosts, error } = await supabase.rpc("threat_hosts");
+        // Only the cold rebuild reads the hosts themselves; a warm instance
+        // compares one short string and answers from memory.
+        const { data: row, error } = await supabase
+          .from("threat_hosts_cache")
+          .select("hosts")
+          .eq("version", version)
+          .maybeSingle();
         if (error) throw new Error(error.message);
-        const list = String(hosts ?? "").split("\n").filter(Boolean);
+        const list = String(row?.hosts ?? "").split("\n").filter(Boolean);
         if (list.length === 0) throw new Error("empty threat table");
         const filter = buildBloom(list, 0.01);
         offlineFilter = { version, count: filter.count, bytes: serializeBloom(filter) };
@@ -1763,11 +1786,56 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       results.push(await pullSource(source, remaining));
     }
 
+    // A manual pull outside the cron window would otherwise leave the snapshot
+    // a day behind. Only refreshed when the run still has room for it: the
+    // aggregate is the slow half and it must not push the function over its
+    // limit. The 06:07 cron is the guarantee; this is the convenience.
+    if (results.some((result) => result.ok) && deadline - Date.now() > 15000) {
+      try {
+        const { error: refreshError } = await supabase.rpc("refresh_threat_hosts_cache");
+        if (refreshError) throw new Error(refreshError.message);
+      } catch (refreshError: any) {
+        console.warn("[Sussbury Hosts Refresh Skipped]:", refreshError?.message || refreshError);
+      }
+    }
+
     return res.json({ success: true, sources: selected.length, results });
   };
 
   app.all("/api/v1/internal/ingest", ingestHandler);
   app.all("/api/v1/internal/ingest/:source", ingestHandler);
+
+  // Rebuild the offline snapshot from the entries the feeds just wrote. It runs
+  // on its own cron, after the last pull of the day, so the aggregate never
+  // competes with an ingest call for the function's sixty seconds.
+  app.all("/api/v1/internal/refresh-hosts", async (req, res) => {
+    const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
+    const presented = String(req.headers.authorization ?? "");
+    if (!secret || presented !== `Bearer ${secret}`) {
+      return res.status(401).json({ success: false, message: "Not authorized." });
+    }
+    const startedAt = Date.now();
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: version, error } = await supabase.rpc("refresh_threat_hosts_cache");
+      if (error) throw new Error(error.message);
+      const { data: row } = await supabase
+        .from("threat_hosts_cache")
+        .select("version,host_count")
+        .order("built_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return res.json({
+        success: true,
+        version: version ?? row?.version ?? null,
+        hosts: row?.host_count ?? null,
+        ms: Date.now() - startedAt,
+      });
+    } catch (error: any) {
+      console.error("[Sussbury Hosts Refresh]:", error?.message || error);
+      return res.status(503).json({ success: false, message: error?.message || "The snapshot could not be rebuilt." });
+    }
+  });
 
   // Domain registration age (RDAP). Returns status "unknown" rather than a
   // guess when the registry cannot be reached.
