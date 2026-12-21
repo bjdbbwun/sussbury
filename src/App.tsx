@@ -381,7 +381,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     });
     const newest = history[0];
     return (
-      <div className="min-h-[100dvh]" style={{ background: '#050A12' }}>
+      <div className="min-h-[100dvh]" style={{ background: 'var(--nb-bg)' }}>
         {activeTab === 'scanner' ? (
           <HomeNeon
             className="flex-1"
@@ -404,7 +404,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
                 type="button"
                 onClick={() => setActiveTab('scan')}
                 className="inline-flex min-h-[46px] items-center justify-center px-6 text-[14px]"
-                style={{ borderRadius: 16, background: 'linear-gradient(180deg, #5CF7A6 0%, #22E07A 38%, #12B7B7 100%)', color: '#04120C', fontWeight: 600, boxShadow: '0 0 26px -4px rgba(34,224,122,0.7)' }}
+                style={{ borderRadius: 16, background: 'linear-gradient(180deg, #EBCB86 0%, #D9AE55 38%, #B08A2E 100%)', color: '#0A1526', fontWeight: 600, boxShadow: '0 0 26px -6px rgba(217,174,85,0.55)' }}
               >
                 {overviewCopy[language]?.primary ?? overviewCopy.English.primary}
               </button>

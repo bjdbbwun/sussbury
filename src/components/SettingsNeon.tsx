@@ -13,15 +13,21 @@ import type { Language } from '../i18n';
    is one the app already holds.
 --------------------------------------------------------------------------- */
 
-const BG = '#050A12';
-const PANEL = 'rgba(255,255,255,0.07)';
-const PANEL_BORDER = 'rgba(255,255,255,0.16)';
-const TEXT = '#EAF2F2';
-const MUTED = 'rgba(234,242,242,0.72)';
-const FAINT = 'rgba(234,242,242,0.52)';
-const AMBER = '#F0B23C';
+const BG = 'var(--nb-bg)';
+const PANEL = 'var(--nb-panel)';
+const PANEL_BORDER = 'var(--nb-border)';
+const TEXT = 'var(--nb-text)';
+const MUTED = 'var(--nb-muted)';
+const FAINT = 'var(--nb-faint)';
+const AMBER = '#FF8A3D';
+// The identity is navy and gold; green stays the word for safe. Gold is the
+// action colour (buttons, the active rail item, the rings) and the hairline
+// accent. It is deliberately far from the orange that means suspicious.
+const GOLD = 'var(--nb-gold)';
+const GOLD_BRIGHT = 'var(--nb-gold-bright)';
+const GOLD_DEEP = 'var(--nb-gold-deep)';
+const GOLD_SOFT = 'var(--nb-gold-soft)';
 const GREEN = '#22E07A';
-const TEAL = '#17C7C7';
 
 interface Labels {
   title: string;
@@ -190,7 +196,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
 
         {/* Account: the real identity on this device, nothing more. */}
         <Panel className="mt-3.5 flex items-center gap-3 px-4 py-3">
-          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[16px]" style={{ background: 'rgba(34,224,122,0.12)', border: '1px solid rgba(34,224,122,0.35)', color: GREEN, fontWeight: 600 }}>
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[16px]" style={{ background: GOLD_SOFT, border: '1px solid rgba(217,174,85,0.38)', color: GOLD, fontWeight: 600 }}>
             {initial}
           </span>
           <div className="min-w-0 flex-1">
@@ -216,13 +222,13 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
                   className="flex items-center justify-between px-3 py-2 text-[13.5px]"
                   style={{
                     borderRadius: 12,
-                    background: active ? 'rgba(34,224,122,0.10)' : 'rgba(255,255,255,0.04)',
+                    background: active ? 'rgba(217,174,85,0.12)' : 'rgba(255,255,255,0.04)',
                     border: `1px solid ${active ? 'rgba(34,224,122,0.42)' : 'rgba(255,255,255,0.10)'}`,
-                    color: active ? GREEN : TEXT,
+                    color: active ? GOLD : TEXT,
                   }}
                 >
                   <span>{entry.label}</span>
-                  {active ? <Glyph d={ICON.check} colour={GREEN} size={13} width={2} /> : null}
+                  {active ? <Glyph d={ICON.check} colour={GOLD} size={13} width={2} /> : null}
                 </button>
               );
             })}
@@ -242,12 +248,12 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
                 className="flex flex-1 items-center justify-center gap-1.5 px-1 py-2.5 text-[13px]"
                 style={{
                   borderRadius: 12,
-                  background: active ? 'rgba(34,224,122,0.10)' : 'transparent',
+                  background: active ? 'rgba(217,174,85,0.12)' : 'transparent',
                   border: `1px solid ${active ? 'rgba(34,224,122,0.42)' : 'transparent'}`,
-                  color: active ? GREEN : MUTED,
+                  color: active ? GOLD : MUTED,
                 }}
               >
-                <span className="inline-block rounded-full" style={{ width: 10, height: 10, background: mode === 'dark' ? '#0A121C' : '#F4F7F6', border: `1px solid ${active ? GREEN : 'rgba(255,255,255,0.3)'}` }} />
+                <span className="inline-block rounded-full" style={{ width: 10, height: 10, background: mode === 'dark' ? '#0A121C' : '#F4F7F6', border: `1px solid ${active ? GOLD : 'rgba(255,255,255,0.3)'}` }} />
                 {mode === 'dark' ? labels.dark : labels.light}
               </button>
             );
@@ -258,7 +264,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
         <p className="mt-4 px-1 text-[12px]" style={{ color: FAINT }}>{labels.privacy}</p>
         <Panel className="mt-1.5 px-4 py-3.5">
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 shrink-0"><Glyph d={ICON.lock} colour={TEAL} size={13} /></span>
+            <span className="mt-0.5 shrink-0"><Glyph d={ICON.lock} colour={GOLD} size={13} /></span>
             <div>
               <p className="text-[13px]" style={{ fontWeight: 500 }}>{labels.keepsTitle}</p>
               <p className="mt-1 text-[12.5px] leading-[1.6]" style={{ color: MUTED }}>{labels.keepsBody}</p>
@@ -286,7 +292,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2">
               <div className="px-3 py-2.5" style={{ borderRadius: 14, background: 'rgba(34,224,122,0.07)', border: '1px solid rgba(34,224,122,0.22)' }}>
-                <p className="tabular-nums text-[18px]" style={{ color: GREEN, fontWeight: 600 }}>{stats ? stats.total : '—'}</p>
+                <p className="tabular-nums text-[18px]" style={{ color: GOLD, fontWeight: 600 }}>{stats ? stats.total : '—'}</p>
                 <p className="mt-1 text-[11.5px]" style={{ color: MUTED }}>{labels.learningTotal}</p>
               </div>
               <div className="px-3 py-2.5" style={{ borderRadius: 14, background: 'rgba(240,178,60,0.07)', border: '1px solid rgba(240,178,60,0.22)' }}>
@@ -318,7 +324,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
         {labels.nav.map((label, index) => (
           <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
             <NavIcon index={index} active={index === 4} />
-            <span className="text-[11px]" style={{ color: index === 4 ? GREEN : FAINT }}>{label}</span>
+            <span className="text-[11px]" style={{ color: index === 4 ? GOLD : FAINT }}>{label}</span>
           </button>
         ))}
       </div>

@@ -16,15 +16,22 @@ import { verdictWord as wordFor } from '../lib/verdict-words';
    vertices, so the cards get the space instead.
 --------------------------------------------------------------------------- */
 
-const BG = '#050A12';
-const PANEL = 'rgba(255,255,255,0.07)';
-const PANEL_BORDER = 'rgba(255,255,255,0.16)';
-const TEXT = '#EAF2F2';
-const MUTED = 'rgba(234,242,242,0.72)';
-const FAINT = 'rgba(234,242,242,0.52)';
+const BG = 'var(--nb-bg)';
+const PANEL = 'var(--nb-panel)';
+const PANEL_BORDER = 'var(--nb-border)';
+const TEXT = 'var(--nb-text)';
+const MUTED = 'var(--nb-muted)';
+const FAINT = 'var(--nb-faint)';
+// The identity is navy and gold; green stays the word for safe. Gold is the
+// action colour (buttons, the active rail item, the rings) and the hairline
+// accent. It is deliberately far from the orange that means suspicious.
+const GOLD = 'var(--nb-gold)';
+const GOLD_BRIGHT = 'var(--nb-gold-bright)';
+const GOLD_DEEP = 'var(--nb-gold-deep)';
+const GOLD_SOFT = 'var(--nb-gold-soft)';
+const UNVERIFIED = '#8FA6BC';
 const GREEN = '#22E07A';
-const TEAL = '#17C7C7';
-const AMBER = '#E8A93A';
+const AMBER = '#FF8A3D';
 const RED = DANGER_TEXT;
 
 export type HistorySource = 'url' | 'message' | 'media';
@@ -185,7 +192,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(34,224,122,0.55), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(217,174,85,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -252,7 +259,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
   const bands: { label: string; count: number; colour: string }[] = [
     { label: labels.bandDanger, count: dangerous, colour: RED },
     { label: labels.bandSuspicious, count: suspicious, colour: AMBER },
-    { label: labels.bandUnknown, count: unknown, colour: AMBER },
+    { label: labels.bandUnknown, count: unknown, colour: UNVERIFIED },
     { label: labels.bandSafe, count: safe, colour: GREEN },
   ];
 
@@ -288,7 +295,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
         {/* the bloom behind the summary, as on the other two screens */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[320px]"
-          style={{ background: `radial-gradient(120% 70% at 50% -10%, rgba(23,199,199,0.20), rgba(5,10,18,0) 62%)` }}
+          style={{ background: `radial-gradient(120% 70% at 50% -10%, rgba(176,138,46,0.18), rgba(5,10,18,0) 62%)` }}
         />
 
         {/* one light streak across the field, as on home and family */}
@@ -308,7 +315,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
           </button>
           <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px]" style={{ borderRadius: 999, background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
-            <span className="inline-block h-1 w-1 rounded-full" style={{ background: TEAL }} />
+            <span className="inline-block h-1 w-1 rounded-full" style={{ background: GOLD }} />
             {labels.today}
           </span>
         </div>
@@ -337,8 +344,8 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
                 />
                 <defs>
                   <linearGradient id="histRing" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor={TEAL} />
-                    <stop offset="100%" stopColor={GREEN} />
+                    <stop offset="0%" stopColor={GOLD} />
+                    <stop offset="100%" stopColor={GOLD_BRIGHT} />
                   </linearGradient>
                 </defs>
               </svg>
@@ -359,11 +366,11 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
                 className="flex h-[30px] items-center gap-1.5 px-2 text-start"
                 style={{
                   borderRadius: 11,
-                  background: filter === s.key ? 'rgba(34,224,122,0.10)' : 'rgba(255,255,255,0.035)',
+                  background: filter === s.key ? 'rgba(217,174,85,0.12)' : 'rgba(255,255,255,0.035)',
                   border: `1px solid ${filter === s.key ? 'rgba(34,224,122,0.45)' : 'rgba(255,255,255,0.09)'}`,
                 }}
               >
-                <Glyph d={s.icon} colour={filter === s.key ? GREEN : MUTED} size={11} />
+                <Glyph d={s.icon} colour={filter === s.key ? GOLD : MUTED} size={11} />
                 <span className="flex-1 whitespace-nowrap text-[11px]" style={{ color: TEXT }}>{s.label}</span>
                 <span className="text-[11.5px]" style={{ color: MUTED }}>{s.count}</span>
               </button>
@@ -400,7 +407,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
             <svg width="200" height="112" viewBox="0 0 200 112" aria-hidden="true">
               <defs>
                 <linearGradient id="histGauge" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor={TEAL} />
+                  <stop offset="0%" stopColor={GOLD} />
                   <stop offset="45%" stopColor={GREEN} />
                   <stop offset="75%" stopColor={AMBER} />
                   <stop offset="100%" stopColor={RED} />
@@ -470,9 +477,9 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
                       onClick={() => { void copyRow(row); }}
                       aria-label={labels.copy}
                       className="inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[10.5px]"
-                      style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)', color: copiedId === row.id ? GREEN : MUTED }}
+                      style={{ borderRadius: 7, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)', color: copiedId === row.id ? GOLD : MUTED }}
                     >
-                      <Glyph d={copiedId === row.id ? ICON.check : ICON.copy} colour={copiedId === row.id ? GREEN : MUTED} size={10} />
+                      <Glyph d={copiedId === row.id ? ICON.check : ICON.copy} colour={copiedId === row.id ? GOLD : MUTED} size={10} />
                       {copiedId === row.id ? labels.copied : labels.copy}
                     </button>
                   ) : null}
@@ -532,7 +539,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
         {labels.nav.map((label, index) => (
           <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
             <NavIcon index={index} active={index === 3} />
-            <span className="text-[11.5px]" style={{ color: index === 3 ? GREEN : FAINT }}>{label}</span>
+            <span className="text-[11.5px]" style={{ color: index === 3 ? GOLD : FAINT }}>{label}</span>
           </button>
         ))}
       </div>

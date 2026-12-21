@@ -11,14 +11,20 @@ import type { Language } from '../i18n';
    and repeats. Nothing here is written by this screen.
 --------------------------------------------------------------------------- */
 
-const BG = '#050A12';
-const PANEL = 'rgba(255,255,255,0.07)';
-const PANEL_BORDER = 'rgba(255,255,255,0.16)';
-const TEXT = '#EAF2F2';
-const MUTED = 'rgba(234,242,242,0.72)';
-const FAINT = 'rgba(234,242,242,0.52)';
+const BG = 'var(--nb-bg)';
+const PANEL = 'var(--nb-panel)';
+const PANEL_BORDER = 'var(--nb-border)';
+const TEXT = 'var(--nb-text)';
+const MUTED = 'var(--nb-muted)';
+const FAINT = 'var(--nb-faint)';
+// The identity is navy and gold; green stays the word for safe. Gold is the
+// action colour (buttons, the active rail item, the rings) and the hairline
+// accent. It is deliberately far from the orange that means suspicious.
+const GOLD = 'var(--nb-gold)';
+const GOLD_BRIGHT = 'var(--nb-gold-bright)';
+const GOLD_DEEP = 'var(--nb-gold-deep)';
+const GOLD_SOFT = 'var(--nb-gold-soft)';
 const GREEN = '#22E07A';
-const TEAL = '#17C7C7';
 
 export type RadarRegion = 'MA' | 'GLOBAL';
 
@@ -166,7 +172,7 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
           </span>
         </div>
         <p className="relative mt-1.5 flex items-center gap-1.5 text-[12px]" style={{ color: FAINT }}>
-          <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GREEN }} />
+          <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GOLD }} />
           {labels.updated}: {editionDate}
         </p>
 
@@ -181,8 +187,8 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
               <div className="relative px-4 pb-4 pt-4">
                 {/* region and the date the source published it */}
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 8, background: 'rgba(23,199,199,0.12)', border: '1px solid rgba(23,199,199,0.35)', color: TEAL }}>
-                    <Glyph d={ICON.globe} colour={TEAL} size={11} width={1.5} />
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 8, background: GOLD_SOFT, border: '1px solid rgba(217,174,85,0.38)', color: GOLD }}>
+                    <Glyph d={ICON.globe} colour={GOLD} size={11} width={1.5} />
                     {region}
                   </span>
                   <span className="text-[11.5px]" style={{ color: FAINT }}>{entry.date}</span>
@@ -200,10 +206,10 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
                     borderRadius: 16,
                     background: 'rgba(34,224,122,0.07)',
                     border: '1px solid rgba(34,224,122,0.28)',
-                    borderInlineStart: `3px solid ${GREEN}`,
+                    borderInlineStart: `3px solid ${GOLD}`,
                   }}
                 >
-                  <p className="text-[11.5px]" style={{ color: GREEN, fontWeight: 600 }}>{labels.tell}</p>
+                  <p className="text-[11.5px]" style={{ color: GOLD, fontWeight: 600 }}>{labels.tell}</p>
                   <p className="mt-1.5 text-[16px] leading-[1.7]" style={{ color: TEXT }}>{entry.tell}</p>
                 </div>
 
@@ -241,7 +247,7 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
                     <span
                       key={e.id}
                       className="inline-block rounded-full"
-                      style={{ width: i === index ? 16 : 6, height: 6, background: i === index ? GREEN : 'rgba(255,255,255,0.22)' }}
+                      style={{ width: i === index ? 16 : 6, height: 6, background: i === index ? GOLD : 'rgba(255,255,255,0.22)' }}
                     />
                   ))}
                 </div>
@@ -267,11 +273,11 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
                 borderRadius: 14,
                 background: 'rgba(34,224,122,0.08)',
                 border: '1px solid rgba(34,224,122,0.45)',
-                color: GREEN,
+                color: GOLD,
                 fontWeight: 600,
               }}
             >
-              <Glyph d={ICON.shield} colour={GREEN} size={15} />
+              <Glyph d={ICON.shield} colour={GOLD} size={15} />
               {labels.checkCta}
             </button>
           </>
@@ -282,7 +288,7 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
         {labels.nav.map((label, i) => (
           <div key={label} className="flex flex-1 flex-col items-center gap-1">
             <NavIcon index={i} active={i === 4} />
-            <span className="text-[11px]" style={{ color: i === 4 ? GREEN : FAINT }}>{label}</span>
+            <span className="text-[11px]" style={{ color: i === 4 ? GOLD : FAINT }}>{label}</span>
           </div>
         ))}
       </div>
