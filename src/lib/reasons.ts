@@ -4,7 +4,8 @@
 
 export interface ScanSignal {
   code: string;
-  severity: 'high' | 'medium' | 'low' | 'info';
+  /** "proof" is a request no legitimate service makes, which the engine ranks above "high". */
+  severity: 'proof' | 'high' | 'medium' | 'low' | 'info';
   params?: Record<string, string | number>;
 }
 
@@ -45,9 +46,11 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     HOSTING_DISPOSABLE: 'The domain’s nameservers belong to a free or throwaway provider ({nameserver}).',
     NEW_AND_IMITATING: 'It is new and it imitates a brand, which is the shape of a scam rather than a new business.',
     CONTENT_WALLET_DEPOSIT: 'The page asks for crypto to be sent to a wallet address ({chain}), and offers a return or a countdown.',
+    CONTENT_WALLET_ADDRESS: 'The page shows a wallet address ({chain}) and asks for money.',
     CONTENT_TECH_SUPPORT: 'The page pairs a phone number with remote-access software ({tool}), the shape of a tech-support scam.',
     WALLET_ADDRESS_FORMAT: 'That is a wallet address on {chain}.',
     WALLET_NO_REPUTATION: 'We hold no list of known scam wallets, so we cannot say whether this address has been used in one.',
+    WALLET_ADDRESS_AMBIGUOUS: 'That address fits more than one chain ({chains}), so nothing about it can be checked.',
     MSG_CREDENTIAL_ASK: 'The message asks for a password, a code or your account details.',
     FILE_NOT_AN_IMAGE: 'This file is a {kind}, not a picture, whatever the name says. A program or an archive does not open as a photo.',
     FILE_TYPE_MISMATCH: 'The file is named {declared}, but what is inside is not a picture.',
@@ -87,6 +90,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     FILE_HOST_UNKNOWN: 'We hold nothing on the host serving this file ({host}), so the file itself is unchecked.',
     WRAPPED_LINK_UNREACHABLE: 'This link goes through {wrapper} to {destination}, and that destination could not be opened.',
     FEED_HIT_NOT_CHECKED: 'This address is on a public list of known bad domains, and the page could not be opened where it was stored, so it could not be checked.',
+    FEED_ERROR_BRAND_OWNED: 'A public list flagged this address, but it belongs to {brand}, so the entry is treated as a feed error, not as evidence.',
     NO_SIGNALS: 'None of the checks found a problem.',
     URL_INVALID: 'That is not a valid web address.',
     MSG_COMPENSATION: 'It offers a payout from a fund that does not write to people, and asks you to act on it: a link, a call, or your bank details.',
@@ -125,9 +129,11 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     HOSTING_DISPOSABLE: 'خوادم الأسماء للنطاق تابعة لمزود مجاني أو مؤقت (⁨{nameserver}⁩).',
     NEW_AND_IMITATING: 'جديد ويقلّد علامة، وهذا شكل الاحتيال لا شركة جديدة.',
     CONTENT_WALLET_DEPOSIT: 'الصفحة تطلب إرسال عملة رقمية إلى عنوان محفظة (⁨{chain}⁩)، وتعرض ربحاً أو عداً تنازلياً.',
+    CONTENT_WALLET_ADDRESS: 'الصفحة تعرض عنوان محفظة (⁨{chain}⁩) وتطلب مالاً.',
     CONTENT_TECH_SUPPORT: 'الصفحة تجمع رقم هاتف مع برنامج تحكم عن بُعد (⁨{tool}⁩)، وهذا شكل احتيال الدعم التقني.',
     WALLET_ADDRESS_FORMAT: 'هذا عنوان محفظة على ⁨{chain}⁩.',
     WALLET_NO_REPUTATION: 'لا نملك قائمة بالمحافظ المعروفة بالاحتيال، لذلك لا يمكن القول إن هذا العنوان استُخدم في احتيال.',
+    WALLET_ADDRESS_AMBIGUOUS: 'هذا العنوان يصلح لأكثر من شبكة (⁨{chains}⁩)، لذلك لا يمكن التحقق من شيء بشأنه.',
     MSG_CREDENTIAL_ASK: 'الرسالة تطلب كلمة المرور أو رمزاً أو معلومات الحساب.',
     FILE_NOT_AN_IMAGE: 'هذا الملف ⁨{kind}⁩ وليس صورة، مهما كان الاسم. البرنامج أو الأرشيف لا يُفتح كصورة.',
     FILE_TYPE_MISMATCH: 'الملف مسمّى ⁨{declared}⁩، لكن ما بداخله ليس صورة.',
@@ -167,6 +173,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     FILE_HOST_UNKNOWN: 'لا نملك معلومات عن مستضيف هذا الملف (⁨{host}⁩)، لذلك لم يُفحص الملف.',
     WRAPPED_LINK_UNREACHABLE: 'هذا الرابط يمر عبر ⁨{wrapper}⁩ إلى ⁨{destination}⁩، وتعذر فتح الوجهة.',
     FEED_HIT_NOT_CHECKED: 'هذا العنوان مدرج في قائمة عامة للنطاقات الضارة، وتعذر فتح الصفحة حيث كانت محفوظة، لذلك لم تُفحص.',
+    FEED_ERROR_BRAND_OWNED: 'قائمة عامة أشارت إلى هذا العنوان، لكنه تابع لـ⁨{brand}⁩، لذلك يُعامَل الإدراج كخطأ في القائمة لا كدليل.',
     NO_SIGNALS: 'لم يجد أي فحص مشكلة.',
     URL_INVALID: 'هذا ليس عنوان ويب صحيحاً.',
     MSG_COMPENSATION: 'تعرض عليك تعويضاً من صندوق لا يراسل الناس، وتطلب منك أن تتحرك: رابطاً أو اتصالاً أو معلوماتك البنكية.',
@@ -204,9 +211,11 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     HOSTING_DISPOSABLE: "Les serveurs de noms du domaine appartiennent à un fournisseur gratuit ou jetable ({nameserver}).",
     NEW_AND_IMITATING: "Il est récent et il imite une marque : c’est la forme d’une arnaque, pas celle d’une nouvelle entreprise.",
     CONTENT_WALLET_DEPOSIT: "La page demande d’envoyer de la cryptomonnaie à une adresse de portefeuille ({chain}), et promet un rendement ou un compte à rebours.",
+    CONTENT_WALLET_ADDRESS: 'La page affiche une adresse de portefeuille ({chain}) et demande de l’argent.',
     CONTENT_TECH_SUPPORT: "La page associe un numéro de téléphone à un logiciel de prise en main à distance ({tool}), la forme de l’arnaque au faux support technique.",
     WALLET_ADDRESS_FORMAT: "C’est une adresse de portefeuille sur {chain}.",
     WALLET_NO_REPUTATION: "Nous n’avons pas de liste de portefeuilles connus pour des arnaques : nous ne pouvons donc pas dire si cette adresse a servi à en commettre une.",
+    WALLET_ADDRESS_AMBIGUOUS: 'Cette adresse correspond à plusieurs chaînes ({chains}), donc rien ne peut être vérifié à son sujet.',
     MSG_CREDENTIAL_ASK: 'Le message demande un mot de passe, un code ou les informations de votre compte.',
     FILE_NOT_AN_IMAGE: "Ce fichier est un {kind}, pas une image, quel que soit son nom. Un programme ou une archive ne s'ouvre pas comme une photo.",
     FILE_TYPE_MISMATCH: "Le fichier s'appelle {declared}, mais son contenu n'est pas une image.",
@@ -244,6 +253,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     FILE_HOST_UNKNOWN: 'Nous n\'avons rien sur l\'hébergeur de ce fichier ({host}), le fichier n\'est donc pas vérifié.',
     WRAPPED_LINK_UNREACHABLE: 'Ce lien passe par {wrapper} vers {destination}, et cette destination n\'a pas pu être ouverte.',
     FEED_HIT_NOT_CHECKED: 'Cette adresse figure sur une liste publique de domaines dangereux, et la page n\'a pas pu être ouverte là où elle était enregistrée, elle n\'a donc pas pu être vérifiée.',
+    FEED_ERROR_BRAND_OWNED: 'Une liste publique a signalé cette adresse, mais elle appartient à {brand} : l’entrée est traitée comme une erreur de liste, pas comme une preuve.',
     NO_SIGNALS: 'Aucune des vérifications n\'a trouvé de problème.',
     PHONE_OFFICIAL_CHANNEL: "Le numéro {number} du message est {purpose} de {institution}. Cela ne prouve pas que le message vient d'eux : appelez le numéro que vous connaissez déjà.",
     PHONE_NOT_IN_REGISTRY: "Nous n'avons aucune entrée de registre pour le numéro {number} de ce message.", 
@@ -309,7 +319,10 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     FILE_HOST_UNKNOWN: 'No tenemos nada sobre el servidor de este archivo ({host}), así que el archivo no está revisado.',
     WRAPPED_LINK_UNREACHABLE: 'Este enlace pasa por {wrapper} hacia {destination}, y ese destino no se pudo abrir.',
     FEED_HIT_NOT_CHECKED: 'Esta dirección está en una lista pública de dominios peligrosos, y la página no se pudo abrir donde estaba guardada, así que no se pudo revisar.',
+    FEED_ERROR_BRAND_OWNED: 'Una lista pública marcó esta dirección, pero pertenece a {brand}, así que la entrada se trata como un error de la lista y no como prueba.',
     NO_SIGNALS: 'Ninguna de las comprobaciones encontró un problema.',
+    CONTENT_WALLET_ADDRESS: 'La página muestra una dirección de cartera ({chain}) y pide dinero.',
+    WALLET_ADDRESS_AMBIGUOUS: 'Esa dirección encaja en más de una cadena ({chains}), así que no se puede comprobar nada sobre ella.',
     PHONE_OFFICIAL_CHANNEL: 'El número {number} del mensaje es {purpose} de {institution}. Eso no prueba que el mensaje venga de ellos: llama al número que ya conoces.',
     PHONE_NOT_IN_REGISTRY: 'No tenemos ninguna entrada de registro para el número {number} de este mensaje.',
     URL_INVALID: 'Esa no es una dirección web válida.',
@@ -389,7 +402,10 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     FILE_HOST_UNKNOWN: 'Wir haben nichts über den Host dieser Datei ({host}), die Datei ist also ungeprüft.',
     WRAPPED_LINK_UNREACHABLE: 'Dieser Link führt über {wrapper} zu {destination}, und dieses Ziel ließ sich nicht öffnen.',
     FEED_HIT_NOT_CHECKED: 'Diese Adresse steht auf einer öffentlichen Liste bekannter schlechter Domains, und die Seite ließ sich dort nicht öffnen, sie ist also ungeprüft.',
+    FEED_ERROR_BRAND_OWNED: 'Eine öffentliche Liste hat diese Adresse gemeldet, sie gehört aber {brand}; der Eintrag gilt als Listenfehler, nicht als Beleg.',
     NO_SIGNALS: 'Keine der Prüfungen hat ein Problem gefunden.',
+    CONTENT_WALLET_ADDRESS: 'Die Seite zeigt eine Wallet-Adresse ({chain}) und verlangt Geld.',
+    WALLET_ADDRESS_AMBIGUOUS: 'Diese Adresse passt zu mehreren Chains ({chains}), deshalb lässt sich dazu nichts prüfen.',
     PHONE_OFFICIAL_CHANNEL: 'Die Nummer {number} aus der Nachricht ist {purpose} von {institution}. Das beweist nicht, dass die Nachricht von dort kommt: Rufen Sie die Nummer an, die Sie schon kennen.',
     PHONE_NOT_IN_REGISTRY: 'Für die Nummer {number} aus dieser Nachricht haben wir keinen Registereintrag.',
     URL_INVALID: 'Das ist keine gültige Webadresse.',
@@ -469,7 +485,10 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     FILE_HOST_UNKNOWN: 'Wij hebben niets over de host van dit bestand ({host}), dus het bestand is niet gecontroleerd.',
     WRAPPED_LINK_UNREACHABLE: 'Deze link gaat via {wrapper} naar {destination}, en die bestemming kon niet worden geopend.',
     FEED_HIT_NOT_CHECKED: 'Dit adres staat op een openbare lijst van bekende slechte domeinen, en de pagina kon daar niet worden geopend, dus hij is niet gecontroleerd.',
+    FEED_ERROR_BRAND_OWNED: 'Een openbare lijst markeerde dit adres, maar het is van {brand}, dus de vermelding geldt als fout in de lijst, niet als bewijs.',
     NO_SIGNALS: 'Geen van de controles vond een probleem.',
+    CONTENT_WALLET_ADDRESS: 'De pagina toont een walletadres ({chain}) en vraagt om geld.',
+    WALLET_ADDRESS_AMBIGUOUS: 'Dat adres past bij meer dan één chain ({chains}), dus er valt niets over te controleren.',
     PHONE_OFFICIAL_CHANNEL: 'Het nummer {number} uit het bericht is {purpose} van {institution}. Dat bewijst niet dat het bericht van hen komt: bel het nummer dat je al kent.',
     PHONE_NOT_IN_REGISTRY: 'We hebben geen registervermelding voor het nummer {number} uit dit bericht.',
     URL_INVALID: 'Dat is geen geldig webadres.',
@@ -502,7 +521,13 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
   },
 };
 
-const SEVERITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2, info: 3 };
+const SEVERITY_ORDER: Record<string, number> = { proof: -1, high: 0, medium: 1, low: 2, info: 3 };
+
+/** Every code the tables know, in the order the English table lists them. */
+export const REASON_CODES: string[] = Object.keys(TEMPLATES.en);
+
+/** The sentences themselves, for the test that holds all six languages to the same codes. */
+export const REASON_TEMPLATES: Record<Lang, Record<string, string>> = TEMPLATES;
 
 export function resolveLanguage(language: string): Lang {
   return LANG_BY_NAME[language] ?? (language in TEMPLATES ? (language as Lang) : 'en');

@@ -3,6 +3,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
 import { verdictWord as wordForVerdict } from '../lib/verdict-words';
+import { EXPLANATION_LABELS, type EvidenceItem, type ExplainLanguage } from '../lib/verdict-explanation';
+import { resolveLanguage } from '../lib/reasons';
 
 /* ---------------------------------------------------------------------------
    The scan screen: the field with the globe, the result card with its own
@@ -74,7 +76,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'افحص رسالة قبل أن تثق بها',
     title: 'افحص',
     placeholder: 'الصق الرابط هنا',
-    placeholderMsg: 'الصق نص الرسالة كاملة هنا',
+    placeholderMsg: 'الصق الرسالة هنا',
     scan: 'افحص',
     reasons: 'الأسباب',
     riskLabel: 'مستوى الخطر', riskLow: 'منخفض', riskMedium: 'متوسط', riskHigh: 'عالٍ', riskCritical: 'حرج',
@@ -95,7 +97,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Check a message before you trust it',
     title: 'Check',
     placeholder: 'Paste the link here',
-    placeholderMsg: 'Paste the whole message here',
+    placeholderMsg: 'Paste the message here',
     scan: 'Check',
     reasons: 'Why',
     riskLabel: 'Risk level', riskLow: 'Low', riskMedium: 'Medium', riskHigh: 'High', riskCritical: 'Critical',
@@ -116,7 +118,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Vérifiez un message avant de lui faire confiance',
     title: 'Vérifier',
     placeholder: 'Collez le lien ici',
-    placeholderMsg: 'Collez le message entier ici',
+    placeholderMsg: 'Collez le message ici',
     scan: 'Vérifier',
     reasons: 'Pourquoi',
     riskLabel: 'Niveau de risque', riskLow: 'Faible', riskMedium: 'Moyen', riskHigh: 'Élevé', riskCritical: 'Critique',
@@ -137,7 +139,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Prüfe eine Nachricht, bevor du ihr vertraust',
     title: 'Prüfen',
     placeholder: 'Link hier einfügen',
-    placeholderMsg: 'Füge die ganze Nachricht hier ein',
+    placeholderMsg: 'Nachricht hier einfügen',
     scan: 'Prüfen',
     reasons: 'Warum',
     riskLabel: 'Risikostufe', riskLow: 'Niedrig', riskMedium: 'Mittel', riskHigh: 'Hoch', riskCritical: 'Kritisch',
@@ -158,7 +160,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Comprueba un mensaje antes de confiar en él',
     title: 'Revisar',
     placeholder: 'Pega el enlace aquí',
-    placeholderMsg: 'Pega el mensaje completo aquí',
+    placeholderMsg: 'Pega el mensaje aquí',
     scan: 'Revisar',
     reasons: 'Por qué',
     riskLabel: 'Nivel de riesgo', riskLow: 'Bajo', riskMedium: 'Medio', riskHigh: 'Alto', riskCritical: 'Crítico',
@@ -179,7 +181,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Controleer een bericht voordat je het vertrouwt',
     title: 'Controleren',
     placeholder: 'Plak de link hier',
-    placeholderMsg: 'Plak hier het hele bericht',
+    placeholderMsg: 'Plak hier het bericht',
     scan: 'Controleren',
     reasons: 'Waarom',
     riskLabel: 'Risiconiveau', riskLow: 'Laag', riskMedium: 'Midden', riskHigh: 'Hoog', riskCritical: 'Kritiek',
@@ -248,7 +250,16 @@ export interface ScanNeonProps {
   riskWord?: string;
   preview?: string;
   meta?: string[];
+  /** The other findings, one sentence each, after the headline. */
   reasons?: string[];
+  /** The one sentence that says why, in the reader's words. */
+  headline?: string;
+  /** The facts behind it: the domain, the brand, the age, the number. */
+  evidence?: EvidenceItem[];
+  /** What the check could not establish, kept out of the reasons. */
+  notes?: string[];
+  /** How many findings the explanation carries, headline included. */
+  findingCount?: number;
   /** The engine's risk level, so two dangerous checks with different weight do not look alike. */
   riskLevel?: 'low' | 'medium' | 'high' | 'critical' | null;
   /** The engine's 0-100 risk score, shown next to the risk level when it exists. */
@@ -274,9 +285,11 @@ export interface ScanNeonProps {
   bare?: boolean;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, footer, bare = false }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, footer, bare = false }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
+  // The labels are keyed by language code; the app passes the language name.
+  const why = EXPLANATION_LABELS[resolveLanguage(language) as ExplainLanguage];
   const [mode, setMode] = useState<'link' | 'message'>('link');
   const [showAllReasons, setShowAllReasons] = useState(false);
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -335,7 +348,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 placeholder={labels.placeholderMsg}
                 aria-label={labels.entryMsg}
                 rows={4}
-                className="min-h-[92px] min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-[1.55] outline-none"
+                className="min-h-[92px] w-full min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-[1.55] outline-none placeholder:text-[12.5px]"
                 style={{ color: P.text }}
               />
             </div>
@@ -494,27 +507,117 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           )}
         </div>
 
-        {reasons.length > 0 && (
-          <ul className="mt-3.5 space-y-2.5">
-            {(showAllReasons ? reasons : reasons.slice(0, 3)).map((r, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span className="mt-[6px] inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: colour }} />
-                <span className={wide ? 'text-[14px] leading-[1.55]' : 'text-[13px] leading-[1.5]'} style={{ color: P.text }}>{r}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* The one sentence that says why. Everything else is underneath it,
+            closed, because a person who has just been told a message is a scam
+            wants the reason in their own words, not seven of them at once. */}
+        {headline ? (
+          <div className="mt-3.5 flex items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              className="mt-1 w-[3px] shrink-0 self-stretch rounded-full"
+              style={{ background: colour, opacity: 0.85 }}
+            />
+            <p
+              dir="auto"
+              className={wide ? 'text-[16.5px] leading-[1.7]' : 'text-[15px] leading-[1.75]'}
+              style={{ color: P.text, fontWeight: 500 }}
+            >
+              {headline}
+            </p>
+          </div>
+        ) : null}
 
-        {reasons.length > 3 && (
+        {/* The evidence: the facts the person can check for themselves. */}
+        {evidence.length > 0 ? (
+          <dl
+            className="mt-3 grid gap-x-4 gap-y-1.5"
+            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}
+          >
+            {evidence.map((item) => (
+              <div key={`${item.kind}:${item.value}`} className="flex min-w-0 items-baseline gap-2">
+                <dt className="shrink-0 text-[11px]" style={{ color: P.faint }}>
+                  {why[item.kind]}
+                </dt>
+                <dd
+                  dir="auto"
+                  // A domain breaks where it was written to break: at its
+                  // hyphens. Breaking inside a word ("veri / fication.com")
+                  // reads like a typo, so a name with no hyphen is cut with an
+                  // ellipsis instead, and the full value stays in the title.
+                  className={`min-w-0 text-[12.5px] ${
+                    item.kind === 'domain' && item.value.includes('-') ? 'break-normal' : 'truncate'
+                  }`}
+                  style={{
+                    color: P.muted,
+                    fontFamily:
+                      item.kind === 'domain' || item.kind === 'number' || item.kind === 'chain'
+                        ? 'ui-monospace, SFMono-Regular, Menlo, monospace'
+                        : 'inherit',
+                  }}
+                  title={item.value}
+                >
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        {reasons.length > 0 ? (
           <button
             type="button"
             onClick={() => setShowAllReasons((current) => !current)}
-            className="mt-2.5 inline-flex items-center gap-1 text-[12px]"
+            aria-expanded={showAllReasons}
+            className="mt-3.5 inline-flex items-center gap-1.5 text-[12.5px]"
             style={{ color: P.muted, background: 'transparent' }}
           >
-            {showAllReasons ? labels.hideDetails : labels.details}
+            <span
+              style={{
+                display: 'inline-block',
+                transform: showAllReasons ? 'rotate(-90deg)' : 'rotate(90deg)',
+                transition: 'transform 160ms ease',
+              }}
+              aria-hidden="true"
+            >
+              <Glyph d={ICON.chevron} colour={P.muted} size={11} />
+            </span>
+            {showAllReasons
+              ? why.less
+              : why.more.replace('{count}', String(findingCount > 1 ? findingCount - 1 : reasons.length))}
           </button>
-        )}
+        ) : null}
+
+        {showAllReasons && reasons.length > 0 ? (
+          <ol className="mt-2 space-y-1.5">
+            {reasons.map((reason, index) => (
+              <li key={index} className="flex items-start gap-2">
+                <span className="mt-[3px] w-5 shrink-0 text-[11px] tabular-nums" style={{ color: P.faint }}>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span
+                  dir="auto"
+                  className={wide ? 'text-[13.5px] leading-[1.6]' : 'text-[13px] leading-[1.6]'}
+                  style={{ color: P.text }}
+                >
+                  {reason}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+
+        {showAllReasons && notes.length > 0 ? (
+          <div className="mt-3 pt-2.5" style={{ borderTop: `1px solid ${P.chipLine}` }}>
+            <p className="text-[11.5px]" style={{ color: P.faint }}>{why.notChecked}</p>
+            <ul className="mt-1.5 space-y-1">
+              {notes.map((note, index) => (
+                <li key={index} dir="auto" className="text-[12px] leading-[1.55]" style={{ color: P.muted }}>
+                  {note}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {meta.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
