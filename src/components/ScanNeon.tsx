@@ -531,7 +531,13 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 </dt>
                 <dd
                   dir="auto"
-                  className="min-w-0 break-all text-[12.5px]"
+                  // A domain breaks where it was written to break: at its
+                  // hyphens. Breaking inside a word ("veri / fication.com")
+                  // reads like a typo, so a name with no hyphen is cut with an
+                  // ellipsis instead, and the full value stays in the title.
+                  className={`min-w-0 text-[12.5px] ${
+                    item.kind === 'domain' && item.value.includes('-') ? 'break-normal' : 'truncate'
+                  }`}
                   style={{
                     color: P.muted,
                     fontFamily:
