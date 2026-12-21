@@ -20,6 +20,7 @@ import { NotificationSystem } from './components/NotificationSystem';
 import { LoginV3 } from './components/login-v3';
 import { LegalPage } from './components/LegalPage';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
+import { ForgotPasswordPage } from './components/ForgotPasswordPage';
 import AuthCallbackPage from './components/AuthCallbackPage';
 import { OwnerDashboard } from './components/OwnerDashboard';
 import { ShareTargetPage } from './components/ShareTargetPage';
@@ -767,6 +768,7 @@ export default function App() {
         <Routes>
           <Route path="/share" element={<ShareTargetPage user={user} language={language} />} />
           <Route path="/reset-password" element={<ResetPasswordPage dark={theme === 'dark'} language={language} />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage dark={theme === 'dark'} language={language} />} />
           {/* The two documents are public: they are read before signing up, and
               they answer whether or not anyone is signed in. */}
           <Route path="/terms" element={<LegalPage kind="terms" language={language} onLanguage={setLanguage} />} />
