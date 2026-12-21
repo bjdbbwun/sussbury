@@ -5,12 +5,13 @@ import { copyFor, isRtl, languageCode, loadLanguage, loadTheme, saveLanguage, sa
 import { verdictLine } from './i18n/check';
 import { AppShell, type ShellTab } from './components/AppShell';
 import { OverviewScreen, type WeekStatus } from './components/OverviewScreen';
-import { HomeNeon } from './components/HomeNeon';
+import { AppFrame } from './components/shell/AppFrame';
+import { HomeScreen } from './components/shell/HomeScreen';
+import { HistoryScreen } from './components/shell/HistoryScreen';
+import { FamilyScreen } from './components/shell/FamilyScreen';
+import { SettingsScreen } from './components/shell/SettingsScreen';
+import { shellCopy } from './components/shell/copy';
 import { ScanNeonScreen } from './components/ScanNeonScreen';
-import { HistoryNeon } from './components/HistoryNeon';
-import { FamilyNeon } from './components/FamilyNeon';
-import { SettingsNeon } from './components/SettingsNeon';
-import { overviewCopy } from './lib/overview-copy';
 import { FamilyShield } from './components/FamilyShield';
 import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
@@ -25,7 +26,7 @@ import supabase from './lib/supabase';
 import { getAuthHeaders } from './lib/api';
 import { renderStoredExplanation } from './lib/reasons';
 import { isLabelOnlyPreview } from '../scan-history';
-import { formatWhen } from './lib/when';
+import { formatDay, formatWhen } from './lib/when';
 import { PENDING_SHARE_KEY } from './lib/share';
 import { verdictMeta, type ScanRow, type Verdict } from './lib/types';
 
@@ -350,113 +351,98 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     { id: 'settings', label: copy.tabSettings, icon: SettingsIcon },
   ];
 
-  // The two screens that moved to the new design draw their own top bar and
-  // their own rail, so they sit outside the shell: inside it the person would
-  // see two navigation bars stacked.
-  if (activeTab === 'scanner' || activeTab === 'scan' || activeTab === 'history' || activeTab === 'family' || activeTab === 'settings') {
-    const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const week = history.filter((row) => row.timestamp.getTime() >= since);
-    const tone = (verdict: string): 'safe' | 'suspicious' | 'dangerous' | 'unknown' =>
-      verdict === 'safe' || verdict === 'suspicious' || verdict === 'dangerous' ? verdict : 'unknown';
-    const days = (() => {
-      const counts = [0, 0, 0, 0, 0, 0, 0];
-      const midnight = new Date();
-      midnight.setHours(0, 0, 0, 0);
-      for (const row of week) {
-        const day = new Date(row.timestamp);
-        day.setHours(0, 0, 0, 0);
-        const back = Math.round((midnight.getTime() - day.getTime()) / 86400000);
-        if (back >= 0 && back < 7) counts[6 - back] += 1;
-      }
-      return counts;
-    })();
-    const recent = history.slice(0, 5).map((row) => {
-      const rowTone = tone(row.verdict);
-      return {
-        label: String(row.content_preview ?? ''),
-        verdict: rowTone,
-        word: verdictMeta(rowTone, row.risk_level, copy, verdictLine[language]).label,
-        time: clock(row.timestamp),
-      };
-    });
+  // The five tabs live inside one frame: one header, one rail, one rhythm. Each
+  // screen only draws its own content.
+  const shellTitle = () => {
+    const words = shellCopy(language);
+    if (activeTab === 'scanner') return words.home.title;
+    if (activeTab === 'scan') return words.nav.check;
+    if (activeTab === 'family') return words.nav.family;
+    if (activeTab === 'history') return words.nav.history;
+    return words.nav.settings;
+  };
+
+  const goTab = (index: number) => setActiveTab(NEON_ORDER[index] ?? 'scanner');
+
+  if (NEON_ORDER.includes(activeTab)) {
+    const active = NEON_ORDER.indexOf(activeTab) as 0 | 1 | 2 | 3 | 4;
     const newest = history[0];
+    const toneOf = (verdict: string): 'safe' | 'suspicious' | 'dangerous' | 'unknown' =>
+      verdict === 'safe' || verdict === 'suspicious' || verdict === 'dangerous' ? verdict : 'unknown';
+    const kindOf = (row: ScanRow): 'url' | 'message' | 'image' =>
+      row.content_type === 'url' ? 'url' : row.content_type === 'image' ? 'image' : 'message';
+    const labelOf = (row: ScanRow) =>
+      verdictMeta(toneOf(row.verdict), row.risk_level, copy, verdictLine[language]).label;
+    // A row from another day keeps its date: a bare «23:58» in a list that spans
+    // weeks is a time nobody can place.
+    const whenOf = (row: ScanRow) => {
+      const date = new Date(row.timestamp);
+      return date.toDateString() === new Date().toDateString() ? clock(date) : `${formatDay(date, language)} ${clock(date)}`;
+    };
+    const rows = history.map((row) => ({
+      id: row.id,
+      preview: String(row.content_preview ?? ''),
+      tone: toneOf(row.verdict),
+      label: labelOf(row),
+      time: whenOf(row),
+      kind: kindOf(row),
+    }));
+
     return (
-      <div className="min-h-[100dvh]" style={{ background: 'var(--nb-bg)' }}>
+      <AppFrame language={language} title={shellTitle()} active={active} onNav={goTab}>
         {activeTab === 'scanner' ? (
-          <HomeNeon
-            className="flex-1"
+          <HomeScreen
             language={language}
-            numbers={{
-              checks: week.length,
-              dangerous: week.filter((row) => row.verdict === 'dangerous').length,
-              unconfirmed: week.filter((row) => row.verdict === 'suspicious').length,
-              unverified: week.filter((row) => row.verdict === 'unknown').length,
-              circle: 0,
+            week={{
+              checks: weekStatus.checks,
+              safe: weekStatus.safe,
+              suspicious: weekStatus.suspicious,
+              dangerous: weekStatus.dangerous,
             }}
-            days={days}
-            recent={recent}
-            copy={overviewCopy[language] ?? overviewCopy.English}
             lastCheck={newest ? clock(newest.timestamp) : ''}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
-            onOpenAlerts={() => setActiveTab('history')}
-            actions={
-              <button
-                type="button"
-                onClick={() => setActiveTab('scan')}
-                className="inline-flex min-h-[46px] items-center justify-center px-6 text-[14px]"
-                style={{ borderRadius: 16, background: 'linear-gradient(180deg, #EBCB86 0%, #D9AE55 38%, #B08A2E 100%)', color: '#0A1526', fontWeight: 600, boxShadow: '0 0 26px -6px rgba(217,174,85,0.55)' }}
-              >
-                {overviewCopy[language]?.primary ?? overviewCopy.English.primary}
-              </button>
-            }
+            recent={rows.slice(0, 3)}
+            alerts={unreadAlerts}
+            onCheck={() => setActiveTab('scan')}
+            onSeeAll={() => setActiveTab('history')}
           />
         ) : activeTab === 'scan' ? (
           <ScanNeonScreen
+            bare
             language={language}
             history={history}
-            onScanned={() => { void fetchHistory(); }}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onScanned={() => {
+              void fetchHistory();
+            }}
+            onNav={goTab}
           />
         ) : activeTab === 'history' ? (
-          <HistoryNeon
+          <HistoryScreen
             language={language}
-            rows={history.map((row) => ({
-              id: row.id,
-              time: clock(row.timestamp),
-              source: row.content_type === 'url' ? 'url' : row.content_type === 'image' ? 'media' : 'message',
-              // The row keeps the verdict it was given. A suspicious check used
-              // to be flattened into "unknown" here, which is why the same scan
-              // read «خطر» on the card and «لم نتأكد» in the history.
-              verdict:
-                row.verdict === 'safe' || row.verdict === 'suspicious' || row.verdict === 'dangerous'
-                  ? row.verdict
-                  : 'unknown',
-              risk: (row.risk_level as 'low' | 'medium' | 'high' | 'critical') ?? 'low',
-              threat: row.threat_type ?? '',
-              preview: String(row.content_preview ?? ''),
-            }))}
-            lastUpdate={history[0] ? clock(history[0].timestamp) : ''}
+            rows={rows}
             onExport={exportCsv}
-            onClear={() => { void clearHistory(); }}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onClear={() => {
+              void clearHistory();
+            }}
+            onCheck={() => setActiveTab('scan')}
           />
         ) : activeTab === 'family' ? (
-          <FamilyNeon
+          <FamilyScreen
             language={language}
-            members={contacts.length}
-            alerts={unreadAlerts}
-            lastCheck={history[0] ? clock(history[0].timestamp) : ''}
             contacts={contacts.map((row) => ({ ...row, relationship: row.relationship ?? '' }))}
-            guardianLinked={contacts.length > 0}
-            onCall={(phone) => { window.location.href = `tel:${phone}`; }}
-            onText={(phone) => { window.location.href = `sms:${phone}`; }}
-            onRemoveContact={async (id) => {
+            alerts={unreadAlerts}
+            onCall={(phone) => {
+              window.location.href = `tel:${phone}`;
+            }}
+            onText={(phone) => {
+              window.location.href = `sms:${phone}`;
+            }}
+            onRemove={async (id) => {
               const { error } = await (supabase.from('trusted_contacts') as any).delete().eq('id', id);
               if (error) return false;
               setContacts((prev) => prev.filter((row) => row.id !== id));
               return true;
             }}
-            onAddContact={async (contact) => {
+            onAdd={async (contact) => {
               const { error } = await (supabase.from('trusted_contacts') as any).insert({
                 owner_id: user.id,
                 name: contact.name,
@@ -471,29 +457,34 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               setContacts((data ?? []) as { id: string; name: string; relationship: string; phone: string }[]);
               return true;
             }}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
           />
         ) : (
-          <SettingsNeon
+          <SettingsScreen
             language={language}
-            theme={theme}
             name={profile?.full_name || ''}
             email={user?.email || ''}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            theme={theme}
             onLanguage={setLanguage}
             onTheme={setTheme}
             onHelp={() => setShowHelp(true)}
-            onSignOut={() => { void handleLogout(); }}
+            onSignOut={() => {
+              void handleLogout();
+            }}
             onDelete={() => setConfirmDelete(true)}
           />
         )}
+
         <Dialog
           open={showHelp}
           onClose={() => setShowHelp(false)}
           title={copy.help}
           description={copy.helpBody}
           closeLabel={copy.tabSettings}
-          footer={<Button variant="secondary" onClick={() => setShowHelp(false)}>{copy.tabSettings}</Button>}
+          footer={
+            <Button variant="secondary" onClick={() => setShowHelp(false)}>
+              {copy.tabSettings}
+            </Button>
+          }
         />
         <Dialog
           open={confirmDelete}
@@ -504,12 +495,22 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
           tone="danger"
           footer={
             <>
-              <Button variant="secondary" onClick={() => setConfirmDelete(false)}>{copy.deleteCancel}</Button>
-              <Button variant="primary" loading={deletingAccount} onClick={handleDeleteAccount}>{copy.deleteButton}</Button>
+              <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
+                {copy.deleteCancel}
+              </Button>
+              <Button variant="primary" loading={deletingAccount} onClick={handleDeleteAccount}>
+                {copy.deleteButton}
+              </Button>
             </>
           }
-        />
-      </div>
+        >
+          {deleteError ? (
+            <p role="alert" className="text-[12.5px] text-danger-ink">
+              {deleteError}
+            </p>
+          ) : null}
+        </Dialog>
+      </AppFrame>
     );
   }
 

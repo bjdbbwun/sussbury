@@ -270,9 +270,11 @@ export interface ScanNeonProps {
   onNav?: (index: number) => void;
   /** Sits under the result card, inside the scroller, so the rail cannot cover it. */
   footer?: ReactNode;
+  /** Drawn inside the app frame: no top bar and no rail of its own. */
+  bare?: boolean;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, footer }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, footer, bare = false }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   const [mode, setMode] = useState<'link' | 'message'>('link');
@@ -593,11 +595,17 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     <section
       dir={language === 'Arabic' ? 'rtl' : 'ltr'}
       className={`flex w-full ${wide ? 'flex-row' : 'flex-col'} ${className}`}
-      style={{ background: P.bg, color: P.text, height: '100%', minHeight: wide ? undefined : 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+      style={{
+        background: bare ? 'transparent' : P.bg,
+        color: P.text,
+        height: bare ? undefined : '100%',
+        minHeight: bare ? undefined : wide ? undefined : 844,
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      }}
     >
-      {wide && sideRail}
+      {wide && !bare && sideRail}
 
-      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-x-hidden overflow-y-auto px-3.5 pb-24 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]'}`}>
+      <div className={`relative flex-1 ${wide ? 'overflow-y-auto' : 'overflow-x-hidden overflow-y-auto lg:mx-auto lg:w-full lg:max-w-[900px]'} ${bare ? 'px-0 pb-0 pt-0' : 'px-3.5 pb-24 pt-3'}`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[-25%] top-[64px] h-[210px]"
@@ -606,7 +614,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
 
         {wide ? (
           <div className="relative mx-auto flex w-full flex-col" style={{ maxWidth: 1180, minHeight: '100%', padding: '28px 32px 32px' }}>
-            {topBar}
+            {bare ? null : topBar}
             <div className="flex flex-1 items-center">
               <div className="grid w-full items-start" style={{ gridTemplateColumns: 'minmax(0, 440px) minmax(0, 1fr)', gap: 26 }}>
                 <div>
@@ -623,7 +631,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           </div>
         ) : (
           <div className="relative flex min-h-full flex-col">
-            {topBar}
+            {bare ? null : topBar}
             {hero}
             {verdict ? (
               <>
@@ -640,7 +648,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         )}
       </div>
 
-      {!wide && bottomRail}
+      {!wide && !bare && bottomRail}
     </section>
   );
 }

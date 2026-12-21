@@ -70,6 +70,7 @@ export function ScanNeonScreen({
   wide = false,
   onNav,
   onScanned,
+  bare = false,
 }: {
   language: Language;
   history: ScanRow[];
@@ -78,6 +79,8 @@ export function ScanNeonScreen({
   onNav?: (index: number) => void;
   /** A check just landed in the database, so the screens that count rows re-read it. */
   onScanned?: () => void;
+  /** Drawn inside the app frame: no top bar and no rail of its own. */
+  bare?: boolean;
 }) {
   const copy = copyFor(language);
   // The word under the preview: a link, a message, or a file.
@@ -243,6 +246,7 @@ export function ScanNeonScreen({
   return (
     <div className="w-full">
       <ScanNeon
+        bare={bare}
         language={language}
         theme={theme}
         wide={wide}
