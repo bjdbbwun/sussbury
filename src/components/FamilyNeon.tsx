@@ -168,7 +168,7 @@ const ICON = {
 };
 
 const ADD_LABELS: Record<string, { name: string; relationship: string; phone: string; save: string; failed: string }> = {
-  Arabic: { name: 'الاسم', relationship: 'الصلة', phone: 'الرقم', save: 'أضف', failed: 'ما تزادش. عاود.' },
+  Arabic: { name: 'الاسم', relationship: 'الصلة', phone: 'الرقم', save: 'أضف', failed: 'لم تتم الإضافة. أعد المحاولة.' },
   English: { name: 'Name', relationship: 'Relationship', phone: 'Number', save: 'Add', failed: 'Not added. Try again.' },
   French: { name: 'Nom', relationship: 'Lien', phone: 'Numéro', save: 'Ajouter', failed: 'Non ajouté. Réessayez.' },
   German: { name: 'Name', relationship: 'Beziehung', phone: 'Nummer', save: 'Hinzufügen', failed: 'Nicht hinzugefügt. Nochmal.' },

@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 // gradient, pill inputs and a shadow - so it is written here on the tokens the
 // rest of the app uses: one flat surface, one jade primary, no gradients.
 const COPY = {
-  en: {
+  English: {
     tagline: 'Check before you trust',
     done: 'Your password is updated',
     doneBody: 'Taking you back to sign in.',
@@ -21,7 +21,7 @@ const COPY = {
     hide: 'Hide password',
     mismatch: 'The two passwords are not the same.',
   },
-  ar: {
+  Arabic: {
     tagline: 'تحقق قبل أن تثق',
     done: 'تم تحديث كلمة المرور',
     doneBody: 'سنعيدك إلى صفحة الدخول.',
@@ -34,10 +34,62 @@ const COPY = {
     hide: 'إخفاء كلمة المرور',
     mismatch: 'كلمتا المرور غير متطابقتين.',
   },
+  French: {
+    tagline: 'Vérifiez avant de faire confiance',
+    done: 'Votre mot de passe est mis à jour',
+    doneBody: 'Retour à la connexion.',
+    title: 'Définir un nouveau mot de passe',
+    body: 'Entrez votre nouveau mot de passe deux fois.',
+    password: 'Nouveau mot de passe',
+    confirm: 'Confirmer le mot de passe',
+    submit: 'Mettre à jour le mot de passe',
+    show: 'Afficher le mot de passe',
+    hide: 'Masquer le mot de passe',
+    mismatch: 'Les deux mots de passe ne sont pas identiques.',
+  },
+  German: {
+    tagline: 'Prüfen, bevor du vertraust',
+    done: 'Dein Passwort ist aktualisiert',
+    doneBody: 'Zurück zur Anmeldung.',
+    title: 'Neues Passwort festlegen',
+    body: 'Gib dein neues Passwort zweimal ein.',
+    password: 'Neues Passwort',
+    confirm: 'Passwort bestätigen',
+    submit: 'Passwort aktualisieren',
+    show: 'Passwort anzeigen',
+    hide: 'Passwort verbergen',
+    mismatch: 'Die beiden Passwörter sind nicht gleich.',
+  },
+  Spanish: {
+    tagline: 'Comprueba antes de confiar',
+    done: 'Tu contraseña está actualizada',
+    doneBody: 'Volvemos al inicio de sesión.',
+    title: 'Poner una contraseña nueva',
+    body: 'Escribe la contraseña nueva dos veces.',
+    password: 'Contraseña nueva',
+    confirm: 'Confirmar contraseña',
+    submit: 'Actualizar la contraseña',
+    show: 'Mostrar la contraseña',
+    hide: 'Ocultar la contraseña',
+    mismatch: 'Las dos contraseñas no coinciden.',
+  },
+  Dutch: {
+    tagline: 'Controleer voordat je vertrouwt',
+    done: 'Je wachtwoord is bijgewerkt',
+    doneBody: 'We sturen je terug naar inloggen.',
+    title: 'Nieuw wachtwoord instellen',
+    body: 'Vul je nieuwe wachtwoord twee keer in.',
+    password: 'Nieuw wachtwoord',
+    confirm: 'Wachtwoord bevestigen',
+    submit: 'Wachtwoord bijwerken',
+    show: 'Wachtwoord tonen',
+    hide: 'Wachtwoord verbergen',
+    mismatch: 'De twee wachtwoorden zijn niet gelijk.',
+  },
 };
 
 export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?: boolean; language?: string }) => {
-  const c = language === 'Arabic' ? COPY.ar : COPY.en;
+  const c = (COPY as Record<string, typeof COPY.English>)[language] ?? COPY.English;
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -75,8 +127,16 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
     <div className="flex min-h-screen items-center justify-center bg-[var(--sussbury-ground)] px-4 py-10 text-[var(--sussbury-text)]" dir={language === 'Arabic' ? 'rtl' : 'ltr'}>
       <div className="w-full max-w-[420px]">
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src={dark ? '/brand/wordmark-dark.svg' : '/brand/wordmark-light.svg'} alt="Sussbury" width={129} height={30} className="h-auto w-[129px] select-none" />
-          <p className="mt-2 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
+          {/* The same mark, name and line as the sign-in screen. */}
+          <img
+            src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'}
+            alt=""
+            width={56}
+            height={58}
+            className="h-auto w-[56px] select-none"
+          />
+          <p className="mt-3 text-[22px] font-semibold tracking-tight">{language === 'Arabic' ? 'سسبري' : 'Sussbury'}</p>
+          <p className="mt-1.5 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
         </div>
 
         <div className="rounded-[22px] border border-[var(--sussbury-border)] bg-[var(--sussbury-surface)] p-5 sm:p-7">
