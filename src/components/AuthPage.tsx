@@ -245,7 +245,15 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
           {/* The stacked lockup with the chosen tagline sits here, above the
               form, where the promise matters most. */}
           <div className="mb-6 flex flex-col items-center text-center">
-            <img src={dark ? '/brand/wordmark-dark.svg' : '/brand/wordmark-light.svg'} alt="Sussbury" width={129} height={30} className="h-auto w-[129px] select-none"/>
+            {/* Trial: the designer's lockup, mark over the word. It keeps the
+                logo's own navy and gold, so on the dark screen it sits on a
+                light plate rather than being recoloured. */}
+            <span
+              className="inline-flex items-center justify-center"
+              style={dark ? { background: '#FFFFFF', borderRadius: 18, padding: '14px 18px' } : undefined}
+            >
+              <img src="/brand/v2/lockup.png" alt="Sussbury" width={132} height={140} className="h-auto w-[132px] select-none"/>
+            </span>
             <p className="mt-2 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
           </div>
           <div className="w-full">
