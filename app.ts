@@ -1809,7 +1809,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
     const result = buildLearningRow(
       {
-        message: req.body?.message,
+        // The screen sends `content`; the older field name was `message`. Both are the
+        // same text, and a check that answered one shape and refused the other stored
+        // nothing at all.
+        message: req.body?.message ?? req.body?.content,
         productVerdict: req.body?.productVerdict,
         agreed: req.body?.agreed,
         correction: req.body?.correction,
