@@ -1,7 +1,24 @@
 import "dotenv/config";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import express from "express";
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
+
+/**
+ * Compares a presented secret with the configured one without leaking, through
+ * how long the comparison took, how many leading characters were right.
+ *
+ * A plain `===` on a shared secret is a timing oracle: the difference is small
+ * over a network, but the fix is three lines and the secret is the only thing
+ * standing in front of the ingest and system-scan paths.
+ */
+function secretsMatch(presented: string, secret: string | null | undefined): boolean {
+  const expected = String(secret ?? "");
+  if (!expected) return false;
+  const given = Buffer.from(presented, "utf8");
+  const want = Buffer.from(expected, "utf8");
+  if (given.length !== want.length) return false;
+  return timingSafeEqual(given, want);
+}
 
 // ---------------------------------------------------------------------
 // Secure Supabase Backend Client
@@ -598,6 +615,20 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
     try {
       const supabase = getSupabaseAdmin();
+      // The endpoint identifies the device, and the row it lives in belongs to
+      // the account that registered it. Without this check, an account that
+      // learned another device's endpoint could move that row onto itself with
+      // one upsert, and the family alerts for the other person's circle would
+      // stop arriving on that phone.
+      const { data: holder } = await supabase
+        .from("push_subscriptions")
+        .select("user_id")
+        .eq("endpoint", endpoint)
+        .maybeSingle();
+      const holderId = (holder as { user_id?: string } | null)?.user_id ?? null;
+      if (holderId && holderId !== user.id) {
+        return res.status(409).json({ success: false, message: "That device is registered to another account." });
+      }
       const { error } = await supabase.from("push_subscriptions").upsert(
         {
           user_id: user.id,
@@ -948,7 +979,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       process.env.SYSTEM_SCAN_SECRET?.trim(),
     ].filter((value): value is string => Boolean(value));
     const presented = String(req.headers["x-sussbury-system"] ?? "");
-    const systemRequest = presented.length > 0 && systemSecrets.includes(presented);
+    const systemRequest = presented.length > 0 && systemSecrets.some((secret) => secretsMatch(presented, secret));
 
     let user: any = null;
     if (!systemRequest) {
@@ -1568,7 +1599,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // own cron sends `Authorization: Bearer $CRON_SECRET`, which is this check.
     const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
     const presented = String(req.headers.authorization ?? "");
-    const authorized = Boolean(secret) && presented === `Bearer ${secret}`;
+    const authorized = Boolean(secret) && secretsMatch(presented, `Bearer ${secret}`);
     if (!authorized) {
       return res.status(401).json({ success: false, message: "Not authorized." });
     }
@@ -1991,7 +2022,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   app.all("/api/v1/internal/verify-brands", async (req, res) => {
     const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
     const presented = String(req.headers.authorization ?? "");
-    if (!secret || presented !== `Bearer ${secret}`) {
+    if (!secret || !secretsMatch(presented, `Bearer ${secret}`)) {
       return res.status(401).json({ success: false, message: "Not authorized." });
     }
     try {
