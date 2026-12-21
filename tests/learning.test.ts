@@ -7,7 +7,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildLearningRow, deleteLearningRows, subjectKeyFor, toJsonLine } from '../src/lib/learning.js';
+import {
+  buildLearningRow,
+  deleteLearningRows,
+  deleteLearningRowsByHandle,
+  feedbackHandlesFrom,
+  subjectKeyFor,
+  toJsonLine,
+} from '../src/lib/learning.js';
 
 const PEPPER = 'test-pepper-not-a-real-one';
 const USER = 'user-6f1c';
@@ -198,4 +205,71 @@ test('a quick reason is kept only on a disagreement', () => {
   // Only the two mistakes the card offers are accepted.
   const other = submit({ agreed: false, correction: 'safe', reason: 'something_else' });
   assert.equal((other as any).row.reason, null);
+});
+
+test('the second handle is a plain uuid, and only uuid shapes travel', () => {
+  const one = '0c31314c-f46a-4101-9161-841cba969767';
+  const two = 'DECBAEFD-C81B-4637-B903-E8139EBFAF38';
+
+  // Shapes that are not a uuid are dropped, not passed on to the query.
+  assert.deepEqual(feedbackHandlesFrom([one, two, 'nope', 42, null, one]), [one, two.toLowerCase()]);
+  assert.deepEqual(feedbackHandlesFrom('0c31314c-f46a-4101-9161-841cba969767'), []);
+  assert.deepEqual(feedbackHandlesFrom(undefined), []);
+});
+
+test('a deletion by handle removes the rows it names, without any salt', async () => {
+  const calls: Array<{ table: string; column: string; values: string[] }> = [];
+  const store = {
+    from(table: string) {
+      const call = { table, column: '', values: [] as string[] };
+      calls.push(call);
+      return {
+        delete() {
+          return {
+            in(column: string, values: string[]) {
+              call.column = column;
+              call.values = values;
+              return { select: async () => ({ data: values.map(() => ({ id: 'x' })), error: null }) };
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const handle = '0c31314c-f46a-4101-9161-841cba969767';
+  const removed = await deleteLearningRowsByHandle(store as any, [handle]);
+  assert.equal(removed, 1);
+  assert.equal(calls[0].table, 'learning_feedback');
+  assert.equal(calls[0].column, 'deletion_handle');
+  assert.deepEqual(calls[0].values, [handle]);
+
+  // Nothing to do is not an error.
+  assert.equal(await deleteLearningRowsByHandle(store as any, []), 0);
+});
+
+test('a deployment without the handle column is skipped, not a failed deletion', async () => {
+  const missing = {
+    from() {
+      return {
+        delete() {
+          return { in: () => ({ select: async () => ({ data: null, error: { message: 'column learning_feedback.deletion_handle does not exist', code: '42703' } }) }) };
+        },
+      };
+    },
+  };
+  assert.equal(await deleteLearningRowsByHandle(missing as any, ['0c31314c-f46a-4101-9161-841cba969767']), 0);
+
+  // Any other refusal must throw: the account is never reported gone while rows
+  // survive.
+  const broken = {
+    from() {
+      return {
+        delete() {
+          return { in: () => ({ select: async () => ({ data: null, error: { message: 'permission denied', code: '42501' } }) }) };
+        },
+      };
+    },
+  };
+  await assert.rejects(() => deleteLearningRowsByHandle(broken as any, ['0c31314c-f46a-4101-9161-841cba969767']));
 });

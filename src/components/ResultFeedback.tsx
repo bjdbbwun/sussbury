@@ -14,6 +14,7 @@ import { Fragment, useState } from 'react';
 import type { Copy, Language } from '../i18n';
 import { Button } from '../ui';
 import { getAuthHeaders } from '../lib/api';
+import { rememberFeedbackHandle } from '../lib/feedback-handles';
 import type { Verdict } from '../lib/types';
 
 // Two mistakes, in the person's own terms. A scam we did not catch is a miss;
@@ -86,6 +87,10 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model, 
         }),
       });
       if (!response.ok) throw new Error('refused');
+      // The row's own handle comes back with the yes. It is kept on this device
+      // so a later deletion can find the row without the server's salt.
+      const saved = await response.json().catch(() => null);
+      rememberFeedbackHandle((saved as { handle?: unknown } | null)?.handle);
       setStep('sent');
     } catch {
       setFailed(true);
@@ -121,6 +126,21 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model, 
           >
             {copy.feedbackNo}
           </Button>
+        </div>
+      ) : null}
+
+      {step === 'why' || step === 'consent' ? (
+        <div className="space-y-1.5">
+          <p className="text-[12px] text-faint">{copy.feedbackPreviewLabel}</p>
+          <p
+            dir="auto"
+            className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-[var(--r-md)] border border-line bg-surface px-3 py-2 text-[12.5px] leading-relaxed text-ink"
+          >
+            {content}
+          </p>
+          <p className="text-[11.5px] leading-relaxed text-warn">
+            {copy.feedbackSensitiveWarning}
+          </p>
         </div>
       ) : null}
 

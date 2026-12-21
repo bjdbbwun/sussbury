@@ -217,3 +217,64 @@ export async function deleteLearningRows(
   const removed = Number(data);
   return Number.isFinite(removed) ? removed : 0;
 }
+
+/**
+ * A second way to find a person's rows, so the promise on the settings screen
+ * does not rest on one secret staying the same forever.
+ *
+ * The salted hash is only as good as the salt: change FEEDBACK_PEPPER and every
+ * row written under the old one becomes unreachable by the account that
+ * contributed it, while the screen still says deletion removes it. So each row
+ * also carries `deletion_handle`, a plain random uuid that is not derived from
+ * anything about the person. The screen keeps the handles it was handed and
+ * sends them back when the account is deleted; the salted hash still covers the
+ * rows written from another device, or before the handles were kept.
+ */
+const HANDLE_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** At most this many handles travel with a deletion request. */
+export const MAX_FEEDBACK_HANDLES = 500;
+
+/** Keeps only strings that are shaped like the uuids this table writes. */
+export function feedbackHandlesFrom(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  for (const entry of value) {
+    if (typeof entry !== "string") continue;
+    const handle = entry.trim().toLowerCase();
+    if (!HANDLE_SHAPE.test(handle)) continue;
+    seen.add(handle);
+    if (seen.size >= MAX_FEEDBACK_HANDLES) break;
+  }
+  return [...seen];
+}
+
+/**
+ * Removes the rows whose handles were handed back by the device.
+ *
+ * Independent of the pepper on purpose. A deployment that has not added the
+ * column yet answers with a missing-column error; that is not a failed deletion,
+ * because no row can carry a handle that could never be written. Anything else
+ * throws, so the account is never reported deleted while rows survive.
+ */
+export async function deleteLearningRowsByHandle(
+  store: { from: (table: string) => any },
+  handles: string[],
+): Promise<number> {
+  const clean = feedbackHandlesFrom(handles);
+  if (clean.length === 0) return 0;
+  const { data, error } = await store
+    .from("learning_feedback")
+    .delete()
+    .in("deletion_handle", clean)
+    .select("id");
+  if (error) {
+    // 42703 is Postgres "undefined column"; PGRST204 is PostgREST's version of
+    // the same thing. Nothing was written under a column that does not exist.
+    if (/deletion_handle|undefined column|does not exist/i.test(error.message ?? "") || error.code === "42703" || error.code === "PGRST204") {
+      return 0;
+    }
+    throw new Error(error.message);
+  }
+  return Array.isArray(data) ? data.length : 0;
+}

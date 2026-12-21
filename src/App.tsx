@@ -11,6 +11,7 @@ import { HistoryNeon } from './components/HistoryNeon';
 import { FamilyNeon } from './components/FamilyNeon';
 import { SettingsNeon } from './components/SettingsNeon';
 import { overviewCopy } from './lib/overview-copy';
+import { feedbackHandles } from './lib/feedback-handles';
 import { FamilyShield } from './components/FamilyShield';
 import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
@@ -296,7 +297,13 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     setDeleteError(null);
     try {
       const headers = await getAuthHeaders();
-      const response = await fetch('/api/v1/account/delete', { method: 'POST', headers });
+      const response = await fetch('/api/v1/account/delete', {
+        method: 'POST',
+        headers,
+        // The rows this device contributed, by the handles it kept. The server
+        // also recomputes the salted hash; this path survives a changed pepper.
+        body: JSON.stringify({ feedbackHandles: feedbackHandles() }),
+      });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         // The server says whether it deleted nothing or stopped halfway. Either

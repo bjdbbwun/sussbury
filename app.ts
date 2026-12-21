@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import express from "express";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 // ---------------------------------------------------------------------
 // Secure Supabase Backend Client
@@ -47,6 +47,7 @@ import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
 import { notifyFamily } from "./family-alert.js";
 import { deleteAccountData } from "./account-delete.js";
+import { feedbackHandlesFrom } from "./src/lib/learning.js";
 import { createRateLimiter as createSharedRateLimiter } from "./rate-limit.js";
 import { buildPushDeliverer, publicKey, pushPayloadFor } from "./push.js";
 import { sendSms, smsConfigured, smsTextFor } from "./sms.js";
@@ -1838,20 +1839,33 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
     try {
       const supabase = getSupabaseAdmin();
-      let { error } = await supabase.from("learning_feedback").insert(result.row);
-      // A deployment that has not run supabase_migration_learning_feedback_detail
-      // has no risk_score, signals or reason column. The row is still worth
-      // keeping without them, so the detail is dropped once, loudly, and the
-      // rest of the answer is stored.
+      // A second, non-secret way back to this row: the salted hash alone stops
+      // working the day the pepper changes. The screen keeps this handle and
+      // hands it back with a deletion request.
+      let handle: string | null = randomUUID();
+      const row: Record<string, unknown> = { ...(result.row as unknown as Record<string, unknown>) };
+      if (handle) row.deletion_handle = handle;
+
+      let { error } = await supabase.from("learning_feedback").insert(row);
+      // A deployment that has not run supabase_migration_learning_feedback_handle
+      // has no deletion_handle column. The row is still worth keeping, and the
+      // salted hash still finds it, so the handle is dropped once, loudly.
+      if (error && /deletion_handle/i.test(error.message)) {
+        console.warn("[Sussbury Feedback] no deletion_handle column, storing without the second handle:", error.message);
+        delete row.deletion_handle;
+        handle = null;
+        error = (await supabase.from("learning_feedback").insert(row)).error;
+      }
+      // The same for a deployment without supabase_migration_learning_feedback_detail:
+      // no risk_score, signals or reason. The detail is dropped once, loudly,
+      // and the rest of the answer is stored.
       if (error && /risk_score|signals|reason|column .* does not exist/i.test(error.message)) {
         console.warn("[Sussbury Feedback] detail columns missing, storing the row without them:", error.message);
-        const { risk_score, signals, reason, ...base } = result.row as unknown as Record<string, unknown>;
-        void risk_score; void signals; void reason;
-        const retry = await supabase.from("learning_feedback").insert(base);
-        error = retry.error;
+        delete row.risk_score; delete row.signals; delete row.reason;
+        error = (await supabase.from("learning_feedback").insert(row)).error;
       }
       if (error) throw new Error(error.message);
-      return res.json({ success: true, stored: true });
+      return res.json({ success: true, stored: true, ...(handle ? { handle } : {}) });
     } catch (error: any) {
       console.error("[Sussbury Feedback]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The feedback could not be saved. Try again in a moment." });
@@ -1966,6 +1980,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       userId: user.id,
       moneyPepper,
       feedbackPepper,
+      // The handles this device kept. They do not depend on the pepper, so the
+      // promise holds even after the pepper is rotated.
+      feedbackHandles: feedbackHandlesFrom(req.body?.feedbackHandles),
     });
 
     if (!result.ok) {

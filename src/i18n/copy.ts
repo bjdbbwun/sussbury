@@ -105,6 +105,10 @@ export interface Copy {
       a link card is not what was checked. */
   feedbackConsentCheck: string;
   feedbackWhyCheck: string;
+  /** The exact text about to be kept, under a label that says so. */
+  feedbackPreviewLabel: string;
+  /** The warning that names what must not be in the text before it is sent. */
+  feedbackSensitiveWarning: string;
   /** The line under a history row whose preview is a neutral label, so the row
       says why there is no text instead of looking empty. */
   historyMessageNote: string;
@@ -202,6 +206,8 @@ export const copy: Record<Language, Copy> = {
     "feedbackConsent": "Help improve this: the message and the verdict are kept, without your name.",
     "feedbackWhy": "There is no public collection of scam messages written in Moroccan Darija. What you say here is what builds it.",
     "feedbackConsentCheck": "Help improve the check: what you checked and the verdict are kept, without your name.",
+    "feedbackPreviewLabel": "This is what will be saved",
+    "feedbackSensitiveWarning": "Before you send: remove names, ID numbers and verification codes. What you send is stored as it is.",
     "feedbackWhyCheck": "No single rule covers every scam page. What you say here is what builds it.",
     "historyMessageNote": "The message text is not kept, only the verdict and its time.",
     "feedbackSend": "Send",
@@ -297,6 +303,8 @@ export const copy: Record<Language, Copy> = {
     "feedbackConsent": "أريد المساعدة في تحسين القراءة: تُحفظ الرسالة والحكم، دون اسمك.",
     "feedbackWhy": "لا توجد قاعدة عامة لرسائل الاحتيال المكتوبة بالدارجة المغربية. ما تقوله هنا هو ما يبنيها.",
     "feedbackConsentCheck": "أريد المساعدة في تحسين الفحص: يُحفظ ما فحصته والحكم، دون اسمك.",
+    "feedbackPreviewLabel": "هذا ما سيُحفظ",
+    "feedbackSensitiveWarning": "قبل الإرسال: احذف الأسماء وأرقام الهوية ورموز التحقق. ما ترسله يُحفظ كما هو.",
     "feedbackWhyCheck": "لا توجد قاعدة واحدة تغطي كل صفحات الاحتيال. ما تقوله هنا هو ما يبنيها.",
     "historyMessageNote": "لا نحفظ نص الرسالة، فقط الحكم ووقته.",
     "feedbackSend": "أرسل",
@@ -392,6 +400,8 @@ export const copy: Record<Language, Copy> = {
     "feedbackConsent": "Aidez-nous à améliorer la lecture : le message et le verdict sont conservés, sans votre nom.",
     "feedbackWhy": "Il n'existe pas de recueil public de messages d'arnaque écrits en darija marocaine. Ce que vous dites ici est ce qui le construit.",
     "feedbackConsentCheck": "Aidez-nous à améliorer la vérification : ce que vous avez vérifié et le verdict sont conservés, sans votre nom.",
+    "feedbackPreviewLabel": "Voici ce qui sera enregistré",
+    "feedbackSensitiveWarning": "Avant d’envoyer : retirez les noms, les numéros de pièce d’identité et les codes de vérification. Ce que vous envoyez est enregistré tel quel.",
     "feedbackWhyCheck": "Aucune règle unique ne couvre toutes les pages d'arnaque. Ce que vous dites ici est ce qui la construit.",
     "historyMessageNote": "Le texte du message n'est pas conservé, seulement le verdict et son heure.",
     "feedbackSend": "Envoyer",
@@ -487,6 +497,8 @@ export const copy: Record<Language, Copy> = {
     "feedbackConsent": "Ayuda a mejorarlo: se guardan el mensaje y el veredicto, sin tu nombre.",
     "feedbackWhy": "No existe una colección pública de mensajes de estafa escritos en dariya marroquí. Lo que digas aquí es lo que la construye.",
     "feedbackConsentCheck": "Ayuda a mejorar la comprobación: se guardan lo que comprobaste y el veredicto, sin tu nombre.",
+    "feedbackPreviewLabel": "Esto es lo que se guardará",
+    "feedbackSensitiveWarning": "Antes de enviar: quita nombres, números de identidad y códigos de verificación. Lo que envías se guarda tal cual.",
     "feedbackWhyCheck": "Ninguna regla única cubre todas las páginas de estafa. Lo que digas aquí es lo que la construye.",
     "historyMessageNote": "El texto del mensaje no se guarda, solo el veredicto y su hora.",
     "feedbackSend": "Enviar",
@@ -582,6 +594,8 @@ export const copy: Record<Language, Copy> = {
     "feedbackConsent": "Hilf mit, es zu verbessern: Nachricht und Urteil werden ohne deinen Namen gespeichert.",
     "feedbackWhy": "Es gibt keine öffentliche Sammlung von Betrugsnachrichten auf marokkanischem Darija. Was du hier sagst, baut sie auf.",
     "feedbackConsentCheck": "Hilf mit, die Prüfung zu verbessern: Was du geprüft hast und das Urteil werden ohne deinen Namen gespeichert.",
+    "feedbackPreviewLabel": "Das wird gespeichert",
+    "feedbackSensitiveWarning": "Vor dem Senden: Entferne Namen, Ausweisnummern und Bestätigungscodes. Was du sendest, wird so gespeichert.",
     "feedbackWhyCheck": "Keine einzelne Regel deckt jede Betrugsseite ab. Was du hier sagst, baut sie auf.",
     "historyMessageNote": "Der Nachrichtentext wird nicht gespeichert, nur das Urteil und seine Zeit.",
     "feedbackSend": "Senden",
@@ -677,6 +691,8 @@ export const copy: Record<Language, Copy> = {
     "feedbackConsent": "Help het beter te maken: het bericht en het oordeel worden bewaard, zonder je naam.",
     "feedbackWhy": "Er is geen openbare verzameling scam-berichten in Marokkaans Darija. Wat je hier zegt, bouwt die op.",
     "feedbackConsentCheck": "Help de controle beter te maken: wat je hebt gecontroleerd en het oordeel worden bewaard, zonder je naam.",
+    "feedbackPreviewLabel": "Dit wordt opgeslagen",
+    "feedbackSensitiveWarning": "Voor je verstuurt: haal namen, identiteitsnummers en verificatiecodes weg. Wat je stuurt, wordt zo opgeslagen.",
     "feedbackWhyCheck": "Geen enkele regel dekt elke scam-pagina. Wat je hier zegt, bouwt die op.",
     "historyMessageNote": "De berichttekst wordt niet bewaard, alleen het oordeel en het tijdstip.",
     "feedbackSend": "Versturen",

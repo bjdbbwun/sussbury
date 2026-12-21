@@ -13,7 +13,7 @@
 // stopped it instead of pretending.
 
 import { createHash } from 'node:crypto';
-import { deleteLearningRows } from './src/lib/learning.js';
+import { deleteLearningRows, deleteLearningRowsByHandle } from './src/lib/learning.js';
 
 export interface AccountDeleteStore {
   from: (table: string) => any;
@@ -34,6 +34,11 @@ export interface AccountDeleteInput {
   moneyPepper: string;
   /** The salt the learning rows were written under, on the same terms. */
   feedbackPepper: string;
+  /**
+   * The plain uuids the device kept when it contributed a message. They are not
+   * derived from the pepper, so they still find the rows after it is rotated.
+   */
+  feedbackHandles?: string[];
 }
 
 export interface AccountDeleteResult {
@@ -162,8 +167,20 @@ export async function deleteAccountData(
   );
   if (failedUsage) return { ok: false, failed: failedUsage };
 
-  // The messages this person chose to share, keyed by the same kind of salted
-  // hash and found by recomputing it.
+  // The messages this person chose to share, found first by the handles their
+  // device kept. This step needs no salt at all, so it runs even on a deployment
+  // that has none, and it still works after the pepper is rotated.
+  if ((input.feedbackHandles ?? []).length > 0) {
+    try {
+      await deleteLearningRowsByHandle(store as any, input.feedbackHandles as string[]);
+    } catch (error: any) {
+      console.error('[Sussbury Account Delete] learning rows by handle failed:', error?.message || error);
+      return { ok: false, failed: 'the messages you shared to improve the checks' };
+    }
+  }
+
+  // Then the same rows by the salted hash, which covers the ones contributed
+  // from another device or before the handles were kept.
   if (hasFeedbackPepper) {
     try {
       await deleteLearningRows(store as any, userId, feedbackPepper);
