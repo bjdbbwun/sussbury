@@ -58,7 +58,7 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'ما يُحفظ', keepsBody: 'نتيجة الفحص، ونوعه، ومعاينة قصيرة، والتاريخ.',
     notKeptTitle: 'ما لا يُحفظ', notKeptBody: 'الرسالة نفسها لا تُخزَّن ولا تُسجَّل.',
     help: 'المساعدة', signOut: 'تسجيل الخروج', deleteAccount: 'حذف الحساب',
-    learning: 'التعلم', learningTotal: 'مثال محفوظ', learningWrong: 'قالو بلي غلطنا', learningEmpty: 'ما كاين حتى مثال بعد. جاوب تحت نتيجة وأول واحد كيوصل.',
+    learning: 'التعلم', learningTotal: 'مثال محفوظ', learningWrong: 'قالوا إننا أخطأنا', learningEmpty: 'لا يوجد مثال بعد. أجب تحت أي نتيجة، وسيُحفظ أول مثال.',
     nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {

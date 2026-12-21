@@ -45,7 +45,7 @@ const VERDICT = {
 
 /** The three labels this frame adds, in every language the app ships. */
 export const HOME_LABELS: Record<string, { recentTitle: string; circleAdd: string; safeWord: string; perDay: string; total: string }> = {
-  Arabic: { recentTitle: 'آخر الفحوصات', circleAdd: 'أضف شخصاً', safeWord: 'ما لقيناش شي حاجة', perDay: 'فحوصات لكل يوم', total: 'المجموع' },
+  Arabic: { recentTitle: 'آخر الفحوصات', circleAdd: 'أضف شخصاً', safeWord: 'لم نجد شيئاً', perDay: 'فحوصات لكل يوم', total: 'المجموع' },
   English: { recentTitle: 'Last checks', circleAdd: 'Add someone', safeWord: 'Nothing found', perDay: 'checks per day', total: 'total' },
   French: { recentTitle: 'Dernières vérifications', circleAdd: 'Ajouter quelqu’un', safeWord: 'Rien trouvé', perDay: 'vérifications par jour', total: 'total' },
   German: { recentTitle: 'Letzte Prüfungen', circleAdd: 'Person hinzufügen', safeWord: 'Nichts gefunden', perDay: 'Prüfungen pro Tag', total: 'gesamt' },
