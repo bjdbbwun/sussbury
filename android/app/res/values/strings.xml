@@ -64,4 +64,11 @@
     <string name="forgot_sent">If this address has an account, a reset link is on its way. Check the spam folder too: the mail can take a few minutes.</string>
     <string name="forgot_failed">The request could not be sent just now. Check the connection and try again.</string>
     <string name="no_account_note">To create an account, open the site: sussbury.vercel.app</string>
+    <string name="calls_missing_title">The app is not screening calls</string>
+    <string name="calls_missing_body">Call screening needs a permission from the system. Without it no Sussbury card appears over a call, and message checking keeps working as usual.</string>
+    <string name="calls_grant">Turn on call screening</string>
+    <string name="role_dialog_title">Call screening</string>
+    <string name="role_dialog_body">To show its card over a call before you answer, Sussbury needs the call-screening permission from the system. If you refuse, no card appears on a call, and message checking keeps working.</string>
+    <string name="role_dialog_continue">Continue</string>
+    <string name="role_dialog_later">Later</string>
 </resources>

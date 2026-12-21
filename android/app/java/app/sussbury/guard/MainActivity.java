@@ -2,6 +2,7 @@ package app.sussbury.guard;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.role.RoleManager;
 import android.content.Context;
 import android.content.Intent;
@@ -14,6 +15,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.WindowManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -74,6 +76,9 @@ public class MainActivity extends Activity {
         Notify.ensureChannels(this);
         SyncJob.schedule(this);
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        // Nothing takes focus on launch: the keyboard used to open in the
+        // password field and cover the card, including the reset link.
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
         root = new LinearLayout(this);
@@ -82,6 +87,8 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
         render();
+        root.setFocusableInTouchMode(true);
+        root.requestFocus();
         if (Prefs.token(this) != null) refreshListQuietly();
     }
 
@@ -326,6 +333,7 @@ public class MainActivity extends Activity {
                             Prefs.markSeen(MainActivity.this, "signin");
                             render();
                             refreshListQuietly();
+                            askForCallRole();
                         } else {
                             button.setEnabled(true);
                             button.setText(getString(R.string.sign_in));
@@ -343,11 +351,19 @@ public class MainActivity extends Activity {
         // 1. calls
         boolean callsOn = callsEnabled();
         LinearLayout calls = card();
-        calls.addView(title(getString(R.string.calls_title), 17, INK, true));
-        calls.addView(spacer(6));
-        calls.addView(text(callsOn ? getString(R.string.calls_on) : getString(R.string.calls_off), 14, callsOn ? INK : MUTED));
-        calls.addView(text(getString(R.string.calls_hint), 13, MUTED));
-        if (!callsOn) calls.addView(primary(getString(R.string.enable_calls), new View.OnClickListener() {
+        if (callsOn) {
+            calls.addView(title(getString(R.string.calls_title), 17, INK, true));
+            calls.addView(spacer(6));
+            calls.addView(text(getString(R.string.calls_on), 14, INK));
+            calls.addView(text(getString(R.string.calls_hint), 13, MUTED));
+        } else {
+            // Never a silent failure: the app says it is not screening calls,
+            // and keeps offering the permission.
+            calls.addView(title(getString(R.string.calls_missing_title), 17, INK, true));
+            calls.addView(spacer(6));
+            calls.addView(text(getString(R.string.calls_missing_body), 13, MUTED));
+        }
+        if (!callsOn) calls.addView(primary(getString(R.string.calls_grant), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 requestCalls();
@@ -455,6 +471,34 @@ public class MainActivity extends Activity {
             }
         }
         return true;
+    }
+
+    /**
+     * Asked once the person is signed in, never on the login screen: someone
+     * who has no account yet cannot act on it. The explanation says what the
+     * permission does and what happens if it is refused, before the system
+     * dialog appears.
+     */
+    private void askForCallRole() {
+        if (callsEnabled() || Build.VERSION.SDK_INT < 29) return;
+        try {
+            RoleManager rm = getSystemService(RoleManager.class);
+            if (rm == null || !rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) return;
+        } catch (Exception e) {
+            return;
+        }
+        if (isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.role_dialog_title)
+                .setMessage(R.string.role_dialog_body)
+                .setPositiveButton(R.string.role_dialog_continue, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        requestCalls();
+                    }
+                })
+                .setNegativeButton(R.string.role_dialog_later, null)
+                .show();
     }
 
     private void requestCalls() {

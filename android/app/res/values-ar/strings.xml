@@ -64,4 +64,11 @@
     <string name="forgot_sent">إن كان هذا البريد مسجّلاً، سيصلك رابط لإعادة تعيين كلمة المرور. تحقّق من مجلد الرسائل غير المرغوبة، فقد يتأخر البريد دقائق.</string>
     <string name="forgot_failed">تعذّر إرسال الطلب الآن. تحقّق من الاتصال وأعد المحاولة.</string>
     <string name="no_account_note">لإنشاء حساب جديد، افتح الموقع: sussbury.vercel.app</string>
+    <string name="calls_missing_title">التطبيق لا يفحص المكالمات الآن</string>
+    <string name="calls_missing_body">فحص المكالمات يحتاج إذناً من النظام. بدونه لا تظهر بطاقة سوسبري فوق المكالمة، ويبقى فحص الرسائل يعمل عادياً.</string>
+    <string name="calls_grant">تفعيل فحص المكالمات</string>
+    <string name="role_dialog_title">فحص المكالمات</string>
+    <string name="role_dialog_body">ليعرض سوسبري بطاقته فوق المكالمة قبل أن ترد، يحتاج إذن «فحص المكالمات» من النظام. إذا رفضت، لن تظهر أي بطاقة عند المكالمة، ويبقى فحص الرسائل يعمل.</string>
+    <string name="role_dialog_continue">متابعة</string>
+    <string name="role_dialog_later">لاحقاً</string>
 </resources>
