@@ -24,6 +24,12 @@ public class CallGuardService extends CallScreeningService {
                     Notify.blocked(this, d);
                 } else if (d.action == Guard.WARN) {
                     Notify.warned(this, d);
+                } else if (d.label != null) {
+                    // Not blocked and not listed: the call rings, and the card
+                    // says who carries the line. Neutral, never a reassurance.
+                    Notify.network(this, d);
+                } else if (d.outside) {
+                    Notify.outside(this, d);
                 }
             }
         } catch (Throwable ignored) {

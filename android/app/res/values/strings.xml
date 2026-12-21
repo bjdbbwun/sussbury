@@ -45,4 +45,18 @@
     <string name="signin_needed">Sign in to Sussbury so messages can be checked.</string>
     <string name="unknown_reason">The checks ran and found no known warning sign.</string>
     <string name="test_body">This is a sample: a message that asks for a code that arrived by SMS, and tells you not to tell anyone.</string>
+    <string name="network_iam">Maroc Telecom</string>
+    <string name="network_orange">Orange</string>
+    <string name="network_inwi">inwi</string>
+    <string name="line_mobile">mobile line</string>
+    <string name="line_fixed">fixed line</string>
+    <string name="line_service">service number</string>
+    <string name="area_casablanca">Casablanca</string>
+    <string name="area_marrakech">Marrakech</string>
+    <string name="area_agadir">Agadir</string>
+    <string name="area_rabat">Rabat</string>
+    <string name="area_tanger">Tangier</string>
+    <string name="network_area">" in %1$s"</string>
+    <string name="network_label">The number %1$s is on the %2$s network%3$s: %4$s. That says who carries the number, not whether the caller is honest.</string>
+    <string name="outside_morocco">The number %1$s is outside Morocco, and we hold nothing on it.</string>
 </resources>

@@ -47,6 +47,10 @@ public final class Guard {
         public int devices;
         public String category = "";
         public String why = "";
+        /** Who carries a Moroccan number, when the plan places it. Never a name. */
+        public NetworkTable.Label label;
+        /** A number that parsed but is not Moroccan. */
+        public boolean outside;
     }
 
     private Guard() {}
@@ -148,6 +152,13 @@ public final class Guard {
         if (nsnLength > 0 && nsnLength < 7) {
             d.why = "short_code";
             return d;
+        }
+        // The label is context for a call that is allowed to ring: it never
+        // changes the decision, and it says nothing about the caller.
+        if (d.e164.startsWith("+212")) {
+            d.label = Network.label(c, national);
+        } else {
+            d.outside = true;
         }
         if (isOfficial(c, d.e164, national)) {
             d.why = "official";

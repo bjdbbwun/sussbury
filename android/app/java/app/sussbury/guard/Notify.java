@@ -134,6 +134,36 @@ public final class Notify {
         show(c, ("w" + d.e164).hashCode(), n);
     }
 
+    /**
+     * A call that rings: the number, and who carries it. The colour is the
+     * neutral one on purpose. An operator says nothing about honesty, and a
+     * green card here would read as a verdict the app has not reached.
+     */
+    public static void network(Context c, Guard.Decision d) {
+        ensureChannels(c);
+        String text = Network.sentence(c, d.e164, d.label);
+        Notification n = builder(c, CH_CALLS)
+                .setColor(COLOR_UNKNOWN)
+                .setContentTitle(d.e164)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .build();
+        show(c, ("n" + d.e164).hashCode(), n);
+    }
+
+    /** A call from outside Morocco: one true sentence, and no colour at all. */
+    public static void outside(Context c, Guard.Decision d) {
+        ensureChannels(c);
+        String text = Network.outside(c, d.e164);
+        Notification n = builder(c, CH_CALLS)
+                .setColor(COLOR_UNKNOWN)
+                .setContentTitle(d.e164)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .build();
+        show(c, ("o" + d.e164).hashCode(), n);
+    }
+
     public static void simple(Context c, String message) {
         ensureChannels(c);
         Notification n = builder(c, CH_VERDICT)

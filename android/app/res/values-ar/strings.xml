@@ -45,4 +45,18 @@
     <string name="signin_needed">سجّل الدخول إلى سوسبري حتى تُفحص الرسائل.</string>
     <string name="unknown_reason">أُجريت الفحوص ولم تُوجد علامة خطر معروفة.</string>
     <string name="test_body">هذه رسالة تجريبية: تطلب رمزاً وصلك في رسالة نصية، وتقول لك ألا تخبر أحداً.</string>
+    <string name="network_iam">اتصالات المغرب</string>
+    <string name="network_orange">أورنج</string>
+    <string name="network_inwi">إنوي</string>
+    <string name="line_mobile">هاتف محمول</string>
+    <string name="line_fixed">هاتف ثابت</string>
+    <string name="line_service">رقم خدمة</string>
+    <string name="area_casablanca">الدار البيضاء</string>
+    <string name="area_marrakech">مراكش</string>
+    <string name="area_agadir">أكادير</string>
+    <string name="area_rabat">الرباط</string>
+    <string name="area_tanger">طنجة</string>
+    <string name="network_area">" في %1$s"</string>
+    <string name="network_label">الرقم ⁨%1$s⁩ على شبكة %2$s%3$s: %4$s. هذا يخبرك بمن يحمل الرقم، لا بما إذا كان المتصل صادقاً.</string>
+    <string name="outside_morocco">الرقم ⁨%1$s⁩ من خارج المغرب، ولا نتوفر على أي معلومة عنه.</string>
 </resources>
