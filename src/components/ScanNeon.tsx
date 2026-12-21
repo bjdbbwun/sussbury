@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
 import { verdictWord as wordForVerdict } from '../lib/verdict-words';
+import { VerdictShine } from './VerdictShine';
 import { EXPLANATION_LABELS, type EvidenceItem, type ExplainLanguage } from '../lib/verdict-explanation';
 import { resolveLanguage } from '../lib/reasons';
 
@@ -455,77 +456,57 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   const showScore = typeof score === 'number' && (verdict === 'dangerous' || verdict === 'suspicious');
 
   const resultPanel = (
-    <Panel className="mt-3.5 overflow-hidden">
-      {/* its own illustration, then the verdict inside the same card */}
-      <div
-        className={`relative overflow-hidden ${wide ? 'px-4 pb-4 pt-2' : 'p-3.5'}`}
-        style={{ background: `radial-gradient(90% 120% at 50% 0%, ${colour}26, ${P.edge} 70%)` }}
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{ backgroundImage: `linear-gradient(${P.grid} 1px, transparent 1px), linear-gradient(90deg, ${P.grid} 1px, transparent 1px)`, backgroundSize: '24px 24px' }}
-        />
-        <div className="relative flex justify-center">
-          <svg width={wide ? 156 : 188} height={wide ? 104 : 120} viewBox="0 0 180 130" aria-hidden="true" style={{ filter: `drop-shadow(0 0 18px ${colour}55)` }}>
-            {[56, 44, 32].map((r, i) => (
-              <circle key={r} cx="90" cy="66" r={r} fill="none" stroke={colour} strokeOpacity={0.26 + i * 0.14} strokeWidth={i === 2 ? 1.8 : 1.3} />
-            ))}
-            <circle cx="90" cy="66" r="22" fill={`${colour}2E`} stroke={colour} strokeOpacity="0.85" strokeWidth="1.6" />
-            <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
-          </svg>
-        </div>
-        {preview && (
-          <p
-            dir="auto"
-            className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? (wide ? 'text-[15px] leading-[1.8]' : 'text-[13.5px] leading-[1.75]') : (wide ? 'text-[14px] leading-[1.65]' : 'text-[13.5px] leading-[1.6]')}`}
-            style={{
-              color: P.text,
-              wordBreak: 'break-word',
-              textAlign: 'start',
-              fontFamily: /[\u0600-\u06FF]/.test(preview) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
-            }}
-          >
+    <VerdictShine colour={colour} className="mt-3.5">
+      {/* What was checked, once, quietly: the verdict below is the point. */}
+      <div className="relative px-4 pb-1 pt-4 text-center" style={{ background: `radial-gradient(120% 90% at 50% 0%, ${colour}1A, transparent 72%)` }}>
+        {preview ? (
+          <p dir="auto" className="mx-auto max-w-[52ch] truncate text-[11.5px]" style={{ color: P.faint }} title={preview}>
             {preview}
           </p>
-        )}
+        ) : null}
       </div>
 
       <div className={wide ? 'px-5 pb-5 pt-4' : 'px-3.5 pb-3.5 pt-3'}>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: `${colour}22`, border: `1px solid ${colour}66` }}>
-            <Glyph d={ICON.shield} colour={colour} size={13} />
+        <div className="flex flex-col items-center px-4 pb-1 pt-2 text-center">
+          <span
+            className="inline-flex items-center justify-center"
+            style={{ width: 34, height: 34, borderRadius: 12, background: 'rgba(212,175,55,0.10)', border: '1px solid rgba(212,175,55,0.34)' }}
+          >
+            <Glyph d={ICON.shield} colour="#E6C878" size={16} />
           </span>
-          <span className="text-[15px]" style={{ color: colour, fontWeight: 600 }}>{word || verdictWord}</span>
-          {riskChip && (
-            <span className="px-2 py-[3px] text-[11.5px]" style={{ borderRadius: 999, background: P.chip, border: `1px solid ${P.border}`, color: P.muted }}>
+
+          {showScore ? (
+            <p className="mt-2 flex items-end justify-center gap-1" dir="ltr">
+              <span
+                className={`tabular-nums ${wide ? 'text-[86px] leading-[0.92]' : 'text-[68px] leading-[0.92]'}`}
+                style={{ color: colour, fontWeight: 700, letterSpacing: '-0.035em' }}
+              >
+                {Math.round(score as number)}
+              </span>
+              <span className="pb-[10px] text-[14px] tabular-nums" style={{ color: P.faint }}>/100</span>
+            </p>
+          ) : null}
+
+          <p className={`${showScore ? 'mt-1' : 'mt-2.5'} text-[18px] font-semibold`} style={{ color: colour }}>
+            {word || verdictWord}
+          </p>
+
+          {riskChip ? (
+            <span className="mt-2 px-2 py-[3px] text-[11px]" style={{ borderRadius: 999, background: P.chip, border: `1px solid ${P.border}`, color: P.muted }}>
               {labels.riskLabel}: {riskChip}
             </span>
-          )}
-          {showScore && (
-            <span className="ms-auto text-[12px] tabular-nums" style={{ color: P.muted }}>{score}/100</span>
-          )}
-        </div>
+          ) : null}
 
-        {/* The one sentence that says why. Everything else is underneath it,
-            closed, because a person who has just been told a message is a scam
-            wants the reason in their own words, not seven of them at once. */}
-        {headline ? (
-          <div className="mt-3.5 flex items-start gap-2.5">
-            <span
-              aria-hidden="true"
-              className="mt-1 w-[3px] shrink-0 self-stretch rounded-full"
-              style={{ background: colour, opacity: 0.85 }}
-            />
+          {headline ? (
             <p
               dir="auto"
-              className={wide ? 'text-[16.5px] leading-[1.7]' : 'text-[15px] leading-[1.75]'}
+              className={`mt-3 ${wide ? 'max-w-[48ch] text-[16px] leading-[1.7]' : 'text-[14.5px] leading-[1.7]'}`}
               style={{ color: P.text, fontWeight: 500 }}
             >
               {headline}
             </p>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
         {/* The evidence: the facts the person can check for themselves. */}
         {evidence.length > 0 ? (
@@ -641,7 +622,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           {labels.action}
         </button>
       </div>
-    </Panel>
+    </VerdictShine>
   );
 
   const bottomRail = (
