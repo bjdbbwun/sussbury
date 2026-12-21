@@ -247,14 +247,17 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
 
   const topBar = (
     <div className="flex items-center justify-between">
-      {/* The mark alone, no plate. The logo's navy would vanish on this ground,
-          so the dark theme uses the knockout of the same artwork: the shield
-          becomes the page's ink and the gold swoosh stays the designer's. */}
-      <span className="inline-flex items-center justify-center" style={{ width: 32, height: 32 }}>
-        <img src="/brand/v2/mark.png" alt="" width={26} height={27} className="select-none dark:hidden" style={{ width: 26, height: 'auto' }} />
-        <img src="/brand/v2/mark-light.png" alt="" width={26} height={27} className="hidden select-none dark:block" style={{ width: 26, height: 'auto' }} />
-      </span>
-      <h1 className="text-[20px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
+      {/* The mark and the name are one sign, at the start of the bar, not a mark
+          at one end and a title in the middle. The mark alone, no plate: the
+          logo's navy would vanish on this ground, so the dark theme uses the
+          knockout of the same artwork. */}
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center justify-center" style={{ width: 30, height: 30 }}>
+          <img src="/brand/v2/mark.png" alt="" width={24} height={25} className="select-none dark:hidden" style={{ width: 24, height: 'auto' }} />
+          <img src="/brand/v2/mark-light.png" alt="" width={24} height={25} className="hidden select-none dark:block" style={{ width: 24, height: 'auto' }} />
+        </span>
+        <h1 className="text-[19px]" style={{ color: TEXT, fontWeight: 600, letterSpacing: 0 }}>{labels.title}</h1>
+      </div>
       <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
         <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GOLD }} />
         {labels.last} {lastCheck}
