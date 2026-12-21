@@ -9,6 +9,8 @@ import type { Language } from '../../i18n';
 export type Tone = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 
 export interface ShellCopy {
+  /** The back control's accessible name on a screen opened over the tabs. */
+  back: string;
   nav: { home: string; check: string; family: string; history: string; settings: string };
   home: {
     title: string;
@@ -91,6 +93,7 @@ export interface ShellCopy {
 }
 
 const AR: ShellCopy = {
+  back: 'رجوع',
   nav: { home: 'الرئيسية', check: 'افحص', family: 'العائلة', history: 'السجل', settings: 'الإعدادات' },
   home: {
     title: 'سسبري',
@@ -173,6 +176,7 @@ const AR: ShellCopy = {
 };
 
 const EN: ShellCopy = {
+  back: 'Back',
   nav: { home: 'Home', check: 'Check', family: 'Family', history: 'History', settings: 'Settings' },
   home: {
     title: 'Sussbury',
@@ -255,6 +259,7 @@ const EN: ShellCopy = {
 };
 
 const FR: ShellCopy = {
+  back: 'Retour',
   nav: { home: 'Accueil', check: 'Vérifier', family: 'Famille', history: 'Historique', settings: 'Réglages' },
   home: {
     title: 'Sussbury',
@@ -337,6 +342,7 @@ const FR: ShellCopy = {
 };
 
 const DE: ShellCopy = {
+  back: 'Zurück',
   nav: { home: 'Start', check: 'Prüfen', family: 'Familie', history: 'Verlauf', settings: 'Einstellungen' },
   home: {
     title: 'Sussbury',
@@ -419,6 +425,7 @@ const DE: ShellCopy = {
 };
 
 const ES: ShellCopy = {
+  back: 'Atrás',
   nav: { home: 'Inicio', check: 'Revisar', family: 'Familia', history: 'Historial', settings: 'Ajustes' },
   home: {
     title: 'Sussbury',
@@ -501,6 +508,7 @@ const ES: ShellCopy = {
 };
 
 const NL: ShellCopy = {
+  back: 'Terug',
   nav: { home: 'Start', check: 'Controleren', family: 'Gezin', history: 'Geschiedenis', settings: 'Instellingen' },
   home: {
     title: 'Sussbury',

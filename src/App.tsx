@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { BarChart3, Download, History as HistoryIcon, Loader2, Settings as SettingsIcon, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { copyFor, isRtl, languageCode, loadLanguage, loadTheme, saveLanguage, saveTheme, type Language } from './i18n';
@@ -12,6 +12,7 @@ import { FamilyScreen } from './components/shell/FamilyScreen';
 import { SettingsScreen } from './components/shell/SettingsScreen';
 import { shellCopy } from './components/shell/copy';
 import { ScanNeonScreen } from './components/ScanNeonScreen';
+import { backTarget } from './lib/back-target';
 import { FamilyShield } from './components/FamilyShield';
 import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
@@ -135,6 +136,14 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   const copy = copyFor(language);
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabId>('scanner');
+  // The tab this person was on before the check screen, so its back control can
+  // undo exactly one move. The check screen is a tab, not a route, so the
+  // browser's history has no entry to go back to.
+  const previousTab = useRef<TabId | null>(null);
+  useEffect(() => {
+    if (activeTab !== 'scan') previousTab.current = activeTab;
+  }, [activeTab]);
+  const goBackFromScan = () => setActiveTab(backTarget(previousTab.current, 'scan') as TabId);
   const [history, setHistory] = useState<ScanRow[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
@@ -413,7 +422,14 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       .slice(0, 3);
 
     return (
-      <AppFrame language={language} title={shellTitle()} active={active} onNav={goTab}>
+      <AppFrame
+      language={language}
+      title={shellTitle()}
+      active={active}
+      onNav={goTab}
+      onBack={activeTab === 'scan' ? goBackFromScan : undefined}
+      backLabel={shellCopy(language).back}
+    >
         {activeTab === 'scanner' ? (
           <HomeScreen
             language={language}
@@ -439,6 +455,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               void fetchHistory();
             }}
             onNav={goTab}
+            onBack={goBackFromScan}
           />
         ) : activeTab === 'history' ? (
           <HistoryScreen

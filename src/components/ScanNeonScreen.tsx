@@ -79,6 +79,7 @@ export function ScanNeonScreen({
   wide = false,
   onNav,
   onScanned,
+  onBack,
   bare = false,
 }: {
   language: Language;
@@ -88,6 +89,8 @@ export function ScanNeonScreen({
   onNav?: (index: number) => void;
   /** A check just landed in the database, so the screens that count rows re-read it. */
   onScanned?: () => void;
+  /** Leaves the screen: the header's back control, when the screen draws one. */
+  onBack?: () => void;
   /** Drawn inside the app frame: no top bar and no rail of its own. */
   bare?: boolean;
 }) {
@@ -276,6 +279,7 @@ export function ScanNeonScreen({
     <div className="w-full">
       <ScanNeon
         bare={bare}
+        onBack={onBack}
         language={language}
         theme={theme}
         wide={wide}

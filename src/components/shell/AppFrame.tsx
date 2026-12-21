@@ -20,6 +20,8 @@ export function AppFrame({
   active,
   onNav,
   action,
+  onBack,
+  backLabel,
   children,
 }: {
   language: Language;
@@ -27,6 +29,9 @@ export function AppFrame({
   active: TabIndex;
   onNav: (index: TabIndex) => void;
   action?: ReactNode;
+  /** A screen opened over the tabs: the header carries the way back to them. */
+  onBack?: () => void;
+  backLabel?: string;
   children: ReactNode;
 }) {
   const copy = shellCopy(language);
@@ -53,6 +58,19 @@ export function AppFrame({
             style={{ background: 'linear-gradient(180deg, var(--nb-bg) 70%, transparent)' }}
           >
             <div className="flex min-w-0 items-center gap-2.5">
+              {onBack ? (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  aria-label={backLabel}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center"
+                  style={{ borderRadius: 12, background: 'var(--surface)', border: '1px solid var(--nb-border)', color: 'var(--nb-text)' }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ transform: isRtl(language) ? 'scaleX(-1)' : undefined }}>
+                    <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              ) : null}
               <img src="/brand/v2/mark.png" alt="" className="h-6 w-auto select-none dark:hidden" />
               <img src="/brand/v2/mark-light.png" alt="" className="hidden h-6 w-auto select-none dark:block" />
               <h1 className="truncate text-[17px] font-semibold leading-tight" style={{ letterSpacing: 0 }}>
