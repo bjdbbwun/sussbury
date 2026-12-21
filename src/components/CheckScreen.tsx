@@ -198,6 +198,9 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           // rule's clear may use the word safe.
           basis: payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules',
           aiModel: payload?.ai?.model ?? null,
+          // What the model layer did. A message the engine read and found
+          // nothing in says that; one it could not read says it could not.
+          aiStatus: typeof payload?.ai?.status === 'string' ? payload.ai.status : null,
           familyNotified: payload?.scan?.familyNotified === true,
           // A safe message says why it is safe, in the verdict line above, and
           // nothing else: a list under "سالم" repeats that sentence at best and
@@ -595,7 +598,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         ? fileVerdictLine[language]
         : verdictLine[language];
   const meta = result
-    ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url', result.basis ?? 'rules')
+    ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url', result.basis ?? 'rules', result.aiStatus ?? null)
     : null;
   // The taxonomy line is an argument, not decoration: it appears only on a
   // dangerous verdict whose findings name a category. Everywhere else, nothing.

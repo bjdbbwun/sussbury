@@ -44,6 +44,8 @@ export interface CheckResult {
   basis?: 'rules' | 'model' | null;
   /** The model that answered, when one did. Null means the rules alone. */
   aiModel?: string | null;
+  /** What the model layer did, so the card can say whether the check ran. */
+  aiStatus?: 'decided' | 'undecided' | 'unavailable' | 'capped' | 'skipped' | null;
   /** True when a dangerous scan told the person's family circle by itself. */
   familyNotified?: boolean;
 }
@@ -83,6 +85,8 @@ export interface VerdictWords {
   nextUnknown: string;
   /** The calm green card when only a model found nothing, never the word safe. */
   noKnownSign: string;
+  /** A message the engine read and found nothing in. */
+  nothingSuspicious: string;
   /** A message nobody could confirm. */
   unsure: string;
   nextUnsure: string;
@@ -95,10 +99,11 @@ export function verdictMeta(
   line: { safe: string; dangerous: string; unknown: string; unsure?: string; noKnownSign?: string },
   kind: 'url' | 'wallet' | 'message' | 'file' = 'url',
   basis: 'rules' | 'model' | null = 'rules',
+  aiStatus: 'decided' | 'undecided' | 'unavailable' | 'capped' | 'skipped' | null = null,
 ): VerdictMeta {
   // The word is chosen in one place, outside this component, so the rule that a
   // green card with the word "safe" needs a rule behind it can be tested alone.
-  const state = cardStateFor({ verdict, basis, kind });
+  const state = cardStateFor({ verdict, basis, kind, aiStatus });
 
   if (state.label === 'noKnownSign') {
     return {
@@ -124,6 +129,14 @@ export function verdictMeta(
         tone: 'danger',
       };
     default:
+      if (state.label === 'nothingSuspicious') {
+        return {
+          label: copy.nothingSuspicious,
+          next: copy.nextUnsure,
+          line: '',
+          tone: 'unknown',
+        };
+      }
       if (state.label === 'unsure') {
         return {
           label: copy.unsure,

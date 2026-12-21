@@ -11,7 +11,7 @@
 export type CardTone = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 
 /** Which word the chip shows. Each key has copy in all six languages. */
-export type CardLabel = 'safe' | 'noKnownSign' | 'suspicious' | 'dangerous' | 'unknown' | 'unsure';
+export type CardLabel = 'safe' | 'noKnownSign' | 'suspicious' | 'dangerous' | 'unknown' | 'unsure' | 'nothingSuspicious';
 
 export interface CardState {
   tone: CardTone;
@@ -54,12 +54,18 @@ export function cardStateFor(input: CardInput): CardState {
         return { tone: 'safe', label: 'safe', green: true };
       }
       return { tone: 'safe', label: 'noKnownSign', green: true };
-    default:
+    default: {
+      // Two different facts, two different sentences. A message the engine
+      // actually read, and found nothing in, says so. A message the engine
+      // could not read keeps the honest "could not confirm", because we did not
+      // look and must not imply we did.
+      const ran = input.aiStatus === 'decided' || input.aiStatus === 'undecided';
       return {
         tone: 'unknown',
-        label: input.kind === 'message' ? 'unsure' : 'unknown',
+        label: input.kind === 'message' ? (ran ? 'nothingSuspicious' : 'unsure') : 'unknown',
         green: false,
       };
+    }
   }
 }
 

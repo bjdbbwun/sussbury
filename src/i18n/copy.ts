@@ -85,6 +85,8 @@ export interface Copy {
   familyNotified: string;
   /** Why a model-only safe says what it says, in place of the link sentence. */
   noKnownSignReason: string;
+  /** A message the engine read and found nothing in. */
+  nothingSuspicious: string;
   unsure: string;
   nextUnsure: string;
   feedbackAsk: string;
@@ -186,6 +188,7 @@ export const copy: Record<Language, Copy> = {
     "alertsCount": "{n} unread",
     "noKnownSign": "No known sign of danger",
     "noKnownSignReason": "We read the message and found no known sign of danger. That is not a guarantee: stay careful with any sudden request.",
+    "nothingSuspicious": "We found nothing suspicious in it",
     "unsure": "We could not confirm",
     "nextUnsure": "We could not confirm this message either way. Do not reply, do not send money and do not share any code until you have checked with the person or the company yourself.",
     "feedbackAsk": "Was this verdict right?",
@@ -281,7 +284,8 @@ export const copy: Record<Language, Copy> = {
     "alertsCount": "{n} تنبيهات غير مقروءة",
     "noKnownSign": "لا علامات خطر",
     "noKnownSignReason": "قرأنا الرسالة ولم نجد أي علامة خطر معروفة. هذا ليس ضماناً: ابق حذراً من أي طلب مفاجئ.",
-    "unsure": "لم نتمكن من التأكد",
+    "nothingSuspicious": "لا شيء مريب في هذه الرسالة",
+    "unsure": "تعذّر التحقق من هذه الرسالة",
     "nextUnsure": "لم نتمكن من التأكد من هذه الرسالة. كن حذراً قبل أن تردّ، أو تفتح رابطاً، أو ترسل مالاً، وتحقّق بنفسك من الشخص أو الشركة.",
     "feedbackAsk": "هل هذا الحكم صحيح؟",
     "feedbackYes": "هذا صحيح",
@@ -376,6 +380,7 @@ export const copy: Record<Language, Copy> = {
     "alertsCount": "{n} non lues",
     "noKnownSign": "Aucun signe de danger connu",
     "noKnownSignReason": "Nous avons lu le message et n’avons trouvé aucun signe de danger connu. Ce n’est pas une garantie : restez prudent devant toute demande soudaine.",
+    "nothingSuspicious": "Nous n’avons rien trouvé de suspect",
     "unsure": "Nous n’avons pas pu confirmer",
     "nextUnsure": "Nous n’avons pas pu confirmer ce message. Ne répondez pas, n’envoyez pas d’argent et ne partagez aucun code avant d’avoir vérifié vous-même auprès de la personne ou de l’entreprise.",
     "feedbackAsk": "Ce verdict était-il juste ?",
@@ -471,6 +476,7 @@ export const copy: Record<Language, Copy> = {
     "alertsCount": "{n} sin leer",
     "noKnownSign": "Ninguna señal de peligro conocida",
     "noKnownSignReason": "Leímos el mensaje y no encontramos ninguna señal de peligro conocida. No es una garantía: sigue con cuidado ante cualquier petición repentina.",
+    "nothingSuspicious": "No encontramos nada sospechoso",
     "unsure": "No pudimos confirmarlo",
     "nextUnsure": "No pudimos confirmar este mensaje. No respondas, no envíes dinero y no compartas ningún código hasta comprobarlo tú mismo con la persona o la empresa.",
     "feedbackAsk": "¿Era correcto este veredicto?",
@@ -566,6 +572,7 @@ export const copy: Record<Language, Copy> = {
     "alertsCount": "{n} ungelesen",
     "noKnownSign": "Kein bekanntes Warnzeichen",
     "noKnownSignReason": "Wir haben die Nachricht gelesen und kein bekanntes Warnzeichen gefunden. Das ist keine Garantie: bleib vorsichtig bei jeder plötzlichen Aufforderung.",
+    "nothingSuspicious": "Wir haben nichts Verdächtiges gefunden",
     "unsure": "Wir konnten es nicht bestätigen",
     "nextUnsure": "Wir konnten diese Nachricht nicht bestätigen. Antworte nicht, sende kein Geld und gib keinen Code weiter, bis du es selbst bei der Person oder dem Unternehmen geprüft hast.",
     "feedbackAsk": "War dieses Urteil richtig?",
@@ -661,6 +668,7 @@ export const copy: Record<Language, Copy> = {
     "alertsCount": "{n} ongelezen",
     "noKnownSign": "Geen bekend waarschuwingssignaal",
     "noKnownSignReason": "We hebben het bericht gelezen en geen bekend waarschuwingssignaal gevonden. Dat is geen garantie: blijf voorzichtig bij elk plotseling verzoek.",
+    "nothingSuspicious": "We hebben niets verdachts gevonden",
     "unsure": "We konden het niet bevestigen",
     "nextUnsure": "We konden dit bericht niet bevestigen. Reageer niet, stuur geen geld en deel geen code tot je het zelf hebt gecontroleerd bij de persoon of het bedrijf.",
     "feedbackAsk": "Was dit oordeel juist?",
