@@ -60,7 +60,7 @@ export function DirectionB({ language, onSuccess, onLanguageChange, accent = ACC
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-5 pb-4 pt-3 lg:max-w-[1060px] lg:px-8 lg:py-9">
         <header className="flex items-center justify-between">
           <Wordmark language={language} />
-          <LangPill language={language} onLanguageChange={onLanguageChange} />
+          <LangPill language={language} onLanguageChange={onLanguageChange} accent={accent} />
         </header>
 
         <div className="flex flex-1 flex-col items-center justify-center py-5 lg:py-0">

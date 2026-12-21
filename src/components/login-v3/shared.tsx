@@ -104,7 +104,7 @@ export function useLoginForm() {
   return { email, setEmail, password, setPassword, busy, error, submit, google };
 }
 
-export function LangPill({ language, onLanguageChange, tone = 'glass' }: { language: Language; onLanguageChange?: (l: Language) => void; tone?: 'glass' | 'bare' }) {
+export function LangPill({ language, onLanguageChange, tone = 'glass', accent = ACCENTS.gold }: { language: Language; onLanguageChange?: (l: Language) => void; tone?: 'glass' | 'bare'; accent?: Accent }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -121,14 +121,14 @@ export function LangPill({ language, onLanguageChange, tone = 'glass' }: { langu
         aria-expanded={open}
         aria-label="language"
         className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px]"
-        style={tone === 'glass' ? { background: 'rgba(10,15,24,0.72)', border: '1px solid rgba(212,175,55,0.20)', color: INK, backdropFilter: 'blur(10px)' } : { color: MUTED }}
+        style={tone === 'glass' ? { background: 'rgba(10,15,24,0.72)', border: `1px solid rgba(${accent.rgb},0.20)`, color: INK, backdropFilter: 'blur(10px)' } : { color: MUTED }}
       >
-        <Globe size={13} color={GOLD_LIGHT} aria-hidden="true" />
+        <Globe size={13} color={accent.light} aria-hidden="true" />
         {CODE[language]}
         <ChevronDown size={13} color={MUTED} aria-hidden="true" />
       </button>
       {open ? (
-        <ul className="absolute end-0 z-40 mt-2 w-[184px] overflow-hidden rounded-[14px] p-1" style={{ background: 'rgba(8,12,20,0.98)', border: '1px solid rgba(212,175,55,0.18)', boxShadow: '0 24px 50px -24px rgba(0,0,0,0.95)' }}>
+        <ul className="absolute end-0 z-40 mt-2 w-[184px] overflow-hidden rounded-[14px] p-1" style={{ background: 'rgba(8,12,20,0.98)', border: `1px solid rgba(${accent.rgb},0.18)`, boxShadow: '0 24px 50px -24px rgba(0,0,0,0.95)' }}>
           {LANGUAGES.map((entry) => {
             const on = entry.id === language;
             return (
@@ -137,10 +137,10 @@ export function LangPill({ language, onLanguageChange, tone = 'glass' }: { langu
                   type="button"
                   onClick={() => { onLanguageChange?.(entry.id); setOpen(false); }}
                   className="flex w-full items-center justify-between rounded-[10px] px-2.5 py-2 text-[13px]"
-                  style={{ background: on ? 'rgba(212,175,55,0.14)' : 'transparent', color: on ? GOLD_LIGHT : INK }}
+                  style={{ background: on ? `rgba(${accent.rgb},0.14)` : 'transparent', color: on ? accent.light : INK }}
                 >
                   {entry.label}
-                  {on ? <Check size={13} color={GOLD_LIGHT} strokeWidth={2.6} aria-hidden="true" /> : null}
+                  {on ? <Check size={13} color={accent.light} strokeWidth={2.6} aria-hidden="true" /> : null}
                 </button>
               </li>
             );
