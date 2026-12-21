@@ -9,6 +9,7 @@
 // language files, and the rest of the app should not pay for them.
 // ---------------------------------------------------------------------------
 
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { looksLikeAMessage, readImageText } from '../src/lib/ocr-server.js';
 import { readPictureBody } from '../src/lib/read-image-body.js';
@@ -36,6 +37,43 @@ async function isSignedIn(token: string | null): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function secretsMatch(presented: string, secret: string): boolean {
+  const given = Buffer.from(presented, 'utf8');
+  const want = Buffer.from(secret, 'utf8');
+  if (given.length !== want.length) return false;
+  return timingSafeEqual(given, want);
+}
+
+/**
+ * Reading a picture is the most expensive thing this app does: a tesseract
+ * worker and two language models inside one function invocation, sixty seconds
+ * of CPU at the outside. Every other API route is behind a shared counter; this
+ * function is its own route, so it carries its own.
+ *
+ * The count lives in this instance's memory. Vercel runs several instances, so
+ * this is a brake, not a wall: it stops one account from turning a loop into a
+ * bill, which is the failure that costs money without anyone noticing.
+ */
+const READ_WINDOW_MS = 60_000;
+const READ_MAX_PER_WINDOW = 8;
+const readings = new Map<string, { count: number; resetAt: number }>();
+
+function takeReading(token: string): { allowed: boolean; retryAfter: number } {
+  const key = createHash('sha256').update(token).digest('hex').slice(0, 32);
+  const at = Date.now();
+  const entry = readings.get(key);
+  if (!entry || entry.resetAt <= at) {
+    readings.set(key, { count: 1, resetAt: at + READ_WINDOW_MS });
+    if (readings.size > 5000) for (const [k, v] of readings) if (v.resetAt <= at) readings.delete(k);
+    return { allowed: true, retryAfter: 0 };
+  }
+  entry.count += 1;
+  if (entry.count > READ_MAX_PER_WINDOW) {
+    return { allowed: false, retryAfter: Math.ceil((entry.resetAt - at) / 1000) };
+  }
+  return { allowed: true, retryAfter: 0 };
 }
 
 function readBody(req: VercelRequest): Promise<Buffer> {
@@ -91,12 +129,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ success: false, message: 'POST only.' });
   }
-  if (!(await isSignedIn(bearer(req.headers.authorization)))) {
+  // The probe answers with this server's own paths and where its modules
+  // resolved. That is a deployment diagnostic, not something an account needs:
+  // it used to be open to every signed-in user, so it now answers only to the
+  // cron secret and says "not found" to anyone else.
+  if (req.query?.probe !== undefined) {
+    const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET ?? '').trim();
+    const presented = bearer(req.headers.authorization);
+    if (!secret || !presented || !secretsMatch(presented, secret)) {
+      return res.status(404).json({ success: false, message: 'Not found.' });
+    }
+    return res.status(200).json({ success: true, probe: await probe() });
+  }
+
+  const token = bearer(req.headers.authorization);
+  if (!(await isSignedIn(token))) {
     return res.status(401).json({ success: false, message: 'Sign in to read a picture.' });
   }
 
-  if (req.query?.probe !== undefined) {
-    return res.status(200).json({ success: true, probe: await probe() });
+  const budget = takeReading(String(token));
+  if (!budget.allowed) {
+    res.setHeader('Retry-After', String(budget.retryAfter));
+    return res.status(429).json({ success: false, message: 'Too many pictures in a row. Try again in a minute.' });
   }
 
   let image: Buffer;
