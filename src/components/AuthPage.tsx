@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, ChevronDown, Eye, EyeOff, Fingerprint, Globe, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { LANGUAGES, isRtl, type Language } from '../i18n';
 import supabase from '../lib/supabase';
@@ -392,7 +393,13 @@ export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }:
                   </button>
                   <span className="text-[11.5px] leading-relaxed" style={{ color: MUTED }}>
                     {c.agreeLead}{' '}
-                    <span style={{ color: GOLD_BRIGHT }}>{c.terms}</span> {c.and} <span style={{ color: GOLD_BRIGHT }}>{c.privacy}</span>
+                    <Link to="/terms" style={{ color: GOLD_BRIGHT, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                      {c.terms}
+                    </Link>{' '}
+                    {c.and}{' '}
+                    <Link to="/privacy" style={{ color: GOLD_BRIGHT, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                      {c.privacy}
+                    </Link>
                   </span>
                 </label>
               ) : null}
@@ -495,9 +502,13 @@ export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }:
             <span>{c.privacyNote}</span>
           </p>
           <p className="text-[11px]" style={{ color: MUTED }}>
-            <span style={{ color: GOLD_BRIGHT }}>{c.privacy}</span>
+            <Link to="/privacy" style={{ color: GOLD_BRIGHT, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              {c.privacy}
+            </Link>
             <span className="px-1.5">·</span>
-            <span style={{ color: GOLD_BRIGHT }}>{c.terms}</span>
+            <Link to="/terms" style={{ color: GOLD_BRIGHT, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              {c.terms}
+            </Link>
           </p>
         </footer>
       </div>
