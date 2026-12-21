@@ -166,9 +166,9 @@ export function SettingsScreen({ language, name, email, theme, onLanguage, onThe
                   }}
                   className="flex w-full items-center justify-between rounded-[12px] px-3 py-2.5 text-[14px]"
                   style={{
-                    background: on ? 'var(--nb-gold-soft)' : 'var(--nb-panel)',
-                    border: `1px solid ${on ? 'var(--nb-gold)' : 'var(--nb-border)'}`,
-                    color: on ? 'var(--nb-gold)' : 'var(--nb-text)',
+                    background: on ? 'var(--nb-accent-soft)' : 'var(--nb-panel)',
+                    border: `1px solid ${on ? 'var(--nb-accent)' : 'var(--nb-border)'}`,
+                    color: on ? 'var(--nb-accent)' : 'var(--nb-text)',
                   }}
                 >
                   {item.label}
@@ -225,7 +225,7 @@ function Row({
 }) {
   const content = (
     <>
-      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'var(--nb-panel)', color: 'var(--nb-gold)' }}>
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'var(--nb-panel)', color: 'var(--nb-accent)' }}>
         {icon}
       </span>
       <span className="min-w-0 flex-1 truncate text-[13.5px]" style={{ color: 'var(--nb-text)' }}>

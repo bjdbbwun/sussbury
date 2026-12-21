@@ -20,10 +20,10 @@ const FAINT = 'var(--nb-faint)';
 // The identity is navy and gold; green stays the word for safe. Gold is the
 // action colour (buttons, the active rail item, the rings) and the hairline
 // accent. It is deliberately far from the orange that means suspicious.
-const GOLD = 'var(--nb-gold)';
-const GOLD_BRIGHT = 'var(--nb-gold-bright)';
-const GOLD_DEEP = 'var(--nb-gold-deep)';
-const GOLD_SOFT = 'var(--nb-gold-soft)';
+const GOLD = 'var(--nb-accent)';
+const GOLD_BRIGHT = 'var(--nb-accent-bright)';
+const GOLD_DEEP = 'var(--nb-accent-deep)';
+const GOLD_SOFT = 'var(--nb-accent-soft)';
 const GREEN = '#22E07A';
 
 export type RadarRegion = 'MA' | 'GLOBAL';
@@ -187,7 +187,7 @@ export function RadarNeon({ language, editionDate, entries, index = 0, onCheck, 
               <div className="relative px-4 pb-4 pt-4">
                 {/* region and the date the source published it */}
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 8, background: GOLD_SOFT, border: '1px solid rgba(217,174,85,0.38)', color: GOLD }}>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px]" style={{ borderRadius: 8, background: GOLD_SOFT, border: '1px solid rgba(126,196,255,0.38)', color: GOLD }}>
                     <Glyph d={ICON.globe} colour={GOLD} size={11} width={1.5} />
                     {region}
                   </span>

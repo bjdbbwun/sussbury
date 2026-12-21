@@ -83,7 +83,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
       className="min-h-[100dvh] w-full"
       style={{
         background:
-          'radial-gradient(72% 44% at 50% -6%, rgba(212,175,55,0.14) 0%, rgba(212,175,55,0) 70%), linear-gradient(180deg, #070D18 0%, #0C1626 58%, #070D18 100%)',
+          'radial-gradient(72% 44% at 50% -6%, rgba(126,196,255,0.14) 0%, rgba(126,196,255,0) 70%), linear-gradient(180deg, #070D18 0%, #0C1626 58%, #070D18 100%)',
         color: '#F8FAFC',
         fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif",
       }}
@@ -104,13 +104,13 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
           className="mt-6 rounded-[24px] p-6"
           style={{
             background: 'linear-gradient(180deg, rgba(16,27,45,0.94) 0%, rgba(16,27,45,0.78) 100%)',
-            border: '1px solid rgba(212,175,55,0.18)',
+            border: '1px solid rgba(126,196,255,0.18)',
             boxShadow: '0 30px 70px -40px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.07)',
           }}
         >
           <span
             className="inline-flex h-11 w-11 items-center justify-center rounded-full"
-            style={{ background: 'rgba(212,175,55,0.10)', border: '1px solid rgba(212,175,55,0.22)' }}
+            style={{ background: 'rgba(126,196,255,0.10)', border: '1px solid rgba(126,196,255,0.22)' }}
           >
             <FileText size={18} color="#F2C96B" aria-hidden="true" />
           </span>
@@ -127,7 +127,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
           <Link
             to={otherKind === 'terms' ? '/terms' : '/privacy'}
             className="mt-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px]"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(212,175,55,0.18)', color: '#F2C96B' }}
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(126,196,255,0.18)', color: '#F2C96B' }}
           >
             {otherKind === 'terms' ? c.terms : c.privacy}
           </Link>
@@ -141,8 +141,8 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
               onClick={() => onLanguage(entry.id)}
               className="rounded-full px-2.5 py-1 text-[11.5px]"
               style={{
-                background: entry.id === language ? 'rgba(212,175,55,0.14)' : 'transparent',
-                border: `1px solid ${entry.id === language ? 'rgba(212,175,55,0.4)' : 'transparent'}`,
+                background: entry.id === language ? 'rgba(126,196,255,0.14)' : 'transparent',
+                border: `1px solid ${entry.id === language ? 'rgba(126,196,255,0.4)' : 'transparent'}`,
                 color: entry.id === language ? '#F2C96B' : '#8FA3B8',
               }}
             >

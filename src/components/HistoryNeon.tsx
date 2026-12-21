@@ -25,10 +25,10 @@ const FAINT = 'var(--nb-faint)';
 // The identity is navy and gold; green stays the word for safe. Gold is the
 // action colour (buttons, the active rail item, the rings) and the hairline
 // accent. It is deliberately far from the orange that means suspicious.
-const GOLD = 'var(--nb-gold)';
-const GOLD_BRIGHT = 'var(--nb-gold-bright)';
-const GOLD_DEEP = 'var(--nb-gold-deep)';
-const GOLD_SOFT = 'var(--nb-gold-soft)';
+const GOLD = 'var(--nb-accent)';
+const GOLD_BRIGHT = 'var(--nb-accent-bright)';
+const GOLD_DEEP = 'var(--nb-accent-deep)';
+const GOLD_SOFT = 'var(--nb-accent-soft)';
 const UNVERIFIED = '#8FA6BC';
 const GREEN = '#22E07A';
 const AMBER = '#FF8A3D';
@@ -192,7 +192,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(217,174,85,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(126,196,255,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -295,7 +295,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
         {/* the bloom behind the summary, as on the other two screens */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[320px]"
-          style={{ background: `radial-gradient(120% 70% at 50% -10%, rgba(176,138,46,0.18), rgba(5,10,18,0) 62%)` }}
+          style={{ background: `radial-gradient(120% 70% at 50% -10%, rgba(126,196,255,0.18), rgba(5,10,18,0) 62%)` }}
         />
 
         {/* one light streak across the field, as on home and family */}
@@ -366,7 +366,7 @@ export function HistoryNeon({ language, rows, lastUpdate = '', className = '', o
                 className="flex h-[30px] items-center gap-1.5 px-2 text-start"
                 style={{
                   borderRadius: 11,
-                  background: filter === s.key ? 'rgba(217,174,85,0.12)' : 'rgba(255,255,255,0.035)',
+                  background: filter === s.key ? 'rgba(126,196,255,0.12)' : 'rgba(255,255,255,0.035)',
                   border: `1px solid ${filter === s.key ? 'rgba(34,224,122,0.45)' : 'rgba(255,255,255,0.09)'}`,
                 }}
               >

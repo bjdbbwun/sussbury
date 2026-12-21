@@ -59,7 +59,7 @@ export function FamilyScreen({ language, contacts, alerts, onAdd, onRemove, onCa
               className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full"
               style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)' }}
             >
-              <UserPlus size={20} strokeWidth={1.8} color="var(--nb-gold)" aria-hidden="true" />
+              <UserPlus size={20} strokeWidth={1.8} color="var(--nb-accent)" aria-hidden="true" />
             </span>
             <p className="text-[15px] font-semibold">{copy.family.empty}</p>
             <p className="mx-auto mt-1.5 max-w-[280px] text-[12.5px] leading-relaxed" style={{ color: 'var(--nb-muted)' }}>
@@ -76,7 +76,7 @@ export function FamilyScreen({ language, contacts, alerts, onAdd, onRemove, onCa
                   <div className="flex items-start gap-3">
                     <span
                       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[16px] font-semibold"
-                      style={{ background: 'var(--nb-gold-soft)', color: 'var(--nb-gold)' }}
+                      style={{ background: 'var(--nb-accent-soft)', color: 'var(--nb-accent)' }}
                     >
                       {(contact.name || '?').trim().charAt(0)}
                     </span>

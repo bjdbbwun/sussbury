@@ -25,10 +25,10 @@ const FAINT = 'var(--nb-faint)';
 // The identity is navy and gold; green stays the word for safe. Gold is the
 // action colour (buttons, the active rail item, the rings) and the hairline
 // accent. It is deliberately far from the orange that means suspicious.
-const GOLD = 'var(--nb-gold)';
-const GOLD_BRIGHT = 'var(--nb-gold-bright)';
-const GOLD_DEEP = 'var(--nb-gold-deep)';
-const GOLD_SOFT = 'var(--nb-gold-soft)';
+const GOLD = 'var(--nb-accent)';
+const GOLD_BRIGHT = 'var(--nb-accent-bright)';
+const GOLD_DEEP = 'var(--nb-accent-deep)';
+const GOLD_SOFT = 'var(--nb-accent-soft)';
 const UNVERIFIED = '#8FA6BC';
 const GREEN = '#22E07A';
 const AMBER = '#FF8A3D';
@@ -194,7 +194,7 @@ const LABELS: Record<string, Labels> = {
 
 
 const DARK = { bg: BG, panel: PANEL, border: PANEL_BORDER, text: TEXT, muted: MUTED, faint: FAINT, chip: 'rgba(255,255,255,0.05)', chipLine: 'rgba(255,255,255,0.09)', grid: 'rgba(255,255,255,0.04)', edge: 'rgba(6,12,20,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(150,255,220,0.07) 44%, rgba(170,255,230,0.16) 50%, rgba(150,255,220,0.05) 57%, transparent 70%)' };
-const LIGHT = { bg: '#F4F7F6', panel: 'rgba(10,22,28,0.05)', border: 'rgba(10,22,28,0.14)', text: '#0A161C', muted: 'rgba(10,22,28,0.72)', faint: 'rgba(10,22,28,0.52)', chip: 'rgba(10,22,28,0.05)', chipLine: 'rgba(10,22,28,0.12)', grid: 'rgba(10,22,28,0.05)', edge: 'rgba(244,247,246,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(23,199,199,0.05) 44%, rgba(217,174,85,0.12) 50%, rgba(23,199,199,0.04) 57%, transparent 70%)' };
+const LIGHT = { bg: '#F4F7F6', panel: 'rgba(10,22,28,0.05)', border: 'rgba(10,22,28,0.14)', text: '#0A161C', muted: 'rgba(10,22,28,0.72)', faint: 'rgba(10,22,28,0.52)', chip: 'rgba(10,22,28,0.05)', chipLine: 'rgba(10,22,28,0.12)', grid: 'rgba(10,22,28,0.05)', edge: 'rgba(244,247,246,0)', streak: 'linear-gradient(100deg, transparent 32%, rgba(23,199,199,0.05) 44%, rgba(126,196,255,0.12) 50%, rgba(23,199,199,0.04) 57%, transparent 70%)' };
 
 // The four words come from lib/verdict-words, the one table the card, the
 // history and the share screen all read. They used to be written out here as
@@ -225,7 +225,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(217,174,85,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(126,196,255,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -331,11 +331,11 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     <Panel className="relative mt-3.5 overflow-hidden">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
-        style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(176,138,46,0.26), rgba(5,10,18,0) 70%)` }}
+        style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(126,196,255,0.26), rgba(5,10,18,0) 70%)` }}
       />
       <div className="relative px-3.5 pb-3.5 pt-4">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(217,174,85,0.14)', border: '1px solid rgba(217,174,85,0.42)' }}>
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(126,196,255,0.14)', border: '1px solid rgba(126,196,255,0.42)' }}>
             <Glyph d={ICON.shield} colour={GOLD} size={16} />
           </span>
           <p className="text-[16px]" style={{ fontWeight: 500 }}>{mode === 'message' ? labels.heroMsg : labels.hero}</p>
@@ -411,7 +411,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           className="flex w-full items-center gap-3 px-4 py-4 text-start"
           style={{ borderTop: index === 0 ? 'none' : `1px solid ${P.chipLine}`, background: entry.key === mode ? 'rgba(23,199,199,0.07)' : 'transparent' }}
         >
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${entry.key === mode ? 'rgba(217,174,85,0.45)' : P.chipLine}` }}>
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center" style={{ borderRadius: 12, background: P.chip, border: `1px solid ${entry.key === mode ? 'rgba(126,196,255,0.45)' : P.chipLine}` }}>
             <Glyph d={entry.icon} colour={GOLD} size={15} />
           </span>
           <div className="min-w-0 flex-1">
@@ -639,7 +639,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             background: `linear-gradient(180deg, ${GOLD_BRIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
             color: '#0A1526',
             fontWeight: 700,
-            boxShadow: '0 0 26px -8px rgba(217,174,85,0.55), inset 0 1px 0 rgba(255,255,255,0.45)',
+            boxShadow: '0 0 26px -8px rgba(126,196,255,0.55), inset 0 1px 0 rgba(255,255,255,0.45)',
           }}
         >
           {labels.action}
@@ -666,7 +666,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
     >
       <span
         className="inline-flex items-center justify-center"
-        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(217,174,85,0.12)', border: '1px solid rgba(217,174,85,0.38)', boxShadow: '0 0 18px rgba(217,174,85,0.38)' }}
+        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(126,196,255,0.12)', border: '1px solid rgba(126,196,255,0.38)', boxShadow: '0 0 18px rgba(126,196,255,0.38)' }}
       >
         <Glyph d={ICON.shield} colour={GOLD} size={19} />
       </span>
@@ -685,7 +685,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 width: 40,
                 height: 40,
                 borderRadius: 13,
-                background: index === 1 ? 'rgba(217,174,85,0.16)' : 'transparent',
+                background: index === 1 ? 'rgba(126,196,255,0.16)' : 'transparent',
                 border: `1px solid ${index === 1 ? 'rgba(34,224,122,0.45)' : 'transparent'}`,
               }}
             >

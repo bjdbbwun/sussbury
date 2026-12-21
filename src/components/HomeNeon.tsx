@@ -24,10 +24,10 @@ const FAINT = 'var(--nb-faint)';
 // The identity is navy and gold; green stays the word for safe. Gold is the
 // action colour (buttons, the active rail item, the rings) and the hairline
 // accent. It is deliberately far from the orange that means suspicious.
-const GOLD = 'var(--nb-gold)';
-const GOLD_BRIGHT = 'var(--nb-gold-bright)';
-const GOLD_DEEP = 'var(--nb-gold-deep)';
-const GOLD_SOFT = 'var(--nb-gold-soft)';
+const GOLD = 'var(--nb-accent)';
+const GOLD_BRIGHT = 'var(--nb-accent-bright)';
+const GOLD_DEEP = 'var(--nb-accent-deep)';
+const GOLD_SOFT = 'var(--nb-accent-soft)';
 const GREEN = '#22E07A';
 const BLUE = '#3E8BFF';
 const RED = DANGER;
@@ -115,7 +115,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(217,174,85,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(126,196,255,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -377,7 +377,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
     >
       <span
         className="inline-flex items-center justify-center"
-        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(217,174,85,0.12)', border: '1px solid rgba(217,174,85,0.38)', boxShadow: '0 0 18px rgba(217,174,85,0.38)' }}
+        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(126,196,255,0.12)', border: '1px solid rgba(126,196,255,0.38)', boxShadow: '0 0 18px rgba(126,196,255,0.38)' }}
       >
         <Shield size={20} />
       </span>
@@ -390,7 +390,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
                 width: 40,
                 height: 40,
                 borderRadius: 13,
-                background: index === 0 ? 'rgba(217,174,85,0.16)' : 'transparent',
+                background: index === 0 ? 'rgba(126,196,255,0.16)' : 'transparent',
                 border: `1px solid ${index === 0 ? 'rgba(34,224,122,0.45)' : 'transparent'}`,
               }}
             >
@@ -412,7 +412,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0"
-        style={{ height: 460, background: `radial-gradient(62% 58% at 50% 32%, rgba(217,174,85,0.40), rgba(176,138,46,0.18) 46%, transparent 76%)` }}
+        style={{ height: 460, background: `radial-gradient(62% 58% at 50% 32%, rgba(126,196,255,0.40), rgba(126,196,255,0.18) 46%, transparent 76%)` }}
       />
       {/* One light streak across the field, the way his splash carries it. */}
       <div

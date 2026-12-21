@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import supabase from '../../lib/supabase';
 import { AUTH, type AuthCopy } from '../auth/copy';
+import { ACCENT, type Accent } from './accent';
 import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, MUTED, ShieldHalo, Wordmark, copyFor, useRtl, type LoginV3Props } from './shared';
 
 /* ---------------------------------------------------------------------------
@@ -12,7 +13,7 @@ import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, M
    full_name and role in the metadata, and the callback as the redirect.
 --------------------------------------------------------------------------- */
 
-export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) {
+export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT }: LoginV3Props) {
   const c = copyFor(language);
   const rtl = useRtl(language);
   const [fullName, setFullName] = useState('');
@@ -80,8 +81,8 @@ export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) 
           style={{
             color: INK,
             background: 'rgba(255,255,255,0.022)',
-            border: `1px solid ${hot ? 'rgba(212,175,55,0.72)' : 'rgba(255,255,255,0.13)'}`,
-            boxShadow: hot ? '0 0 0 3px rgba(212,175,55,0.14)' : 'none',
+            border: `1px solid ${hot ? 'rgba(126,196,255,0.72)' : 'rgba(255,255,255,0.13)'}`,
+            boxShadow: hot ? '0 0 0 3px rgba(126,196,255,0.14)' : 'none',
             transition: 'border-color 180ms ease, box-shadow 180ms ease',
           }}
         />
@@ -101,7 +102,7 @@ export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) 
         style={{
           color: on ? '#0A0F18' : MUTED,
           background: on ? CTA : 'rgba(255,255,255,0.03)',
-          border: `1px solid ${on ? 'rgba(212,175,55,0.55)' : 'rgba(255,255,255,0.12)'}`,
+          border: `1px solid ${on ? 'rgba(126,196,255,0.55)' : 'rgba(255,255,255,0.12)'}`,
         }}
       >
         {label}
@@ -113,7 +114,7 @@ export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) 
     <div
       dir={rtl ? 'rtl' : 'ltr'}
       className="relative min-h-[100dvh] w-full overflow-hidden"
-      style={{ background: 'radial-gradient(52% 38% at 50% 16%, rgba(212,175,55,0.13) 0%, rgba(212,175,55,0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)', color: INK, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif" }}
+      style={{ background: 'radial-gradient(52% 38% at 50% 16%, rgba(126,196,255,0.13) 0%, rgba(126,196,255,0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)', color: INK, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif" }}
     >
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-5 pb-4 pt-3 lg:max-w-[1060px] lg:px-8 lg:py-9">
         <header className="flex items-center justify-between">
@@ -150,7 +151,7 @@ export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) 
                   aria-checked={agreed}
                   onClick={() => setAgreed((v) => !v)}
                   className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px]"
-                  style={{ background: agreed ? CTA : 'rgba(255,255,255,0.04)', border: `1px solid ${agreed ? 'rgba(212,175,55,0.6)' : 'rgba(255,255,255,0.16)'}` }}
+                  style={{ background: agreed ? CTA : 'rgba(255,255,255,0.04)', border: `1px solid ${agreed ? 'rgba(126,196,255,0.6)' : 'rgba(255,255,255,0.16)'}` }}
                 >
                   {agreed ? (
                     <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7" fill="none" stroke="#0A0F18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -168,7 +169,7 @@ export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) 
                 type="submit"
                 disabled={busy}
                 className="flex h-[50px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold"
-                style={{ background: CTA, color: '#0A0F18', opacity: busy ? 0.75 : 1, boxShadow: '0 20px 44px -24px rgba(212,175,55,0.9)' }}
+                style={{ background: CTA, color: '#0A0F18', opacity: busy ? 0.75 : 1, boxShadow: '0 20px 44px -24px rgba(126,196,255,0.9)' }}
               >
                 {busy ? '…' : c.submitCreate}
               </button>

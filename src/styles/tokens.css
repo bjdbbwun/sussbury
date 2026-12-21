@@ -1,9 +1,9 @@
 /* ---------------------------------------------------------------------------
    Sussbury design tokens.
 
-   The identity is the logo's: a deep navy ground with gold as the action
+   The identity is the logo's: a deep navy ground with a light blue as the action
    colour. Green, red, orange and grey keep their meanings and are never used
-   for decoration, so a gold button can never be read as a verdict.
+   for decoration, so an action can never be read as a verdict.
 
    One palette, two themes, and one rule behind every value here: a colour is
    only used where it can be read. The fills in the brief (#22C78A, #F2B84B,
@@ -30,10 +30,10 @@
   --faint: #5A6A80;
 
   /* action */
-  --accent: #A8842F;         /* borders, icons, focus, markers */
-  --accent-strong: #7E6220;  /* accent used as text: 4.98:1 on --bg */
-  --accent-soft: #F6EFDD;
-  --on-accent: #0A1526;      /* 5.24:1 on #159B70 */
+  --accent: #2E6FA8;         /* borders, icons, focus, markers */
+  --accent-strong: #1C4E7A;  /* accent used as text: 7.6:1 on --bg */
+  --accent-soft: #E8F3FD;
+  --on-accent: #061422;      /* 5.24:1 on #159B70 */
 
   /* verdicts. The fills do not change between themes: a chip carries its own
      near-black word, so the three colours mean the same thing everywhere. */
@@ -71,10 +71,10 @@
   --nb-text: #0E1A2E;
   --nb-muted: rgba(14, 26, 46, 0.72);
   --nb-faint: rgba(14, 26, 46, 0.50);
-  --nb-gold: #A8842F;
-  --nb-gold-bright: #8A6A1F;
-  --nb-gold-deep: #6E5416;
-  --nb-gold-soft: rgba(168, 132, 47, 0.12);
+  --nb-accent: #2E6FA8;
+  --nb-accent-bright: #1C4E7A;
+  --nb-accent-deep: #5C93C4;
+  --nb-accent-soft: rgba(46, 111, 168, 0.12);
 
   /* type */
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -88,10 +88,10 @@
   --nb-text: #F2F5FA;
   --nb-muted: rgba(226, 234, 246, 0.74);
   --nb-faint: rgba(226, 234, 246, 0.50);
-  --nb-gold: #D9AE55;
-  --nb-gold-bright: #EBCB86;
-  --nb-gold-deep: #B08A2E;
-  --nb-gold-soft: rgba(217, 174, 85, 0.16);
+  --nb-accent: #8FD0FF;
+  --nb-accent-bright: #BFE0FF;
+  --nb-accent-deep: #6FA8D6;
+  --nb-accent-soft: rgba(217, 174, 85, 0.16);
   color-scheme: dark;
 
   --bg: #0A1526;
@@ -105,10 +105,10 @@
   --muted: #AEBACB;          /* 7.28:1 on --surface */
   --faint: #8494A8;          /* 5.30:1 on --bg */
 
-  --accent: #D9AE55;
-  --accent-strong: #EBCB86;  /* 8.44:1 on --bg */
+  --accent: #8FD0FF;
+  --accent-strong: #BFE0FF;  /* 8.44:1 on --bg */
   --accent-soft: rgba(217, 174, 85, 0.16);
-  --on-accent: #0A1526;
+  --on-accent: #061422;
 
   --safe-ink: #22C78A;
   --warn-ink: #FFA366;

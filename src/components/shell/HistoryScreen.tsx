@@ -90,13 +90,13 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
               onClick={() => setFilter(item.id)}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] transition-colors duration-150"
               style={{
-                background: on ? 'var(--nb-gold-soft)' : 'var(--nb-panel)',
-                border: `1px solid ${on ? 'var(--nb-gold)' : 'var(--nb-border)'}`,
-                color: on ? 'var(--nb-gold)' : 'var(--nb-muted)',
+                background: on ? 'var(--nb-accent-soft)' : 'var(--nb-panel)',
+                border: `1px solid ${on ? 'var(--nb-accent)' : 'var(--nb-border)'}`,
+                color: on ? 'var(--nb-accent)' : 'var(--nb-muted)',
               }}
             >
               {item.label}
-              <span className="tabular-nums text-[11px]" style={{ color: on ? 'var(--nb-gold)' : 'var(--nb-faint)' }}>
+              <span className="tabular-nums text-[11px]" style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}>
                 {counts[item.id]}
               </span>
             </button>

@@ -128,13 +128,13 @@ function RailItem({
           width: 34,
           height: 26,
           borderRadius: 9,
-          background: on ? 'var(--nb-gold-soft)' : 'transparent',
+          background: on ? 'var(--nb-accent-soft)' : 'transparent',
           transform: on ? 'translateY(-1px)' : 'none',
         }}
       >
-        <Icon size={19} strokeWidth={on ? 2.1 : 1.7} color={on ? 'var(--nb-gold)' : 'var(--nb-faint)'} aria-hidden="true" />
+        <Icon size={19} strokeWidth={on ? 2.1 : 1.7} color={on ? 'var(--nb-accent)' : 'var(--nb-faint)'} aria-hidden="true" />
       </span>
-      <span className="text-[10.5px] leading-none transition-colors duration-200" style={{ color: on ? 'var(--nb-gold)' : 'var(--nb-faint)' }}>
+      <span className="text-[10.5px] leading-none transition-colors duration-200" style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}>
         {label}
       </span>
     </button>
@@ -156,7 +156,7 @@ export function Card({ children, className = '', glow = false }: { children: Rea
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
-          style={{ background: 'radial-gradient(120% 100% at 50% -30%, var(--nb-gold-soft), transparent 72%)' }}
+          style={{ background: 'radial-gradient(120% 100% at 50% -30%, var(--nb-accent-soft), transparent 72%)' }}
         />
       ) : null}
       {children}

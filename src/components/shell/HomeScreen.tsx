@@ -61,9 +61,9 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
           <div className="flex items-start justify-between gap-3">
             <span
               className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-              style={{ background: 'var(--nb-gold-soft)', border: '1px solid var(--nb-border)' }}
+              style={{ background: 'var(--nb-accent-soft)', border: '1px solid var(--nb-border)' }}
             >
-              <ShieldCheck size={20} strokeWidth={1.9} color="var(--nb-gold)" aria-hidden="true" />
+              <ShieldCheck size={20} strokeWidth={1.9} color="var(--nb-accent)" aria-hidden="true" />
             </span>
             <span
               className="rounded-full px-2.5 py-1 text-[11px]"
@@ -135,8 +135,8 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
             <span
               className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px]"
               style={{
-                background: 'linear-gradient(180deg, var(--nb-gold-bright) 0%, var(--nb-gold) 52%, var(--nb-gold-deep) 100%)',
-                boxShadow: '0 10px 24px -12px var(--nb-gold)',
+                background: 'linear-gradient(180deg, var(--nb-accent-bright) 0%, var(--nb-accent) 52%, var(--nb-accent-deep) 100%)',
+                boxShadow: '0 10px 24px -12px var(--nb-accent)',
               }}
             >
               <ShieldCheck size={20} strokeWidth={2} color="#0A1526" aria-hidden="true" />
@@ -147,7 +147,7 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
                 {copy.home.checkSub}
               </p>
             </div>
-            <Chevron size={18} color="var(--nb-gold)" aria-hidden="true" />
+            <Chevron size={18} color="var(--nb-accent)" aria-hidden="true" />
           </div>
         </Card>
       </button>
@@ -172,7 +172,7 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
           title={copy.home.recent}
           action={
             recent.length > 0 ? (
-              <button type="button" onClick={onSeeAll} className="text-[12.5px] font-medium" style={{ color: 'var(--nb-gold)' }}>
+              <button type="button" onClick={onSeeAll} className="text-[12.5px] font-medium" style={{ color: 'var(--nb-accent)' }}>
                 {copy.home.seeAll}
               </button>
             ) : null
