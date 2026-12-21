@@ -69,7 +69,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'افحص رسالة قبل أن تثق بها',
     title: 'افحص',
     placeholder: 'الصق الرابط هنا',
-    placeholderMsg: 'الصق نص الرسالة كاملة هنا',
+    placeholderMsg: 'الصق الرسالة هنا',
     scan: 'افحص',
     reasons: 'الأسباب',
     riskLabel: 'مستوى الخطر', riskLow: 'منخفض', riskMedium: 'متوسط', riskHigh: 'عالٍ', riskCritical: 'حرج',
@@ -90,7 +90,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Check a message before you trust it',
     title: 'Check',
     placeholder: 'Paste the link here',
-    placeholderMsg: 'Paste the whole message here',
+    placeholderMsg: 'Paste the message here',
     scan: 'Check',
     reasons: 'Why',
     riskLabel: 'Risk level', riskLow: 'Low', riskMedium: 'Medium', riskHigh: 'High', riskCritical: 'Critical',
@@ -111,7 +111,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Vérifiez un message avant de lui faire confiance',
     title: 'Vérifier',
     placeholder: 'Collez le lien ici',
-    placeholderMsg: 'Collez le message entier ici',
+    placeholderMsg: 'Collez le message ici',
     scan: 'Vérifier',
     reasons: 'Pourquoi',
     riskLabel: 'Niveau de risque', riskLow: 'Faible', riskMedium: 'Moyen', riskHigh: 'Élevé', riskCritical: 'Critique',
@@ -132,7 +132,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Prüfe eine Nachricht, bevor du ihr vertraust',
     title: 'Prüfen',
     placeholder: 'Link hier einfügen',
-    placeholderMsg: 'Füge die ganze Nachricht hier ein',
+    placeholderMsg: 'Nachricht hier einfügen',
     scan: 'Prüfen',
     reasons: 'Warum',
     riskLabel: 'Risikostufe', riskLow: 'Niedrig', riskMedium: 'Mittel', riskHigh: 'Hoch', riskCritical: 'Kritisch',
@@ -153,7 +153,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Comprueba un mensaje antes de confiar en él',
     title: 'Revisar',
     placeholder: 'Pega el enlace aquí',
-    placeholderMsg: 'Pega el mensaje completo aquí',
+    placeholderMsg: 'Pega el mensaje aquí',
     scan: 'Revisar',
     reasons: 'Por qué',
     riskLabel: 'Nivel de riesgo', riskLow: 'Bajo', riskMedium: 'Medio', riskHigh: 'Alto', riskCritical: 'Crítico',
@@ -174,7 +174,7 @@ const LABELS: Record<string, Labels> = {
     heroMsg: 'Controleer een bericht voordat je het vertrouwt',
     title: 'Controleren',
     placeholder: 'Plak de link hier',
-    placeholderMsg: 'Plak hier het hele bericht',
+    placeholderMsg: 'Plak hier het bericht',
     scan: 'Controleren',
     reasons: 'Waarom',
     riskLabel: 'Risiconiveau', riskLow: 'Laag', riskMedium: 'Midden', riskHigh: 'Hoog', riskCritical: 'Kritiek',
@@ -339,7 +339,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 placeholder={labels.placeholderMsg}
                 aria-label={labels.entryMsg}
                 rows={4}
-                className="min-h-[92px] min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-[1.55] outline-none"
+                className="min-h-[92px] w-full min-w-0 flex-1 resize-none bg-transparent text-[14px] leading-[1.55] outline-none placeholder:text-[12.5px]"
                 style={{ color: P.text }}
               />
             </div>
@@ -531,7 +531,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 </dt>
                 <dd
                   dir="auto"
-                  className="min-w-0 truncate text-[12.5px]"
+                  className="min-w-0 break-all text-[12.5px]"
                   style={{
                     color: P.muted,
                     fontFamily:
