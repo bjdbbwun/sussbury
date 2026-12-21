@@ -100,7 +100,7 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     reasons: 'أكثر تبليغ: {list}',
     reportButton: 'أضف تبليغاً',
     reasonPrompt: 'ماذا حدث؟',
-    thanks: 'سُجّل تبليغك. وهو بلا اسم.',
+    thanks: 'سُجّل تبليغك، دون اسم.',
     dispute: 'إذا كان هذا الرقم أو الحساب لك، تواصل معنا ونراجعه.',
     invalid: 'أدخل رقم هاتف مغربي أو رقم حساب من 24 رقماً.',
     failed: 'تعذر إجراء الفحص. أعد المحاولة بعد قليل.',

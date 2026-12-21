@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
 import supabase from '../lib/supabase';
+import { authErrorText } from '../lib/auth-error';
 import { useNavigate } from 'react-router-dom';
 
 // The page a password-reset email lands on. It was the last screen still built
@@ -20,6 +21,7 @@ const COPY = {
     show: 'Show password',
     hide: 'Hide password',
     mismatch: 'The two passwords are not the same.',
+    short: 'Use at least 8 characters for your password.',
   },
   Arabic: {
     tagline: 'تحقق قبل أن تثق',
@@ -33,6 +35,7 @@ const COPY = {
     show: 'إظهار كلمة المرور',
     hide: 'إخفاء كلمة المرور',
     mismatch: 'كلمتا المرور غير متطابقتين.',
+    short: 'استخدم 8 أحرف على الأقل لكلمة المرور.',
   },
   French: {
     tagline: 'Vérifiez avant de faire confiance',
@@ -46,6 +49,7 @@ const COPY = {
     show: 'Afficher le mot de passe',
     hide: 'Masquer le mot de passe',
     mismatch: 'Les deux mots de passe ne sont pas identiques.',
+    short: 'Utilisez au moins 8 caractères pour votre mot de passe.',
   },
   German: {
     tagline: 'Prüfen, bevor du vertraust',
@@ -59,6 +63,7 @@ const COPY = {
     show: 'Passwort anzeigen',
     hide: 'Passwort verbergen',
     mismatch: 'Die beiden Passwörter sind nicht gleich.',
+    short: 'Verwende mindestens 8 Zeichen für dein Passwort.',
   },
   Spanish: {
     tagline: 'Comprueba antes de confiar',
@@ -72,6 +77,7 @@ const COPY = {
     show: 'Mostrar la contraseña',
     hide: 'Ocultar la contraseña',
     mismatch: 'Las dos contraseñas no coinciden.',
+    short: 'Usa al menos 8 caracteres para tu contraseña.',
   },
   Dutch: {
     tagline: 'Controleer voordat je vertrouwt',
@@ -85,6 +91,7 @@ const COPY = {
     show: 'Wachtwoord tonen',
     hide: 'Wachtwoord verbergen',
     mismatch: 'De twee wachtwoorden zijn niet gelijk.',
+    short: 'Gebruik minstens 8 tekens voor je wachtwoord.',
   },
 };
 
@@ -104,6 +111,10 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
       setError(c.mismatch);
       return;
     }
+    if (password.length < 8) {
+      setError(c.short);
+      return;
+    }
 
     setIsLoading(true);
     setError(null);
@@ -114,7 +125,7 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
       setSuccess(true);
       setTimeout(() => navigate('/'), 3000);
     } catch (err: any) {
-      setError(err.message);
+      setError(authErrorText(err, language));
     } finally {
       setIsLoading(false);
     }

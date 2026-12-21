@@ -47,6 +47,10 @@ export interface AuthCopy {
   errMismatch: string;
   errRate: string;
   errServer: string;
+  errNotConfirmed: string;
+  errExpired: string;
+  errShort: string;
+  errSamePassword: string;
   errOauth: string;
   resetSent: string;
   close: string;
@@ -93,6 +97,10 @@ export const AUTH: Record<Language, AuthCopy> = {
     errMismatch: 'البريد أو كلمة المرور غير صحيحة.',
     errRate: 'محاولات كثيرة. انتظر دقيقة وأعد المحاولة.',
     errServer: 'لم نصل إلى السيرفر. تحقق من الاتصال.',
+    errNotConfirmed: 'لم يتم تأكيد بريدك الإلكتروني بعد. افتح الرابط الذي أرسلناه إليك ثم أعد المحاولة.',
+    errExpired: 'انتهت صلاحية الرابط. اطلب رابطاً جديداً من التطبيق ثم افتحه من هنا.',
+    errShort: 'استخدم 8 أحرف على الأقل لكلمة المرور.',
+    errSamePassword: 'اختر كلمة مرور مختلفة عن كلمة المرور الحالية.',
     errOauth: 'الدخول عبر Google لم ينجح. أعد المحاولة.',
     resetSent: 'أُرسل الرابط. تحقق من بريدك.',
     close: 'إغلاق',
@@ -137,6 +145,10 @@ export const AUTH: Record<Language, AuthCopy> = {
     errMismatch: 'That email and password do not match.',
     errRate: 'Too many attempts. Wait a minute and try again.',
     errServer: 'We could not reach the server. Check your connection.',
+    errNotConfirmed: 'Your email address is not confirmed yet. Open the link we sent you, then try again.',
+    errExpired: 'That link has expired. Ask for a new one from the app, then open it here.',
+    errShort: 'Use at least 8 characters for your password.',
+    errSamePassword: 'Choose a password different from your current one.',
     errOauth: 'Signing in with Google did not work. Try again.',
     resetSent: 'Link sent. Check your email.',
     close: 'Close',
@@ -181,6 +193,10 @@ export const AUTH: Record<Language, AuthCopy> = {
     errMismatch: 'Cet e-mail et ce mot de passe ne correspondent pas.',
     errRate: 'Trop de tentatives. Attendez une minute.',
     errServer: 'Serveur injoignable. Vérifiez votre connexion.',
+    errNotConfirmed: 'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien que nous vous avons envoyé, puis réessayez.',
+    errExpired: 'Ce lien a expiré. Demandez-en un nouveau depuis l’application, puis ouvrez-le ici.',
+    errShort: 'Utilisez au moins 8 caractères pour votre mot de passe.',
+    errSamePassword: 'Choisissez un mot de passe différent de l’actuel.',
     errOauth: 'La connexion avec Google n’a pas marché. Réessayez.',
     resetSent: 'Lien envoyé. Vérifiez votre e-mail.',
     close: 'Fermer',
@@ -225,6 +241,10 @@ export const AUTH: Record<Language, AuthCopy> = {
     errMismatch: 'E-Mail und Passwort passen nicht zusammen.',
     errRate: 'Zu viele Versuche. Warte eine Minute.',
     errServer: 'Server nicht erreichbar. Prüfe deine Verbindung.',
+    errNotConfirmed: 'Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link, den wir dir geschickt haben, und versuche es erneut.',
+    errExpired: 'Dieser Link ist abgelaufen. Fordere in der App einen neuen an und öffne ihn hier.',
+    errShort: 'Verwende mindestens 8 Zeichen für dein Passwort.',
+    errSamePassword: 'Wähle ein anderes Passwort als dein aktuelles.',
     errOauth: 'Anmeldung mit Google hat nicht geklappt. Nochmal.',
     resetSent: 'Link gesendet. Prüfe deine E-Mail.',
     close: 'Schließen',
@@ -269,6 +289,10 @@ export const AUTH: Record<Language, AuthCopy> = {
     errMismatch: 'Ese correo y esa contraseña no coinciden.',
     errRate: 'Demasiados intentos. Espera un minuto.',
     errServer: 'No llegamos al servidor. Revisa tu conexión.',
+    errNotConfirmed: 'Tu correo electrónico aún no está confirmado. Abre el enlace que te enviamos y vuelve a intentarlo.',
+    errExpired: 'Ese enlace ha caducado. Pide uno nuevo desde la app y ábrelo aquí.',
+    errShort: 'Usa al menos 8 caracteres para tu contraseña.',
+    errSamePassword: 'Elige una contraseña distinta de la actual.',
     errOauth: 'Entrar con Google no funcionó. Inténtalo otra vez.',
     resetSent: 'Enlace enviado. Revisa tu correo.',
     close: 'Cerrar',
@@ -313,6 +337,10 @@ export const AUTH: Record<Language, AuthCopy> = {
     errMismatch: 'Dat e-mailadres en wachtwoord horen niet bij elkaar.',
     errRate: 'Te veel pogingen. Wacht een minuut.',
     errServer: 'De server is niet bereikbaar. Controleer je verbinding.',
+    errNotConfirmed: 'Je e-mailadres is nog niet bevestigd. Open de link die we je stuurden en probeer het opnieuw.',
+    errExpired: 'Die link is verlopen. Vraag er een aan in de app en open hem hier.',
+    errShort: 'Gebruik minstens 8 tekens voor je wachtwoord.',
+    errSamePassword: 'Kies een wachtwoord dat anders is dan je huidige.',
     errOauth: 'Inloggen met Google lukte niet. Probeer opnieuw.',
     resetSent: 'Link verstuurd. Controleer je e-mail.',
     close: 'Sluiten',

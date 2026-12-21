@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import supabase from '../../lib/supabase';
 import { AUTH, type AuthCopy } from '../auth/copy';
 import { ACCENT, type Accent } from './accent';
-import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, MUTED, ShieldHalo, Wordmark, copyFor, useRtl, type LoginV3Props } from './shared';
+import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, MUTED, ShieldHalo, Wordmark, authErrorCopy, copyFor, useRtl, type LoginV3Props } from './shared';
 
 /* ---------------------------------------------------------------------------
    Creating an account, drawn the same way as the sign-in screen (direction B):
@@ -33,6 +33,9 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
     setError(null);
     if (!fullName.trim()) return fail(c.errName);
     if (!email.trim() || !password) return fail(c.errFill);
+    // Only where a password is being set: an account made before this rule can
+    // still sign in with what it has.
+    if (password.length < 8) return fail(c.errShort);
     if (password !== confirm) return fail(c.errMismatchPass);
     if (!agreed) return fail(c.errTerms);
     setBusy(true);
@@ -48,8 +51,7 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
       if (authError) throw authError;
       onSuccess();
     } catch (err: any) {
-      const raw = String(err?.message ?? '');
-      fail(/invalid|credential/i.test(raw) ? c.errMismatch : /rate|too many/i.test(raw) ? c.errRate : c.errServer);
+      fail(authErrorCopy(err, c));
     }
   };
 
