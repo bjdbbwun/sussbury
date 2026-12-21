@@ -52,7 +52,7 @@ export function ResultFeedback({ copy, language, verdict, content, kind, model, 
   const whyCopy = isMessage ? copy.feedbackWhy : copy.feedbackWhyCheck;
 
   if (step === 'sent') {
-    return <p className="border-t border-line pt-4 text-[12.5px] leading-relaxed text-muted">{copy.feedbackThanks}</p>;
+    return <p className="text-[12.5px] leading-relaxed text-muted">{copy.feedbackThanks}</p>;
   }
 
   const submit = async (consent: boolean) => {
