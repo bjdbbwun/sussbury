@@ -61,6 +61,8 @@ export interface Copy {
   invalidUrl: string;
   needAuth: string;
   serviceDown: string;
+  /** The connection, not the engine: a weak link or a picture too big to send. */
+  networkDown: string;
   retry: string;
   offlineHit: string;
   offlineMiss: string;
@@ -159,6 +161,7 @@ export const copy: Record<Language, Copy> = {
     "invalidUrl": "That does not look like a site address. Try something like example.com, or paste the whole link.",
     "needAuth": "Sign in again to check links.",
     "serviceDown": "The check could not run. Try again in a moment.",
+    "networkDown": "The connection gave out before the check finished. On a weak link, try again or move to a stronger network; the picture itself may be too heavy to send.",
     "retry": "Try again",
     "offlineHit": "This address is in the offline copy from {date}.",
     "offlineMiss": "This address is not in the offline copy from {date}. With no connection it cannot be checked properly.",
@@ -254,6 +257,7 @@ export const copy: Record<Language, Copy> = {
     "invalidUrl": "هذا لا يبدو عنوان موقع. جرّب شيئاً مثل example.com، أو الصق الرابط كاملاً.",
     "needAuth": "سجّل الدخول من جديد لفحص الروابط.",
     "serviceDown": "تعذر إجراء الفحص. أعد المحاولة بعد قليل.",
+    "networkDown": "الاتصال انقطع قبل ما يكمل الفحص. إلا كانت الشبكة ضعيفة، عاود المحاولة ولا بدّل الشبكة؛ يمكن حتى الصورة كبيرة بزاف على الرفع.",
     "offlineHit": "هذا العنوان موجود في النسخة دون إنترنت من {date}.",
     "offlineMiss": "هذا العنوان غير موجود في النسخة دون إنترنت من {date}. دون اتصال لا يمكن التحقق منه جيداً.",
     "offlineNoCopy": "لا توجد نسخة دون إنترنت على هذا الجهاز، لذلك لم يُفحص هذا الرابط.",
@@ -347,6 +351,7 @@ export const copy: Record<Language, Copy> = {
     "invalidUrl": "Cela ne ressemble pas à une adresse de site. Essayez par exemple example.com, ou collez le lien complet.",
     "needAuth": "Reconnectez-vous pour vérifier des liens.",
     "serviceDown": "La vérification n’a pas pu être effectuée. Réessayez dans un instant.",
+    "networkDown": "La connexion a lâché avant la fin de la vérification. Si le réseau est faible, réessayez ou changez de réseau ; l’image est peut-être trop lourde à envoyer.",
     "retry": "Réessayer",
     "offlineHit": "Cette adresse figure dans la copie hors ligne du {date}.",
     "offlineMiss": "Cette adresse ne figure pas dans la copie hors ligne du {date}. Sans connexion, elle ne peut pas être vérifiée correctement.",
@@ -441,6 +446,7 @@ export const copy: Record<Language, Copy> = {
     "invalidUrl": "Eso no parece la dirección de un sitio. Prueba con algo como example.com, o pega el enlace completo.",
     "needAuth": "Vuelve a iniciar sesión para revisar enlaces.",
     "serviceDown": "No se pudo hacer la revisión. Inténtalo en un momento.",
+    "networkDown": "La conexión se cortó antes de terminar la revisión. Con una red débil, inténtalo otra vez o cambia de red; puede que la imagen sea demasiado pesada para enviarla.",
     "retry": "Reintentar",
     "offlineHit": "Esta dirección está en la copia sin conexión del {date}.",
     "offlineMiss": "Esta dirección no está en la copia sin conexión del {date}. Sin conexión no se puede comprobar bien.",
@@ -535,6 +541,7 @@ export const copy: Record<Language, Copy> = {
     "invalidUrl": "Das sieht nicht nach einer Website-Adresse aus. Versuche etwas wie example.com, oder füge den ganzen Link ein.",
     "needAuth": "Melde dich erneut an, um Links zu prüfen.",
     "serviceDown": "Die Prüfung konnte nicht laufen. Versuche es gleich noch einmal.",
+    "networkDown": "Die Verbindung brach vor dem Ende der Prüfung ab. Bei schwachem Netz versuche es erneut oder wechsle das Netz; das Bild ist vielleicht zu groß zum Senden.",
     "retry": "Noch einmal",
     "offlineHit": "Diese Adresse steht in der Offline-Kopie vom {date}.",
     "offlineMiss": "Diese Adresse steht nicht in der Offline-Kopie vom {date}. Ohne Verbindung lässt sie sich nicht zuverlässig prüfen.",
@@ -630,6 +637,7 @@ export const copy: Record<Language, Copy> = {
     "invalidUrl": "Dat lijkt geen websiteadres. Probeer iets als example.com, of plak de hele link.",
     "needAuth": "Log opnieuw in om links te checken.",
     "serviceDown": "De check kon niet worden uitgevoerd. Probeer het zo opnieuw.",
+    "networkDown": "De verbinding viel weg voordat de controle klaar was. Bij een zwak netwerk: probeer opnieuw of wissel van netwerk; de afbeelding is misschien te zwaar om te versturen.",
     "offlineHit": "Dit adres staat in de offlinekopie van {date}.",
     "offlineMiss": "Dit adres staat niet in de offlinekopie van {date}. Zonder verbinding kan het niet goed worden gecontroleerd.",
     "offlineNoCopy": "Er staat nog geen offlinekopie op dit apparaat, dus deze link is niet gecontroleerd.",

@@ -166,7 +166,9 @@ export function ScanNeonScreen({
       setField('');
       onScanned?.();
     } catch {
-      setError(copy.serviceDown);
+      // A request that never left the phone is the connection. Saying "the check
+      // could not run" for that sends the person to retry on the same weak link.
+      setError(copy.networkDown);
     } finally {
       setBusy(false);
     }
@@ -215,9 +217,11 @@ export function ScanNeonScreen({
         setError(
           read.reason === 'not-an-image'
             ? words.imageWrongType
-            : read.reason === 'reader-unavailable'
-              ? words.imageReaderDown
-              : words.imageUnreadable,
+            : read.reason === 'network'
+              ? copy.networkDown
+              : read.reason === 'reader-unavailable'
+                ? words.imageReaderDown
+                : words.imageUnreadable,
         );
         return;
       }

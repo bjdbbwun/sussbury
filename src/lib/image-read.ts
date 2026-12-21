@@ -16,7 +16,7 @@ import { fixPlusPlacement } from './ocr-digits';
 export type ImageRead =
   | { kind: 'qr'; url: string }
   | { kind: 'text'; text: string }
-  | { kind: 'empty'; reason: 'no-qr' | 'no-text' | 'not-an-image' | 'reader-unavailable' };
+  | { kind: 'empty'; reason: 'no-qr' | 'no-text' | 'not-an-image' | 'reader-unavailable' | 'network' };
 
 /** The languages the reader is asked for, in the order a Moroccan phone needs them. */
 export const READ_LANGUAGES = 'ara+fra+eng';
@@ -138,7 +138,10 @@ export async function readTextFromServer(
   // A reader that hangs must not leave the person watching a spinner: the
   // request gives up on its own and the screen says the reading failed.
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45_000);
+  // A picture on a weak link is slow before it is anything else. The upload is
+  // shrunk first (shrinkPicture), and the request is given long enough that a
+  // phone on a poor connection is not failed for being slow.
+  const timer = setTimeout(() => controller.abort(), 120_000);
   let response: Response;
   try {
     response = await fetch('/api/read-image', {
@@ -166,6 +169,37 @@ export async function readTextFromServer(
 }
 
 /**
+ * The picture, small enough to travel.
+ *
+ * The reading needs letters, not pixels: a screenshot of a message is legible at
+ * a quarter of its size. Anything already under the limit, and already a
+ * compressed format, is sent untouched so a normal phone on a normal connection
+ * pays nothing for this.
+ */
+export async function shrinkPicture(file: Blob, maxSide = 1400, quality = 0.82): Promise<Blob> {
+  if (typeof document === 'undefined') return file;
+  if (file.size <= 250_000) return file;
+  const bitmap = await loadBitmap(file);
+  if (!bitmap) return file;
+  const width = 'width' in bitmap ? bitmap.width : 0;
+  const height = 'height' in bitmap ? bitmap.height : 0;
+  if (!width || !height) return file;
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext('2d');
+  if (!context) return file;
+  context.drawImage(bitmap as CanvasImageSource, 0, 0, canvas.width, canvas.height);
+  const encoded = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+  });
+  // Never send something bigger than what arrived: a PNG of a flat screen can
+  // re-encode larger than the original, and that would be a step backwards.
+  return encoded && encoded.size < file.size ? encoded : file;
+}
+
+/**
  * A QR first: it is unambiguous and instant, and a screenshot of a message
  * almost never carries one. Otherwise the text, which the message path reads.
  */
@@ -181,12 +215,21 @@ export async function readImage(
   if (url) return { kind: 'qr', url };
   // A reader that could not run is not an unclear picture, and the two say
   // different things to the person holding the phone.
+  // The picture is sent, not the file: a phone screenshot is one to three
+  // megabytes, and on a throttled connection that never finishes uploading. The
+  // reading does not need the full size, so the bytes that travel are shrunk
+  // first. A picture that is already small enough is left exactly as it is.
+  const upload = await shrinkPicture(file).catch(() => file);
   let reading: ServerReading;
   try {
-    reading = await readTextFromServer(file, authorization);
+    reading = await readTextFromServer(upload, authorization);
   } catch (error) {
     const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     console.error('[Sussbury Reader]:', detail);
+    // A request that never reached the server is the connection, not the reader:
+    // the two tell the person different things about what to do next.
+    const name = error instanceof Error ? error.name : '';
+    if (name === 'AbortError' || error instanceof TypeError) return { kind: 'empty', reason: 'network' };
     return { kind: 'empty', reason: 'reader-unavailable' };
   }
   onProgress?.(1);
