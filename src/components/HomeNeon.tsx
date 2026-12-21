@@ -247,14 +247,12 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
 
   const topBar = (
     <div className="flex items-center justify-between">
-      {/* The mark on a light chip: the logo's navy is drawn for a light ground
-          and all but disappears on this one, so it keeps its own colours on a
-          plate instead of being recoloured for the trial. */}
-      <span
-        className="inline-flex items-center justify-center"
-        style={{ width: 32, height: 32, borderRadius: 11, background: '#FFFFFF', border: '1px solid rgba(255,255,255,0.55)', boxShadow: '0 0 18px rgba(217,174,85,0.28)' }}
-      >
-        <img src="/brand/v2/mark.png" alt="" width={22} height={23} className="select-none" style={{ width: 22, height: 'auto' }} />
+      {/* The mark alone, no plate. The logo's navy would vanish on this ground,
+          so the dark theme uses the knockout of the same artwork: the shield
+          becomes the page's ink and the gold swoosh stays the designer's. */}
+      <span className="inline-flex items-center justify-center" style={{ width: 32, height: 32 }}>
+        <img src="/brand/v2/mark.png" alt="" width={26} height={27} className="select-none dark:hidden" style={{ width: 26, height: 'auto' }} />
+        <img src="/brand/v2/mark-light.png" alt="" width={26} height={27} className="hidden select-none dark:block" style={{ width: 26, height: 'auto' }} />
       </span>
       <h1 className="text-[20px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
       <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
