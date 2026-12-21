@@ -70,6 +70,7 @@ export function ScanNeonScreen({
   wide = false,
   onNav,
   onScanned,
+  onBack,
 }: {
   language: Language;
   history: ScanRow[];
@@ -78,6 +79,8 @@ export function ScanNeonScreen({
   onNav?: (index: number) => void;
   /** A check just landed in the database, so the screens that count rows re-read it. */
   onScanned?: () => void;
+  /** The back control: the tab this person came from, or the overview. */
+  onBack?: () => void;
 }) {
   const copy = copyFor(language);
   // The word under the preview: a link, a message, or a file.
@@ -259,6 +262,7 @@ export function ScanNeonScreen({
         onFieldSubmit={() => void submit()}
         busy={busy}
         onNav={onNav}
+        onBack={onBack}
         onPick={(kind) => {
           if (kind === 'media') fileRef.current?.click();
           else setAnswer(null);

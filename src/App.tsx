@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { BarChart3, Download, History as HistoryIcon, Loader2, Settings as SettingsIcon, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { copyFor, isRtl, languageCode, loadLanguage, loadTheme, saveLanguage, saveTheme, type Language } from './i18n';
@@ -7,6 +7,7 @@ import { AppShell, type ShellTab } from './components/AppShell';
 import { OverviewScreen, type WeekStatus } from './components/OverviewScreen';
 import { HomeNeon } from './components/HomeNeon';
 import { ScanNeonScreen } from './components/ScanNeonScreen';
+import { backTarget } from './lib/back-target';
 import { HistoryNeon } from './components/HistoryNeon';
 import { FamilyNeon } from './components/FamilyNeon';
 import { SettingsNeon } from './components/SettingsNeon';
@@ -133,6 +134,18 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   const copy = copyFor(language);
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabId>('scanner');
+  // The tab this person was on before the current one, so the scan screen's back
+  // control can undo exactly one move instead of guessing.
+  const previousTab = useRef<TabId | null>(null);
+  const goTo = (tab: TabId) => {
+    if (tab !== activeTab) previousTab.current = activeTab;
+    setActiveTab(tab);
+  };
+  const goBack = () => {
+    const target = backTarget(previousTab.current, activeTab);
+    previousTab.current = null;
+    setActiveTab(target as TabId);
+  };
   const [history, setHistory] = useState<ScanRow[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
@@ -397,12 +410,12 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             recent={recent}
             copy={overviewCopy[language] ?? overviewCopy.English}
             lastCheck={newest ? clock(newest.timestamp) : ''}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
-            onOpenAlerts={() => setActiveTab('history')}
+            onNav={(index) => goTo(NEON_ORDER[index] ?? 'scanner')}
+            onOpenAlerts={() => goTo('history')}
             actions={
               <button
                 type="button"
-                onClick={() => setActiveTab('scan')}
+                onClick={() => goTo('scan')}
                 className="inline-flex min-h-[46px] items-center justify-center px-6 text-[14px]"
                 style={{ borderRadius: 16, background: 'linear-gradient(180deg, #5CF7A6 0%, #22E07A 38%, #12B7B7 100%)', color: '#04120C', fontWeight: 600, boxShadow: '0 0 26px -4px rgba(34,224,122,0.7)' }}
               >
@@ -415,7 +428,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             language={language}
             history={history}
             onScanned={() => { void fetchHistory(); }}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onNav={(index) => goTo(NEON_ORDER[index] ?? 'scanner')}
+            onBack={goBack}
           />
         ) : activeTab === 'history' ? (
           <HistoryNeon
@@ -438,7 +452,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             lastUpdate={history[0] ? clock(history[0].timestamp) : ''}
             onExport={exportCsv}
             onClear={() => { void clearHistory(); }}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onNav={(index) => goTo(NEON_ORDER[index] ?? 'scanner')}
           />
         ) : activeTab === 'family' ? (
           <FamilyNeon
@@ -471,7 +485,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               setContacts((data ?? []) as { id: string; name: string; relationship: string; phone: string }[]);
               return true;
             }}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onNav={(index) => goTo(NEON_ORDER[index] ?? 'scanner')}
           />
         ) : (
           <SettingsNeon
@@ -479,7 +493,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             theme={theme}
             name={profile?.full_name || ''}
             email={user?.email || ''}
-            onNav={(index) => setActiveTab(NEON_ORDER[index] ?? 'scanner')}
+            onNav={(index) => goTo(NEON_ORDER[index] ?? 'scanner')}
             onLanguage={setLanguage}
             onTheme={setTheme}
             onHelp={() => setShowHelp(true)}
@@ -521,7 +535,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         tabs={tabs}
         active={activeTab}
-        onTab={(id) => setActiveTab(id as TabId)}
+        onTab={(id) => goTo(id as TabId)}
         onHelp={() => setShowHelp(true)}
         notifications={<NotificationSystem language={language} theme={theme} />}
         account={{ name: profile?.full_name || '', email: user?.email || '' }}
@@ -536,8 +550,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             language={language}
             history={history}
             onChecked={fetchHistory}
-            onOpenHistory={() => setActiveTab('history')}
-            onOpenFamily={() => setActiveTab('family')}
+            onOpenHistory={() => goTo('history')}
+            onOpenFamily={() => goTo('family')}
             status={weekStatus}
             profile={profile}
           />
@@ -550,7 +564,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             loading={historyLoading}
             onClear={clearHistory}
             onExport={exportCsv}
-            onGoToCheck={() => setActiveTab('scanner')}
+            onGoToCheck={() => goTo('scanner')}
           />
         )}
 
@@ -566,7 +580,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         )}
 
         {activeTab === 'owner' && isOwner && (
-          <OwnerDashboard language={language} dark={theme === 'dark'} onGoToCheck={() => setActiveTab('scanner')} />
+          <OwnerDashboard language={language} dark={theme === 'dark'} onGoToCheck={() => goTo('scanner')} />
         )}
 
         {activeTab === 'settings' && (
