@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { accentFrom } from './accent';
 import { DirectionB } from './DirectionB';
 import { SignUp } from './SignUp';
 import type { LoginV3Props } from './shared';
@@ -14,8 +15,10 @@ import type { LoginV3Props } from './shared';
  */
 export function LoginV3(props: LoginV3Props) {
   const [params] = useSearchParams();
-  if (params.get('mode') === 'signup') return <SignUp {...props} />;
-  return <DirectionB {...props} />;
+  // ?accent=platinum|violet|copper draws the same screen in another accent.
+  const accent = accentFrom(window.location.search);
+  if (params.get('mode') === 'signup') return <SignUp {...props} accent={accent} />;
+  return <DirectionB {...props} accent={accent} />;
 }
 
 export type { LoginV3Props };

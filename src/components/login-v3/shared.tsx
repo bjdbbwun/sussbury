@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { LANGUAGES, isRtl, type Language } from '../../i18n';
 import supabase from '../../lib/supabase';
+import { ACCENTS, type Accent } from './accent';
 import { AUTH, type AuthCopy } from '../auth/copy';
 
 /* ---------------------------------------------------------------------------
@@ -42,7 +43,7 @@ export function ShieldGlyph({ size = 34, colour = GOLD_LIGHT, width = 1.6, fill 
     Kept in one place so the sign-in and the create-account screens cannot
     drift apart. CSS only; the breathe keeps a high floor so no frame of it
     ever reads dim. */
-export function ShieldHalo({ size }: { size: number }) {
+export function ShieldHalo({ size, accent = ACCENTS.gold }: { size: number; accent?: Accent }) {
   return (
     <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
       <style>{`
@@ -55,13 +56,13 @@ export function ShieldHalo({ size }: { size: number }) {
         .vh-core { animation: vh-breathe 5s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .vh-r1, .vh-r2, .vh-r3, .vh-core { animation: none; } }
       `}</style>
-      <span aria-hidden="true" className="absolute rounded-full" style={{ inset: '-14%', background: 'radial-gradient(closest-side, rgba(212,175,55,0.26), rgba(212,175,55,0.07) 58%, rgba(212,175,55,0) 80%)' }} />
-      <span aria-hidden="true" className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(212,175,55,0.22)' }} />
-      <span aria-hidden="true" className="vh-r1 absolute inset-[8%] rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0deg 288deg, rgba(247,227,140,0.98) 338deg, #F7E38C 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
-      <span aria-hidden="true" className="vh-r2 absolute inset-[22%] rounded-full" style={{ border: '1px solid rgba(212,175,55,0.34)' }} />
-      <span aria-hidden="true" className="vh-r3 absolute inset-[24%] rounded-full" style={{ background: 'conic-gradient(from 120deg, transparent 0deg 312deg, rgba(255,240,180,1) 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
-      <span className="vh-core relative flex items-center justify-center rounded-full" style={{ width: '52%', height: '52%', background: 'radial-gradient(circle at 50% 32%, rgba(247,227,140,0.34), rgba(212,175,55,0.10) 70%)', border: '1px solid rgba(247,227,140,0.62)', boxShadow: '0 0 68px -8px rgba(212,175,55,0.85), inset 0 1px 0 rgba(255,245,205,0.25)' }}>
-        <ShieldGlyph size={size * 0.28} colour="#FFE9A8" width={1.6} />
+      <span aria-hidden="true" className="absolute rounded-full" style={{ inset: '-14%', background: `radial-gradient(closest-side, rgba(${accent.rgb},0.26), rgba(${accent.rgb},0.07) 58%, rgba(${accent.rgb},0) 80%)` }} />
+      <span aria-hidden="true" className="absolute inset-0 rounded-full" style={{ border: `1px solid rgba(${accent.rgb},0.22)` }} />
+      <span aria-hidden="true" className="vh-r1 absolute inset-[8%] rounded-full" style={{ background: `conic-gradient(from 0deg, transparent 0deg 288deg, rgba(${accent.rgb},0.98) 338deg, ${accent.light} 348deg, transparent 360deg)`, maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
+      <span aria-hidden="true" className="vh-r2 absolute inset-[22%] rounded-full" style={{ border: `1px solid rgba(${accent.rgb},0.34)` }} />
+      <span aria-hidden="true" className="vh-r3 absolute inset-[24%] rounded-full" style={{ background: `conic-gradient(from 120deg, transparent 0deg 312deg, ${accent.light} 348deg, transparent 360deg)`, maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
+      <span className="vh-core relative flex items-center justify-center rounded-full" style={{ width: '52%', height: '52%', background: `radial-gradient(circle at 50% 32%, rgba(${accent.rgb},0.34), rgba(${accent.rgb},0.10) 70%)`, border: `1px solid rgba(${accent.rgb},0.62)`, boxShadow: `0 0 68px -8px rgba(${accent.rgb},0.85), inset 0 1px 0 rgba(255,255,255,0.25)` }}>
+        <ShieldGlyph size={size * 0.28} colour={accent.shield} width={1.6} />
       </span>
     </div>
   );

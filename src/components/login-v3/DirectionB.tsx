@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ACCENTS, type Accent } from './accent';
 import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, MUTED, ShieldHalo, Wordmark, copyFor, useLoginForm, useRtl, type LoginV3Props } from './shared';
 
 /* ---------------------------------------------------------------------------
@@ -10,7 +11,7 @@ import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, M
    the person already met. The form sits under it in one column.
 --------------------------------------------------------------------------- */
 
-export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Props) {
+export function DirectionB({ language, onSuccess, onLanguageChange, accent = ACCENTS.gold }: LoginV3Props & { accent?: Accent }) {
   const c = copyFor(language);
   const rtl = useRtl(language);
   const form = useLoginForm();
@@ -41,8 +42,8 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
           style={{
             color: INK,
             background: 'rgba(255,255,255,0.022)',
-            border: `1px solid ${invalid ? 'rgba(224,90,107,0.72)' : hot ? 'rgba(212,175,55,0.72)' : 'rgba(255,255,255,0.13)'}`,
-            boxShadow: invalid ? '0 0 0 3px rgba(224,90,107,0.12)' : hot ? '0 0 0 3px rgba(212,175,55,0.14)' : 'none',
+            border: `1px solid ${invalid ? 'rgba(224,90,107,0.72)' : hot ? `rgba(${accent.rgb},0.72)` : 'rgba(255,255,255,0.13)'}`,
+            boxShadow: invalid ? '0 0 0 3px rgba(224,90,107,0.12)' : hot ? `0 0 0 3px rgba(${accent.rgb},0.14)` : 'none',
             transition: 'border-color 180ms ease, box-shadow 180ms ease',
           }}
         />
@@ -54,7 +55,7 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
     <div
       dir={rtl ? 'rtl' : 'ltr'}
       className="relative min-h-[100dvh] w-full overflow-hidden"
-      style={{ background: 'radial-gradient(52% 38% at 50% 16%, rgba(212,175,55,0.13) 0%, rgba(212,175,55,0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)', color: INK, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif" }}
+      style={{ background: `radial-gradient(52% 38% at 50% 16%, rgba(${accent.rgb},0.13) 0%, rgba(${accent.rgb},0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)`, color: INK, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif" }}
     >
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-5 pb-4 pt-3 lg:max-w-[1060px] lg:px-8 lg:py-9">
         <header className="flex items-center justify-between">
@@ -65,8 +66,8 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
         <div className="flex flex-1 flex-col items-center justify-center py-5 lg:py-0">
           <div className="w-full lg:max-w-[400px]">
             <div className="flex justify-center">
-              <div className="lg:hidden"><ShieldHalo size={168} /></div>
-              <div className="hidden lg:block"><ShieldHalo size={224} /></div>
+              <div className="lg:hidden"><ShieldHalo size={168} accent={accent} /></div>
+              <div className="hidden lg:block"><ShieldHalo size={224} accent={accent} /></div>
             </div>
 
             <h1 className="mt-3 text-center text-[19px] font-semibold lg:mt-5 lg:text-[21px]" style={{ letterSpacing: 0 }}>
@@ -83,7 +84,7 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
                 type="submit"
                 disabled={form.busy}
                 className="flex h-[50px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold"
-                style={{ background: CTA, color: '#0A0F18', opacity: form.busy ? 0.75 : 1, boxShadow: '0 20px 44px -24px rgba(212,175,55,0.9)' }}
+                style={{ background: accent.cta, color: accent.inkOnCta, opacity: form.busy ? 0.75 : 1, boxShadow: `0 20px 44px -24px rgba(${accent.rgb},0.9)` }}
               >
                 {form.busy ? '…' : c.submitSignIn}
               </button>
@@ -114,7 +115,7 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
 
             <p className="mt-3.5 text-center text-[11.5px]" style={{ color: MUTED }}>
               {c.noAccount}{' '}
-              <Link to="/?mode=signup" className="font-semibold" style={{ color: GOLD_LIGHT }}>{c.signUp}</Link>
+              <Link to="/?mode=signup" className="font-semibold" style={{ color: accent.light }}>{c.signUp}</Link>
             </p>
           </div>
         </div>
