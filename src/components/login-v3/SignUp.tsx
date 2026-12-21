@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import supabase from '../../lib/supabase';
 import { AUTH, type AuthCopy } from '../auth/copy';
-import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, MUTED, ShieldGlyph, Wordmark, copyFor, useRtl, type LoginV3Props } from './shared';
+import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, MUTED, ShieldHalo, Wordmark, copyFor, useRtl, type LoginV3Props } from './shared';
 
 /* ---------------------------------------------------------------------------
    Creating an account, drawn the same way as the sign-in screen (direction B):
@@ -11,30 +11,6 @@ import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, M
    The auth call is the one the old AuthPage made, unchanged: signUp with
    full_name and role in the metadata, and the callback as the redirect.
 --------------------------------------------------------------------------- */
-
-function SmallRings({ size }: { size: number }) {
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
-      <style>{`
-        @keyframes vb-turn { to { transform: rotate(1turn); } }
-        @keyframes vb-turn-rev { to { transform: rotate(-1turn); } }
-        @keyframes vb-breathe { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.04); } }
-        .vb-r1 { animation: vb-turn 26s linear infinite; }
-        .vb-r2 { animation: vb-turn-rev 18s linear infinite; }
-        .vb-r3 { animation: vb-turn 12s linear infinite; }
-        .vb-core { animation: vb-breathe 5s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .vb-r1, .vb-r2, .vb-r3, .vb-core { animation: none; } }
-      `}</style>
-      <span aria-hidden="true" className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(212,175,55,0.14)' }} />
-      <span aria-hidden="true" className="vb-r1 absolute inset-[8%] rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0deg 300deg, rgba(212,175,55,0.75) 344deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))' }} />
-      <span aria-hidden="true" className="vb-r2 absolute inset-[22%] rounded-full" style={{ border: '1px solid rgba(212,175,55,0.22)' }} />
-      <span aria-hidden="true" className="vb-r3 absolute inset-[24%] rounded-full" style={{ background: 'conic-gradient(from 120deg, transparent 0deg 320deg, rgba(247,227,140,0.85) 350deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))' }} />
-      <span className="vb-core relative flex items-center justify-center rounded-full" style={{ width: '48%', height: '48%', background: 'radial-gradient(circle at 50% 32%, rgba(247,227,140,0.20), rgba(212,175,55,0.04) 72%)', border: '1px solid rgba(212,175,55,0.42)', boxShadow: '0 0 44px -12px rgba(212,175,55,0.55)' }}>
-        <ShieldGlyph size={size * 0.24} colour={GOLD_LIGHT} width={1.5} />
-      </span>
-    </div>
-  );
-}
 
 export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) {
   const c = copyFor(language);
@@ -148,8 +124,8 @@ export function SignUp({ language, onSuccess, onLanguageChange }: LoginV3Props) 
         <div className="flex flex-1 flex-col items-center justify-center py-4 lg:py-0">
           <div className="w-full lg:max-w-[400px]">
             <div className="flex justify-center">
-              <div className="lg:hidden"><SmallRings size={96} /></div>
-              <div className="hidden lg:block"><SmallRings size={132} /></div>
+              <div className="lg:hidden"><ShieldHalo size={104} /></div>
+              <div className="hidden lg:block"><ShieldHalo size={140} /></div>
             </div>
 
             <h1 className="mt-2 text-center text-[19px] font-semibold lg:mt-4 lg:text-[21px]" style={{ letterSpacing: 0 }}>

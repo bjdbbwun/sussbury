@@ -37,6 +37,36 @@ export function ShieldGlyph({ size = 34, colour = GOLD_LIGHT, width = 1.6, fill 
   );
 }
 
+/** The shield held in the middle of the sign-in screen: a warm halo, two
+    rings turning slowly around it, and the app's own shield at the centre.
+    Kept in one place so the sign-in and the create-account screens cannot
+    drift apart. CSS only; the breathe keeps a high floor so no frame of it
+    ever reads dim. */
+export function ShieldHalo({ size }: { size: number }) {
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+      <style>{`
+        @keyframes vh-turn { to { transform: rotate(1turn); } }
+        @keyframes vh-turn-rev { to { transform: rotate(-1turn); } }
+        @keyframes vh-breathe { 0%,100% { opacity: .88; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+        .vh-r1 { animation: vh-turn 26s linear infinite; }
+        .vh-r2 { animation: vh-turn-rev 18s linear infinite; }
+        .vh-r3 { animation: vh-turn 12s linear infinite; }
+        .vh-core { animation: vh-breathe 5s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .vh-r1, .vh-r2, .vh-r3, .vh-core { animation: none; } }
+      `}</style>
+      <span aria-hidden="true" className="absolute rounded-full" style={{ inset: '-14%', background: 'radial-gradient(closest-side, rgba(212,175,55,0.26), rgba(212,175,55,0.07) 58%, rgba(212,175,55,0) 80%)' }} />
+      <span aria-hidden="true" className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(212,175,55,0.22)' }} />
+      <span aria-hidden="true" className="vh-r1 absolute inset-[8%] rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0deg 288deg, rgba(247,227,140,0.98) 338deg, #F7E38C 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
+      <span aria-hidden="true" className="vh-r2 absolute inset-[22%] rounded-full" style={{ border: '1px solid rgba(212,175,55,0.34)' }} />
+      <span aria-hidden="true" className="vh-r3 absolute inset-[24%] rounded-full" style={{ background: 'conic-gradient(from 120deg, transparent 0deg 312deg, rgba(255,240,180,1) 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
+      <span className="vh-core relative flex items-center justify-center rounded-full" style={{ width: '52%', height: '52%', background: 'radial-gradient(circle at 50% 32%, rgba(247,227,140,0.34), rgba(212,175,55,0.10) 70%)', border: '1px solid rgba(247,227,140,0.62)', boxShadow: '0 0 68px -8px rgba(212,175,55,0.85), inset 0 1px 0 rgba(255,245,205,0.25)' }}>
+        <ShieldGlyph size={size * 0.28} colour="#FFE9A8" width={1.6} />
+      </span>
+    </div>
+  );
+}
+
 export function useLoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
