@@ -119,7 +119,7 @@ export function LangPill({ language, onLanguageChange, tone = 'glass' }: { langu
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="language"
+        aria-label={AUTH[language].language}
         className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px]"
         style={tone === 'glass' ? { background: 'rgba(10,15,24,0.72)', border: '1px solid rgba(126,196,255,0.20)', color: INK, backdropFilter: 'blur(10px)' } : { color: MUTED }}
       >

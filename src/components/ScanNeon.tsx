@@ -281,13 +281,15 @@ export interface ScanNeonProps {
   onNav?: (index: number) => void;
   /** The top bar's back control. Without it the control is not drawn at all. */
   onBack?: () => void;
+  /** Its accessible name, in the reader's language. */
+  backLabel?: string;
   /** Sits under the result card, inside the scroller, so the rail cannot cover it. */
   footer?: ReactNode;
   /** Drawn inside the app frame: no top bar and no rail of its own. */
   bare?: boolean;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, onBack, backLabel, footer, bare = false }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   // The labels are keyed by language code; the app passes the language name.
@@ -315,7 +317,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
       ) : (
         onBack ? (
-          <button type="button" onClick={onBack} className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
+          <button type="button" onClick={onBack} className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label={backLabel}>
             <Glyph d={ICON.back} colour={P.text} size={15} />
           </button>
         ) : <span />

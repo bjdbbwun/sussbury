@@ -7,6 +7,7 @@ import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
 import { readImage } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
 import { verdictMeta, type ScanRow } from '../lib/types';
+import { shellCopy } from './shell/copy';
 import { ScanNeon } from './ScanNeon';
 import { ResultFeedback } from './ResultFeedback';
 
@@ -280,6 +281,7 @@ export function ScanNeonScreen({
       <ScanNeon
         bare={bare}
         onBack={onBack}
+        backLabel={shellCopy(language).back}
         language={language}
         theme={theme}
         wide={wide}
