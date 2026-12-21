@@ -127,8 +127,16 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
     <div className="flex min-h-screen items-center justify-center bg-[var(--sussbury-ground)] px-4 py-10 text-[var(--sussbury-text)]" dir={language === 'Arabic' ? 'rtl' : 'ltr'}>
       <div className="w-full max-w-[420px]">
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src={dark ? '/brand/wordmark-dark.svg' : '/brand/wordmark-light.svg'} alt="Sussbury" width={129} height={30} className="h-auto w-[129px] select-none" />
-          <p className="mt-2 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
+          {/* The same mark, name and line as the sign-in screen. */}
+          <img
+            src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'}
+            alt=""
+            width={56}
+            height={58}
+            className="h-auto w-[56px] select-none"
+          />
+          <p className="mt-3 text-[22px] font-semibold tracking-tight">{language === 'Arabic' ? 'سسبري' : 'Sussbury'}</p>
+          <p className="mt-1.5 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
         </div>
 
         <div className="rounded-[22px] border border-[var(--sussbury-border)] bg-[var(--sussbury-surface)] p-5 sm:p-7">

@@ -376,19 +376,20 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
         </aside>
 
         <section className="w-full">
-          {/* The stacked lockup with the chosen tagline sits here, above the
-              form, where the promise matters most. */}
+          {/* The mark, the name, the line. No plate: on this ground the logo
+              sits on the page itself, the way the header carries it. */}
           <div className="mb-6 flex flex-col items-center text-center">
-            {/* Trial: the designer's lockup, mark over the word. It keeps the
-                logo's own navy and gold, so on the dark screen it sits on a
-                light plate rather than being recoloured. */}
-            <span
-              className="inline-flex items-center justify-center"
-              style={dark ? { background: '#FFFFFF', borderRadius: 18, padding: '14px 18px' } : undefined}
-            >
-              <img src="/brand/v2/lockup.png" alt="Sussbury" width={132} height={140} className="h-auto w-[132px] select-none"/>
-            </span>
-            <p className="mt-2 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
+            <img
+              src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'}
+              alt=""
+              width={56}
+              height={58}
+              className="h-auto w-[56px] select-none"
+            />
+            <p className="mt-3 text-[22px] font-semibold tracking-tight text-[var(--sussbury-text)]">
+              {language === 'Arabic' ? 'سسبري' : 'Sussbury'}
+            </p>
+            <p className="mt-1.5 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
           </div>
           <div className="w-full">
             <div className="mb-5">
