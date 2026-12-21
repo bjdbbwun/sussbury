@@ -24,6 +24,7 @@ export interface AuthCopy {
   password: string;
   fullName: string;
   confirm: string;
+  roleLabel: string;
   roleGuardian: string;
   roleSenior: string;
   forgot: string;
@@ -74,6 +75,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     password: 'كلمة المرور',
     fullName: 'الاسم الكامل',
     confirm: 'تأكيد كلمة المرور',
+    roleLabel: 'من تحمي؟',
     roleGuardian: 'أحمي غيري',
     roleSenior: 'أحمي نفسي',
     forgot: 'نسيت كلمة المرور؟',
@@ -122,6 +124,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     password: 'Password',
     fullName: 'Full name',
     confirm: 'Confirm password',
+    roleLabel: 'Who do you protect?',
     roleGuardian: 'I protect someone',
     roleSenior: 'I protect myself',
     forgot: 'Forgot password?',
@@ -170,6 +173,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     password: 'Mot de passe',
     fullName: 'Nom complet',
     confirm: 'Confirmer le mot de passe',
+    roleLabel: 'Qui protégez-vous ?',
     roleGuardian: 'Je protège quelqu’un',
     roleSenior: 'Je me protège',
     forgot: 'Mot de passe oublié ?',
@@ -218,6 +222,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     password: 'Passwort',
     fullName: 'Vollständiger Name',
     confirm: 'Passwort bestätigen',
+    roleLabel: 'Wen schützen Sie?',
     roleGuardian: 'Ich schütze jemanden',
     roleSenior: 'Ich schütze mich',
     forgot: 'Passwort vergessen?',
@@ -266,6 +271,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     password: 'Contraseña',
     fullName: 'Nombre completo',
     confirm: 'Confirmar contraseña',
+    roleLabel: '¿A quién proteges?',
     roleGuardian: 'Protejo a alguien',
     roleSenior: 'Me protejo',
     forgot: '¿Olvidaste la contraseña?',
@@ -314,6 +320,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     password: 'Wachtwoord',
     fullName: 'Volledige naam',
     confirm: 'Wachtwoord bevestigen',
+    roleLabel: 'Wie bescherm jij?',
     roleGuardian: 'Ik bescherm iemand',
     roleSenior: 'Ik bescherm mezelf',
     forgot: 'Wachtwoord vergeten?',

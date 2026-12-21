@@ -385,25 +385,30 @@ export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }:
                 : null}
 
               {mode === 'signup' ? (
-                <div className="grid grid-cols-2 gap-2">
-                  {(['guardian', 'senior'] as const).map((value) => {
-                    const on = role === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setRole(value)}
-                        className="h-9 rounded-[12px] text-[12px]"
-                        style={{
-                          background: on ? 'rgba(212,175,55,0.14)' : 'rgba(255,255,255,0.03)',
-                          border: `1px solid ${on ? 'rgba(212,175,55,0.55)' : 'rgba(255,255,255,0.08)'}`,
-                          color: on ? '#F7E38C' : MUTED,
-                        }}
-                      >
-                        {value === 'guardian' ? c.roleGuardian : c.roleSenior}
-                      </button>
-                    );
-                  })}
+                <div>
+                  <span className="mb-1 block text-[11px]" style={{ color: MUTED }}>
+                    {c.roleLabel}
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['guardian', 'senior'] as const).map((value) => {
+                      const on = role === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setRole(value)}
+                          className="h-9 rounded-[12px] text-[12px]"
+                          style={{
+                            background: on ? 'rgba(212,175,55,0.14)' : 'rgba(255,255,255,0.03)',
+                            border: `1px solid ${on ? 'rgba(212,175,55,0.55)' : 'rgba(255,255,255,0.08)'}`,
+                            color: on ? '#F7E38C' : MUTED,
+                          }}
+                        >
+                          {value === 'guardian' ? c.roleGuardian : c.roleSenior}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : null}
 
@@ -554,7 +559,7 @@ export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }:
         </div>
 
         <footer className="mt-1.5 space-y-0.5 text-center lg:mt-6 lg:space-y-1">
-          <p className="mx-auto flex max-w-[46ch] items-start justify-center gap-1.5 text-[10.5px] leading-relaxed" style={{ color: MUTED }}>
+          <p className="mx-auto flex max-w-[46ch] items-start justify-center gap-1.5 text-[10.5px] leading-relaxed lg:max-w-none" style={{ color: MUTED }}>
             <Lock size={11} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{c.privacyNote}</span>
           </p>
