@@ -1031,8 +1031,8 @@ export function checkMessage(text: string, language: string | null | undefined =
   // A profit plus a fee to release it is the platform shape the regulator warned
   // about. The money leaves through the withdrawal, not through the "gains".
   const investmentBait = has('MSG_INVESTMENT') && (Boolean(link) || has('MSG_PAYMENT_ASK'));
-  // A payout receipt is the template itself: a name, a figure, a bank, a
-  // transaction line. There is no ordinary message that carries all four.
+  // A payout receipt is the template itself: a name, a figure, a payment rail
+  // and a reference. There is no ordinary message that carries all four.
   const payoutReceipt = has('MSG_PAYOUT_RECEIPT');
   // A promised return, and a funnel into private messages where nothing can be
   // checked afterwards. The promise alone is already a finding; the pair is how
