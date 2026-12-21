@@ -3,6 +3,7 @@ import { copyFor, type Language } from '../i18n';
 import { fileVerdictLine, inputCopy, verdictLine } from '../i18n/check';
 import { getAuthHeaders } from '../lib/api';
 import { renderReasons } from '../lib/reasons';
+import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
 import { readImage } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
 import { verdictMeta, type ScanRow } from '../lib/types';
@@ -25,7 +26,15 @@ interface Answer {
   tone: Tone;
   label: string;
   line: string;
+  /** The one sentence that says why, when the check found something. */
+  headline?: string | null;
+  /** The facts behind the verdict: the domain, the brand, the age, the number. */
+  evidence?: EvidenceItem[];
+  /** What the check could not establish, kept out of the reasons. */
+  notes?: string[];
+  /** The other findings, after the headline. */
   reasons: string[];
+  findingCount?: number;
   preview: string;
   meta: string[];
   /** The engine's own risk level and score, so two checks of the same verdict can differ on the card. */
@@ -145,15 +154,22 @@ export function ScanNeonScreen({
       const level = payload?.scan?.riskLevel;
       const riskLevel = level === 'low' || level === 'medium' || level === 'high' || level === 'critical' ? level : null;
       const score = typeof payload?.scan?.riskScore === 'number' ? payload.scan.riskScore : null;
+      // One sentence that says why, then the rest underneath. A cleared check
+      // says why in the line above; a list under it would repeat that sentence
+      // at best and read as an accusation at worst.
+      const found = tone === 'dangerous' || tone === 'suspicious';
+      const explanation = found
+        ? explainVerdict({ verdict: tone, signals, kind, content: value, language })
+        : null;
       setAnswer({
         tone,
         label: meta.label,
         line: meta.line,
-        // A cleared check says why in the line above; a list under it would
-        // repeat that sentence at best and read as an accusation at worst.
-        // The card shows three and keeps the rest behind «التفاصيل», so the
-        // whole list has to be rendered, not just the first three.
-        reasons: tone === 'dangerous' || tone === 'suspicious' ? renderReasons(signals, language, 12) : [],
+        headline: explanation?.headline ?? null,
+        evidence: explanation?.evidence ?? [],
+        notes: explanation?.notes ?? [],
+        reasons: explanation?.supporting ?? [],
+        findingCount: explanation?.findingCount ?? 0,
         preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
         meta: [word(kind), clock()],
         riskLevel,
@@ -194,11 +210,24 @@ export function ScanNeonScreen({
       const identity = await identifyFile(file);
       if (identity.dangerous) {
         const meta = verdictMeta('dangerous', 'high', copy, fileVerdictLine[language] ?? fileVerdictLine.English, 'file');
+        // A file the engine refuses is explained the same way a link is: the
+        // sentence first, the rest underneath, the evidence beside it.
+        const explanation = explainVerdict({
+          verdict: 'dangerous',
+          signals: identity.findings as never,
+          kind: 'file',
+          content: file.name,
+          language,
+        });
         setAnswer({
           tone: 'dangerous',
           label: meta.label,
           line: meta.line,
-          reasons: renderReasons(identity.findings as never, language, 12),
+          headline: explanation.headline,
+          evidence: explanation.evidence,
+          notes: explanation.notes,
+          reasons: explanation.supporting,
+          findingCount: explanation.findingCount,
           preview: file.name,
           meta: [word('file'), clock()],
           riskLevel: 'high',
@@ -251,6 +280,10 @@ export function ScanNeonScreen({
         preview={answer?.preview}
         meta={answer?.meta}
         reasons={answer?.reasons}
+        headline={answer?.headline ?? ''}
+        evidence={answer?.evidence ?? []}
+        notes={answer?.notes ?? []}
+        findingCount={answer?.findingCount ?? 0}
         riskLevel={answer?.riskLevel ?? null}
         score={answer?.score ?? null}
         lastCheck={answer ? undefined : lastCheck}

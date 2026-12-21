@@ -20,7 +20,7 @@ export const VERDICT_WORDS: Record<string, Record<VerdictKey, string>> = {
     dangerous: 'خطر',
     suspicious: 'مشبوه',
     // Not "سالم": nothing here established that the message is safe.
-    safe: 'ما لقيناش شي حاجة',
+    safe: 'لم نجد شيئًا',
     unknown: 'تعذر التحقق',
   },
   English: {
