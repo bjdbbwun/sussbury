@@ -48,6 +48,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
 
   const [message, setMessage] = useState('');
   const [url, setUrl] = useState('');
+  // The number the message arrived from, when the person chooses to give it.
+  // Optional by design: the check works without it, and the inversion of the
+  // official-numbers registry only has something to compare when it is filled.
+  const [sender, setSender] = useState('');
   const [isChecking, setIsChecking] = useState(false);
   // A picture is read on the phone, then checked by the same two paths as text.
   const [imageBusy, setImageBusy] = useState(false);
@@ -142,6 +146,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
     // What was typed, or what the picture was read as. The rest of this function
     // does not know the difference, which is the point: one message path.
     const typedMessage = (override?.message ?? message).trim();
+    const typedSender = sender.trim();
     const typedUrl = (override?.url ?? url).trim();
     // A picture check is the same check: what changes is only what the history
     // calls it, so the row can say "image" instead of "message" or "url".
@@ -170,6 +175,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
             contentType: 'message',
             content: submitted,
             language: { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' }[language] || 'en',
+            ...(typedSender ? { sender: typedSender } : {}),
             ...(fromPicture ? { fromPicture: true } : {}),
           }),
         });
@@ -678,6 +684,19 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={2}
+        />
+
+        <TextField
+          id="check-sender"
+          label={fields.senderLabel}
+          placeholder={fields.senderPlaceholder}
+          hint={fields.senderHint}
+          value={sender}
+          onChange={(event) => setSender(event.target.value)}
+          inputMode="tel"
+          autoComplete="off"
+          spellCheck={false}
+          dir="ltr"
         />
 
         <TextField

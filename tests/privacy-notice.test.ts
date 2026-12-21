@@ -123,3 +123,24 @@ test('no code path still writes a message preview', () => {
   assert.equal(appSource.includes('sanitizePreview("url"'), true);
   assert.equal(appSource.includes('buildMessageHistoryRow('), true);
 });
+
+
+test('the optional sender field is offered in all six languages, and says what happens to the number', async () => {
+  const { inputCopy } = await import('../src/i18n/check.ts');
+  const languages = Object.keys(inputCopy);
+  assert.equal(languages.length, 6);
+  for (const language of languages) {
+    const copy = (inputCopy as any)[language];
+    assert.ok(copy.senderLabel && copy.senderLabel.length > 0, `${language}: label`);
+    assert.ok(copy.senderPlaceholder && copy.senderPlaceholder.length > 0, `${language}: placeholder`);
+    // The field is optional and the number is not kept. Both must be said, in
+    // every language, or the field reads as a requirement or as a collection.
+    assert.match(copy.senderLabel, /\(|（/, `${language}: the label must say it is optional`);
+    assert.ok(/not saved|n'est pas conservé|no se guarda|nicht gespeichert|niet bewaard|لا يُحفظ/.test(copy.senderHint), `${language}: the hint must say the number is not saved`);
+  }
+  // The app's Arabic is standard Arabic, never Darija.
+  const ar = (inputCopy as any).Arabic;
+  for (const darija of ['ديال', 'واش', 'غادي', 'دابا', 'شنو']) {
+    assert.equal(ar.senderLabel.includes(darija) || ar.senderHint.includes(darija) || ar.senderPlaceholder.includes(darija), false, `Darija in the Arabic copy: ${darija}`);
+  }
+});

@@ -1005,7 +1005,13 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       }
     }
 
-    const { contentType, content, language = "en", fromPicture: fromPictureRaw } = req.body ?? {};
+    const { contentType, content, language = "en", fromPicture: fromPictureRaw, sender: senderRaw } = req.body ?? {};
+    // The number a message arrived from, when the app that read it knows it: the
+    // Android guard sends the SMS originator, the web box has none. It is used
+    // for one comparison and never stored: a phone number is personal data, and
+    // the history row must not carry it. A sender id ("CIH") is not a number and
+    // the comparison says nothing about it.
+    const sender = typeof senderRaw === "string" ? senderRaw.trim().slice(0, 40) : "";
     // A picture check arrives as the text or the link read out of the image, so
     // it takes the same path as a typed one. Only the record says where it came
     // from: the history labels the row by what the person actually did.
@@ -1106,7 +1112,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (pasted.length > 5000) {
         return res.status(400).json({ success: false, message: "That message is too long (maximum 5000 characters)." });
       }
-      const report = checkMessage(pasted, language);
+      const report = checkMessage(pasted, language, { sender: sender || undefined });
       const proofSignal = report.signals.find((signal) => signal.severity === "proof");
 
       // A link inside a message is still a link. It goes through the same engine

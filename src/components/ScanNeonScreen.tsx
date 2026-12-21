@@ -98,6 +98,9 @@ export function ScanNeonScreen({
   // The word under the preview: a link, a message, or a file.
   const word = (kind: 'url' | 'message' | 'file') => (KIND_WORD[language] ?? KIND_WORD.English)[kind];
   const [field, setField] = useState('');
+  // Optional, and it never leaves the request: the server keeps the verdict and
+  // the signals, never this.
+  const [sender, setSender] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -135,6 +138,8 @@ export function ScanNeonScreen({
           content: value,
           language: LANG_CODE[language] ?? 'en',
           ...(fromPicture ? { fromPicture: true } : {}),
+          // Only when the person filled it: an empty field sends nothing at all.
+          ...(!isUrl && sender.trim() ? { sender: sender.trim() } : {}),
         }),
       });
       const payload = await response.json().catch(() => ({}));
@@ -297,6 +302,10 @@ export function ScanNeonScreen({
         lastCheck={answer ? undefined : lastCheck}
         fieldValue={field}
         onFieldChange={setField}
+        senderValue={sender}
+        onSenderChange={setSender}
+        senderLabel={inputCopy[language].senderLabel}
+        senderHint={inputCopy[language].senderHint}
         onFieldSubmit={() => void submit()}
         busy={busy}
         onNav={onNav}

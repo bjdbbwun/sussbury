@@ -15,7 +15,7 @@
 import { extractUrl } from './share.js';
 import { detectProofAsk } from './proof-asks.js';
 import { parseMoroccanNumbers, type MoroccanNumberKind } from './moroccan-numbers.js';
-import { OFFICIAL_SENDERS, findOfficialSender } from './official-senders.js';
+import { OFFICIAL_SENDERS, findOfficialSender, senderMismatch } from './official-senders.js';
 import { isVerifiedBrandDomain } from './verified-brand-domains.js';
 import { numberVariants } from './ocr-digits.js';
 import { detectPayoutReceipt, detectPrivateHandoff, detectProfitPromise } from './message-promises.js';
@@ -54,6 +54,7 @@ export type MessageSignalCode =
   | 'MSG_OTP_ASK'
   | 'MSG_SECRECY'
   | 'MSG_INSTITUTION_CLAIM'
+  | 'MSG_SENDER_MISMATCH'
   | 'MSG_IMPERSONATION'
   | 'MSG_SHORTENER'
   | 'MSG_LINK'
@@ -866,7 +867,11 @@ function bareLink(body: string): string | null {
   return `https://${host}${match[2] ?? ''}`;
 }
 
-export function checkMessage(text: string, language: string | null | undefined = 'en'): MessageReport {
+export function checkMessage(
+  text: string,
+  language: string | null | undefined = 'en',
+  options: { sender?: string } = {},
+): MessageReport {
   const lang = normalizeMessageLanguage(language);
   const body = (text ?? '').trim();
   const link = extractUrl({ title: '', text: body, url: '' }) ?? bareLink(body);
@@ -976,7 +981,30 @@ export function checkMessage(text: string, language: string | null | undefined =
     found.set('MSG_GOODS_UNREACHABLE', 'high');
   }
 
+  // The registry, read from the other side: the message names an institution,
+  // and the number it arrived from is not one that institution publishes. The
+  // band decides whether it is a finding or only information, and a message with
+  // no sender, no claim, or an alphanumeric sender id produces nothing at all.
+  const mismatch = options.sender
+    ? senderMismatch({
+        sender: options.sender,
+        text: matchBody,
+        asks:
+          found.has('MSG_CREDENTIAL_ASK') ||
+          found.has('MSG_PAYMENT_ASK') ||
+          found.has('MSG_OTP_ASK') ||
+          found.has('MSG_ACCOUNT_SECURITY_ASK'),
+      })
+    : null;
+  // The band's 'info' is a 'low' here: recorded and shown, five points, never
+  // enough to move a verdict on its own.
+  if (mismatch) found.set('MSG_SENDER_MISMATCH', mismatch.severity === 'info' ? 'low' : mismatch.severity);
+
   const signals: MessageSignal[] = [...found.entries()].map(([code, severity]) => ({ code, severity }));
+  if (mismatch) {
+    const entry = signals.find((signal) => signal.code === 'MSG_SENDER_MISMATCH');
+    if (entry) entry.params = { institution: mismatch.params.institution, number: mismatch.params.number };
+  }
   const score = signals.reduce((total, signal) => total + WEIGHT[signal.severity], 0);
   const has = (code: MessageSignalCode) => signals.some((signal) => signal.code === code);
 

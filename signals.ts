@@ -161,6 +161,28 @@ export function detectCrossOriginForm(html: string, pageUrl: string): boolean {
 // ---------------------------------------------------------------------------
 
 /** Page text with scripts, styles and tags removed, lowercased and collapsed. */
+/**
+ * True when the body we fetched is a shell: almost no visible text, and a script
+ * that builds the form. A phishing page that injects its form after load reads
+ * as an empty page here, and an empty page used to look like a clean one.
+ *
+ * This is not a rendering engine and does not pretend to be. It says what we
+ * read and what we did not see, so the answer can be "we could not tell"
+ * instead of "safe".
+ */
+const JS_FORM_INJECTION =
+  /document\.write\s*\(|\.innerHTML\s*=|insertAdjacentHTML|createElement\s*\(\s*["']form|\.appendChild\s*\(|atob\s*\(|String\.fromCharCode|eval\s*\(/i;
+
+export function detectJsShell(html: string, text: string): boolean {
+  const body = html ?? "";
+  if (!body) return false;
+  // A page with a real body is not a shell, whatever its scripts do.
+  if ((text ?? "").trim().length >= 200) return false;
+  const scripts = (body.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? []).join(" ");
+  const frameworkRoot = /<div[^>]+id\s*=\s*["'](root|app|__next|___gatsby)["'][^>]*>\s*<\/div>/i.test(body);
+  return frameworkRoot || JS_FORM_INJECTION.test(scripts);
+}
+
 export function pageText(html: string, limit = 8000): string {
   const withoutCode = html
     .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
@@ -783,6 +805,9 @@ export interface PageFacts {
   fileKind?: FileKind;
   /** A sign-in or anti-bot screen standing where the page should be. */
   wall?: boolean;
+  /** The HTML was almost empty and a script builds the content: we did not see
+   *  what a browser would render. */
+  jsShell?: boolean;
   redirects: string[];
   crossDomainRedirect: boolean;
   tlsValid: boolean | null;
@@ -806,6 +831,59 @@ export interface PageFacts {
  * now resolves the hostname and looks at the addresses themselves, before the
  * first request and again on every redirect hop.
  */
+/**
+ * What the landing host says about itself.
+ *
+ * A shortener is only a wrapper; the trick is where it sends you. The same host
+ * checks the wrapper gets are run against the destination, and every finding
+ * names the host it is about, so the card can say "the link leads to X, which
+ * copies Y" instead of repeating the wrapper's name.
+ *
+ * Nothing is said when the destination belongs to the brand (a real bank's own
+ * domain after a redirect), and nothing is said when the apex did not change.
+ */
+/**
+ * A page we did not read cannot be called clean.
+ *
+ * A sign-in wall and a script-built shell are the two ways the body we fetched
+ * says nothing about the page a person would see. Both end as "unknown", which
+ * the app shows as unconfirmed. A domain proven to belong to the brand is the
+ * exception, because there the ownership is the evidence, not the body.
+ */
+export function unreadablePageVerdict(
+  verdict: SignalReport["verdict"],
+  facts: { reached: boolean; wall?: boolean; jsShell?: boolean; ownedBrand: boolean },
+): SignalReport["verdict"] {
+  if (verdict !== "safe") return verdict;
+  if (!facts.reached) return verdict;
+  if (facts.ownedBrand) return verdict;
+  return facts.wall || facts.jsShell ? "unknown" : verdict;
+}
+
+export function destinationHostSignals(wrapperHost: string, finalHost: string): Signal[] {
+  const out: Signal[] = [];
+  const wrapperApex = registrableDomain(String(wrapperHost ?? "").toLowerCase());
+  const landing = String(finalHost ?? "").toLowerCase().replace(/\.$/, "");
+  if (!landing) return out;
+  const finalApex = registrableDomain(landing);
+  if (!finalApex || finalApex === wrapperApex) return out;
+  if (isBrandOwnedHost(landing)) return out;
+  const brand = typosquatBrand(landing);
+  if (brand) out.push({ code: "DESTINATION_BRAND", severity: "high", params: { brand, host: landing } });
+  const moroccan = moroccanBrandInHost(landing);
+  if (moroccan && moroccan.name !== brand) {
+    out.push({
+      code: "DESTINATION_BRAND",
+      severity: moroccan.confidence === "dns-only" ? "medium" : "high",
+      params: { brand: moroccan.name, host: landing },
+    });
+  }
+  if (isFreeHost(landing)) {
+    out.push({ code: "REDIRECT_TO_FREE_HOST", severity: "medium", params: { host: finalApex } });
+  }
+  return out;
+}
+
 export function isPrivateAddress(address: string): boolean {
   const ip = (address || "").trim().toLowerCase();
   if (!ip) return true;
@@ -1098,6 +1176,7 @@ export async function inspectPage(
         facts.hiddenEmbed = detectHiddenEmbed(body);
         facts.offsitePayment = detectOffsitePayment(body);
         facts.wall = detectWall(body, facts.title, facts.text);
+        facts.jsShell = detectJsShell(body, facts.text);
       }
       break;
     }
@@ -1247,8 +1326,16 @@ export function decideVerdict(
   );
   const confirmedHit = blocklistHits.some((signal) => signal.severity === "high");
   const leadOnlyHit = blocklistHits.length > 0 && !confirmedHit;
+  // A link that lands on a copy of a brand is the same evidence as a host that
+  // is one: the destination is where the person ends up, and the wrapper's name
+  // says nothing about it.
   const externalEvidence =
-    confirmedHit || signals.some((signal) => signal.code === "BRAND_IMPERSONATION");
+    confirmedHit ||
+    signals.some((signal) => signal.code === "BRAND_IMPERSONATION") ||
+    // Only the confident version of a destination hit carries a verdict to
+    // dangerous; a brand we know only through DNS stays a lead, the same way a
+    // DNS-verified blocklist entry does.
+    signals.some((signal) => signal.code === "DESTINATION_BRAND" && signal.severity === "high");
   // Content is the easiest layer to get wrong, so it is held to a higher bar
   // than the rest: three separate content findings have to agree before page
   // wording alone can reach dangerous. One on its own is at most suspicious,
@@ -1479,6 +1566,16 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   const finalApex = registrableDomain(finalHost);
   const leftTheHost = finalApex !== registrableDomain(host) && finalApex !== "";
 
+  // The destination is a host of its own, judged as one.
+  if (leftTheHost) {
+    for (const signal of destinationHostSignals(host, finalHost)) {
+      const duplicate = signals.some(
+        (existing) => existing.code === signal.code && JSON.stringify(existing.params) === JSON.stringify(signal.params),
+      );
+      if (!duplicate) signals.push(signal);
+    }
+  }
+
   // A link that redirects somewhere and then cannot be opened is not a plain
   // unknown: the wrapper is hiding a destination that no longer answers, and
   // that is a finding about the link itself.
@@ -1529,6 +1626,11 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   if (page.reached && page.wall) {
     signals.push({ code: "PAGE_LOGIN_WALL", severity: "info", params: { host: finalHost || host } });
   }
+  // A shell is not a page we read. The HTML held no content and the form is
+  // built by a script, so what a browser shows was never seen by us.
+  if (page.reached && page.jsShell) {
+    signals.push({ code: "PAGE_JS_SHELL", severity: "info", params: { host: finalHost || host } });
+  }
 
   // 4d-early. The feed hit against a brand's own domain ---------------------
   // Only the brand's own apex or www host is softened, and only when the page
@@ -1559,14 +1661,14 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     if (phrases.length > 0) {
       signals.push({ code: "CONTENT_SCAM_PHRASES", severity: "medium", params: { phrase: phrases[0] } });
     }
-    const namedBrand = brandInTitle(page.title, host);
+    const namedBrand = brandInTitle(page.title, leftTheHost ? finalHost : host);
     if (namedBrand) {
       signals.push({ code: "CONTENT_BRAND_TITLE", severity: "medium", params: { brand: namedBrand } });
     }
     // Moroccan brands, from the list built against each brand's own domains.
     // A brand whose domain we have only seen through DNS could be wrong about
     // which domain is really theirs, so it weighs less than one we read.
-    const moroccan = moroccanBrandInTitle(page.title, host);
+    const moroccan = moroccanBrandInTitle(page.title, leftTheHost ? finalHost : host);
     if (moroccan && moroccan.name !== namedBrand) {
       signals.push({
         code: "CONTENT_BRAND_TITLE",
@@ -1680,11 +1782,18 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
       riskScore = null;
     }
   }
-  // A wall is not content. If nothing else was found, the honest answer is that
-  // the body could not be read. A domain we have proven belongs to the brand is
-  // the exception: the ownership is the evidence, not the body.
-  if (page.reached && page.wall && verdict === "safe" && !ownedBrand) {
-    verdict = "unknown";
+  // A wall is not content, and neither is a shell. If nothing else was found,
+  // the honest answer is that the body could not be read. A domain we have
+  // proven belongs to the brand is the exception: the ownership is the evidence,
+  // not the body.
+  const unreadable = unreadablePageVerdict(verdict, {
+    reached: page.reached,
+    wall: page.wall,
+    jsShell: page.jsShell,
+    ownedBrand: Boolean(ownedBrand),
+  });
+  if (unreadable !== verdict) {
+    verdict = unreadable;
     riskScore = null;
   }
 
