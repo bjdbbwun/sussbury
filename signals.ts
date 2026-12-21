@@ -12,6 +12,8 @@
 
 import { lookup } from "node:dns/promises";
 import { connect as tlsConnect } from "node:tls";
+import { getDomain, parse as parseHost } from "tldts";
+import { hostSkeleton, stripInvisible, textSkeleton } from "./src/lib/host-skeleton.js";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { moroccanBrandInHost, moroccanBrandInTitle } from "./moroccan-brands.js";
@@ -67,29 +69,29 @@ const PAGE_USER_AGENT = "Mozilla/5.0 (compatible; sussbury-link-check/1.0; +http
 const CARD_FIELD_PATTERN =
   /name\s*=\s*["'](card|cardnumber|card_number|card-number|ccnumber|cc_number|cc-number|cvv|cvv2|cvc|cvc2|creditcard|credit_card|credit-card)["']|autocomplete\s*=\s*["']cc-(number|name|exp|exp-month|exp-year|csc|type)["']/;
 
-// Registry suffixes that take a second-level label, so the registrable domain
-// of www.example.co.ma is example.co.ma and not co.ma.
-const MULTI_LABEL_SUFFIXES = new Set([
-  "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "ltd.uk", "plc.uk",
-  "com.ma", "co.ma", "net.ma", "org.ma", "ac.ma", "gov.ma", "press.ma",
-  "com.br", "com.au", "co.nz", "co.za", "co.ke", "co.il", "co.in", "co.jp", "co.kr",
-  "com.tr", "com.sa", "com.eg", "com.mx", "com.ar", "com.pt", "com.es", "com.fr",
-  "com.de", "com.cn", "com.ua", "com.ng", "com.tn", "com.dz", "com.lb", "com.qa",
-  "com.kw", "com.bh", "com.om", "com.jo", "com.sg", "com.my", "com.hk", "com.tw",
-  "com.ph", "com.vn", "com.pk", "com.bd", "com.np", "com.lk", "com.co", "com.pe",
-  "com.ve", "com.ec", "com.uy", "com.py", "com.bo", "com.do", "com.gt", "com.sv",
-  "com.hn", "com.ni", "com.pa", "com.cr", "co.it", "co.at", "co.be", "co.ch",
-  "co.pl", "com.pl", "com.ru", "com.gr", "com.cy", "com.mt",
-]);
-
-/** The domain a registrant controls: last two labels, or three under a suffix like co.ma. */
+/**
+ * The domain a registrant controls.
+ *
+ * This used to be a hand-written list of two-label suffixes, which drifted from
+ * the registry: it carried com.ma, which is not a public suffix, so the
+ * registrable domain of paypal.com.ma came out as paypal.com.ma and the domain
+ * a registrant actually holds (com.ma) was never the one compared. The list now
+ * comes from the public suffix list itself (tldts, MIT), which is the only
+ * source that is kept current.
+ */
 export function registrableDomain(hostname: string): string {
-  const host = hostname.toLowerCase().replace(/\.$/, "");
+  const host = stripInvisible(hostname).toLowerCase().replace(/\.$/, "");
+  if (!host) return host;
+  // An address is not a domain: 127.0.0.1 has no suffix to strip.
+  const parsed = parseHost(host);
+  if (parsed.isIp) return host;
+  const domain = getDomain(host, { allowPrivateDomains: false, validateHostname: false });
+  if (domain) return domain;
+  // A host the list does not know (an internal name, an address that is only a
+  // suffix). Last two labels is the honest fallback: it is what the old list
+  // said for everything it did not carry.
   const labels = host.split(".");
-  if (labels.length <= 2) return host;
-  const lastTwo = labels.slice(-2).join(".");
-  if (MULTI_LABEL_SUFFIXES.has(lastTwo)) return labels.slice(-3).join(".");
-  return lastTwo;
+  return labels.length <= 2 ? host : labels.slice(-2).join(".");
 }
 
 /**
@@ -298,11 +300,17 @@ export function detectScamPhrases(text: string): string[] {
 export function brandInTitle(title: string, host: string): string | null {
   if (!title) return null;
   if (isReferenceHost(host)) return null;
-  const registrable = registrableDomain(host.toLowerCase());
+  // Ownership is decided on the host as it was sent. The skeleton is for reading
+  // the name, never for deciding whose domain it is: a lookalike that skeletons
+  // to apple.com is exactly the case this check exists for.
+  const sentRegistrable = registrableDomain(stripInvisible(host).toLowerCase());
   const official = new Set(Object.values(BRAND_HOSTS).flat());
-  if (official.has(registrable)) return null;
+  if (official.has(sentRegistrable)) return null;
+  const registrable = registrableDomain(hostSkeleton(host));
 
-  const tokens = title.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  // The title is read the way it is drawn: a Cyrillic a in "Аpple ID" is the
+  // same claim as a Latin one, and a skeleton is the only way to see it.
+  const tokens = textSkeleton(title).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   for (const brand of BRANDS) {
     if (!tokens.includes(brand)) continue;
     if (registrable.includes(brand)) continue;
@@ -481,7 +489,11 @@ const cache = new Map<string, CacheEntry>();
 
 export function normalizeUrl(input: string): string | null {
   try {
-    const parsed = new URL(input.trim());
+    // An invisible character in the path is percent-encoded by the URL parser,
+    // so a feed entry stored as /path and a pasted link written /pa<ZWSP>th
+    // were two different keys and neither matched the other. Strip first, then
+    // parse: both sides of the comparison now go through the same door.
+    const parsed = new URL(stripInvisible(input).trim());
     parsed.hash = "";
     const path = parsed.pathname.replace(/\/+$/, "");
     return `${parsed.protocol}//${parsed.hostname.toLowerCase()}${path}${parsed.search}`.toLowerCase();
@@ -727,23 +739,47 @@ export function isReferenceHost(host: string): boolean {
  */
 export function typosquatBrand(host: string): string | null {
   if (isReferenceHost(host)) return null;
-  const hostname = host.toLowerCase().replace(/\.$/, "");
+  // The host as a reader sees it. A lookalike is sent as punycode on the wire
+  // (xn--pple-43d.com) or with a Cyrillic letter in it, and both of those read
+  // as the brand's own name to the person deciding whether to tap the link.
+  const sent = stripInvisible(host).toLowerCase().replace(/\.$/, "");
+  const sentRegistrable = registrableDomain(sent);
+  const hostname = hostSkeleton(sent);
   const registrable = registrableDomain(hostname);
   const registrableLabels = registrable.split(".");
   const subdomainLabels = hostname.split(".").slice(0, -registrableLabels.length);
   const candidates = [...subdomainLabels, registrableLabels[0]].filter(Boolean);
+  // The same labels as they were sent, so a decision about the brand's own name
+  // can tell "apple" from "аpple".
+  const sentLabels = sent.split(".");
+  const sentCandidates = [
+    ...sentLabels.slice(0, -registrableDomain(sent).split(".").length),
+    registrableDomain(sent).split(".")[0],
+  ].filter(Boolean);
 
   for (const brand of BRANDS) {
     const official = BRAND_HOSTS[brand] ?? [];
-    if (official.includes(registrable)) continue;
+    // Ownership is decided on the host as it was sent: аpple.com skeletons to
+    // apple.com, and it is not Apple's domain.
+    if (official.includes(sentRegistrable)) continue;
 
-    for (const label of candidates) {
+    for (const [index, label] of candidates.entries()) {
       // A whole token: paypal, paypal-login, secure-paypal, paypal1.example.ma
       const tokens = label.split(/[^a-z0-9]+/).filter(Boolean);
+      const sentTokens = (sentCandidates[index] ?? "").split(/[^a-z0-9]+/).filter(Boolean);
       // The brand's own name, alone, on a domain we cannot prove: that is unproven,
       // not an imitation. amazon.co.uk is not a scam because we have not verified
-      // Amazon's UK domain yet.
-      if (tokens.length === 1 && tokens[0] === brand && !isVerifiedBrandDomain(registrable)) continue;
+      // Amazon's UK domain yet. The name has to be written that way as sent: a
+      // label that only becomes the brand after the skeleton is an imitation.
+      if (
+        tokens.length === 1 &&
+        tokens[0] === brand &&
+        sentTokens.length === 1 &&
+        sentTokens[0] === brand &&
+        !isVerifiedBrandDomain(sentRegistrable)
+      ) {
+        continue;
+      }
       if (tokens.includes(brand)) return brand;
       if (label.startsWith(brand + "-") || label.startsWith(brand + "_") || label.endsWith("-" + brand) || label.endsWith("_" + brand)) {
         return brand;

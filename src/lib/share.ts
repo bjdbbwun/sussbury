@@ -15,6 +15,8 @@ export interface SharePayload {
 
 export const PENDING_SHARE_KEY = 'sussbury:pending-share';
 
+import { stripInvisible } from './host-skeleton.js';
+
 /** True for the path the manifest declares as the share target. */
 export function isSharePath(pathname: string): boolean {
   const path = (pathname || '/').replace(/\/+$/, '');
@@ -48,9 +50,12 @@ export function extractUrl(payload: SharePayload | null): string | null {
   const candidates = [payload.url, payload.text, payload.title];
   for (const candidate of candidates) {
     if (!candidate) continue;
-    const direct = candidate.trim();
+    // A link can arrive carrying characters nobody can see (a soft hyphen, a
+    // zero-width space). They are removed before the address is read, so the
+    // address handed to the checker is the one the person was shown.
+    const direct = stripInvisible(candidate).trim();
     if (/^https?:\/\/[^\s]+$/i.test(direct)) return stripTrailingPunctuation(direct);
-    const found = candidate.match(/https?:\/\/[^\s<>"')]+/i);
+    const found = direct.match(/https?:\/\/[^\s<>"')]+/i);
     if (found) return stripTrailingPunctuation(found[0]);
   }
   return null;
