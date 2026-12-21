@@ -17,13 +17,16 @@ export function DirectionA({ language, onSuccess, onLanguageChange }: LoginV3Pro
   const form = useLoginForm();
   const [focus, setFocus] = useState<'email' | 'password' | null>(null);
 
+  const invalid = Boolean(form.error);
+
   const field = (key: 'email' | 'password') => {
     const isEmail = key === 'email';
     const value = isEmail ? form.email : form.password;
     const set = isEmail ? form.setEmail : form.setPassword;
+    const hot = focus === key;
     return (
       <label className="block">
-        <span className="block text-[10.5px]" style={{ color: FAINT, letterSpacing: '0.14em' }}>
+        <span className="mb-1.5 block text-[11.5px]" style={{ color: MUTED }}>
           {isEmail ? c.email : c.password}
         </span>
         <input
@@ -34,11 +37,13 @@ export function DirectionA({ language, onSuccess, onLanguageChange }: LoginV3Pro
           onChange={(e) => set(e.target.value)}
           onFocus={() => setFocus(key)}
           onBlur={() => setFocus(null)}
-          className="mt-2 w-full bg-transparent pb-2.5 text-[16px] outline-none"
+          className="h-11 w-full rounded-[10px] px-3 text-[15px] outline-none"
           style={{
             color: INK,
-            borderBottom: `1px solid ${focus === key ? 'rgba(212,175,55,0.75)' : 'rgba(255,255,255,0.14)'}`,
-            transition: 'border-color 220ms ease',
+            background: 'rgba(255,255,255,0.022)',
+            border: `1px solid ${invalid ? 'rgba(224,90,107,0.72)' : hot ? 'rgba(212,175,55,0.72)' : 'rgba(255,255,255,0.13)'}`,
+            boxShadow: invalid ? '0 0 0 3px rgba(224,90,107,0.12)' : hot ? '0 0 0 3px rgba(212,175,55,0.14)' : 'none',
+            transition: 'border-color 180ms ease, box-shadow 180ms ease',
           }}
         />
       </label>
@@ -80,7 +85,7 @@ export function DirectionA({ language, onSuccess, onLanguageChange }: LoginV3Pro
                 </h1>
                 <div className="mt-1 h-px w-10" style={{ background: 'rgba(212,175,55,0.55)' }} />
 
-                <form onSubmit={(e) => void form.submit(e, c, onSuccess)} className="mt-7 space-y-5">
+                <form onSubmit={(e) => void form.submit(e, c, onSuccess)} className="mt-6 space-y-3.5">
                   {field('email')}
                   {field('password')}
                   <div className="flex justify-end">
@@ -96,7 +101,12 @@ export function DirectionA({ language, onSuccess, onLanguageChange }: LoginV3Pro
                   </button>
                 </form>
 
-                {form.error ? <p role="alert" className="mt-3 text-[11.5px]" style={{ color: '#F09AA6' }}>{form.error}</p> : null}
+                {form.error ? (
+                  <p role="alert" className="mt-2.5 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[11.5px]" style={{ color: '#F3B7BF', background: 'rgba(224,90,107,0.10)', border: '1px solid rgba(224,90,107,0.28)' }}>
+                    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style={{ marginTop: 2, flexShrink: 0 }}><path d="M12 4.5 21 20H3L12 4.5Z" fill="none" stroke="#E05A6B" strokeWidth="1.7" strokeLinejoin="round" /><path d="M12 10v4" stroke="#E05A6B" strokeWidth="1.7" strokeLinecap="round" /><circle cx="12" cy="17" r="1" fill="#E05A6B" /></svg>
+                    {form.error}
+                  </p>
+                ) : null}
 
                 <div className="my-4 flex items-center gap-3">
                   <span className="h-px flex-1" style={{ background: 'rgba(255,255,255,0.08)' }} />
@@ -108,7 +118,7 @@ export function DirectionA({ language, onSuccess, onLanguageChange }: LoginV3Pro
                   type="button"
                   onClick={() => void form.google(c)}
                   className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[14px] text-[13.5px]"
-                  style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.09)', color: INK }}
+                  style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.16)', color: INK }}
                 >
                   <GoogleMark />
                   {c.google}
