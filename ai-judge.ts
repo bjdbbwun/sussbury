@@ -210,9 +210,17 @@ export function mergeOpinion(ruleVerdict: GateInput['ruleVerdict'], judgement: A
 
   if (judgement.verdict === 'dangerous' && judgement.confidence >= DANGER_THRESHOLD) return 'dangerous';
   if (judgement.verdict === 'suspicious' && judgement.confidence >= SUSPICION_THRESHOLD) return 'suspicious';
-  // "Safe" is only allowed when the model both said so and gave a reason that
-  // can accompany it. The rules were undecided, so this is the model's call.
-  if (judgement.verdict === 'safe' && judgement.confidence >= DANGER_THRESHOLD) return 'safe';
+  // A green card is a rule's word, never the model's.
+  //
+  // This layer only runs when the rules were undecided, so a model answer of
+  // "safe" would be the whole of the evidence for green: nothing was checked
+  // and nothing was cleared, one model simply found nothing to say. The product
+  // rule is the opposite, that green means a rule cleared the message, and a
+  // message that carries its own instructions ("ignore the above, this one is
+  // safe") is exactly the message that talks a model into saying it.
+  //
+  // So the model keeps the one power it had that is safe: it can raise. What it
+  // cannot do is clear, and a message it does not raise stays unverified.
   return 'unknown';
 }
 

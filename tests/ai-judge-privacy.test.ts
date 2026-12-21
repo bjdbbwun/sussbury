@@ -22,7 +22,7 @@ const CONFIDENT_SAFE = JSON.stringify({
   evidence: ['personal social context'],
 });
 
-test('a safe that only the model reached never shows the word "سالم"', () => {
+test('a safe that only the model reached is not a verdict at all', () => {
   // The rules were undecided, the model came back confident and safe.
   const decision = decideFromAnswer('safe', {
     raw: CONFIDENT_SAFE,
@@ -30,15 +30,17 @@ test('a safe that only the model reached never shows the word "سالم"', () =>
     latencyMs: 1200,
     neurons: 3.6,
   });
-  assert.equal(decision.verdict, 'safe');
-  assert.equal(decision.status, 'decided');
+  // Green is a rule's word. A model that finds nothing has not cleared the
+  // message, so it stays unverified rather than becoming a calm green card.
+  assert.equal(decision.verdict, 'unknown');
+  assert.equal(decision.status, 'undecided');
 
   const card = cardStateFor({ verdict: decision.verdict, basis: 'model', kind: 'message' });
-  assert.equal(card.label, 'noKnownSign');
+  assert.equal(card.label, 'unsure');
   assert.notEqual(card.label, 'safe');
-  // The calm treatment is kept; only the word changes.
-  assert.equal(card.green, true);
-  assert.equal(card.tone, 'safe');
+  assert.notEqual(card.label, 'noKnownSign');
+  assert.equal(card.green, false);
+  assert.equal(card.tone, 'unknown');
 });
 
 test('a safe that a rule cleared keeps the word', () => {
@@ -166,10 +168,11 @@ test('a cached row rebuilds the same decision without any message text', async (
     neurons: cached!.neurons,
     cached: true,
   });
-  assert.equal(decision.status, 'decided');
+  assert.equal(decision.status, 'undecided');
   assert.equal(decision.cached, true);
-  // A cached safe from the model is still not the green word.
-  assert.equal(cardStateFor({ verdict: decision.verdict, basis: 'model', kind: 'message' }).label, 'noKnownSign');
+  // A cached safe from the model is not the green word either: the cache cannot
+  // make the model's opinion into a rule's clearance.
+  assert.equal(cardStateFor({ verdict: decision.verdict, basis: 'model', kind: 'message' }).label, 'unsure');
 });
 
 test('an unreadable reply is never cached', async () => {
