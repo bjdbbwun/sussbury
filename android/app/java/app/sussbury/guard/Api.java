@@ -1,0 +1,155 @@
+package app.sussbury.guard;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * The only place the app talks to the network.
+ *
+ * Sign-in goes to Supabase with the same public client key the web app uses;
+ * the message check goes to the Sussbury engine with the token that came back.
+ * Nothing here decides a verdict: the engine answers, and the app repeats it.
+ */
+public final class Api {
+
+    public static final String SUPABASE = "https://hiyaggqmnshuaypafucu.supabase.co";
+    public static final String ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpeWFnZ3FtbnNodWF5cGFmdWN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5MjQzMDMsImV4cCI6MjA5MzUwMDMwM30.XeCvj9UkgEnuTH7PpS_KRMKEtH0E1hg2wIhkR6SPk9k";
+    public static final String BASE = "https://sussbury.vercel.app";
+
+    private Api() {}
+
+    static final class Resp {
+        int code;
+        String body;
+    }
+
+    static Resp request(String url, String method, String body, String bearer, String apiKey) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(15000);
+        c.setRequestMethod(method);
+        c.setRequestProperty("Accept", "application/json");
+        c.setRequestProperty("User-Agent", "Sussbury-Android/1.0");
+        if (bearer != null) c.setRequestProperty("Authorization", "Bearer " + bearer);
+        if (apiKey != null) c.setRequestProperty("apikey", apiKey);
+        if (body != null) {
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            c.setDoOutput(true);
+            OutputStream os = c.getOutputStream();
+            os.write(body.getBytes(StandardCharsets.UTF_8));
+            os.close();
+        }
+        Resp r = new Resp();
+        r.code = c.getResponseCode();
+        InputStream is = r.code >= 400 ? c.getErrorStream() : c.getInputStream();
+        if (is != null) {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = is.read(buf)) > 0) bo.write(buf, 0, n);
+            is.close();
+            r.body = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+        } else {
+            r.body = "";
+        }
+        c.disconnect();
+        return r;
+    }
+
+    public static boolean signIn(Context ctx, String email, String password) {
+        try {
+            JSONObject b = new JSONObject().put("email", email).put("password", password);
+            Resp r = request(SUPABASE + "/auth/v1/token?grant_type=password", "POST", b.toString(), null, ANON_KEY);
+            if (r.code != 200) return false;
+            JSONObject o = new JSONObject(r.body);
+            long exp = System.currentTimeMillis() + o.optLong("expires_in", 3600L) * 1000L;
+            Prefs.saveSession(ctx, o.getString("access_token"), o.optString("refresh_token", ""), exp, email);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static String refresh(Context ctx) {
+        String rt = Prefs.refresh(ctx);
+        if (rt == null || rt.isEmpty()) return null;
+        try {
+            JSONObject b = new JSONObject().put("refresh_token", rt);
+            Resp r = request(SUPABASE + "/auth/v1/token?grant_type=refresh_token", "POST", b.toString(), null, ANON_KEY);
+            if (r.code != 200) return null;
+            JSONObject o = new JSONObject(r.body);
+            long exp = System.currentTimeMillis() + o.optLong("expires_in", 3600L) * 1000L;
+            Prefs.saveSession(ctx, o.getString("access_token"), o.optString("refresh_token", rt), exp, Prefs.email(ctx));
+            return o.getString("access_token");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** A token that is good for the next couple of minutes, refreshed when it is not. */
+    public static String token(Context ctx) {
+        String t = Prefs.token(ctx);
+        if (t == null) return null;
+        if (Prefs.expiresAt(ctx) - System.currentTimeMillis() < 120000L) {
+            String nt = refresh(ctx);
+            if (nt != null) return nt;
+        }
+        return t;
+    }
+
+    public static final class Scan {
+        public String verdict = "unknown";
+        public JSONArray signals = new JSONArray();
+        public String error;
+        public boolean ok;
+    }
+
+    public static Scan scanMessage(Context ctx, String content, String language) {
+        Scan s = new Scan();
+        String t = token(ctx);
+        if (t == null) {
+            s.error = "no_token";
+            return s;
+        }
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                JSONObject b = new JSONObject()
+                        .put("contentType", "message")
+                        .put("content", content)
+                        .put("language", language);
+                Resp r = request(BASE + "/api/v1/scans/analyze", "POST", b.toString(), t, null);
+                if (r.code == 401 && attempt == 0) {
+                    t = refresh(ctx);
+                    if (t == null) {
+                        s.error = "no_token";
+                        return s;
+                    }
+                    continue;
+                }
+                if (r.code != 200) {
+                    s.error = "http_" + r.code;
+                    return s;
+                }
+                JSONObject o = new JSONObject(r.body);
+                JSONObject scan = o.optJSONObject("scan");
+                if (scan != null) s.verdict = scan.optString("verdict", "unknown");
+                JSONObject ev = o.optJSONObject("evidence");
+                if (ev != null && ev.optJSONArray("signals") != null) s.signals = ev.getJSONArray("signals");
+                s.ok = true;
+                return s;
+            } catch (Exception e) {
+                s.error = "network";
+            }
+        }
+        return s;
+    }
+}

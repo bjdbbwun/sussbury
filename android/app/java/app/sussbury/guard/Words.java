@@ -1,0 +1,102 @@
+package app.sussbury.guard;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The words, taken from the product itself: assets/reasons.json is generated
+ * from the web app's own reason tables, so a warning on the phone says what the
+ * same warning says in the app. Nothing is invented here.
+ */
+public final class Words {
+
+    private static JSONObject reasons;
+    private static JSONObject verdicts;
+
+    private Words() {}
+
+    private static synchronized void load(Context c) {
+        if (reasons != null) return;
+        try {
+            InputStream is = c.getAssets().open("reasons.json");
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0) bo.write(buf, 0, n);
+            is.close();
+            JSONObject root = new JSONObject(new String(bo.toByteArray(), StandardCharsets.UTF_8));
+            reasons = root.optJSONObject("reasons");
+            verdicts = root.optJSONObject("verdicts");
+        } catch (Exception e) {
+            reasons = new JSONObject();
+            verdicts = new JSONObject();
+        }
+    }
+
+    /** The product's own language names, which is what the engine expects. */
+    public static String languageName(Context c) {
+        String l = Locale.getDefault().getLanguage();
+        if (l.startsWith("ar")) return "Arabic";
+        if (l.startsWith("fr")) return "French";
+        if (l.startsWith("es")) return "Spanish";
+        if (l.startsWith("de")) return "German";
+        if (l.startsWith("nl")) return "Dutch";
+        return "English";
+    }
+
+    public static String verdict(Context c, String key) {
+        load(c);
+        String lang = languageName(c);
+        String w = word(lang, key);
+        if (w == null) w = word("English", key);
+        return w == null ? key : w;
+    }
+
+    private static String word(String lang, String key) {
+        JSONObject t = verdicts == null ? null : verdicts.optJSONObject(lang);
+        if (t == null) return null;
+        return t.optString(key, null);
+    }
+
+    /** Up to `max` sentences, one per warning signal, in the reader's language. */
+    public static List<String> reasons(Context c, JSONArray signals, int max) {
+        load(c);
+        List<String> out = new ArrayList<String>();
+        if (signals == null) return out;
+        String lang = languageName(c);
+        for (int i = 0; i < signals.length() && out.size() < max; i++) {
+            JSONObject s = signals.optJSONObject(i);
+            if (s == null) continue;
+            if ("info".equals(s.optString("severity", "info"))) continue;
+            String line = template(lang, s.optString("code", ""));
+            if (line == null) line = template("English", s.optString("code", ""));
+            if (line == null) continue;
+            JSONObject params = s.optJSONObject("params");
+            if (params != null) {
+                Iterator<String> it = params.keys();
+                while (it.hasNext()) {
+                    String k = it.next();
+                    line = line.replace("{" + k + "}", String.valueOf(params.opt(k)));
+                }
+            }
+            out.add(line);
+        }
+        return out;
+    }
+
+    private static String template(String lang, String code) {
+        JSONObject t = reasons == null ? null : reasons.optJSONObject(lang);
+        if (t == null) return null;
+        return t.optString(code, null);
+    }
+}

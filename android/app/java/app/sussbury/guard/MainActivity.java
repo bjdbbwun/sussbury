@@ -1,0 +1,418 @@
+package app.sussbury.guard;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.role.RoleManager;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/** One screen: sign in, then the four switches that make the app work. */
+public class MainActivity extends Activity {
+
+    private static final int REQ_SMS = 11;
+    private static final int REQ_NOTIF = 12;
+    private static final int REQ_CONTACTS = 13;
+    private static final int REQ_ROLE = 14;
+
+    private static final int BG = 0xFF0B1422;
+    private static final int SURFACE = 0xFF172638;
+    private static final int LINE = 0xFF22334A;
+    private static final int INK = 0xFFF4F7FA;
+    private static final int MUTED = 0xFFA8B4C2;
+    private static final int ACCENT = 0xFF8FD0FF;
+    private static final int ON_ACCENT = 0xFF061422;
+    private static final int DANGER = 0xFFEF5350;
+
+    private LinearLayout root;
+    private EditText emailField;
+    private EditText passwordField;
+    private TextView errorView;
+    private boolean signingIn;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Notify.ensureChannels(this);
+        SyncJob.schedule(this);
+        if (isArabic()) getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(BG);
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(20), dp(28), dp(20), dp(28));
+        scroll.addView(root);
+        setContentView(scroll);
+        render();
+        if (Prefs.token(this) != null) refreshListQuietly();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!signingIn && Prefs.token(this) != null) render();
+    }
+
+    private boolean isArabic() {
+        return Locale.getDefault().getLanguage().startsWith("ar");
+    }
+
+    private int dp(int v) {
+        return Math.round(getResources().getDisplayMetrics().density * v);
+    }
+
+    // ---------------------------------------------------------------- layout
+
+    private void render() {
+        if (root == null) return;
+        root.removeAllViews();
+        root.addView(title(getString(R.string.app_name), 30, INK, true));
+        root.addView(text(getString(R.string.tagline), 14, MUTED));
+        root.addView(spacer(18));
+        if (Prefs.token(this) == null) {
+            signInCard();
+        } else {
+            dashboard();
+        }
+    }
+
+    private View spacer(int h) {
+        View v = new View(this);
+        v.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(h)));
+        return v;
+    }
+
+    private TextView title(String s, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        return t;
+    }
+
+    private TextView text(String s, int size, int color) {
+        TextView t = title(s, size, color, false);
+        t.setLineSpacing(dp(4), 1f);
+        return t;
+    }
+
+    private LinearLayout card() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(SURFACE);
+        g.setCornerRadius(dp(18));
+        g.setStroke(dp(1), LINE);
+        l.setBackground(g);
+        l.setPadding(dp(16), dp(14), dp(16), dp(14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(12);
+        l.setLayoutParams(lp);
+        return l;
+    }
+
+    private Button primary(String label, View.OnClickListener onClick) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextSize(15);
+        b.setTextColor(ON_ACCENT);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(ACCENT);
+        g.setCornerRadius(dp(14));
+        b.setBackground(g);
+        b.setPadding(dp(14), dp(10), dp(14), dp(10));
+        b.setOnClickListener(onClick);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private View card(String heading, String body, String action, View.OnClickListener onClick) {
+        LinearLayout c = card();
+        c.addView(title(heading, 17, INK, true));
+        c.addView(spacer(6));
+        c.addView(text(body, 14, MUTED));
+        if (action != null) c.addView(primary(action, onClick));
+        return c;
+    }
+
+    // ------------------------------------------------------------- sign in
+
+    private void signInCard() {
+        LinearLayout c = card();
+        c.addView(title(getString(R.string.sign_in_title), 16, INK, true));
+        c.addView(spacer(10));
+
+        emailField = new EditText(this);
+        emailField.setHint(getString(R.string.email));
+        emailField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        emailField.setTextColor(INK);
+        emailField.setHintTextColor(MUTED);
+        emailField.setText(Prefs.email(this));
+        c.addView(emailField);
+
+        passwordField = new EditText(this);
+        passwordField.setHint(getString(R.string.password));
+        passwordField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passwordField.setTextColor(INK);
+        passwordField.setHintTextColor(MUTED);
+        c.addView(passwordField);
+
+        errorView = text("", 13, DANGER);
+        c.addView(errorView);
+
+        final Button go = primary(getString(R.string.sign_in), null);
+        go.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                signIn(go);
+            }
+        });
+        c.addView(go);
+        root.addView(c);
+    }
+
+    private void signIn(final Button button) {
+        final String email = emailField.getText().toString().trim();
+        final String password = passwordField.getText().toString();
+        if (email.isEmpty() || password.isEmpty()) {
+            errorView.setText(getString(R.string.sign_in_failed));
+            return;
+        }
+        signingIn = true;
+        button.setEnabled(false);
+        button.setText(getString(R.string.signing_in));
+        errorView.setText("");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final boolean ok = Api.signIn(MainActivity.this, email, password);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        signingIn = false;
+                        if (ok) {
+                            Prefs.markSeen(MainActivity.this, "signin");
+                            render();
+                            refreshListQuietly();
+                        } else {
+                            button.setEnabled(true);
+                            button.setText(getString(R.string.sign_in));
+                            errorView.setText(getString(R.string.sign_in_failed));
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    // ------------------------------------------------------------ dashboard
+
+    private void dashboard() {
+        // 1. calls
+        boolean callsOn = callsEnabled();
+        LinearLayout calls = card();
+        calls.addView(title(getString(R.string.calls_title), 17, INK, true));
+        calls.addView(spacer(6));
+        calls.addView(text(callsOn ? getString(R.string.calls_on) : getString(R.string.calls_off), 14, callsOn ? INK : MUTED));
+        calls.addView(text(getString(R.string.calls_hint), 13, MUTED));
+        if (!callsOn) calls.addView(primary(getString(R.string.enable_calls), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                requestCalls();
+            }
+        }));
+        root.addView(calls);
+
+        // 2. messages
+        boolean smsOn = granted(Manifest.permission.RECEIVE_SMS);
+        LinearLayout sms = card();
+        sms.addView(title(getString(R.string.sms_title), 17, INK, true));
+        sms.addView(spacer(6));
+        sms.addView(text(smsOn ? getString(R.string.sms_on) : getString(R.string.sms_off), 14, smsOn ? INK : MUTED));
+        sms.addView(text(getString(R.string.sms_hint), 13, MUTED));
+        if (!smsOn) sms.addView(primary(getString(R.string.allow_sms), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                request(new String[]{Manifest.permission.RECEIVE_SMS}, REQ_SMS);
+            }
+        }));
+        root.addView(sms);
+
+        // 3. notifications
+        boolean notifOn = Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS);
+        if (!notifOn) {
+            root.addView(card(getString(R.string.notif_title), getString(R.string.notif_off),
+                    getString(R.string.allow_notif), new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            request(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+                        }
+                    }));
+        }
+
+        // 4. contacts
+        boolean contactsOn = granted(Manifest.permission.READ_CONTACTS);
+        root.addView(card(getString(R.string.contacts_title),
+                contactsOn ? getString(R.string.contacts_on) : getString(R.string.contacts_off),
+                contactsOn ? null : getString(R.string.allow_contacts),
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        request(new String[]{Manifest.permission.READ_CONTACTS}, REQ_CONTACTS);
+                    }
+                }));
+
+        // 5. the list
+        int count = Prefs.listCount(this);
+        if (count == 0) count = Blocklist.get(this).size();
+        long last = Prefs.lastSync(this);
+        String stamp = last == 0 ? getString(R.string.list_empty)
+                : new SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(new Date(last));
+        LinearLayout list = card();
+        list.addView(title(getString(R.string.list_title), 17, INK, true));
+        list.addView(spacer(6));
+        list.addView(text(getString(R.string.list_status, count, stamp), 14, INK));
+        list.addView(text(getString(R.string.list_hint), 13, MUTED));
+        list.addView(primary(getString(R.string.sync_now), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                syncNow();
+            }
+        }));
+        root.addView(list);
+
+        // 6. what it does
+        root.addView(card(getString(R.string.how_title), getString(R.string.how_body), null, null));
+
+        // 7. a sample
+        root.addView(card(getString(R.string.test_title), getString(R.string.offline_note),
+                getString(R.string.test_button), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Notify.demo(MainActivity.this);
+                        Toast.makeText(MainActivity.this, R.string.test_button, Toast.LENGTH_SHORT).show();
+                    }
+                }));
+
+        // 8. sign out
+        Button out = primary(getString(R.string.sign_out), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Prefs.clearSession(MainActivity.this);
+                render();
+            }
+        });
+        root.addView(out);
+
+        TextView who = text(Prefs.email(this), 12, MUTED);
+        who.setGravity(Gravity.CENTER);
+        root.addView(who);
+    }
+
+    private boolean granted(String permission) {
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean callsEnabled() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                RoleManager rm = getSystemService(RoleManager.class);
+                return rm != null && rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void requestCalls() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                RoleManager rm = getSystemService(RoleManager.class);
+                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+                    startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), REQ_ROLE);
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.calls_hint, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void request(String[] permissions, int code) {
+        requestPermissions(permissions, code);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        render();
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        render();
+    }
+
+    private void syncNow() {
+        Toast.makeText(this, R.string.syncing, Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final int n = Blocklist.sync(MainActivity.this);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (n >= 0) {
+                            Toast.makeText(MainActivity.this, getString(R.string.list_status, n,
+                                    new SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(new Date())),
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(MainActivity.this, R.string.list_empty, Toast.LENGTH_SHORT).show();
+                        }
+                        render();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void refreshListQuietly() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                long last = Prefs.lastSync(MainActivity.this);
+                if (System.currentTimeMillis() - last < 6L * 60L * 60L * 1000L) return;
+                Blocklist.sync(MainActivity.this);
+            }
+        }).start();
+    }
+}

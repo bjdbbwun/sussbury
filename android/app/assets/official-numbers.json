@@ -1,0 +1,298 @@
+[
+ {
+  "national": "4747",
+  "e164": null,
+  "institutionAr": "CIH بنك",
+  "purposeAr": "مركز الاتصال",
+  "category": "bank",
+  "institution": "CIH Bank"
+ },
+ {
+  "national": "0522588888",
+  "e164": "+212522588888",
+  "institutionAr": "التجاري وفا بنك",
+  "purposeAr": "مركز الاتصال",
+  "category": "bank",
+  "institution": "Attijariwafa Bank"
+ },
+ {
+  "national": "0522060000",
+  "e164": "+212522060000",
+  "institutionAr": "البنك الشعبي",
+  "purposeAr": "خط السرقة والضياع، ليل ونهار",
+  "category": "bank",
+  "institution": "Banque Centrale Populaire"
+ },
+ {
+  "national": "0802002666",
+  "e164": "+212802002666",
+  "institutionAr": "البنك الشعبي",
+  "purposeAr": "مركز الاتصال",
+  "category": "bank",
+  "institution": "Banque Centrale Populaire"
+ },
+ {
+  "national": "2121",
+  "e164": null,
+  "institutionAr": "البنك الشعبي",
+  "purposeAr": "مركز الاتصال",
+  "category": "bank",
+  "institution": "Banque Centrale Populaire"
+ },
+ {
+  "national": "0801008100",
+  "e164": "+212801008100",
+  "institutionAr": "بنك إفريقيا",
+  "purposeAr": "مركز الاتصال، ليل ونهار",
+  "category": "bank",
+  "institution": "Bank of Africa"
+ },
+ {
+  "national": "0522421542",
+  "e164": "+212522421542",
+  "institutionAr": "بنك إفريقيا",
+  "purposeAr": "مركز الاتصال من الخارج",
+  "category": "bank",
+  "institution": "Bank of Africa"
+ },
+ {
+  "national": "3232",
+  "e164": null,
+  "institutionAr": "كريدي دي ماروك",
+  "purposeAr": "مركز الاتصال",
+  "category": "bank",
+  "institution": "Crédit du Maroc"
+ },
+ {
+  "national": "0522477477",
+  "e164": "+212522477477",
+  "institutionAr": "كريدي دي ماروك",
+  "purposeAr": "مركز الاتصال من الخارج",
+  "category": "bank",
+  "institution": "Crédit du Maroc"
+ },
+ {
+  "national": "0802003232",
+  "e164": "+212802003232",
+  "institutionAr": "بريد بنك",
+  "purposeAr": "مركز الاتصال",
+  "category": "bank",
+  "institution": "Al Barid Bank"
+ },
+ {
+  "national": "2828",
+  "e164": null,
+  "institutionAr": "BMCI",
+  "purposeAr": "مركز الاتصال",
+  "category": "bank",
+  "institution": "BMCI"
+ },
+ {
+  "national": "0802001111",
+  "e164": "+212802001111",
+  "institutionAr": "بنك المغرب",
+  "purposeAr": "الرقم العام",
+  "category": "bank",
+  "institution": "Bank Al-Maghrib"
+ },
+ {
+  "national": "0522545558",
+  "e164": "+212522545558",
+  "institutionAr": "وفا للتأمين",
+  "purposeAr": "مركز الاتصال",
+  "category": "insurance",
+  "institution": "Wafa Assurance"
+ },
+ {
+  "national": "0522582900",
+  "e164": "+212522582900",
+  "institutionAr": "وفا للتأمين",
+  "purposeAr": "خط المساعدة",
+  "category": "insurance",
+  "institution": "Wafa Assurance"
+ },
+ {
+  "national": "0522420606",
+  "e164": "+212522420606",
+  "institutionAr": "سانلام",
+  "purposeAr": "مركز الاتصال",
+  "category": "insurance",
+  "institution": "Sanlam Maroc"
+ },
+ {
+  "national": "2526",
+  "e164": null,
+  "institutionAr": "RMA",
+  "purposeAr": "مركز الاتصال للتأمين على السيارات",
+  "category": "insurance",
+  "institution": "RMA Assurance"
+ },
+ {
+  "national": "0522262636",
+  "e164": "+212522262636",
+  "institutionAr": "RMA",
+  "purposeAr": "مصلحة حوادث الشغل",
+  "category": "insurance",
+  "institution": "RMA Assurance"
+ },
+ {
+  "national": "0666151515",
+  "e164": "+212666151515",
+  "institutionAr": "MAMDA",
+  "purposeAr": "خط الاتصال",
+  "category": "insurance",
+  "institution": "MAMDA"
+ },
+ {
+  "national": "0666161616",
+  "e164": "+212666161616",
+  "institutionAr": "MCMA",
+  "purposeAr": "خط الاتصال",
+  "category": "insurance",
+  "institution": "MCMA"
+ },
+ {
+  "national": "0521640640",
+  "e164": "+212521640640",
+  "institutionAr": "CTM",
+  "purposeAr": "مركز الاتصال",
+  "category": "transport",
+  "institution": "CTM"
+ },
+ {
+  "national": "0890000800",
+  "e164": "+212890000800",
+  "institutionAr": "الخطوط الملكية المغربية",
+  "purposeAr": "مركز الاتصال في المغرب",
+  "category": "transport",
+  "institution": "Royal Air Maroc"
+ },
+ {
+  "national": "0802039797",
+  "e164": "+212802039797",
+  "institutionAr": "الخطوط الملكية المغربية",
+  "purposeAr": "مركز الاتصال في المغرب",
+  "category": "transport",
+  "institution": "Royal Air Maroc"
+ },
+ {
+  "national": "3260",
+  "e164": null,
+  "institutionAr": "الخطوط الملكية المغربية",
+  "purposeAr": "مركز الاتصال",
+  "category": "transport",
+  "institution": "Royal Air Maroc"
+ },
+ {
+  "national": "0522489797",
+  "e164": "+212522489797",
+  "institutionAr": "الخطوط الملكية المغربية",
+  "purposeAr": "مركز الاتصال من الخارج",
+  "category": "transport",
+  "institution": "Royal Air Maroc"
+ },
+ {
+  "national": "0520255255",
+  "e164": "+212520255255",
+  "institutionAr": "كاثيديس",
+  "purposeAr": "مركز الاتصال",
+  "category": "transport",
+  "institution": "Cathedis"
+ },
+ {
+  "national": "0520919919",
+  "e164": "+212520919919",
+  "institutionAr": "أوزون إكسبريس",
+  "purposeAr": "مركز الاتصال",
+  "category": "transport",
+  "institution": "Ozone Express"
+ },
+ {
+  "national": "888",
+  "e164": null,
+  "institutionAr": "اتصالات المغرب",
+  "purposeAr": "خدمة الزبناء للموبايل والأنترنت المسبق",
+  "category": "telecom",
+  "institution": "Maroc Telecom"
+ },
+ {
+  "national": "0801000888",
+  "e164": "+212801000888",
+  "institutionAr": "اتصالات المغرب",
+  "purposeAr": "خدمة الزبناء للموبايل والأنترنت المسبق",
+  "category": "telecom",
+  "institution": "Maroc Telecom"
+ },
+ {
+  "national": "777",
+  "e164": null,
+  "institutionAr": "اتصالات المغرب",
+  "purposeAr": "خدمة العملاء للإنترنت الموبايل بالاشتراك",
+  "category": "telecom",
+  "institution": "Maroc Telecom"
+ },
+ {
+  "national": "115",
+  "e164": null,
+  "institutionAr": "اتصالات المغرب",
+  "purposeAr": "خدمة العملاء لـ ADSL والألياف",
+  "category": "telecom",
+  "institution": "Maroc Telecom"
+ },
+ {
+  "national": "121",
+  "e164": null,
+  "institutionAr": "أورنج المغرب",
+  "purposeAr": "خدمة الزبناء",
+  "category": "telecom",
+  "institution": "Orange Maroc"
+ },
+ {
+  "national": "0663121121",
+  "e164": "+212663121121",
+  "institutionAr": "أورنج المغرب",
+  "purposeAr": "خدمة الزبناء",
+  "category": "telecom",
+  "institution": "Orange Maroc"
+ },
+ {
+  "national": "3939",
+  "e164": null,
+  "institutionAr": "الصندوق الوطني للضمان الاجتماعي",
+  "purposeAr": "مركز الاتصال",
+  "category": "government",
+  "institution": "CNSS"
+ },
+ {
+  "national": "0537273727",
+  "e164": "+212537273727",
+  "institutionAr": "المديرية العامة للضرائب",
+  "purposeAr": "مركز الاتصال",
+  "category": "government",
+  "institution": "Direction Générale des Impôts"
+ },
+ {
+  "national": "0801007000",
+  "e164": "+212801007000",
+  "institutionAr": "الجمارك",
+  "purposeAr": "الرقم الاقتصادي للجمارك",
+  "category": "government",
+  "institution": "Administration des Douanes"
+ },
+ {
+  "national": "0537759600",
+  "e164": "+212537759600",
+  "institutionAr": "المكتب الوطني للكهرباء والماء الصالح للشرب",
+  "purposeAr": "الرقم العام",
+  "category": "government",
+  "institution": "ONEE"
+ },
+ {
+  "national": "0522668080",
+  "e164": "+212522668080",
+  "institutionAr": "المكتب الوطني للكهرباء والماء الصالح للشرب",
+  "purposeAr": "الرقم العام",
+  "category": "government",
+  "institution": "ONEE"
+ }
+]
