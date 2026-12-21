@@ -349,10 +349,11 @@ async function ctStep(env, { now, dryRun, brands, sources }) {
     return step;
   }
   const brand = brands[Math.floor(slot / CT_EVERY) % brands.length];
-  const alias = brand.aliases
-    .map((a) => ({ text: a, tokens: tokensOf(a) }))
-    .filter((a) => a.tokens.length)
-    .sort((a, b) => b.tokens.join('').length - a.tokens.join('').length)[0];
+  // One word, the longest: a phrase query against crt.sh matches any
+  // certificate whose identity carries those words, which is noise.
+  const aliases = brand.aliases.map((a) => ({ text: a, tokens: tokensOf(a) })).filter((a) => a.tokens.length);
+  const single = aliases.filter((a) => a.tokens.length === 1).sort((a, b) => b.tokens[0].length - a.tokens[0].length);
+  const alias = single[0] || aliases.sort((a, b) => b.tokens.join('').length - a.tokens.join('').length)[0];
   if (!alias) {
     step.error = `brand ${brand.id} has no alias to query`;
     return step;
