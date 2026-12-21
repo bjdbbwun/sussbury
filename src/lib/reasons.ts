@@ -412,6 +412,119 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// Where a blocklist hit came from, said the way a person reads it.
+//
+// The table keys a source by the name the ingest job writes: `ma_brand_sweep`,
+// `bank_sweep_2026-12-19`, `ct_brand`. Those are operator names, and one of them
+// used to land inside the sentence a person reads: "on a public list of known
+// bad domains (ma_brand_sweep)". A reader cannot tell from that whether the
+// claim is ours or a stranger's, which is the one thing the source is there to
+// say.
+//
+// A source we have not named here keeps its own name. A vague label for an
+// unknown feed would be worse than the raw key: it would hide which list made
+// the claim, and the point of citing the source is that it can be checked.
+// ---------------------------------------------------------------------------
+const SOURCE_LABELS: Record<Lang, Record<string, string>> = {
+  en: {
+    ma_brand_sweep: "Sussbury's own list of Moroccan lookalikes",
+    'bank_sweep_2026-12-19': "Sussbury's own list of Moroccan bank lookalikes",
+    ct_brand: "Sussbury's certificate-transparency sweep",
+    phishtank: 'PhishTank',
+    cert_polska: 'CERT Polska',
+    destroylist: 'DestroyList',
+    destroylist_verified: 'DestroyList (verified hosts)',
+    spam404: 'Spam404',
+    urlhaus: 'URLhaus',
+    openphish: 'OpenPhish',
+    phishing_army: 'Phishing Army',
+    stevenblack: 'StevenBlack',
+    urlscan_brand: 'urlscan.io',
+    'brand-domains': 'Sussbury',
+  },
+  ar: {
+    ma_brand_sweep: 'قائمة سسبري',
+    'bank_sweep_2026-12-19': 'قائمة سسبري للبنوك',
+    ct_brand: 'مسح شهادات سسبري',
+    phishtank: 'PhishTank',
+    cert_polska: 'CERT Polska',
+    destroylist: 'DestroyList',
+    destroylist_verified: 'DestroyList (مواقع متأكدين)',
+    spam404: 'Spam404',
+    urlhaus: 'URLhaus',
+    openphish: 'OpenPhish',
+    phishing_army: 'Phishing Army',
+    stevenblack: 'StevenBlack',
+    urlscan_brand: 'urlscan.io',
+    'brand-domains': 'سسبري',
+  },
+  fr: {
+    ma_brand_sweep: 'la liste Sussbury',
+    'bank_sweep_2026-12-19': 'la liste Sussbury des banques',
+    ct_brand: 'le balayage des certificats de Sussbury',
+    phishtank: 'PhishTank',
+    cert_polska: 'CERT Polska',
+    destroylist: 'DestroyList',
+    destroylist_verified: 'DestroyList (hôtes vérifiés)',
+    spam404: 'Spam404',
+    urlhaus: 'URLhaus',
+    openphish: 'OpenPhish',
+    phishing_army: 'Phishing Army',
+    stevenblack: 'StevenBlack',
+    urlscan_brand: 'urlscan.io',
+    'brand-domains': 'Sussbury',
+  },
+  es: {
+    ma_brand_sweep: 'la lista de Sussbury',
+    'bank_sweep_2026-12-19': 'la lista de Sussbury de bancos',
+    ct_brand: 'el barrido de certificados de Sussbury',
+    phishtank: 'PhishTank',
+    cert_polska: 'CERT Polska',
+    destroylist: 'DestroyList',
+    destroylist_verified: 'DestroyList (hosts verificados)',
+    spam404: 'Spam404',
+    urlhaus: 'URLhaus',
+    openphish: 'OpenPhish',
+    phishing_army: 'Phishing Army',
+    stevenblack: 'StevenBlack',
+    urlscan_brand: 'urlscan.io',
+    'brand-domains': 'Sussbury',
+  },
+  de: {
+    ma_brand_sweep: 'Sussburys Liste',
+    'bank_sweep_2026-12-19': 'Sussburys Bankenliste',
+    ct_brand: 'Sussburys Zertifikats-Durchlauf',
+    phishtank: 'PhishTank',
+    cert_polska: 'CERT Polska',
+    destroylist: 'DestroyList',
+    destroylist_verified: 'DestroyList (geprüfte Hosts)',
+    spam404: 'Spam404',
+    urlhaus: 'URLhaus',
+    openphish: 'OpenPhish',
+    phishing_army: 'Phishing Army',
+    stevenblack: 'StevenBlack',
+    urlscan_brand: 'urlscan.io',
+    'brand-domains': 'Sussbury',
+  },
+  nl: {
+    ma_brand_sweep: 'de lijst van Sussbury',
+    'bank_sweep_2026-12-19': 'de bankenlijst van Sussbury',
+    ct_brand: 'Sussbury\'s certificaat-scan',
+    phishtank: 'PhishTank',
+    cert_polska: 'CERT Polska',
+    destroylist: 'DestroyList',
+    destroylist_verified: 'DestroyList (geverifieerde hosts)',
+    spam404: 'Spam404',
+    urlhaus: 'URLhaus',
+    openphish: 'OpenPhish',
+    phishing_army: 'Phishing Army',
+    stevenblack: 'StevenBlack',
+    urlscan_brand: 'urlscan.io',
+    'brand-domains': 'Sussbury',
+  },
+};
+
 const SEVERITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2, info: 3 };
 
 export function resolveLanguage(language: string): Lang {
@@ -423,6 +536,23 @@ function fill(template: string, params?: Record<string, string | number>): strin
   return template.replace(/\{(\w+)\}/g, (match, key) =>
     key in params ? String(params[key]) : match
   );
+}
+
+/**
+ * The name of a source as a person should read it, or the source's own key when
+ * we have no name for it yet.
+ */
+export function sourceLabel(source: unknown, language: string): string {
+  const raw = String(source ?? '').trim();
+  if (!raw) return raw;
+  const lang = resolveLanguage(language);
+  return SOURCE_LABELS[lang][raw.toLowerCase()] ?? SOURCE_LABELS.en[raw.toLowerCase()] ?? raw;
+}
+
+/** A signal's params with any source name swapped for its readable label. */
+function readableParams(signal: ScanSignal, language: string): Record<string, string | number> | undefined {
+  if (!signal.params || !('source' in signal.params)) return signal.params;
+  return { ...signal.params, source: sourceLabel(signal.params.source, language) };
 }
 
 export function renderReasons(signals: ScanSignal[] | undefined, language: string, limit?: number): string[] {
@@ -439,7 +569,7 @@ export function renderReasons(signals: ScanSignal[] | undefined, language: strin
     // land on a bare verdict.
     const template = templates[signal.code] ?? TEMPLATES.en[signal.code];
     if (!template) continue;
-    const line = fill(template, signal.params);
+    const line = fill(template, readableParams(signal, lang));
     if (seen.has(line)) continue;
     seen.add(line);
     lines.push(line);
