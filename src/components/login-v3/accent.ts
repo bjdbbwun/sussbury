@@ -26,6 +26,7 @@ export interface Accent {
 export const ACCENTS: Record<AccentId, Accent> = {
   gold: { id: 'gold', light: '#F3DFA0', cta: 'linear-gradient(135deg, #F7E38C 0%, #D4AF37 46%, #9A7420 100%)', inkOnCta: '#0A0F18', rgb: '212,175,55', shield: '#FFE9A8' },
   platinum: { id: 'platinum', light: '#EAF0F6', cta: 'linear-gradient(135deg, #FFFFFF 0%, #DCE3EA 42%, #8F9CAB 100%)', inkOnCta: '#0A0F18', rgb: '214,224,236', shield: '#FFFFFF' },
+  violet: { id: 'violet', light: '#CFC3FF', cta: 'linear-gradient(135deg, #C0AEFF 0%, #7C5CFF 48%, #4B32C3 100%)', inkOnCta: '#0B0718', rgb: '124,92,255', shield: '#E7DFFF' },
 };
 
 /** The palette a URL asks for; gold when it asks for nothing. */
