@@ -272,6 +272,11 @@ export interface ScanNeonProps {
   /** What is typed in the field. */
   fieldValue?: string;
   onFieldChange?: (value: string) => void;
+  /** Where the message came from: optional, and never stored. */
+  senderValue?: string;
+  onSenderChange?: (value: string) => void;
+  senderLabel?: string;
+  senderHint?: string;
   onFieldSubmit?: () => void;
   /** The three entries are buttons: link and message switch the field's shape, media opens the picker. */
   onPick?: (kind: 'link' | 'message' | 'media') => void;
@@ -287,7 +292,7 @@ export interface ScanNeonProps {
   bare?: boolean;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, senderValue = '', onSenderChange, senderLabel = '', senderHint = '', onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   // The labels are keyed by language code; the app passes the language name.
@@ -356,6 +361,21 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 style={{ color: P.text }}
               />
             </div>
+            <div className="mt-1.5 flex items-center gap-2">
+              <input
+                value={senderValue}
+                onChange={(event) => onSenderChange?.(event.target.value)}
+                placeholder={senderLabel}
+                aria-label={senderLabel}
+                inputMode="tel"
+                autoComplete="off"
+                className="h-8 min-w-0 flex-1 bg-transparent px-2.5 text-[12.5px] outline-none placeholder:text-[11.5px]"
+                style={{ borderRadius: 9, border: `1px dashed ${P.border}`, color: P.text }}
+              />
+            </div>
+            {senderHint ? (
+              <p className="mt-1 px-1 text-[10.5px] leading-[1.5]" style={{ color: P.muted }}>{senderHint}</p>
+            ) : null}
             <div className="mt-2 flex justify-end">
               <button
                 type="button"
