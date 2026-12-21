@@ -1,699 +1,506 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Lock, User, Eye, EyeOff, Shield, ShieldCheck, CheckCircle2, Loader2, X } from 'lucide-react';
-import { productLine } from '../constants/product-line';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Check, ChevronDown, Eye, EyeOff, Fingerprint, Globe, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { LANGUAGES, isRtl, type Language } from '../i18n';
 import supabase from '../lib/supabase';
-import { LANGUAGES, type Language } from '../i18n';
+import { AUTH, type AuthCopy } from './auth/copy';
+
+/* ---------------------------------------------------------------------------
+   The sign-in screen: a navy ground with one gold glow, a radar arc over a
+   shield, and one glass card. Every line that claims something about the
+   product is written from the code (see ./auth/copy.ts), and every control
+   does its work: sign in, create an account, Google, or a reset link.
+--------------------------------------------------------------------------- */
 
 interface AuthPageProps {
   language: Language;
-  // The wordmark is artwork with a colour baked in, so this page has to know
-  // which ground it is standing on. In light mode the dark-ground file is
-  // cream on cream and all but disappears.
   dark?: boolean;
   onSuccess: () => void;
   onLanguageChange?: (language: Language) => void;
 }
 
-
-// The screen someone meets before they trust the product with anything. It says
-// the same three things in Darija as in English: what this is, what to do, and
-// what happens if it does not work.
-const AUTH_COPY = {
-  English: {
-    asideTitle: 'Check the link. See the reasons.',
-    tagline: 'Check before you trust',
-    signInTitle: 'Sign in',
-    createTitle: 'Create account',
-    google: 'Continue with Google',
-    fullName: 'Full Name',
-    guardian: 'Guardian',
-    senior: 'Senior',
-    email: 'Email address',
-    password: 'Password',
-    confirm: 'Confirm Password',
-    agreeLead: 'I agree to the',
-    terms: 'Terms of Service',
-    and: 'and',
-    privacy: 'Privacy Policy',
-    forgot: 'Forgot Password?',
-    submitSignIn: 'Sign In',
-    submitCreate: 'Create Account',
-    noAccount: "Don't have an account? ",
-    signUp: 'Sign Up',
-    haveAccount: 'Already have an account? ',
-    resetTitle: 'Reset Password',
-    resetBody: "Enter your email and we'll send you a reset link",
-    resetSend: 'Send Reset Link',
-    resetBack: 'Back to Sign In',
-    errMismatch: 'That email and password do not match.',
-    errRate: 'Too many attempts. Wait a minute and try again.',
-    errServer: 'We could not reach the server. Check your connection and try again.',
-    errTerms: 'Please agree to the Terms and Privacy Policy',
-    resetSent: 'Reset link sent. Check your email.',
-    errOauth: 'Signing in with Google did not work. Try again in a moment.',
-  },
-  Arabic: {
-    asideTitle: 'افحص الرابط. اقرأ الأسباب.',
-    tagline: 'تحقق قبل أن تثق',
-    signInTitle: 'دخول',
-    createTitle: 'إنشاء حساب',
-    google: 'المتابعة عبر Google',
-    fullName: 'الاسم الكامل',
-    guardian: 'أنا أحمي',
-    senior: 'أنا المحمي',
-    email: 'البريد الإلكتروني',
-    password: 'كلمة المرور',
-    confirm: 'تأكيد كلمة المرور',
-    agreeLead: 'أوافق على',
-    terms: 'شروط الاستخدام',
-    and: 'و',
-    privacy: 'سياسة الخصوصية',
-    forgot: 'نسيت كلمة المرور؟',
-    submitSignIn: 'دخول',
-    submitCreate: 'إنشاء الحساب',
-    noAccount: 'ليس لديك حساب؟ ',
-    signUp: 'سجّل',
-    haveAccount: 'لديك حساب؟ ',
-    resetTitle: 'تغيير كلمة المرور',
-    resetBody: 'اكتب بريدك وسنرسل لك رابطاً.',
-    resetSend: 'أرسل الرابط',
-    resetBack: 'العودة إلى الدخول',
-    errMismatch: 'البريد أو كلمة المرور غير صحيحين.',
-    errRate: 'محاولات كثيرة. انتظر قليلاً وأعد المحاولة.',
-    errServer: 'تعذر الوصول إلى الخادم. تحقق من الاتصال وأعد المحاولة.',
-    errTerms: 'يجب الموافقة على الشروط وسياسة الخصوصية.',
-    resetSent: 'أرسلنا الرابط. تحقق من بريدك.',
-    errOauth: 'تعذر الدخول عبر Google. أعد المحاولة بعد قليل.',
-  },
-  French: {
-    asideTitle: 'Vérifiez le lien. Lisez les raisons.',
-    tagline: 'Vérifiez avant de faire confiance',
-    signInTitle: 'Connexion',
-    createTitle: 'Créer un compte',
-    google: 'Continuer avec Google',
-    fullName: 'Nom complet',
-    guardian: 'Je protège',
-    senior: 'Je suis protégé',
-    email: 'Adresse e-mail',
-    password: 'Mot de passe',
-    confirm: 'Confirmer le mot de passe',
-    agreeLead: 'J’accepte les',
-    terms: 'Conditions d’utilisation',
-    and: 'et',
-    privacy: 'Politique de confidentialité',
-    forgot: 'Mot de passe oublié ?',
-    submitSignIn: 'Se connecter',
-    submitCreate: 'Créer le compte',
-    noAccount: 'Vous n’avez pas de compte ? ',
-    signUp: 'S’inscrire',
-    haveAccount: 'Vous avez déjà un compte ? ',
-    resetTitle: 'Réinitialiser le mot de passe',
-    resetBody: 'Entrez votre adresse e-mail et nous vous enverrons un lien.',
-    resetSend: 'Envoyer le lien',
-    resetBack: 'Retour à la connexion',
-    errMismatch: 'Cette adresse e-mail et ce mot de passe ne correspondent pas.',
-    errRate: 'Trop de tentatives. Attendez une minute et réessayez.',
-    errServer: 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.',
-    errTerms: 'Veuillez accepter les conditions et la politique de confidentialité.',
-    resetSent: 'Lien envoyé. Vérifiez votre e-mail.',
-    errOauth: 'La connexion avec Google n’a pas fonctionné. Réessayez dans un instant.',
-  },
-  German: {
-    asideTitle: 'Prüfe den Link. Lies die Gründe.',
-    tagline: 'Prüfen, bevor du vertraust',
-    signInTitle: 'Anmelden',
-    createTitle: 'Konto erstellen',
-    google: 'Mit Google fortfahren',
-    fullName: 'Vollständiger Name',
-    guardian: 'Ich schütze',
-    senior: 'Ich werde geschützt',
-    email: 'E-Mail-Adresse',
-    password: 'Passwort',
-    confirm: 'Passwort bestätigen',
-    agreeLead: 'Ich stimme den',
-    terms: 'Nutzungsbedingungen',
-    and: 'und',
-    privacy: 'Datenschutzerklärung',
-    forgot: 'Passwort vergessen?',
-    submitSignIn: 'Anmelden',
-    submitCreate: 'Konto erstellen',
-    noAccount: 'Noch kein Konto? ',
-    signUp: 'Registrieren',
-    haveAccount: 'Du hast schon ein Konto? ',
-    resetTitle: 'Passwort zurücksetzen',
-    resetBody: 'Gib deine E-Mail-Adresse ein, wir senden dir einen Link.',
-    resetSend: 'Link senden',
-    resetBack: 'Zurück zur Anmeldung',
-    errMismatch: 'Diese E-Mail-Adresse und dieses Passwort passen nicht zusammen.',
-    errRate: 'Zu viele Versuche. Warte eine Minute und versuche es erneut.',
-    errServer: 'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.',
-    errTerms: 'Bitte stimme den Bedingungen und der Datenschutzerklärung zu.',
-    resetSent: 'Link gesendet. Prüfe deine E-Mail.',
-    errOauth: 'Die Anmeldung mit Google hat nicht funktioniert. Versuche es gleich noch einmal.',
-  },
-  Spanish: {
-    asideTitle: 'Comprueba el enlace. Lee los motivos.',
-    tagline: 'Comprueba antes de confiar',
-    signInTitle: 'Iniciar sesión',
-    createTitle: 'Crear cuenta',
-    google: 'Continuar con Google',
-    fullName: 'Nombre completo',
-    guardian: 'Yo protejo',
-    senior: 'Yo estoy protegido',
-    email: 'Correo electrónico',
-    password: 'Contraseña',
-    confirm: 'Confirmar contraseña',
-    agreeLead: 'Acepto los',
-    terms: 'Términos del servicio',
-    and: 'y',
-    privacy: 'Política de privacidad',
-    forgot: '¿Olvidaste la contraseña?',
-    submitSignIn: 'Entrar',
-    submitCreate: 'Crear la cuenta',
-    noAccount: '¿No tienes cuenta? ',
-    signUp: 'Regístrate',
-    haveAccount: '¿Ya tienes cuenta? ',
-    resetTitle: 'Restablecer la contraseña',
-    resetBody: 'Escribe tu correo y te enviaremos un enlace.',
-    resetSend: 'Enviar el enlace',
-    resetBack: 'Volver al inicio de sesión',
-    errMismatch: 'Ese correo y esa contraseña no coinciden.',
-    errRate: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
-    errServer: 'No pudimos llegar al servidor. Revisa tu conexión y vuelve a intentarlo.',
-    errTerms: 'Debes aceptar los términos y la política de privacidad.',
-    resetSent: 'Enlace enviado. Revisa tu correo.',
-    errOauth: 'No se pudo entrar con Google. Vuelve a intentarlo en un momento.',
-  },
-  Dutch: {
-    asideTitle: 'Controleer de link. Lees de redenen.',
-    tagline: 'Controleer voordat je vertrouwt',
-    signInTitle: 'Inloggen',
-    createTitle: 'Account aanmaken',
-    google: 'Doorgaan met Google',
-    fullName: 'Volledige naam',
-    guardian: 'Ik bescherm',
-    senior: 'Ik word beschermd',
-    email: 'E-mailadres',
-    password: 'Wachtwoord',
-    confirm: 'Wachtwoord bevestigen',
-    agreeLead: 'Ik ga akkoord met de',
-    terms: 'Gebruiksvoorwaarden',
-    and: 'en',
-    privacy: 'Privacybeleid',
-    forgot: 'Wachtwoord vergeten?',
-    submitSignIn: 'Inloggen',
-    submitCreate: 'Account aanmaken',
-    noAccount: 'Nog geen account? ',
-    signUp: 'Registreren',
-    haveAccount: 'Heb je al een account? ',
-    resetTitle: 'Wachtwoord opnieuw instellen',
-    resetBody: 'Vul je e-mailadres in, dan sturen we je een link.',
-    resetSend: 'Link sturen',
-    resetBack: 'Terug naar inloggen',
-    errMismatch: 'Dat e-mailadres en dat wachtwoord horen niet bij elkaar.',
-    errRate: 'Te veel pogingen. Wacht een minuut en probeer het opnieuw.',
-    errServer: 'De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.',
-    errTerms: 'Ga akkoord met de voorwaarden en het privacybeleid.',
-    resetSent: 'Link verstuurd. Controleer je e-mail.',
-    errOauth: 'Inloggen met Google lukte niet. Probeer het zo opnieuw.',
-  },
-};
+const GOLD = '#D4AF37';
+const GOLD_BRIGHT = '#F2C96B';
+const NAVY_INK = '#07101E';
+const INK = '#F8FAFC';
+const MUTED = '#8FA3B8';
+const HAIRLINE = 'rgba(212,175,55,0.18)';
+const CODE: Record<Language, string> = { Arabic: 'AR', English: 'EN', French: 'FR', German: 'DE', Spanish: 'ES', Dutch: 'NL' };
 
 const GoogleIcon = () => (
-  <svg width="24" height="24"viewBox="0 0 24 24"fill="none"xmlns="http://www.w3.org/2000/svg">
-    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"fill="#4285F4"/>
-    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"fill="#34A853"/>
-    <path d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z"fill="#FBBC05"/>
-    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"fill="#EA4335"/>
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+    <path d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z" fill="#FBBC05" />
+    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
   </svg>
 );
 
-const SussburyLogo = ({ className = ""}: { className?: string }) => (
-  <div className={`flex items-center gap-3 ${className}`}>
-    {/* The scaffold pointed this at /image_0.png, which was never in the repo. */}
-    <ShieldCheck className="w-8 h-8 text-[var(--sussbury-accent)]"/>
-    <h1 className="text-[28px] font-normal tracking-[-0.5px] text-[var(--sussbury-accent)] select-none">
-      Sussbury
-    </h1>
-  </div>
-);
-
-export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }: AuthPageProps) => {
-  const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<'guardian'| 'senior'>('guardian');
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [passwordStrength, setPasswordStrength] = useState(0); // 0-3
-  const [showForgotModal, setShowForgotModal] = useState(false);
-  const [resetSent, setResetSent] = useState(false);
-  // All six, like the rest of the app: this screen was the last place where
-  // a French, German, Spanish or Dutch reader met English.
-  const c = (AUTH_COPY as Record<string, typeof AUTH_COPY.English>)[language] ?? AUTH_COPY.English;
-
-  useEffect(() => {
-    // Basic password strength calculation
-    let strength = 0;
-    if (password.length > 5) strength++;
-    if (/[A-Z]/.test(password) && /[0-9]/.test(password)) strength++;
-    if (/[^A-Za-z0-9]/.test(password)) strength++;
-    setPasswordStrength(strength);
-  }, [password]);
-
-  const validate = () => {
-    if (!email || !password) {
-      setError( 'Please fill in all required fields');
-      return false;
-    }
-    if (!isLogin) {
-      if (!fullName) {
-        setError( 'Please enter your full name');
-        return false;
-      }
-      if (password !== confirmPassword) {
-        setError( 'Passwords do not match');
-        return false;
-      }
-      if (!agreedToTerms) {
-        setError(c.errTerms);
-        return false;
-      }
-    }
-    return true;
+/** The gold arc over a navy track, with the shield at its centre. */
+function Radar({ label }: { label: string }) {
+  const cx = 116;
+  const cy = 116;
+  const r = 108;
+  const at = (deg: number) => {
+    const rad = (deg * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
   };
-
-  const handleAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    setIsLoading(true);
-    setError(null);
-    console.log(`Starting ${isLogin ? 'Login' : 'Sign Up'} attempt for:`, email);
-
-    try {
-      if (isLogin) {
-        const { error, data } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) {
-          console.error("Supabase Login Error:", error);
-          throw error;
-        }
-        console.log("Login successful:", data.user?.id);
-        onSuccess();
-      } else {
-        const { error, data } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { full_name: fullName, role: role },
-            emailRedirectTo: `${window.location.origin}/auth/callback`
-          }
-        });
-        if (error) {
-          console.error("Supabase Sign-Up Error:", error);
-          throw error;
-        }
-        console.log("Sign-up successful:", data.user?.id);
-        onSuccess();
-      }
-    } catch (err: any) {
-      console.error("Authentication Catch Block:", err);
-      // The message a person can act on, not the one the service returns.
-      const raw = String(err?.message ?? "");
-      const plain =  /invalid|credential/i.test(raw)
-          ? c.errMismatch : /rate|too many/i.test(raw)
-            ? c.errRate : c.errServer;
-      setError(plain);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleOAuth = async (provider: 'google'| 'apple') => {
-    setIsLoading(true);
-    setError(null);
-    console.log(`Initializing ${provider} OAuth flow...`);
-    
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`
-        }
-      });
-      
-      if (error) {
-        console.error(`${provider} OAuth Error:`, error);
-        throw error;
-      }
-      
-      console.log(`${provider} OAuth session initiated`);
-    } catch (err: any) {
-      console.error(`${provider} OAuth Catch Block:`, err);
-      setError(c.errOauth);
-      setIsLoading(false);
-    }
-  };
-
+  const [x1, y1] = at(196);
+  const [x2, y2] = at(332);
+  const [dotX, dotY] = at(332);
   return (
-    <div dir={language === 'Arabic' ? 'rtl' : 'ltr'} className="relative min-h-[100dvh] overflow-x-hidden bg-[var(--sussbury-ground)] font-sans text-[var(--sussbury-text)]">
-
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1120px] flex-col px-5 pb-10 pt-6 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-20 lg:py-14">
-
-        {/* Desktop: the left column has to earn its space */}
-        <aside className="hidden lg:block">
-          <h2 className="mt-11 max-w-[13ch] text-[42px] font-normal leading-[1.06] tracking-tight text-[var(--sussbury-text)]">
-            {c.asideTitle}
-          </h2>
-          <p className="mt-5 max-w-[36ch] text-[15px] font-normal leading-relaxed text-[var(--sussbury-text)]/45">
-            {productLine(language)}
-          </p>
-        </aside>
-
-        <section className="w-full">
-          {/* The mark, the name, the line. No plate: on this ground the logo
-              sits on the page itself, the way the header carries it. */}
-          <div className="mb-6 flex flex-col items-center text-center">
-            <img
-              src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'}
-              alt=""
-              width={56}
-              height={58}
-              className="h-auto w-[56px] select-none"
-            />
-            <p className="mt-3 text-[22px] font-semibold tracking-tight text-[var(--sussbury-text)]">
-              {language === 'Arabic' ? 'سسبري' : 'Sussbury'}
-            </p>
-            <p className="mt-1.5 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
-          </div>
-          <div className="w-full">
-            <div className="mb-5">
-              <h1 className="text-[23px] font-normal leading-tight tracking-tight text-[var(--sussbury-text)]">
-                {isLogin ? c.signInTitle : c.createTitle}
-              </h1>
-            </div>
-
-            {/* One provider row, not two: Apple is not enabled in the auth
-                project, so a Continue with Apple button would be a door that
-                does not open. It comes back the day Apple is enabled. */}
-            <div className="mt-6 space-y-2">
-              <button
-                type="button"
-                onClick={() => handleOAuth('google')}
-                className="flex h-[52px] w-full items-center justify-center gap-3 rounded-[26px] border border-[var(--sussbury-border)] text-[15px] font-normal text-[var(--sussbury-text)] transition-all hover:border-[var(--sussbury-accent)]/60"
-              >
-                <GoogleIcon />
-                {c.google}
-              </button>
-            </div>
-          <div className="my-6 flex items-center" aria-hidden="true">
-            <div className="w-full border-t border-[var(--sussbury-border)]" />
-          </div>
-
-          <form onSubmit={handleAuth} className="space-y-6">
-            <AnimatePresence mode="wait">
-              {!isLogin && (
-                <motion.div
-                  key="signup-fields"initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto'}}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="space-y-6 overflow-hidden">
-                  <div className="relative group">
-                    <input
-                      type="text" className={`w-full h-[52px] rounded-[26px] bg-[var(--sussbury-surface)] border ${error && !fullName ? 'border-[var(--sussbury-danger)]/50' : 'border-[var(--sussbury-border)]'} ${ 'ps-12 pe-4'} text-[15px] font-normal text-[var(--sussbury-text)] placeholder-[var(--sussbury-text-muted)] focus:outline-none focus:border-[var(--sussbury-accent)] focus:ring-[3px] focus:ring-[var(--sussbury-accent)]/10 transition-all`}
-                      placeholder={c.fullName}
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                    />
-                    <div className={`absolute top-[7px] ${ 'start-[7px]'} w-[38px] h-[38px] rounded-full bg-[var(--sussbury-surface)] flex items-center justify-center`}>
-                      <User className="w-[18px] h-[18px] text-[var(--sussbury-text-muted)]"/>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <button
-                      type="button" onClick={() => setRole('guardian')}
-                      className={`flex flex-col items-center gap-3 p-4 rounded-2xl border-2 transition-all ${role === 'guardian' ? 'border-[var(--sussbury-accent)] bg-[var(--sussbury-accent)]/10' : 'border-[var(--sussbury-border)] bg-[var(--sussbury-surface)] opacity-60 hover:opacity-100 hover:border-[var(--sussbury-accent)]/50'}`}
-                    >
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${role === 'guardian' ? 'bg-[var(--sussbury-accent)] text-[var(--sussbury-ground)] ' : 'bg-[var(--sussbury-surface)] text-[var(--sussbury-text-muted)]'}`}>
-                        <Shield className="w-5 h-5"/>
-                      </div>
-                      <span className="text-xs font-normal text-[var(--sussbury-text)]">{c.guardian}</span>
-                    </button>
-                    <button
-                      type="button" onClick={() => setRole('senior')}
-                      className={`flex flex-col items-center gap-3 p-4 rounded-2xl border-2 transition-all ${role === 'senior' ? 'border-[var(--sussbury-accent)] bg-[var(--sussbury-accent)]/10' : 'border-[var(--sussbury-border)] bg-[var(--sussbury-surface)] opacity-60 hover:opacity-100 hover:border-[var(--sussbury-accent)]/50'}`}
-                    >
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${role === 'senior' ? 'bg-[var(--sussbury-accent)] text-[var(--sussbury-ground)] ' : 'bg-[var(--sussbury-surface)] text-[var(--sussbury-text-muted)]'}`}>
-                        <User className="w-5 h-5"/>
-                      </div>
-                      <span className="text-xs font-normal text-[var(--sussbury-text)]">{c.senior}</span>
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="relative group">
-              <input
-                type="email" className={`w-full h-[52px] rounded-[26px] bg-[var(--sussbury-surface)] border ${error && !email ? 'border-[var(--sussbury-danger)]/50' : 'border-[var(--sussbury-border)]'} ${ 'ps-12 pe-4'} text-[15px] font-normal text-[var(--sussbury-text)] placeholder-[var(--sussbury-text-muted)] focus:outline-none focus:border-[var(--sussbury-accent)] focus:ring-[3px] focus:ring-[var(--sussbury-accent)]/10 transition-all`}
-                placeholder={c.email}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <div className={`absolute top-[7px] ${ 'start-[7px]'} w-[38px] h-[38px] rounded-full bg-[var(--sussbury-surface)] flex items-center justify-center`}>
-                <Mail className="w-[18px] h-[18px] text-[var(--sussbury-text-muted)]"/>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="relative group">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className={`w-full h-[52px] rounded-[26px] bg-[var(--sussbury-surface)] border ${error && !password ? 'border-[var(--sussbury-danger)]/50' : 'border-[var(--sussbury-border)]'} ${ 'ps-12 pe-12'} text-[15px] font-normal text-[var(--sussbury-text)] placeholder-[var(--sussbury-text-muted)] focus:outline-none focus:border-[var(--sussbury-accent)] focus:ring-[3px] focus:ring-[var(--sussbury-accent)]/10 transition-all`}
-                  placeholder={c.password}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <div className={`absolute top-[7px] ${ 'start-[7px]'} w-[38px] h-[38px] rounded-full bg-[var(--sussbury-surface)] flex items-center justify-center`}>
-                  <Lock className="w-[18px] h-[18px] text-[var(--sussbury-text-muted)]"/>
-                </div>
-                <button
-                  type="button" onClick={() => setShowPassword(!showPassword)}
-                  className={`absolute top-[8px] ${ 'end-[8px]'} w-[36px] h-[36px] rounded-full flex items-center justify-center text-[var(--sussbury-text-muted)] hover:text-[var(--sussbury-accent)] transition-colors`}
-                >
-                  {showPassword ? <EyeOff className="w-5 h-5"/> : <Eye className="w-5 h-5"/>}
-                </button>
-              </div>
-              
-              {!isLogin && (
-                <div className="flex gap-1.5 px-4">
-                  <div className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${passwordStrength >= 1 ? 'bg-[var(--sussbury-danger)]' : 'bg-[var(--sussbury-border)]'}`} />
-                  <div className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${passwordStrength >= 2 ? 'bg-[var(--sussbury-unknown)]' : 'bg-[var(--sussbury-border)]'}`} />
-                  <div className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${passwordStrength >= 3 ? 'bg-[var(--sussbury-safe)]' : 'bg-[var(--sussbury-border)]'}`} />
-                </div>
-              )}
-            </div>
-
-            <AnimatePresence>
-              {!isLogin && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto'}}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="space-y-6 overflow-hidden">
-                  <div className="relative group">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      className={`w-full h-[52px] rounded-[26px] bg-[var(--sussbury-surface)] border ${error && !confirmPassword ? 'border-[var(--sussbury-danger)]/50' : 'border-[var(--sussbury-border)]'} ${ 'ps-12 pe-4'} text-[15px] font-normal text-[var(--sussbury-text)] placeholder-[var(--sussbury-text-muted)] focus:outline-none focus:border-[var(--sussbury-accent)] focus:ring-[3px] focus:ring-[var(--sussbury-accent)]/10 transition-all`}
-                      placeholder={c.confirm}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                    <div className={`absolute top-[7px] ${ 'start-[7px]'} w-[38px] h-[38px] rounded-full bg-[var(--sussbury-surface)] flex items-center justify-center`}>
-                      <Lock className="w-[18px] h-[18px] text-[var(--sussbury-text-muted)]"/>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <button
-                      type="button" onClick={() => setAgreedToTerms(!agreedToTerms)}
-                      className={`shrink-0 w-6 h-6 rounded-full border-2 transition-all flex items-center justify-center ${agreedToTerms ? 'bg-[var(--sussbury-accent)] border-[var(--sussbury-accent)]' : 'bg-[var(--sussbury-surface)] border-[var(--sussbury-border)]'}`}
-                    >
-                      {agreedToTerms && <CheckCircle2 className="w-4 h-4 text-[var(--sussbury-text)]"/>}
-                    </button>
-                    <span className="text-[14px] text-[var(--sussbury-text-muted)] leading-snug">
-                      {c.agreeLead}
-                      <a href="#" className="text-[var(--sussbury-accent)] font-normal hover:underline"target="_blank">{c.terms}</a>
-                      {c.and}
-                      <a href="#" className="text-[var(--sussbury-accent)] font-normal hover:underline"target="_blank">{c.privacy}</a>
-                    </span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {isLogin && (
-              <div className="flex justify-end px-2">
-                <button 
-                  type="button" onClick={() => setShowForgotModal(true)}
-                  className="text-sm font-normal text-[var(--sussbury-accent)] hover:underline">
-                  {c.forgot}
-                </button>
-              </div>
-            )}
-
-            {error && (
-              <div className="p-4 bg-[var(--sussbury-danger)]/10 border border-[var(--sussbury-danger)]/20 rounded-2xl flex flex-col gap-2 text-[var(--sussbury-danger-ink)] text-xs font-normal">
-                <div className="flex items-center gap-3">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[var(--sussbury-danger)]"/>
-                  {error}
-                </div>
-              </div>
-            )}
-
-            <button
-              type="submit" disabled={isLoading || (!isLogin && !agreedToTerms)}
-              className={`w-full h-[52px] rounded-[26px] ${isLoading || (!isLogin && !agreedToTerms) ? 'bg-[var(--sussbury-surface)] text-[var(--sussbury-text-muted)] cursor-not-allowed' : 'bg-[var(--sussbury-accent)] text-[var(--sussbury-ground)] hover:brightness-105 active:scale-95'} font-normal text-base transition-all flex items-center justify-center`}
-              onClick={(e) => {
-                if (!isLogin && !agreedToTerms) {
-                  e.preventDefault();
-                  setError(c.errTerms);
-                }
-              }}
-            >
-              {isLoading ? (
-                <Loader2 className="w-6 h-6 animate-spin"/>
-              ) : (
-                isLogin ? c.submitSignIn : c.submitCreate
-              )}
-            </button>
-          </form>
-
-            <div className="mt-6 text-center">
-              <button
-                type="button" onClick={() => {
-                  setIsLogin(!isLogin);
-                  setError(null);
-                }}
-                className="text-[13px] font-normal text-[var(--sussbury-text-muted)]">
-                {isLogin ? (
-                  <>
-                    {c.noAccount}
-                    <span className="font-normal text-[var(--sussbury-accent)] hover:underline">{c.signUp}</span>
-                  </>
-                ) : (
-                  <>
-                    {c.haveAccount}
-                    <span className="font-normal text-[var(--sussbury-accent)] hover:underline">{ 'Sign In'}</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-        </section>
-
-        {/* The footer carries the language switcher and nothing else. */}
-        <footer className="mt-8 grid grid-cols-3 items-center justify-items-center gap-x-1 gap-y-1 sm:flex sm:flex-wrap sm:justify-center lg:col-span-2">
-          {/* Each language in its own name, the same six the settings screen
-              lists. Spelling them in English made the footer the only place
-              where French read "French". */}
-          {LANGUAGES.map((entry) => (
-            <button
-              key={entry.id}
-              type="button" onClick={() => onLanguageChange?.(entry.id)}
-              className={`rounded-lg px-1.5 py-1 text-[11px] transition-colors ${
-                language === entry.id
-                  ? 'text-[var(--sussbury-accent)]' : 'text-[var(--sussbury-text-muted)] hover:text-[var(--sussbury-text)]'}`}
-            >
-              {entry.label}
-            </button>
-          ))}
-        </footer>
-      </div>
-
-      {/* Forgot Password Modal */}
-      <AnimatePresence>
-        {showForgotModal && (
-          <div className="fixed inset-0 z-[1000] flex items-center justify-center p-6 bg-black/50 ">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="w-full max-w-[420px] bg-[var(--sussbury-surface)] border border-[var(--sussbury-accent)]/15 rounded-[24px] p-8 md:p-10 relative">
-              <button 
-                onClick={() => setShowForgotModal(false)}
-                className="absolute top-6 right-6 w-9 h-9 rounded-full bg-[var(--sussbury-surface)] flex items-center justify-center text-[var(--sussbury-text-muted)] hover:text-[var(--sussbury-accent)] transition-colors">
-                <X className="w-5 h-5"/>
-              </button>
-
-              <div className="text-center space-y-4 mb-8">
-                <div className="w-16 h-16 bg-[var(--sussbury-accent)]/10 rounded-full flex items-center justify-center mx-auto">
-                  <Lock className="w-8 h-8 text-[var(--sussbury-accent)]"/>
-                </div>
-                <h3 className="text-2xl font-normal text-[var(--sussbury-text)]">
-                  {c.resetTitle}
-                </h3>
-                <p className="text-[var(--sussbury-text-muted)] text-sm font-normal">
-                  {c.resetBody}
-                </p>
-              </div>
-
-              <div className="relative group mb-6">
-                <input
-                  type="email" className={`w-full h-[52px] rounded-[26px] bg-[var(--sussbury-surface)] border border-[var(--sussbury-border)] ${ 'ps-12 pe-4'} text-[15px] font-normal text-[var(--sussbury-text)] placeholder-[var(--sussbury-text-muted)] focus:outline-none focus:border-[var(--sussbury-accent)] focus:ring-[3px] focus:ring-[var(--sussbury-accent)]/10 transition-all`}
-                  placeholder={c.email}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <div className={`absolute top-[7px] ${ 'start-[7px]'} w-[38px] h-[38px] rounded-full bg-[var(--sussbury-surface)] flex items-center justify-center`}>
-                  <Mail className="w-[18px] h-[18px] text-[var(--sussbury-text-muted)]"/>
-                </div>
-              </div>
-
-              {resetSent && (
-                <p className="mb-4 rounded-xl border border-[var(--sussbury-safe)]/30 bg-[var(--sussbury-safe)]/10 px-4 py-3 text-[13px] font-normal text-[var(--sussbury-safe-ink)]">
-                  {c.resetSent}
-                </p>
-              )}
-
-              <button
-                onClick={async () => {
-                  if (!email) return;
-                  setIsLoading(true);
-                  setError(null);
-                  try {
-                    await supabase.auth.resetPasswordForEmail(email, {
-                      redirectTo: `${window.location.origin}/reset-password`
-                    });
-                    setError(null);
-                    setResetSent(true);
-                    setShowForgotModal(false);
-                  } catch (err: any) {
-                    setError(err.message);
-                  } finally {
-                    setIsLoading(false);
-                  }
-                }}
-                className="w-full h-[52px] rounded-[26px] bg-[var(--sussbury-accent)] hover:brightness-105 text-[var(--sussbury-ground)] font-normal text-base transition-all flex items-center justify-center">
-                {isLoading ? <Loader2 className="w-6 h-6 animate-spin"/> : c.resetSend}
-              </button>
-              
-              <button 
-                onClick={() => setShowForgotModal(false)}
-                className="w-full mt-4 text-sm font-normal text-[var(--sussbury-text-muted)] hover:text-[var(--sussbury-accent)]">
-                {c.resetBack}
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+    <div className="relative mx-auto origin-top scale-[0.66] -mb-8 lg:scale-100 lg:mb-0" style={{ width: 232, height: 128 }} aria-hidden="true">
+      <svg width="232" height="128" viewBox="0 0 232 128" fill="none">
+        <defs>
+          <linearGradient id="sussbury-arc" x1="20" y1="116" x2="212" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={GOLD} stopOpacity="0.05" />
+            <stop offset="45%" stopColor={GOLD} stopOpacity="0.75" />
+            <stop offset="100%" stopColor={GOLD_BRIGHT} />
+          </linearGradient>
+          <radialGradient id="sussbury-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={GOLD} stopOpacity="0.30" />
+            <stop offset="100%" stopColor={GOLD} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r="96" fill="url(#sussbury-glow)" />
+        <path d="M8 116 A108 108 0 0 1 224 116" stroke="rgba(212,175,55,0.14)" strokeWidth="2" strokeLinecap="round" />
+        <path d={`M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`} stroke="url(#sussbury-arc)" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx={dotX} cy={dotY} r="3.5" fill={GOLD_BRIGHT} className="sussbury-pulse" />
+        <circle cx={cx} cy={cy} r="34" fill="rgba(16,27,45,0.92)" stroke={HAIRLINE} />
+      </svg>
+      <span className="absolute inset-x-0 flex justify-center" style={{ bottom: -5 }}>
+        <ShieldCheck size={30} strokeWidth={1.6} color={GOLD_BRIGHT} />
+      </span>
+      <span className="sr-only">{label}</span>
     </div>
   );
-};
+}
+
+export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }: AuthPageProps) {
+  const c: AuthCopy = AUTH[language] ?? AUTH.English;
+  const rtl = isRtl(language);
+
+  const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [role, setRole] = useState<'guardian' | 'senior'>('guardian');
+  const [agreed, setAgreed] = useState(false);
+  const [reveal, setReveal] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!langOpen) return;
+    const close = (event: MouseEvent) => {
+      if (!langRef.current?.contains(event.target as Node)) setLangOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [langOpen]);
+
+  const fail = (message: string) => {
+    setError(message);
+    setBusy(false);
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    if (mode === 'reset') {
+      if (!email.trim()) return fail(c.errFill);
+      setBusy(true);
+      try {
+        await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+        setSent(true);
+        setBusy(false);
+      } catch {
+        fail(c.errServer);
+      }
+      return;
+    }
+    if (!email.trim() || !password) return fail(c.errFill);
+    if (mode === 'signup') {
+      if (!fullName.trim()) return fail(c.errName);
+      if (password !== confirm) return fail(c.errMismatchPass);
+      if (!agreed) return fail(c.errTerms);
+    }
+    setBusy(true);
+    try {
+      if (mode === 'signin') {
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (authError) throw authError;
+        onSuccess();
+        return;
+      }
+      const { error: authError } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: { full_name: fullName.trim(), role },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (authError) throw authError;
+      onSuccess();
+    } catch (err: any) {
+      const raw = String(err?.message ?? '');
+      fail(/invalid|credential/i.test(raw) ? c.errMismatch : /rate|too many/i.test(raw) ? c.errRate : c.errServer);
+    }
+  };
+
+  const google = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (oauthError) throw oauthError;
+    } catch {
+      fail(c.errOauth);
+    }
+  };
+
+  const field = (opts: {
+    key: string;
+    label: string;
+    value: string;
+    type: string;
+    onChange: (value: string) => void;
+    icon: ReactNode;
+    trailing?: ReactNode;
+    autoComplete?: string;
+    dir?: 'ltr';
+  }) => (
+    <label key={opts.key} className="block">
+      <span className="mb-1.5 block text-[11.5px]" style={{ color: MUTED }}>
+        {opts.label}
+      </span>
+      <span className="relative block">
+        <span className="pointer-events-none absolute inset-y-0 start-0 flex w-11 items-center justify-center" style={{ color: MUTED }}>
+          {opts.icon}
+        </span>
+        <input
+          type={opts.type}
+          value={opts.value}
+          dir={opts.dir}
+          autoComplete={opts.autoComplete}
+          onChange={(event) => opts.onChange(event.target.value)}
+          className="h-[48px] w-full rounded-[16px] pe-11 ps-11 text-[15px] outline-none transition-colors duration-150 focus:border-[#D4AF37]"
+          style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)', color: INK }}
+        />
+        {opts.trailing ? <span className="absolute inset-y-0 end-1 flex items-center">{opts.trailing}</span> : null}
+      </span>
+    </label>
+  );
+
+  return (
+    <div
+      dir={rtl ? 'rtl' : 'ltr'}
+      className="relative min-h-[100dvh] w-full"
+      style={{
+        background:
+          'radial-gradient(72% 44% at 50% -6%, rgba(212,175,55,0.17) 0%, rgba(212,175,55,0) 70%), linear-gradient(180deg, #070D18 0%, #0C1626 58%, #070D18 100%)',
+        color: INK,
+        fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif",
+      }}
+    >
+      <style>{`
+        @keyframes sussbury-pulse { 0%,100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.15); } }
+        .sussbury-pulse { animation: sussbury-pulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        @media (prefers-reduced-motion: reduce) { .sussbury-pulse { animation: none; opacity: 1; } }
+      `}</style>
+
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[440px] flex-col px-5 pb-5 pt-4 lg:max-w-[1040px] lg:px-8 lg:pb-10 lg:pt-6">
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <img src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'} alt="" className="h-7 w-auto select-none" />
+            <span className="text-[15px] font-semibold" style={{ letterSpacing: 0 }}>
+              {language === 'Arabic' ? 'سسبري' : 'Sussbury'}
+            </span>
+          </div>
+
+          <div className="relative" ref={langRef}>
+            <button
+              type="button"
+              onClick={() => setLangOpen((open) => !open)}
+              aria-expanded={langOpen}
+              aria-label={c.language}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px] transition-colors duration-150"
+              style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${HAIRLINE}`, color: INK }}
+            >
+              <Globe size={13} color={GOLD_BRIGHT} aria-hidden="true" />
+              {CODE[language]}
+              <ChevronDown size={13} color={MUTED} aria-hidden="true" />
+            </button>
+            {langOpen ? (
+              <ul
+                className="absolute end-0 z-40 mt-2 w-[184px] overflow-hidden rounded-[16px] p-1"
+                style={{ background: 'rgba(16,27,45,0.98)', border: `1px solid ${HAIRLINE}`, boxShadow: '0 24px 50px -24px rgba(0,0,0,0.9)' }}
+              >
+                {LANGUAGES.map((entry) => {
+                  const on = entry.id === language;
+                  return (
+                    <li key={entry.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onLanguageChange?.(entry.id);
+                          setLangOpen(false);
+                        }}
+                        className="flex w-full items-center justify-between rounded-[11px] px-2.5 py-2 text-[13px]"
+                        style={{ background: on ? 'rgba(212,175,55,0.14)' : 'transparent', color: on ? GOLD_BRIGHT : INK }}
+                      >
+                        {entry.label}
+                        <span className="text-[10.5px]" style={{ color: MUTED }}>
+                          {entry.dir.toUpperCase()}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        </header>
+
+        <div className="mt-3 flex flex-1 flex-col justify-center lg:mt-0 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-16">
+          <div className="text-center lg:text-start">
+            <Radar label={c.headline} />
+            <h1 className="mt-4 text-[22px] font-semibold leading-tight lg:mt-6 lg:text-[30px]" style={{ letterSpacing: 0 }}>
+              {c.headline}
+            </h1>
+            <p className="mx-auto mt-1 max-w-[32ch] text-[12px] leading-relaxed lg:mx-0 lg:mt-2 lg:text-[12.5px]" style={{ color: MUTED }}>
+              {c.sub}
+            </p>
+            <span
+              className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] lg:mt-4 lg:py-1.5"
+              style={{ background: 'rgba(212,175,55,0.10)', border: `1px solid ${HAIRLINE}`, color: GOLD_BRIGHT }}
+            >
+              <ShieldCheck size={13} aria-hidden="true" />
+              {c.badge}
+            </span>
+          </div>
+
+          <section
+            className="mt-3 rounded-[24px] p-3.5 lg:mt-0 lg:p-5"
+            style={{
+              background: 'linear-gradient(180deg, rgba(16,27,45,0.94) 0%, rgba(16,27,45,0.78) 100%)',
+              border: `1px solid ${HAIRLINE}`,
+              boxShadow: '0 30px 70px -40px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.07)',
+              backdropFilter: 'blur(14px)',
+            }}
+          >
+            <h2 className="text-[17px] font-semibold" style={{ letterSpacing: 0 }}>
+              {mode === 'signin' ? c.signInTitle : mode === 'signup' ? c.createTitle : c.resetTitle}
+            </h2>
+            {mode === 'reset' ? (
+              <p className="mt-1 text-[12.5px] leading-relaxed" style={{ color: MUTED }}>
+                {c.resetBody}
+              </p>
+            ) : null}
+
+            <form onSubmit={submit} className="mt-3 space-y-2">
+              {mode === 'signup'
+                ? field({ key: 'name', label: c.fullName, value: fullName, type: 'text', onChange: setFullName, icon: <User size={16} />, autoComplete: 'name' })
+                : null}
+
+              {mode === 'signup' ? (
+                <div className="grid grid-cols-2 gap-2">
+                  {(['guardian', 'senior'] as const).map((value) => {
+                    const on = role === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setRole(value)}
+                        className="h-10 rounded-[13px] text-[12.5px] transition-colors duration-150"
+                        style={{
+                          background: on ? 'rgba(212,175,55,0.14)' : 'rgba(255,255,255,0.03)',
+                          border: `1px solid ${on ? GOLD : 'rgba(255,255,255,0.09)'}`,
+                          color: on ? GOLD_BRIGHT : MUTED,
+                        }}
+                      >
+                        {value === 'guardian' ? c.roleGuardian : c.roleSenior}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {field({ key: 'email', label: c.email, value: email, type: 'email', onChange: setEmail, icon: <Mail size={16} />, autoComplete: 'email', dir: 'ltr' })}
+
+              {mode !== 'reset'
+                ? field({
+                    key: 'password',
+                    label: c.password,
+                    value: password,
+                    type: reveal ? 'text' : 'password',
+                    onChange: setPassword,
+                    icon: <Lock size={16} />,
+                    autoComplete: mode === 'signin' ? 'current-password' : 'new-password',
+                    trailing: (
+                      <button
+                        type="button"
+                        onClick={() => setReveal((open) => !open)}
+                        aria-label={c.password}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full"
+                        style={{ color: MUTED }}
+                      >
+                        {reveal ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    ),
+                  })
+                : null}
+
+              {mode === 'signup'
+                ? field({ key: 'confirm', label: c.confirm, value: confirm, type: reveal ? 'text' : 'password', onChange: setConfirm, icon: <Lock size={16} />, autoComplete: 'new-password' })
+                : null}
+
+              {mode === 'signin' ? (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('reset');
+                      setError(null);
+                      setSent(false);
+                    }}
+                    className="text-[12px]"
+                    style={{ color: GOLD_BRIGHT }}
+                  >
+                    {c.forgot}
+                  </button>
+                </div>
+              ) : null}
+
+              {mode === 'signup' ? (
+                <label className="flex items-start gap-2.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setAgreed((on) => !on)}
+                    aria-pressed={agreed}
+                    className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] transition-colors duration-150"
+                    style={{ background: agreed ? GOLD : 'rgba(255,255,255,0.05)', border: `1px solid ${agreed ? GOLD : 'rgba(255,255,255,0.14)'}` }}
+                  >
+                    {agreed ? <Check size={13} color={NAVY_INK} strokeWidth={3} /> : null}
+                  </button>
+                  <span className="text-[11.5px] leading-relaxed" style={{ color: MUTED }}>
+                    {c.agreeLead}{' '}
+                    <span style={{ color: GOLD_BRIGHT }}>{c.terms}</span> {c.and} <span style={{ color: GOLD_BRIGHT }}>{c.privacy}</span>
+                  </span>
+                </label>
+              ) : null}
+
+              {error ? (
+                <p role="alert" className="rounded-[13px] px-3 py-2 text-[12px]" style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: '#FCA5A5' }}>
+                  {error}
+                </p>
+              ) : null}
+
+              {sent ? (
+                <p className="rounded-[13px] px-3 py-2 text-[12px]" style={{ background: 'rgba(212,175,55,0.12)', border: `1px solid ${HAIRLINE}`, color: GOLD_BRIGHT }}>
+                  {c.resetSent}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="flex h-[50px] w-full items-center justify-center rounded-[16px] text-[15px] font-bold transition-transform duration-150 active:scale-[0.99] disabled:opacity-70"
+                style={{
+                  background: `linear-gradient(180deg, ${GOLD_BRIGHT} 0%, ${GOLD} 55%, #B8912C 100%)`,
+                  color: NAVY_INK,
+                  boxShadow: '0 14px 32px -18px rgba(212,175,55,0.85)',
+                }}
+              >
+                {busy ? <Loader2 size={18} className="animate-spin" /> : mode === 'signin' ? c.submitSignIn : mode === 'signup' ? c.submitCreate : c.resetSend}
+              </button>
+            </form>
+
+            {mode === 'reset' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError(null);
+                  setSent(false);
+                }}
+                className="mt-3 w-full text-center text-[12px]"
+                style={{ color: MUTED }}
+              >
+                {c.resetBack}
+              </button>
+            ) : (
+              <>
+                <div className="my-2 flex items-center gap-3">
+                  <span className="h-px flex-1" style={{ background: 'rgba(255,255,255,0.08)' }} />
+                  <span className="text-[11px]" style={{ color: MUTED }}>
+                    {c.or}
+                  </span>
+                  <span className="h-px flex-1" style={{ background: 'rgba(255,255,255,0.08)' }} />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void google()}
+                  disabled={busy}
+                  className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[16px] text-[14px] transition-colors duration-150 disabled:opacity-60"
+                  style={{ background: 'rgba(255,255,255,0.045)', border: '1px solid rgba(255,255,255,0.10)', color: INK }}
+                >
+                  <GoogleIcon />
+                  {c.google}
+                </button>
+
+                <button
+                  type="button"
+                  disabled
+                  className="mt-1.5 flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[16px] text-[14px] opacity-55"
+                  style={{ background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.10)', color: MUTED }}
+                >
+                  <Fingerprint size={17} aria-hidden="true" />
+                  {c.biometric}
+                  <span className="rounded-full px-1.5 py-0.5 text-[10px]" style={{ background: 'rgba(212,175,55,0.12)', color: GOLD_BRIGHT }}>
+                    {c.soon}
+                  </span>
+                </button>
+
+                <p className="mt-2.5 text-center text-[12px]" style={{ color: MUTED }}>
+                  {mode === 'signin' ? c.noAccount : c.haveAccount}{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode(mode === 'signin' ? 'signup' : 'signin');
+                      setError(null);
+                    }}
+                    className="font-semibold"
+                    style={{ color: GOLD_BRIGHT }}
+                  >
+                    {mode === 'signin' ? c.signUp : c.signInLink}
+                  </button>
+                </p>
+              </>
+            )}
+          </section>
+        </div>
+
+        <footer className="mt-2 space-y-1 text-center lg:mt-8 lg:space-y-2">
+          <p className="mx-auto flex max-w-[46ch] items-start justify-center gap-1.5 text-[10.5px] leading-relaxed lg:text-[11px]" style={{ color: MUTED }}>
+            <Lock size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{c.privacyNote}</span>
+          </p>
+          <p className="text-[11px]" style={{ color: MUTED }}>
+            <span style={{ color: GOLD_BRIGHT }}>{c.privacy}</span>
+            <span className="px-1.5">·</span>
+            <span style={{ color: GOLD_BRIGHT }}>{c.terms}</span>
+          </p>
+        </footer>
+      </div>
+    </div>
+  );
+}

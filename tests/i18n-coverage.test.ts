@@ -41,7 +41,9 @@ test('every language carries every verdict sentence', () => {
 });
 
 test('the sign-in and reset screens speak all six languages', () => {
-  for (const file of ['../src/components/AuthPage.tsx', '../src/components/ResetPasswordPage.tsx']) {
+  // The sign-in screen's words moved into their own table so the screen file
+  // stays a screen; both are held to the same rule.
+  for (const file of ['../src/components/auth/copy.ts', '../src/components/ResetPasswordPage.tsx']) {
     const source = read(file);
     for (const lang of LANGS) {
       assert.ok(new RegExp(`^  ${lang}: \\{`, 'm').test(source), `${file} has no ${lang}`);
