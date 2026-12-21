@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Lock, User, Eye, EyeOff, Shield, ShieldCheck, CheckCircle2, Loader2, X } from 'lucide-react';
 import { productLine } from '../constants/product-line';
 import supabase from '../lib/supabase';
-import type { Language } from '../i18n';
+import { LANGUAGES, type Language } from '../i18n';
 
 interface AuthPageProps {
   language: Language;
@@ -20,7 +20,7 @@ interface AuthPageProps {
 // the same three things in Darija as in English: what this is, what to do, and
 // what happens if it does not work.
 const AUTH_COPY = {
-  en: {
+  English: {
     asideTitle: 'Check the link. See the reasons.',
     tagline: 'Check before you trust',
     signInTitle: 'Sign in',
@@ -53,7 +53,7 @@ const AUTH_COPY = {
     resetSent: 'Reset link sent. Check your email.',
     errOauth: 'Signing in with Google did not work. Try again in a moment.',
   },
-  ar: {
+  Arabic: {
     asideTitle: 'افحص الرابط. اقرأ الأسباب.',
     tagline: 'تحقق قبل أن تثق',
     signInTitle: 'دخول',
@@ -85,6 +85,138 @@ const AUTH_COPY = {
     errTerms: 'يجب الموافقة على الشروط وسياسة الخصوصية.',
     resetSent: 'أرسلنا الرابط. تحقق من بريدك.',
     errOauth: 'تعذر الدخول عبر Google. أعد المحاولة بعد قليل.',
+  },
+  French: {
+    asideTitle: 'Vérifiez le lien. Lisez les raisons.',
+    tagline: 'Vérifiez avant de faire confiance',
+    signInTitle: 'Connexion',
+    createTitle: 'Créer un compte',
+    google: 'Continuer avec Google',
+    fullName: 'Nom complet',
+    guardian: 'Je protège',
+    senior: 'Je suis protégé',
+    email: 'Adresse e-mail',
+    password: 'Mot de passe',
+    confirm: 'Confirmer le mot de passe',
+    agreeLead: 'J’accepte les',
+    terms: 'Conditions d’utilisation',
+    and: 'et',
+    privacy: 'Politique de confidentialité',
+    forgot: 'Mot de passe oublié ?',
+    submitSignIn: 'Se connecter',
+    submitCreate: 'Créer le compte',
+    noAccount: 'Vous n’avez pas de compte ? ',
+    signUp: 'S’inscrire',
+    haveAccount: 'Vous avez déjà un compte ? ',
+    resetTitle: 'Réinitialiser le mot de passe',
+    resetBody: 'Entrez votre adresse e-mail et nous vous enverrons un lien.',
+    resetSend: 'Envoyer le lien',
+    resetBack: 'Retour à la connexion',
+    errMismatch: 'Cette adresse e-mail et ce mot de passe ne correspondent pas.',
+    errRate: 'Trop de tentatives. Attendez une minute et réessayez.',
+    errServer: 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.',
+    errTerms: 'Veuillez accepter les conditions et la politique de confidentialité.',
+    resetSent: 'Lien envoyé. Vérifiez votre e-mail.',
+    errOauth: 'La connexion avec Google n’a pas fonctionné. Réessayez dans un instant.',
+  },
+  German: {
+    asideTitle: 'Prüfe den Link. Lies die Gründe.',
+    tagline: 'Prüfen, bevor du vertraust',
+    signInTitle: 'Anmelden',
+    createTitle: 'Konto erstellen',
+    google: 'Mit Google fortfahren',
+    fullName: 'Vollständiger Name',
+    guardian: 'Ich schütze',
+    senior: 'Ich werde geschützt',
+    email: 'E-Mail-Adresse',
+    password: 'Passwort',
+    confirm: 'Passwort bestätigen',
+    agreeLead: 'Ich stimme den',
+    terms: 'Nutzungsbedingungen',
+    and: 'und',
+    privacy: 'Datenschutzerklärung',
+    forgot: 'Passwort vergessen?',
+    submitSignIn: 'Anmelden',
+    submitCreate: 'Konto erstellen',
+    noAccount: 'Noch kein Konto? ',
+    signUp: 'Registrieren',
+    haveAccount: 'Du hast schon ein Konto? ',
+    resetTitle: 'Passwort zurücksetzen',
+    resetBody: 'Gib deine E-Mail-Adresse ein, wir senden dir einen Link.',
+    resetSend: 'Link senden',
+    resetBack: 'Zurück zur Anmeldung',
+    errMismatch: 'Diese E-Mail-Adresse und dieses Passwort passen nicht zusammen.',
+    errRate: 'Zu viele Versuche. Warte eine Minute und versuche es erneut.',
+    errServer: 'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.',
+    errTerms: 'Bitte stimme den Bedingungen und der Datenschutzerklärung zu.',
+    resetSent: 'Link gesendet. Prüfe deine E-Mail.',
+    errOauth: 'Die Anmeldung mit Google hat nicht funktioniert. Versuche es gleich noch einmal.',
+  },
+  Spanish: {
+    asideTitle: 'Comprueba el enlace. Lee los motivos.',
+    tagline: 'Comprueba antes de confiar',
+    signInTitle: 'Iniciar sesión',
+    createTitle: 'Crear cuenta',
+    google: 'Continuar con Google',
+    fullName: 'Nombre completo',
+    guardian: 'Yo protejo',
+    senior: 'Yo estoy protegido',
+    email: 'Correo electrónico',
+    password: 'Contraseña',
+    confirm: 'Confirmar contraseña',
+    agreeLead: 'Acepto los',
+    terms: 'Términos del servicio',
+    and: 'y',
+    privacy: 'Política de privacidad',
+    forgot: '¿Olvidaste la contraseña?',
+    submitSignIn: 'Entrar',
+    submitCreate: 'Crear la cuenta',
+    noAccount: '¿No tienes cuenta? ',
+    signUp: 'Regístrate',
+    haveAccount: '¿Ya tienes cuenta? ',
+    resetTitle: 'Restablecer la contraseña',
+    resetBody: 'Escribe tu correo y te enviaremos un enlace.',
+    resetSend: 'Enviar el enlace',
+    resetBack: 'Volver al inicio de sesión',
+    errMismatch: 'Ese correo y esa contraseña no coinciden.',
+    errRate: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+    errServer: 'No pudimos llegar al servidor. Revisa tu conexión y vuelve a intentarlo.',
+    errTerms: 'Debes aceptar los términos y la política de privacidad.',
+    resetSent: 'Enlace enviado. Revisa tu correo.',
+    errOauth: 'No se pudo entrar con Google. Vuelve a intentarlo en un momento.',
+  },
+  Dutch: {
+    asideTitle: 'Controleer de link. Lees de redenen.',
+    tagline: 'Controleer voordat je vertrouwt',
+    signInTitle: 'Inloggen',
+    createTitle: 'Account aanmaken',
+    google: 'Doorgaan met Google',
+    fullName: 'Volledige naam',
+    guardian: 'Ik bescherm',
+    senior: 'Ik word beschermd',
+    email: 'E-mailadres',
+    password: 'Wachtwoord',
+    confirm: 'Wachtwoord bevestigen',
+    agreeLead: 'Ik ga akkoord met de',
+    terms: 'Gebruiksvoorwaarden',
+    and: 'en',
+    privacy: 'Privacybeleid',
+    forgot: 'Wachtwoord vergeten?',
+    submitSignIn: 'Inloggen',
+    submitCreate: 'Account aanmaken',
+    noAccount: 'Nog geen account? ',
+    signUp: 'Registreren',
+    haveAccount: 'Heb je al een account? ',
+    resetTitle: 'Wachtwoord opnieuw instellen',
+    resetBody: 'Vul je e-mailadres in, dan sturen we je een link.',
+    resetSend: 'Link sturen',
+    resetBack: 'Terug naar inloggen',
+    errMismatch: 'Dat e-mailadres en dat wachtwoord horen niet bij elkaar.',
+    errRate: 'Te veel pogingen. Wacht een minuut en probeer het opnieuw.',
+    errServer: 'De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.',
+    errTerms: 'Ga akkoord met de voorwaarden en het privacybeleid.',
+    resetSent: 'Link verstuurd. Controleer je e-mail.',
+    errOauth: 'Inloggen met Google lukte niet. Probeer het zo opnieuw.',
   },
 };
 
@@ -121,7 +253,9 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
   const [passwordStrength, setPasswordStrength] = useState(0); // 0-3
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  const c = language === 'Arabic' ? AUTH_COPY.ar : AUTH_COPY.en;
+  // All six, like the rest of the app: this screen was the last place where
+  // a French, German, Spanish or Dutch reader met English.
+  const c = (AUTH_COPY as Record<string, typeof AUTH_COPY.English>)[language] ?? AUTH_COPY.English;
 
   useEffect(() => {
     // Basic password strength calculation
@@ -466,15 +600,18 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
 
         {/* The footer carries the language switcher and nothing else. */}
         <footer className="mt-8 grid grid-cols-3 items-center justify-items-center gap-x-1 gap-y-1 sm:flex sm:flex-wrap sm:justify-center lg:col-span-2">
-          {(['Arabic', 'English', 'French', 'Spanish', 'German', 'Dutch'] as const).map((name) => (
+          {/* Each language in its own name, the same six the settings screen
+              lists. Spelling them in English made the footer the only place
+              where French read "French". */}
+          {LANGUAGES.map((entry) => (
             <button
-              key={name}
-              type="button" onClick={() => onLanguageChange?.(name)}
+              key={entry.id}
+              type="button" onClick={() => onLanguageChange?.(entry.id)}
               className={`rounded-lg px-1.5 py-1 text-[11px] transition-colors ${
-                language === name
+                language === entry.id
                   ? 'text-[var(--sussbury-accent)]' : 'text-[var(--sussbury-text-muted)] hover:text-[var(--sussbury-text)]'}`}
             >
-              {name === 'Arabic' ? 'العربية' : name}
+              {entry.label}
             </button>
           ))}
         </footer>
