@@ -211,7 +211,11 @@ export async function readImage(
   if (!file || (file.type && !file.type.startsWith('image/'))) {
     return { kind: 'empty', reason: 'not-an-image' };
   }
-  const url = await readQr(file).catch(() => null);
+  // One decode for both readers, and on the small copy: a QR scan on a full
+  // phone screenshot is millions of pixels for a code that a quarter of the size
+  // finds just as well, and the bytes that travel are the ones that were read.
+  const prepared = await shrinkPicture(file).catch(() => file);
+  const url = await readQr(prepared).catch(() => null);
   if (url) return { kind: 'qr', url };
   // A reader that could not run is not an unclear picture, and the two say
   // different things to the person holding the phone.
@@ -219,10 +223,9 @@ export async function readImage(
   // megabytes, and on a throttled connection that never finishes uploading. The
   // reading does not need the full size, so the bytes that travel are shrunk
   // first. A picture that is already small enough is left exactly as it is.
-  const upload = await shrinkPicture(file).catch(() => file);
   let reading: ServerReading;
   try {
-    reading = await readTextFromServer(upload, authorization);
+    reading = await readTextFromServer(prepared, authorization);
   } catch (error) {
     const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     console.error('[Sussbury Reader]:', detail);
