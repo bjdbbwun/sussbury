@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Lock, User, Eye, EyeOff, Shield, ShieldCheck, CheckCircle2, Loader2, X } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, Shield, ShieldCheck, CheckCircle2, Loader2, X, Users, BarChart3 } from 'lucide-react';
 import { productLine } from '../constants/product-line';
 import supabase from '../lib/supabase';
 import { LANGUAGES, type Language } from '../i18n';
@@ -21,6 +21,21 @@ interface AuthPageProps {
 // what happens if it does not work.
 const AUTH_COPY = {
   English: {
+    welcomeBack: 'Welcome back',
+    signInSubtitle: 'Sign in to your Sussbury account',
+    createSubtitle: 'Create your Sussbury account',
+    rememberMe: 'Remember me',
+    orContinue: 'or continue with',
+    comingSoon: 'Soon',
+    bullet1Title: 'Instant scam checks',
+    bullet1Desc: 'Check a link or a message before you open it.',
+    bullet2Title: 'Protect your family',
+    bullet2Desc: 'One circle that sees the alerts with you.',
+    bullet3Title: 'History and numbers',
+    bullet3Desc: 'Every check kept, with its reason and time.',
+    footerPrivacy: 'Privacy',
+    footerTerms: 'Terms',
+    footerHelp: 'Help',
     asideTitle: 'Check the link. See the reasons.',
     tagline: 'Check before you trust',
     signInTitle: 'Sign in',
@@ -54,6 +69,21 @@ const AUTH_COPY = {
     errOauth: 'Signing in with Google did not work. Try again in a moment.',
   },
   Arabic: {
+    welcomeBack: 'مرحباً بعودتك',
+    signInSubtitle: 'سجّل الدخول إلى حسابك في سسبري',
+    createSubtitle: 'أنشئ حسابك في سسبري',
+    rememberMe: 'تذكرني',
+    orContinue: 'أو تابع بـ',
+    comingSoon: 'قريباً',
+    bullet1Title: 'كشف فوري للاحتيال',
+    bullet1Desc: 'افحص رابطاً أو رسالة قبل أن تفتحها.',
+    bullet2Title: 'حماية العائلة',
+    bullet2Desc: 'دائرة واحدة ترى التنبيهات معك.',
+    bullet3Title: 'سجل وأرقام',
+    bullet3Desc: 'كل فحص محفوظ، مع سببه ووقته.',
+    footerPrivacy: 'الخصوصية',
+    footerTerms: 'الشروط',
+    footerHelp: 'المساعدة',
     asideTitle: 'افحص الرابط. اقرأ الأسباب.',
     tagline: 'تحقق قبل أن تثق',
     signInTitle: 'دخول',
@@ -87,6 +117,21 @@ const AUTH_COPY = {
     errOauth: 'تعذر الدخول عبر Google. أعد المحاولة بعد قليل.',
   },
   French: {
+    welcomeBack: 'Bon retour',
+    signInSubtitle: 'Connectez-vous à votre compte Sussbury',
+    createSubtitle: 'Créez votre compte Sussbury',
+    rememberMe: 'Se souvenir de moi',
+    orContinue: 'ou continuer avec',
+    comingSoon: 'Bientôt',
+    bullet1Title: 'Détection immédiate',
+    bullet1Desc: 'Vérifiez un lien ou un message avant de l’ouvrir.',
+    bullet2Title: 'Protéger votre famille',
+    bullet2Desc: 'Un cercle qui voit les alertes avec vous.',
+    bullet3Title: 'Historique et chiffres',
+    bullet3Desc: 'Chaque vérification gardée, avec sa raison et son heure.',
+    footerPrivacy: 'Confidentialité',
+    footerTerms: 'Conditions',
+    footerHelp: 'Aide',
     asideTitle: 'Vérifiez le lien. Lisez les raisons.',
     tagline: 'Vérifiez avant de faire confiance',
     signInTitle: 'Connexion',
@@ -120,6 +165,21 @@ const AUTH_COPY = {
     errOauth: 'La connexion avec Google n’a pas fonctionné. Réessayez dans un instant.',
   },
   German: {
+    welcomeBack: 'Willkommen zurück',
+    signInSubtitle: 'Melde dich bei deinem Sussbury-Konto an',
+    createSubtitle: 'Erstelle dein Sussbury-Konto',
+    rememberMe: 'Angemeldet bleiben',
+    orContinue: 'oder weiter mit',
+    comingSoon: 'Bald',
+    bullet1Title: 'Sofortige Betrugsprüfung',
+    bullet1Desc: 'Prüfe einen Link oder eine Nachricht, bevor du sie öffnest.',
+    bullet2Title: 'Deine Familie schützen',
+    bullet2Desc: 'Ein Kreis, der die Warnungen mit dir sieht.',
+    bullet3Title: 'Verlauf und Zahlen',
+    bullet3Desc: 'Jede Prüfung bleibt, mit Grund und Zeit.',
+    footerPrivacy: 'Datenschutz',
+    footerTerms: 'Bedingungen',
+    footerHelp: 'Hilfe',
     asideTitle: 'Prüfe den Link. Lies die Gründe.',
     tagline: 'Prüfen, bevor du vertraust',
     signInTitle: 'Anmelden',
@@ -153,6 +213,21 @@ const AUTH_COPY = {
     errOauth: 'Die Anmeldung mit Google hat nicht funktioniert. Versuche es gleich noch einmal.',
   },
   Spanish: {
+    welcomeBack: 'Bienvenido de nuevo',
+    signInSubtitle: 'Inicia sesión en tu cuenta de Sussbury',
+    createSubtitle: 'Crea tu cuenta de Sussbury',
+    rememberMe: 'Recordarme',
+    orContinue: 'o continúa con',
+    comingSoon: 'Pronto',
+    bullet1Title: 'Detección inmediata',
+    bullet1Desc: 'Comprueba un enlace o un mensaje antes de abrirlo.',
+    bullet2Title: 'Protege a tu familia',
+    bullet2Desc: 'Un círculo que ve las alertas contigo.',
+    bullet3Title: 'Historial y cifras',
+    bullet3Desc: 'Cada comprobación guardada, con su motivo y su hora.',
+    footerPrivacy: 'Privacidad',
+    footerTerms: 'Términos',
+    footerHelp: 'Ayuda',
     asideTitle: 'Comprueba el enlace. Lee los motivos.',
     tagline: 'Comprueba antes de confiar',
     signInTitle: 'Iniciar sesión',
@@ -186,6 +261,21 @@ const AUTH_COPY = {
     errOauth: 'No se pudo entrar con Google. Vuelve a intentarlo en un momento.',
   },
   Dutch: {
+    welcomeBack: 'Welkom terug',
+    signInSubtitle: 'Log in bij je Sussbury-account',
+    createSubtitle: 'Maak je Sussbury-account aan',
+    rememberMe: 'Onthoud mij',
+    orContinue: 'of ga verder met',
+    comingSoon: 'Binnenkort',
+    bullet1Title: 'Directe controle',
+    bullet1Desc: 'Controleer een link of bericht voordat je het opent.',
+    bullet2Title: 'Bescherm je familie',
+    bullet2Desc: 'Eén kring die de waarschuwingen met je ziet.',
+    bullet3Title: 'Geschiedenis en cijfers',
+    bullet3Desc: 'Elke controle bewaard, met reden en tijd.',
+    footerPrivacy: 'Privacy',
+    footerTerms: 'Voorwaarden',
+    footerHelp: 'Help',
     asideTitle: 'Controleer de link. Lees de redenen.',
     tagline: 'Controleer voordat je vertrouwt',
     signInTitle: 'Inloggen',
@@ -229,6 +319,12 @@ const GoogleIcon = () => (
   </svg>
 );
 
+const AppleIcon = () => (
+  <svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true" fill="currentColor">
+    <path d="M13.9 10.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.8-2.7-.8-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1-.04 1.4-.7 2.7-.7s1.6.7 2.7.66c1.1-.02 1.8-1 2.5-2 .8-1.2 1.1-2.3 1.1-2.4-.02-.01-2.2-.85-2.2-3.4zM11.7 3.9c.6-.7 1-1.7.9-2.7-.9.04-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .08 2-.5 2.5-1.2z"/>
+  </svg>
+);
+
 const SussburyLogo = ({ className = ""}: { className?: string }) => (
   <div className={`flex items-center gap-3 ${className}`}>
     {/* The scaffold pointed this at /image_0.png, which was never in the repo. */}
@@ -252,6 +348,9 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
   const [error, setError] = useState<string | null>(null);
   const [passwordStrength, setPasswordStrength] = useState(0); // 0-3
   const [showForgotModal, setShowForgotModal] = useState(false);
+  // Kept or not: the client writes the session to localStorage when it is on,
+  // and to sessionStorage when it is off, so the box does what it says.
+  const [remember, setRemember] = useState(true);
   const [resetSent, setResetSent] = useState(false);
   // All six, like the rest of the app: this screen was the last place where
   // a French, German, Spanish or Dutch reader met English.
@@ -298,6 +397,11 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
 
     try {
       if (isLogin) {
+        try {
+          window.localStorage.setItem('sussbury_remember', remember ? '1' : '0');
+        } catch {
+          /* storage blocked: the client falls back to its own default */
+        }
         const { error, data } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
           console.error("Supabase Login Error:", error);
@@ -361,59 +465,87 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
   };
 
   return (
-    <div dir={language === 'Arabic' ? 'rtl' : 'ltr'} className="relative min-h-[100dvh] overflow-x-hidden bg-[var(--sussbury-ground)] font-sans text-[var(--sussbury-text)]">
+    <div
+      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
+      className="relative min-h-[100dvh] overflow-x-hidden bg-[var(--sussbury-ground)] font-sans text-[var(--sussbury-text)]"
+      style={{
+        backgroundImage:
+          'radial-gradient(120% 80% at 12% 0%, rgba(217,174,85,0.10), transparent 55%), radial-gradient(90% 60% at 88% 100%, rgba(217,174,85,0.055), transparent 60%)',
+      }}
+    >
 
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1120px] flex-col px-5 pb-10 pt-6 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-20 lg:py-14">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1120px] flex-col px-5 pb-10 pt-10 sm:px-8 sm:pt-14 lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-20 lg:py-14">
 
-        {/* Desktop: the left column has to earn its space */}
-        <aside className="hidden lg:block">
-          <h2 className="mt-11 max-w-[13ch] text-[42px] font-normal leading-[1.06] tracking-tight text-[var(--sussbury-text)]">
-            {c.asideTitle}
-          </h2>
-          <p className="mt-5 max-w-[36ch] text-[15px] font-normal leading-relaxed text-[var(--sussbury-text)]/45">
-            {productLine(language)}
-          </p>
-        </aside>
-
-        <section className="w-full">
-          {/* The mark, the name, the line. No plate: on this ground the logo
-              sits on the page itself, the way the header carries it. */}
-          <div className="mb-6 flex flex-col items-center text-center">
+        {/* The brand panel: the mark, the name, the line, and three things the
+            product actually does. On a phone it is the top of the page and the
+            three lines stay hidden; from sm up they appear; on a wide screen it
+            becomes the left column. */}
+        <aside className="flex w-full flex-col items-center text-center lg:items-start lg:text-start">
+          {/* One drawing, given room: the shield in its own light. */}
+          <div className="relative flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute rounded-full"
+              style={{
+                width: 300,
+                height: 300,
+                background:
+                  'radial-gradient(circle, rgba(217,174,85,0.30) 0%, rgba(217,174,85,0.10) 45%, rgba(217,174,85,0) 70%)',
+              }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute rounded-full"
+              style={{ width: 216, height: 216, border: '1px solid rgba(217,174,85,0.20)' }}
+            />
             <img
               src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'}
               alt=""
-              width={56}
-              height={58}
-              className="h-auto w-[56px] select-none"
+              width={150}
+              height={156}
+              className="relative h-auto w-[132px] select-none sm:w-[150px] lg:w-[168px]"
             />
-            <p className="mt-3 text-[22px] font-semibold tracking-tight text-[var(--sussbury-text)]">
-              {language === 'Arabic' ? 'سسبري' : 'Sussbury'}
-            </p>
-            <p className="mt-1.5 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
           </div>
-          <div className="w-full">
-            <div className="mb-5">
-              <h1 className="text-[23px] font-normal leading-tight tracking-tight text-[var(--sussbury-text)]">
-                {isLogin ? c.signInTitle : c.createTitle}
+
+          <p className="mt-6 text-[30px] font-semibold leading-none tracking-tight text-[var(--sussbury-text)]">
+            {language === 'Arabic' ? 'سسبري' : 'Sussbury'}
+          </p>
+          <p className="mt-2.5 text-[14px] font-normal text-[var(--sussbury-text-muted)]">{c.tagline}</p>
+
+          {/* The three lines, without three more drawings to compete with it. */}
+          <ul className="mt-8 hidden w-full max-w-[380px] flex-col gap-3.5 sm:flex lg:mt-10">
+            {[c.bullet1Title, c.bullet2Title, c.bullet3Title].map((title, index) => (
+              <li key={title} className="flex items-start gap-3 text-start">
+                <span
+                  aria-hidden="true"
+                  className="mt-[7px] inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ background: 'var(--sussbury-accent)' }}
+                />
+                <span>
+                  <span className="block text-[14.5px] font-semibold text-[var(--sussbury-text)]">{title}</span>
+                  <span className="mt-0.5 block text-[13px] font-normal leading-relaxed text-[var(--sussbury-text-muted)]">
+                    {[c.bullet1Desc, c.bullet2Desc, c.bullet3Desc][index]}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <section className="mt-8 w-full lg:mt-0">
+          <div
+            className="w-full rounded-[28px] border border-[var(--sussbury-border)] bg-[var(--sussbury-surface)] p-6 sm:p-8"
+            style={{ boxShadow: 'var(--shadow-pop)' }}
+          >
+            <div className="mb-6">
+              <h1 className="text-[28px] font-semibold leading-[1.15] tracking-tight text-[var(--sussbury-text)]">
+                {isLogin ? c.welcomeBack : c.createTitle}
               </h1>
+              <p className="mt-2 text-[14px] font-normal leading-relaxed text-[var(--sussbury-text-muted)]">
+                {isLogin ? c.signInSubtitle : c.createSubtitle}
+              </p>
             </div>
 
-            {/* One provider row, not two: Apple is not enabled in the auth
-                project, so a Continue with Apple button would be a door that
-                does not open. It comes back the day Apple is enabled. */}
-            <div className="mt-6 space-y-2">
-              <button
-                type="button"
-                onClick={() => handleOAuth('google')}
-                className="flex h-[52px] w-full items-center justify-center gap-3 rounded-[26px] border border-[var(--sussbury-border)] text-[15px] font-normal text-[var(--sussbury-text)] transition-all hover:border-[var(--sussbury-accent)]/60"
-              >
-                <GoogleIcon />
-                {c.google}
-              </button>
-            </div>
-          <div className="my-6 flex items-center" aria-hidden="true">
-            <div className="w-full border-t border-[var(--sussbury-border)]" />
-          </div>
 
           <form onSubmit={handleAuth} className="space-y-6">
             <AnimatePresence mode="wait">
@@ -539,10 +671,19 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
             </AnimatePresence>
 
             {isLogin && (
-              <div className="flex justify-end px-2">
-                <button 
+              <div className="flex items-center justify-between px-1">
+                <label className="flex items-center gap-2 text-[13px] text-[var(--sussbury-text-muted)]">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(event) => setRemember(event.target.checked)}
+                    className="h-4 w-4 rounded-[4px] accent-[var(--sussbury-accent)]"
+                  />
+                  {c.rememberMe}
+                </label>
+                <button
                   type="button" onClick={() => setShowForgotModal(true)}
-                  className="text-sm font-normal text-[var(--sussbury-accent)] hover:underline">
+                  className="text-[13px] font-normal text-[var(--sussbury-accent)] hover:underline">
                   {c.forgot}
                 </button>
               </div>
@@ -575,6 +716,37 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
             </button>
           </form>
 
+            <div className="my-5 flex items-center gap-3" aria-hidden="true">
+              <div className="h-px flex-1 bg-[var(--sussbury-border)]" />
+              <span className="text-[12px] text-[var(--sussbury-text-muted)]">{c.orContinue}</span>
+              <div className="h-px flex-1 bg-[var(--sussbury-border)]" />
+            </div>
+
+            {/* Google opens a door that works. Apple is not enabled in the auth
+                project yet, so it is shown disabled with the word for soon
+                rather than as a button that fails when pressed. */}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => handleOAuth('google')}
+                className="flex h-[48px] items-center justify-center gap-2.5 rounded-[16px] border border-[var(--sussbury-border)] text-[14px] font-normal text-[var(--sussbury-text)] transition-colors hover:border-[var(--sussbury-accent)]/60"
+              >
+                <GoogleIcon />
+                Google
+              </button>
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                title={c.comingSoon}
+                className="flex h-[48px] cursor-not-allowed items-center justify-center gap-2.5 rounded-[16px] border border-[var(--sussbury-border)] text-[14px] font-normal text-[var(--sussbury-text)] opacity-45"
+              >
+                <AppleIcon />
+                Apple
+                <span className="text-[11px]">· {c.comingSoon}</span>
+              </button>
+            </div>
+
             <div className="mt-6 text-center">
               <button
                 type="button" onClick={() => {
@@ -599,8 +771,19 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
 
         </section>
 
-        {/* The footer carries the language switcher and nothing else. */}
-        <footer className="mt-8 grid grid-cols-3 items-center justify-items-center gap-x-1 gap-y-1 sm:flex sm:flex-wrap sm:justify-center lg:col-span-2">
+        {/* The footer: where the legal text will live, and the six languages. */}
+        <footer className="mt-8 flex flex-col items-center gap-3 lg:col-span-2">
+          {/* The three pages do not exist yet. They are shown as links so the
+              shape is right, and they do nothing on purpose until there is a
+              page to open: a link that pretends to work is worse than none. */}
+          <div className="flex items-center gap-3 text-[12px] text-[var(--sussbury-text-muted)]">
+            <button type="button" className="hover:text-[var(--sussbury-text)]">{c.footerPrivacy}</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" className="hover:text-[var(--sussbury-text)]">{c.footerTerms}</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" className="hover:text-[var(--sussbury-text)]">{c.footerHelp}</button>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           {/* Each language in its own name, the same six the settings screen
               lists. Spelling them in English made the footer the only place
               where French read "French". */}
@@ -615,6 +798,7 @@ export const AuthPage = ({ language, onSuccess, onLanguageChange, dark = true }:
               {entry.label}
             </button>
           ))}
+          </div>
         </footer>
       </div>
 
