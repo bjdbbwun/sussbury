@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  detectDepositMultiplier,
   detectPayoutReceipt,
   detectPrivateHandoff,
   detectProfitPromise,
@@ -30,7 +31,9 @@ function codesOf(text: string): string[] {
 
 // ---------------------------------------------------------------------------
 // A payout receipt: a name, an amount, a bank and a transaction line. Three of
-// the four fields, so a shop listing its payment methods is not one.
+// the four fields, so a shop listing its payment methods is not one. The same
+// template is posted with a crypto rail instead of a bank, and that is the
+// second half of this section.
 // ---------------------------------------------------------------------------
 test('a payout receipt is the whole template, not the word "withdrawal"', () => {
   const receipt =
@@ -106,6 +109,78 @@ test('the word "خاصة" is not a private message', () => {
     detectPrivateHandoff('عندك مشروع خاص بك، ويمكن ليك تربح منو، تواصل معنا'),
     false,
   );
+});
+
+// ---------------------------------------------------------------------------
+// The same three shapes as the channels post them now, taken from the Telegram
+// sweep of December 2026: a crypto proof instead of a bank receipt, a deposit
+// multiplied by a promo code instead of a profit word, and a Telegram handle
+// instead of "in private".
+// ---------------------------------------------------------------------------
+const CRYPTO_PROOF =
+  '💸 إثبات سحب جديد — تم الدفع ✅ 👤 المستفيد: MOHAMED — @YAZNDAD 🆔 Telegram ID: 1542095053 🔗 Binance UID: 496141700 💰 المبلغ: 9.25 USDT 📅 التاريخ: 2026-10-04, 23:48';
+
+test('a crypto payout proof is a receipt without a bank', () => {
+  assert.equal(detectPayoutReceipt(CRYPTO_PROOF), true);
+  assert.ok(codesOf(CRYPTO_PROOF).includes('MSG_PAYOUT_RECEIPT'));
+  assert.equal(checkMessage(CRYPTO_PROOF, 'ar').verdict, 'dangerous');
+});
+
+test('a real transfer is not a proof of withdrawal', () => {
+  // A bank's own notification: a recipient, an amount, a reference, no proof.
+  assert.equal(
+    detectPayoutReceipt('تم تحويل مبلغ 500 درهم من حسابك إلى المستفيد. رقم المعاملة 123456789. الرصيد الحالي 1.200 درهم.'),
+    false,
+  );
+  // An exchange's own notification: every word is there, and it still is not
+  // the template these apps post.
+  assert.equal(
+    detectPayoutReceipt('Your withdrawal of 100 USDT has been completed. TXID: 0x8f2a41. Beneficiary: your Binance account.'),
+    false,
+  );
+});
+
+const MULTIPLIED_DEPOSIT =
+  'شكون باقي مفتحش حساب معنا فتح حساب في Melbet بكود برمو EHAFID و شحن المبلغ الي بغتي دك المبلغ غيتضرب في 4 مثلا شرجتي 1000 درهم تولي 4000 درهم قابلة لسحب على اول ايداع وثاني اداع و 3 و 4 ضروري تأكد حسابك برقم الهاتف والاسم';
+
+test('a deposit multiplied on the way in is the promise, with no profit word', () => {
+  assert.equal(detectDepositMultiplier(MULTIPLIED_DEPOSIT), true);
+  assert.equal(detectProfitPromise(MULTIPLIED_DEPOSIT), true);
+  assert.equal(checkMessage(MULTIPLIED_DEPOSIT, 'ar').verdict, 'dangerous');
+});
+
+test('a promo code and a deposit with no factor is advertising', () => {
+  assert.equal(
+    detectDepositMultiplier('ضروري تسجل بكود برومو EHAFID باش تربح تا 5000 درهم مغربية فـ أول إيداع لك'),
+    false,
+  );
+  assert.equal(detectProfitPromise('ضروري تسجل بكود برومو EHAFID باش تربح تا 5000 درهم مغربية فـ أول إيداع لك'), false);
+});
+
+test('a factor over two sums that do not grow is not the promise', () => {
+  assert.equal(detectDepositMultiplier('شحن 4000 درهم، غيتضرب في 2 فالنقاط، والحد الأدنى 1000 درهم'), false);
+});
+
+test('a shipping and discount message is not a deposit that multiplies', () => {
+  assert.equal(detectDepositMultiplier('تخفيضات الصيف: شحن مجاني وكوبونات 20% على كل الطلبات'), false);
+});
+
+const HANDLE_HANDOFF =
+  'عليك ديون 👌 اتنصب عليك . محتاج فلوس تساعدك في المعيشة . للتواصل والاشتراك في العروض . ابعتلي هنا . @DR_KHOLOD5 @DR_KHOLOD5';
+
+test('a money pitch that ends at a Telegram handle is a handoff', () => {
+  assert.equal(detectPrivateHandoff(HANDLE_HANDOFF), true);
+  assert.ok(codesOf(HANDLE_HANDOFF).includes('MSG_PRIVATE_HANDOFF'));
+});
+
+test('an @mention is not a place to write to', () => {
+  // A group mentioning a person, even about money.
+  assert.equal(detectPrivateHandoff('شكرا @ahmed على المشاركة، تسلم'), false);
+  assert.equal(detectPrivateHandoff('شكرا @ahmed، صيفط لينا الفلوس غدا'), false);
+  // An address has an "@" in the middle of a word.
+  assert.equal(detectPrivateHandoff('صيفطها لـ bouglala@gmail.com من فضلك'), false);
+  // A shop's handle, with nothing about making money.
+  assert.equal(detectPrivateHandoff('تواصل معنا @shopmaroc للمزيد من المنتجات'), false);
 });
 
 // ---------------------------------------------------------------------------
