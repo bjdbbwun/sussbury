@@ -59,4 +59,9 @@
     <string name="network_area">" in %1$s"</string>
     <string name="network_label">The number %1$s is on the %2$s network%3$s: %4$s. That says who carries the number, not whether the caller is honest.</string>
     <string name="outside_morocco">The number %1$s is outside Morocco, and we hold nothing on it.</string>
+    <string name="forgot_password">Forgot your password?</string>
+    <string name="forgot_need_email">Enter your email first, then tap \"Forgot your password?\".</string>
+    <string name="forgot_sent">If this address has an account, a reset link is on its way. Check the spam folder too: the mail can take a few minutes.</string>
+    <string name="forgot_failed">The request could not be sent just now. Check the connection and try again.</string>
+    <string name="no_account_note">To create an account, open the site: sussbury.vercel.app</string>
 </resources>

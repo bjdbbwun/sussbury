@@ -79,6 +79,28 @@ public final class Api {
         }
     }
 
+    /**
+     * Asks Supabase to send the reset mail.
+     *
+     * The link in that mail lands on the web reset page, which exists and can
+     * take a new password. The app has no deep-link handler for its own scheme,
+     * so pointing the mail at app.sussbury.guard:// would open nothing; this is
+     * the path that actually works today.
+     *
+     * The caller must not promise that a mail arrives: Supabase's built-in
+     * sender is rate limited and its mail often lands in spam.
+     */
+    public static boolean requestPasswordReset(String email) {
+        try {
+            JSONObject b = new JSONObject().put("email", email);
+            Resp r = request(SUPABASE + "/auth/v1/recover?redirect_to=https://sussbury.vercel.app/reset-password",
+                    "POST", b.toString(), null, ANON_KEY);
+            return r.code >= 200 && r.code < 300;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static String refresh(Context ctx) {
         String rt = Prefs.refresh(ctx);
         if (rt == null || rt.isEmpty()) return null;

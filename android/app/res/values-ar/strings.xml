@@ -59,4 +59,9 @@
     <string name="network_area">" في %1$s"</string>
     <string name="network_label">الرقم ⁨%1$s⁩ على شبكة %2$s%3$s: %4$s. هذا يخبرك بمن يحمل الرقم، لا بما إذا كان المتصل صادقاً.</string>
     <string name="outside_morocco">الرقم ⁨%1$s⁩ من خارج المغرب، ولا نتوفر على أي معلومة عنه.</string>
+    <string name="forgot_password">نسيت كلمة المرور؟</string>
+    <string name="forgot_need_email">اكتب بريدك الإلكتروني أولاً، ثم اضغط «نسيت كلمة المرور؟».</string>
+    <string name="forgot_sent">إن كان هذا البريد مسجّلاً، سيصلك رابط لإعادة تعيين كلمة المرور. تحقّق من مجلد الرسائل غير المرغوبة، فقد يتأخر البريد دقائق.</string>
+    <string name="forgot_failed">تعذّر إرسال الطلب الآن. تحقّق من الاتصال وأعد المحاولة.</string>
+    <string name="no_account_note">لإنشاء حساب جديد، افتح الموقع: sussbury.vercel.app</string>
 </resources>

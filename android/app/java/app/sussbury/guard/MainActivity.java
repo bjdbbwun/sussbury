@@ -3,9 +3,12 @@ package app.sussbury.guard;
 import android.Manifest;
 import android.app.Activity;
 import android.app.role.RoleManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -14,6 +17,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -47,12 +51,29 @@ public class MainActivity extends Activity {
     private TextView errorView;
     private boolean signingIn;
 
+    /**
+     * The app speaks Arabic on every phone, whatever language the phone is set
+     * to. This was missing in 1.1.0 and 1.1.1: the screen followed the device
+     * locale, so an English phone showed an English sign-in and a left-to-right
+     * layout. The strings were never hardcoded; the language was simply never
+     * chosen. It is chosen here, before anything reads a string.
+     */
+    @Override
+    protected void attachBaseContext(Context base) {
+        Locale arabic = new Locale("ar", "MA");
+        Locale.setDefault(arabic);
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.setLocale(arabic);
+        config.setLayoutDirection(arabic);
+        super.attachBaseContext(base.createConfigurationContext(config));
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Notify.ensureChannels(this);
         SyncJob.schedule(this);
-        if (isArabic()) getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
         root = new LinearLayout(this);
@@ -83,10 +104,8 @@ public class MainActivity extends Activity {
     private void render() {
         if (root == null) return;
         root.removeAllViews();
-        root.addView(title(getString(R.string.app_name), 30, INK, true));
-        root.addView(text(getString(R.string.tagline), 14, MUTED));
-        root.addView(spacer(18));
         if (Prefs.token(this) == null) {
+            hero();
             signInCard();
         } else {
             dashboard();
@@ -130,14 +149,54 @@ public class MainActivity extends Activity {
         return l;
     }
 
+    /** A field with the site's quiet border, not the platform's underline. */
+    private GradientDrawable field() {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xFF0E1B2C);
+        g.setCornerRadius(dp(12));
+        g.setStroke(dp(1), 0xFF2A3F5C);
+        return g;
+    }
+
+    /** The shield in its light-blue disc, the wordmark, and the one line under it. */
+    private void hero() {
+        LinearLayout block = new LinearLayout(this);
+        block.setOrientation(LinearLayout.VERTICAL);
+        block.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(22);
+        block.setLayoutParams(lp);
+
+        ImageView mark = new ImageView(this);
+        mark.setImageResource(R.drawable.ic_shield);
+        mark.setColorFilter(ACCENT);
+        mark.setLayoutParams(new LinearLayout.LayoutParams(dp(52), dp(52)));
+        block.addView(mark);
+
+        TextView word = title(getString(R.string.app_name), 30, INK, true);
+        word.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        wlp.topMargin = dp(10);
+        word.setLayoutParams(wlp);
+        block.addView(word);
+
+        TextView tag = text(getString(R.string.tagline), 13, MUTED);
+        tag.setGravity(Gravity.CENTER);
+        block.addView(tag);
+        root.addView(block);
+    }
+
     private Button primary(String label, View.OnClickListener onClick) {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(15);
         b.setTextColor(ON_ACCENT);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(ACCENT);
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF9BD8FF, 0xFF5AA9E6});
         g.setCornerRadius(dp(14));
         b.setBackground(g);
         b.setPadding(dp(14), dp(10), dp(14), dp(10));
@@ -171,13 +230,18 @@ public class MainActivity extends Activity {
         emailField.setTextColor(INK);
         emailField.setHintTextColor(MUTED);
         emailField.setText(Prefs.email(this));
+        emailField.setBackground(field());
+        emailField.setPadding(dp(12), dp(11), dp(12), dp(11));
         c.addView(emailField);
+        c.addView(spacer(9));
 
         passwordField = new EditText(this);
         passwordField.setHint(getString(R.string.password));
         passwordField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         passwordField.setTextColor(INK);
         passwordField.setHintTextColor(MUTED);
+        passwordField.setBackground(field());
+        passwordField.setPadding(dp(12), dp(11), dp(12), dp(11));
         c.addView(passwordField);
 
         errorView = text("", 13, DANGER);
@@ -191,7 +255,52 @@ public class MainActivity extends Activity {
             }
         });
         c.addView(go);
+
+        // A way back in for someone who forgot the password. The mail comes from
+        // Supabase's built-in sender, so the sentence never promises it will
+        // arrive: it says to look in spam and to expect a delay.
+        TextView forgot = title(getString(R.string.forgot_password), 13, ACCENT, false);
+        forgot.setGravity(Gravity.CENTER);
+        forgot.setPadding(dp(4), dp(12), dp(4), dp(4));
+        forgot.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                requestReset();
+            }
+        });
+        c.addView(forgot);
+
         root.addView(c);
+
+        // There is no sign-up in the app: it has sign-in only, and a button that
+        // opens nothing is worse than a line that says where to go.
+        TextView noAccount = text(getString(R.string.no_account_note), 11, MUTED);
+        noAccount.setGravity(Gravity.CENTER);
+        noAccount.setPadding(dp(6), dp(4), dp(6), 0);
+        root.addView(noAccount);
+    }
+
+    private void requestReset() {
+        String email = emailField == null ? "" : emailField.getText().toString().trim();
+        if (email.isEmpty()) {
+            errorView.setText(getString(R.string.forgot_need_email));
+            return;
+        }
+        errorView.setText("");
+        final TextView note = errorView;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final boolean ok = Api.requestPasswordReset(email);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        note.setTextColor(ok ? MUTED : DANGER);
+                        note.setText(getString(ok ? R.string.forgot_sent : R.string.forgot_failed));
+                    }
+                });
+            }
+        }).start();
     }
 
     private void signIn(final Button button) {
