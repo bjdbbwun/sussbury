@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Lock, Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
 import supabase from '../lib/supabase';
 import { authErrorText } from '../lib/auth-error';
@@ -22,6 +23,10 @@ const COPY = {
     hide: 'Hide password',
     mismatch: 'The two passwords are not the same.',
     short: 'Use at least 8 characters for your password.',
+    checking: 'Checking…',
+    expiredTitle: 'That link is no longer valid',
+    expiredBody: 'This link has expired (links are valid for one hour) or has already been used.',
+    expiredCta: 'Ask for a new link',
   },
   Arabic: {
     tagline: 'تحقق قبل أن تثق',
@@ -36,6 +41,10 @@ const COPY = {
     hide: 'إخفاء كلمة المرور',
     mismatch: 'كلمتا المرور غير متطابقتين.',
     short: 'استخدم 8 أحرف على الأقل لكلمة المرور.',
+    checking: 'جارٍ التحقق…',
+    expiredTitle: 'انتهت صلاحية الرابط',
+    expiredBody: 'هذا الرابط لم يعد صالحاً: انتهت صلاحيته (الروابط صالحة لمدة ساعة) أو استُعمل من قبل.',
+    expiredCta: 'اطلب رابطاً جديداً',
   },
   French: {
     tagline: 'Vérifiez avant de faire confiance',
@@ -50,6 +59,10 @@ const COPY = {
     hide: 'Masquer le mot de passe',
     mismatch: 'Les deux mots de passe ne sont pas identiques.',
     short: 'Utilisez au moins 8 caractères pour votre mot de passe.',
+    checking: 'Vérification…',
+    expiredTitle: 'Ce lien n’est plus valable',
+    expiredBody: 'Ce lien a expiré (les liens sont valables une heure) ou a déjà servi.',
+    expiredCta: 'Demander un nouveau lien',
   },
   German: {
     tagline: 'Prüfen, bevor du vertraust',
@@ -64,6 +77,10 @@ const COPY = {
     hide: 'Passwort verbergen',
     mismatch: 'Die beiden Passwörter sind nicht gleich.',
     short: 'Verwende mindestens 8 Zeichen für dein Passwort.',
+    checking: 'Wird geprüft…',
+    expiredTitle: 'Dieser Link ist nicht mehr gültig',
+    expiredBody: 'Dieser Link ist abgelaufen (Links sind eine Stunde gültig) oder wurde schon benutzt.',
+    expiredCta: 'Neuen Link anfordern',
   },
   Spanish: {
     tagline: 'Comprueba antes de confiar',
@@ -78,6 +95,10 @@ const COPY = {
     hide: 'Ocultar la contraseña',
     mismatch: 'Las dos contraseñas no coinciden.',
     short: 'Usa al menos 8 caracteres para tu contraseña.',
+    checking: 'Comprobando…',
+    expiredTitle: 'Ese enlace ya no es válido',
+    expiredBody: 'Este enlace ha caducado (los enlaces valen una hora) o ya se ha usado.',
+    expiredCta: 'Pedir un enlace nuevo',
   },
   Dutch: {
     tagline: 'Controleer voordat je vertrouwt',
@@ -92,6 +113,10 @@ const COPY = {
     hide: 'Wachtwoord verbergen',
     mismatch: 'De twee wachtwoorden zijn niet gelijk.',
     short: 'Gebruik minstens 8 tekens voor je wachtwoord.',
+    checking: 'Bezig met controleren…',
+    expiredTitle: 'Die link is niet meer geldig',
+    expiredBody: 'Deze link is verlopen (links zijn een uur geldig) of al gebruikt.',
+    expiredCta: 'Vraag een nieuwe link aan',
   },
 };
 
@@ -104,6 +129,34 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
+
+  // A reset link carries a session. Without one there is nothing this page can
+  // do: the link expired (an hour) or was already used. It used to show the
+  // form anyway, so the person filled it twice and then read a raw error.
+  const [linkState, setLinkState] = useState<'checking' | 'ready' | 'expired'>('checking');
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const decide = (hasSession: boolean) => {
+      if (!cancelled) setLinkState(hasSession ? 'ready' : 'expired');
+    };
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) return decide(true);
+      // detectSessionInUrl may still be reading the link on the first paint.
+      timer = setTimeout(() => {
+        supabase.auth.getSession().then(({ data }) => decide(Boolean(data.session)));
+      }, 900);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) decide(true);
+    });
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,6 +213,24 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
               <p className="mt-1.5 text-[13px] font-normal leading-relaxed text-[var(--sussbury-text-muted)]">
                 {c.doneBody}
               </p>
+            </div>
+          ) : linkState === 'checking' ? (
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <Loader2 className="h-6 w-6 animate-spin text-[var(--sussbury-text-muted)]" />
+              <p className="text-[13px] text-[var(--sussbury-text-muted)]">{c.checking}</p>
+            </div>
+          ) : linkState === 'expired' ? (
+            <div className="py-4 text-center">
+              <h1 className="text-[21px] font-normal leading-tight tracking-tight">{c.expiredTitle}</h1>
+              <p className="mt-2 text-[13px] font-normal leading-relaxed text-[var(--sussbury-text-muted)]">
+                {c.expiredBody}
+              </p>
+              <Link
+                to="/forgot-password"
+                className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-[22px] bg-[var(--sussbury-accent)] text-[15px] font-normal text-[var(--sussbury-ground)]"
+              >
+                {c.expiredCta}
+              </Link>
             </div>
           ) : (
             <>

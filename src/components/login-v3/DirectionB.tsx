@@ -78,7 +78,7 @@ export function DirectionB({ language, onSuccess, onLanguageChange, accent = ACC
               {box('email')}
               {box('password')}
               <div className="flex justify-end">
-                <Link to="/reset-password" className="text-[11.5px]" style={{ color: MUTED }}>{c.forgot}</Link>
+                <Link to="/forgot-password" className="text-[11.5px]" style={{ color: MUTED }}>{c.forgot}</Link>
               </div>
               <button
                 type="submit"
