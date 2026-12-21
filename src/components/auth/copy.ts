@@ -12,6 +12,12 @@ export interface AuthCopy {
   headline: string;
   sub: string;
   badge: string;
+  trustPill: string;
+  previewExample: string;
+  exampleTag: string;
+  sampleLabel: string;
+  sampleValue: string;
+  sampleStatus: string;
   signInTitle: string;
   createTitle: string;
   email: string;
@@ -25,8 +31,6 @@ export interface AuthCopy {
   submitCreate: string;
   or: string;
   google: string;
-  biometric: string;
-  soon: string;
   noAccount: string;
   signUp: string;
   haveAccount: string;
@@ -57,6 +61,12 @@ export const AUTH: Record<Language, AuthCopy> = {
   Arabic: {
     headline: 'الحماية قبل أن تثق',
     sub: 'نفحص الرسالة والرابط والصور، ونقول لك السبب قبل أن تثق.',
+    trustPill: 'فحص فوري للروابط والرسائل والصور',
+    previewExample: 'مثال توضيحي — ليس فحصاً حقيقياً.',
+    exampleTag: 'مثال',
+    sampleLabel: 'رابط مشبوه',
+    sampleValue: 'cih-secure-verification.com',
+    sampleStatus: 'مشبوه',
     badge: 'خمسة فحوص لكل رابط قبل أن تفتحه',
     signInTitle: 'تسجيل الدخول',
     createTitle: 'إنشاء حساب',
@@ -71,8 +81,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     submitCreate: 'إنشاء الحساب',
     or: 'أو',
     google: 'المتابعة عبر Google',
-    biometric: 'الدخول بالبصمة',
-    soon: 'قريباً',
     noAccount: 'ليس لديك حساب؟',
     signUp: 'أنشئ حساباً',
     haveAccount: 'لديك حساب؟',
@@ -101,6 +109,12 @@ export const AUTH: Record<Language, AuthCopy> = {
   English: {
     headline: 'Protection before you trust',
     sub: 'We check the message, the link and the pictures, and say why before you trust them.',
+    trustPill: 'Instant checks on links, messages and pictures',
+    previewExample: 'An illustration, not a real check.',
+    exampleTag: 'Example',
+    sampleLabel: 'Suspicious link',
+    sampleValue: 'cih-secure-verification.com',
+    sampleStatus: 'Suspicious',
     badge: 'Five checks on every link before you open it',
     signInTitle: 'Sign in',
     createTitle: 'Create account',
@@ -115,8 +129,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     submitCreate: 'Create account',
     or: 'or',
     google: 'Continue with Google',
-    biometric: 'Sign in with biometrics',
-    soon: 'Soon',
     noAccount: 'No account yet?',
     signUp: 'Create one',
     haveAccount: 'Already have an account?',
@@ -145,6 +157,12 @@ export const AUTH: Record<Language, AuthCopy> = {
   French: {
     headline: 'La protection avant la confiance',
     sub: 'Nous vérifions le message, le lien et les images, et disons pourquoi avant que vous fassiez confiance.',
+    trustPill: 'Vérification immédiate des liens, des messages et des images',
+    previewExample: 'Une illustration, pas une vraie vérification.',
+    exampleTag: 'Exemple',
+    sampleLabel: 'Lien douteux',
+    sampleValue: 'cih-secure-verification.com',
+    sampleStatus: 'Douteux',
     badge: 'Cinq vérifications sur chaque lien avant de l’ouvrir',
     signInTitle: 'Connexion',
     createTitle: 'Créer un compte',
@@ -159,8 +177,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     submitCreate: 'Créer le compte',
     or: 'ou',
     google: 'Continuer avec Google',
-    biometric: 'Connexion par biométrie',
-    soon: 'Bientôt',
     noAccount: 'Pas encore de compte ?',
     signUp: 'En créer un',
     haveAccount: 'Vous avez déjà un compte ?',
@@ -189,6 +205,12 @@ export const AUTH: Record<Language, AuthCopy> = {
   German: {
     headline: 'Schutz, bevor du vertraust',
     sub: 'Wir prüfen Nachricht, Link und Bilder und sagen dir warum, bevor du vertraust.',
+    trustPill: 'Sofortige Prüfung von Links, Nachrichten und Bildern',
+    previewExample: 'Eine Veranschaulichung, keine echte Prüfung.',
+    exampleTag: 'Beispiel',
+    sampleLabel: 'Verdächtiger Link',
+    sampleValue: 'cih-secure-verification.com',
+    sampleStatus: 'Verdächtig',
     badge: 'Fünf Prüfungen für jeden Link, bevor du ihn öffnest',
     signInTitle: 'Anmelden',
     createTitle: 'Konto erstellen',
@@ -203,8 +225,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     submitCreate: 'Konto erstellen',
     or: 'oder',
     google: 'Mit Google fortfahren',
-    biometric: 'Mit Biometrie anmelden',
-    soon: 'Bald',
     noAccount: 'Noch kein Konto?',
     signUp: 'Eines erstellen',
     haveAccount: 'Du hast schon ein Konto?',
@@ -233,6 +253,12 @@ export const AUTH: Record<Language, AuthCopy> = {
   Spanish: {
     headline: 'Protección antes de confiar',
     sub: 'Comprobamos el mensaje, el enlace y las imágenes, y decimos por qué antes de que confíes.',
+    trustPill: 'Comprobación inmediata de enlaces, mensajes e imágenes',
+    previewExample: 'Una ilustración, no una comprobación real.',
+    exampleTag: 'Ejemplo',
+    sampleLabel: 'Enlace dudoso',
+    sampleValue: 'cih-secure-verification.com',
+    sampleStatus: 'Dudoso',
     badge: 'Cinco comprobaciones en cada enlace antes de abrirlo',
     signInTitle: 'Iniciar sesión',
     createTitle: 'Crear cuenta',
@@ -247,8 +273,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     submitCreate: 'Crear la cuenta',
     or: 'o',
     google: 'Continuar con Google',
-    biometric: 'Entrar con biometría',
-    soon: 'Pronto',
     noAccount: '¿Aún no tienes cuenta?',
     signUp: 'Crear una',
     haveAccount: '¿Ya tienes cuenta?',
@@ -277,6 +301,12 @@ export const AUTH: Record<Language, AuthCopy> = {
   Dutch: {
     headline: 'Bescherming voordat je vertrouwt',
     sub: 'We controleren het bericht, de link en de afbeeldingen, en zeggen waarom voordat je vertrouwt.',
+    trustPill: 'Directe controle van links, berichten en afbeeldingen',
+    previewExample: 'Een illustratie, geen echte controle.',
+    exampleTag: 'Voorbeeld',
+    sampleLabel: 'Verdachte link',
+    sampleValue: 'cih-secure-verification.com',
+    sampleStatus: 'Verdacht',
     badge: 'Vijf controles op elke link voordat je hem opent',
     signInTitle: 'Inloggen',
     createTitle: 'Account aanmaken',
@@ -291,8 +321,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     submitCreate: 'Account aanmaken',
     or: 'of',
     google: 'Doorgaan met Google',
-    biometric: 'Inloggen met biometrie',
-    soon: 'Binnenkort',
     noAccount: 'Nog geen account?',
     signUp: 'Maak er een',
     haveAccount: 'Heb je al een account?',
