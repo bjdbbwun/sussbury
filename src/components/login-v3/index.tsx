@@ -1,17 +1,21 @@
-import { DirectionA } from './DirectionA';
+import { useSearchParams } from 'react-router-dom';
 import { DirectionB } from './DirectionB';
-import { DirectionC } from './DirectionC';
+import { SignUp } from './SignUp';
 import type { LoginV3Props } from './shared';
 
 /**
- * The three directions, chosen with ?dir=a|b|c. A is the default so the route
- * behaves like a normal sign-in screen when nothing is asked for.
+ * The sign-in screen, and creating an account, are direction B: the shield held
+ * in the middle with the form under it. DirectionA and DirectionC stay in the
+ * tree as the record of the two directions that were not chosen; they are no
+ * longer reachable from the route.
+ *
+ * useSearchParams, not window.location: reading the URL directly would not
+ * re-render when the "create one" link moves to ?mode=signup.
  */
 export function LoginV3(props: LoginV3Props) {
-  const dir = new URLSearchParams(window.location.search).get('dir');
-  if (dir === 'b') return <DirectionB {...props} />;
-  if (dir === 'c') return <DirectionC {...props} />;
-  return <DirectionA {...props} />;
+  const [params] = useSearchParams();
+  if (params.get('mode') === 'signup') return <SignUp {...props} />;
+  return <DirectionB {...props} />;
 }
 
 export type { LoginV3Props };

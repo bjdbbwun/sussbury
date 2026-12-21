@@ -40,10 +40,16 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
   const form = useLoginForm();
   const [focus, setFocus] = useState<string | null>(null);
 
+  /* The Origin UI field, taken from direction A so both share one treatment:
+     a hairline box, a gold focus ring, and a crimson ring while the form holds
+     an error. No grey fills. */
+  const invalid = Boolean(form.error);
+
   const box = (key: 'email' | 'password') => {
     const isEmail = key === 'email';
     const value = isEmail ? form.email : form.password;
     const set = isEmail ? form.setEmail : form.setPassword;
+    const hot = focus === key;
     return (
       <label className="block">
         <span className="mb-1.5 block text-[11.5px]" style={{ color: MUTED }}>{isEmail ? c.email : c.password}</span>
@@ -55,13 +61,13 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
           onChange={(e) => set(e.target.value)}
           onFocus={() => setFocus(key)}
           onBlur={() => setFocus(null)}
-          className="h-[50px] w-full rounded-[14px] px-3.5 text-[15px] outline-none"
+          className="h-11 w-full rounded-[10px] px-3 text-[15px] outline-none"
           style={{
-            background: 'rgba(255,255,255,0.035)',
-            border: `1px solid ${focus === key ? 'rgba(212,175,55,0.62)' : 'rgba(255,255,255,0.10)'}`,
             color: INK,
-            transition: 'border-color 200ms ease, box-shadow 200ms ease',
-            boxShadow: focus === key ? '0 0 0 3px rgba(212,175,55,0.12)' : 'none',
+            background: 'rgba(255,255,255,0.022)',
+            border: `1px solid ${invalid ? 'rgba(224,90,107,0.72)' : hot ? 'rgba(212,175,55,0.72)' : 'rgba(255,255,255,0.13)'}`,
+            boxShadow: invalid ? '0 0 0 3px rgba(224,90,107,0.12)' : hot ? '0 0 0 3px rgba(212,175,55,0.14)' : 'none',
+            transition: 'border-color 180ms ease, box-shadow 180ms ease',
           }}
         />
       </label>
@@ -107,7 +113,12 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
               </button>
             </form>
 
-            {form.error ? <p role="alert" className="mt-2.5 text-[11.5px]" style={{ color: '#F09AA6' }}>{form.error}</p> : null}
+            {form.error ? (
+              <p role="alert" className="mt-2.5 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[11.5px]" style={{ color: '#F3B7BF', background: 'rgba(224,90,107,0.10)', border: '1px solid rgba(224,90,107,0.28)' }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style={{ marginTop: 2, flexShrink: 0 }}><path d="M12 4.5 21 20H3L12 4.5Z" fill="none" stroke="#E05A6B" strokeWidth="1.7" strokeLinejoin="round" /><path d="M12 10v4" stroke="#E05A6B" strokeWidth="1.7" strokeLinecap="round" /><circle cx="12" cy="17" r="1" fill="#E05A6B" /></svg>
+                {form.error}
+              </p>
+            ) : null}
 
             <div className="my-3.5 flex items-center gap-3">
               <span className="h-px flex-1" style={{ background: 'rgba(255,255,255,0.08)' }} />
@@ -119,7 +130,7 @@ export function DirectionB({ language, onSuccess, onLanguageChange }: LoginV3Pro
               type="button"
               onClick={() => void form.google(c)}
               className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[14px] text-[13.5px]"
-              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.09)', color: INK }}
+              style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.16)', color: INK }}
             >
               <GoogleMark />
               {c.google}
