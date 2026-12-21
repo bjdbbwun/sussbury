@@ -30,6 +30,8 @@
     <string name="list_title">لائحة الأرقام</string>
     <string name="list_status">%1$d رقماً · آخر تحديث %2$s</string>
     <string name="list_empty">لا توجد لائحة بعد</string>
+    <string name="list_builtin">النسخة المدمجة في التطبيق: %1$d رقماً</string>
+    <string name="list_not_downloaded">لم تُنزَّل اللائحة الكاملة بعد. اضغط «حدّث الآن» لتنزيلها.</string>
     <string name="sync_now">حدّث الآن</string>
     <string name="syncing">جارٍ التحديث…</string>
     <string name="list_hint">تُنزَّل اللائحة من GitHub وتُحفظ في الهاتف. تبقى تعمل حتى بدون إنترنت.</string>
@@ -66,6 +68,9 @@
     <string name="no_account_note">لإنشاء حساب جديد، افتح الموقع: sussbury.vercel.app</string>
     <string name="calls_missing_title">التطبيق لا يفحص المكالمات الآن</string>
     <string name="calls_missing_body">فحص المكالمات يحتاج إذناً من النظام. بدونه لا تظهر بطاقة سوسبري فوق المكالمة، ويبقى فحص الرسائل يعمل عادياً.</string>
+    <string name="calls_missing_service">خدمة فحص المكالمات في التطبيق معطّلة أو غير موجودة على هذا الجهاز، فلا شيء يفحص المكالمات الآن.</string>
+    <string name="calls_missing_older">هذا الإصدار من أندرويد لا يسمح للتطبيق بالتأكد من أنه يفحص المكالمات. افتح إعدادات النظام واختر سوسبري للفحص، ثم ارجع إلى هنا.</string>
+    <string name="calls_missing_device">هذا الجهاز لا يستقبل مكالمات، فلا شيء ليفحصه.</string>
     <string name="calls_grant">تفعيل فحص المكالمات</string>
     <string name="role_dialog_title">فحص المكالمات</string>
     <string name="role_dialog_body">ليعرض سوسبري بطاقته فوق المكالمة قبل أن ترد، يحتاج إذن «فحص المكالمات» من النظام. إذا رفضت، لن تظهر أي بطاقة عند المكالمة، ويبقى فحص الرسائل يعمل.</string>

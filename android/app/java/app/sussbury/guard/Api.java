@@ -70,6 +70,13 @@ public final class Api {
             Log.w("Sussbury", where + ": no network (" + name + ")");
             return Result.NO_NETWORK;
         }
+        if (e instanceof java.io.IOException || e instanceof java.net.SocketException) {
+            // "Network is unreachable", a dropped VPN, a dead DNS server: the
+            // person is offline, and must be told that and not that their
+            // password is wrong.
+            Log.w("Sussbury", where + ": no network (" + name + ": " + e.getMessage() + ")");
+            return Result.NO_NETWORK;
+        }
         if (e instanceof javax.net.ssl.SSLException) {
             Log.w("Sussbury", where + ": tls (" + name + ")");
             return Result.NO_NETWORK;
@@ -134,7 +141,26 @@ public final class Api {
     /** The cause of the last sign-in attempt, for the screen to name. */
     public static String lastSignInCause = Result.OTHER;
 
+    /** Whether the phone has a network at all, before anything is attempted. */
+    static boolean online(Context c) {
+        try {
+            android.net.ConnectivityManager cm =
+                    (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            android.net.Network n = cm.getActiveNetwork();
+            if (n == null) return false;
+            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(n);
+            return caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     public static boolean signIn(Context ctx, String email, String password) {
+        if (!online(ctx)) {
+            lastSignInCause = Result.NO_NETWORK;
+            return false;
+        }
         try {
             JSONObject b = new JSONObject().put("email", email).put("password", password);
             Resp r = request(SUPABASE + "/auth/v1/token?grant_type=password", "POST", b.toString(), null, ANON_KEY);

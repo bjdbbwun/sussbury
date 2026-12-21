@@ -7,6 +7,8 @@ import android.app.role.RoleManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.Color;
@@ -26,7 +28,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.telephony.TelephonyManager;
+
 import java.text.SimpleDateFormat;
+import java.util.List;
 import java.util.Date;
 import java.util.Locale;
 
@@ -367,8 +372,12 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------ dashboard
 
     private void dashboard() {
-        // 1. calls
-        boolean callsOn = callsEnabled();
+        // 1. calls. The card reads the system every time it is drawn: the role
+        // can be taken away in Settings while the app sits in the background,
+        // and a card that says "on" when nothing is bound is the one lie that
+        // makes the whole app untrustworthy.
+        int callState = callScreeningState();
+        boolean callsOn = callState == CALLS_ON;
         LinearLayout calls = card();
         if (callsOn) {
             calls.addView(title(getString(R.string.calls_title), 17, INK, true));
@@ -376,11 +385,9 @@ public class MainActivity extends Activity {
             calls.addView(text(getString(R.string.calls_on), 14, INK));
             calls.addView(text(getString(R.string.calls_hint), 13, MUTED));
         } else {
-            // Never a silent failure: the app says it is not screening calls,
-            // and keeps offering the permission.
             calls.addView(title(getString(R.string.calls_missing_title), 17, INK, true));
             calls.addView(spacer(6));
-            calls.addView(text(getString(R.string.calls_missing_body), 13, MUTED));
+            calls.addView(text(callStateReason(callState), 13, MUTED));
         }
         if (!callsOn) calls.addView(primary(getString(R.string.calls_grant), new View.OnClickListener() {
             @Override
@@ -438,7 +445,14 @@ public class MainActivity extends Activity {
         LinearLayout list = card();
         list.addView(title(getString(R.string.list_title), 17, INK, true));
         list.addView(spacer(6));
-        list.addView(text(getString(R.string.list_status, count, stamp), 14, INK));
+        if (last == 0) {
+            // Nothing has been downloaded yet. The count is the copy that ships
+            // inside the app, so it is said as that and not as the real list.
+            list.addView(text(getString(R.string.list_builtin, count), 14, INK));
+            list.addView(text(getString(R.string.list_not_downloaded), 13, MUTED));
+        } else {
+            list.addView(text(getString(R.string.list_status, count, stamp), 14, INK));
+        }
         list.addView(text(getString(R.string.list_hint), 13, MUTED));
         list.addView(primary(getString(R.string.sync_now), new View.OnClickListener() {
             @Override
@@ -478,6 +492,64 @@ public class MainActivity extends Activity {
 
     private boolean granted(String permission) {
         return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private static final int CALLS_ON = 0;
+    private static final int CALLS_NO_ROLE = 1;
+    private static final int CALLS_NO_SERVICE = 2;
+    private static final int CALLS_NO_DEVICE = 3;
+    private static final int CALLS_OLDER = 4;
+
+    /**
+     * What is actually true about call screening right now.
+     *
+     * Three things have to hold, and each has its own sentence when it does
+     * not: the device can receive calls, our screening service is present and
+     * enabled, and the system has given us the call-screening role. Anything
+     * short of all three is "not enabled", said plainly.
+     */
+    private int callScreeningState() {
+        try {
+            PackageManager pm = getPackageManager();
+            if (!pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) return CALLS_NO_DEVICE;
+            TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            if (tm != null && tm.getPhoneType() == TelephonyManager.PHONE_TYPE_NONE) return CALLS_NO_DEVICE;
+            if (!screeningServiceEnabled()) return CALLS_NO_SERVICE;
+            // Below Android 10 there is no role to ask about: the system has no
+            // way to tell an app whether it is the screening app, and guessing
+            // "yes" is how the card came to claim a feature that was not on.
+            if (Build.VERSION.SDK_INT < 29) return CALLS_OLDER;
+            RoleManager rm = getSystemService(RoleManager.class);
+            if (rm == null || !rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) return CALLS_NO_ROLE;
+            return CALLS_ON;
+        } catch (Throwable t) {
+            return CALLS_NO_SERVICE;
+        }
+    }
+
+    /** Our CallGuardService, declared and switched on, not merely in the manifest. */
+    private boolean screeningServiceEnabled() {
+        try {
+            Intent probe = new Intent("android.telecom.CallScreeningService");
+            List<ResolveInfo> all = getPackageManager().queryIntentServices(probe, 0);
+            if (all == null) return false;
+            for (ResolveInfo ri : all) {
+                ServiceInfo si = ri.serviceInfo;
+                if (si == null || !getPackageName().equals(si.packageName)) continue;
+                if (!si.enabled) return false;
+                if (si.applicationInfo != null && !si.applicationInfo.enabled) return false;
+                return CallGuardService.class.getName().equals(si.name);
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private String callStateReason(int state) {
+        if (state == CALLS_NO_SERVICE) return getString(R.string.calls_missing_service);
+        if (state == CALLS_NO_DEVICE) return getString(R.string.calls_missing_device);
+        if (state == CALLS_OLDER) return getString(R.string.calls_missing_older);
+        return getString(R.string.calls_missing_body);
     }
 
     private boolean callsEnabled() {
