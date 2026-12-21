@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   chooseThreatHit,
+  isSharedPlatformHost,
+  SHARED_PLATFORM_HOSTS,
   isCommerciallyUsable,
   isThreatTableStale,
   LICENSED_COMMERCIAL_USE,
@@ -190,4 +192,22 @@ test('every source we run has to have reported, not just the newest one', () => 
   // A feed added minutes ago has no successful run yet, and that is stale.
   assert.deepEqual(staleSources(['a', 'b'], { a: fresh }, now), ['b']);
   assert.deepEqual(staleSources(['a'], {}, now), ['a']);
+});
+
+
+test('a domain feed cannot condemn a whole shared platform', () => {
+  // Phishing.Database's active file carries both of these. A domain-kind entry
+  // for sites.google.com makes every Google Sites page dangerous, and one for
+  // 123formbuilder.com does the same to every form built there.
+  const body = ['sites.google.com', '123formbuilder.com', 'weebly.com', 'one-scam.weebly.com', 'paypal-verify.tk'].join('\n');
+  const entries = parseFeed('domains', body).map((entry) => entry.entry);
+  assert.deepEqual(entries, ['one-scam.weebly.com', 'paypal-verify.tk']);
+});
+
+test('every host the engine treats as shared is dropped by the ingest', async () => {
+  const { FREE_HOSTS, FORM_ENDPOINT_ALLOWLIST } = await import('../signals.ts');
+  const missing = [...FREE_HOSTS, ...FORM_ENDPOINT_ALLOWLIST].filter((host) => !SHARED_PLATFORM_HOSTS.has(host));
+  assert.deepEqual(missing, [], 'these shared hosts would survive ingest and condemn the platform');
+  assert.equal(isSharedPlatformHost('SITES.google.com.'), true);
+  assert.equal(isSharedPlatformHost('not-sites.google.com'), false);
 });

@@ -34,6 +34,37 @@ export interface ThreatEntry {
 /** Longer than this, a url is keyed by its host instead: see parseUrlLine. */
 export const MAX_ENTRY_LENGTH = 1800;
 
+/**
+ * Hosts shared by thousands of unrelated sites.
+ *
+ * A domain-kind feed that lists one of these is not reporting a page, it is
+ * condemning everyone who uses the platform: a listing for sites.google.com
+ * makes every Google Sites page dangerous, and one for 123formbuilder.com does
+ * the same to every form built there. Both appear in Phishing.Database's active
+ * file. The entry is dropped at ingest rather than softened at lookup, because
+ * the claim itself is wrong. Only the exact host is dropped: a listing for
+ * one specific scam page on weebly.com is a claim about that page and is kept.
+ *
+ * This mirrors the lists in signals.ts (FREE_HOSTS, FORM_ENDPOINT_ALLOWLIST);
+ * tests/ingest.test.ts asserts that every host on those lists is covered here.
+ */
+export const SHARED_PLATFORM_HOSTS = new Set([
+  'weebly.com', 'wixsite.com', 'blogspot.com', 'wordpress.com', 'github.io',
+  'netlify.app', 'vercel.app', 'web.app', 'firebaseapp.com', '000webhostapp.com',
+  'glitch.me', 'sites.google.com', 'tumblr.com', 'jimdofree.com', 'webnode.page',
+  'pages.dev', 'workers.dev', 'r2.dev', 'webflow.io', 'bubbleapps.io', 'carrd.co',
+  'notion.site',
+  'formspree.io', 'docs.google.com', 'forms.gle', 'typeform.com', 'jotform.com',
+  'mailchimp.com', 'list-manage.com', 'hubspot.com', 'hsforms.com', 'hsforms.net',
+  'web3forms.com', 'getform.io', 'usebasin.com', 'formsubmit.co', 'tally.so',
+  'airtable.com', 'zapier.com', 'wufoo.com', '123formbuilder.com', 'cognitoforms.com',
+  'paperform.co', 'formcarry.com', 'formbold.com', 'staticforms.xyz', 'fabform.io',
+]);
+
+export function isSharedPlatformHost(host: string): boolean {
+  return SHARED_PLATFORM_HOSTS.has(String(host ?? '').trim().toLowerCase().replace(/\.$/, ''));
+}
+
 /** A hosts-format line, e.g. "0.0.0.0 ads.example.com" or "127.0.0.1 example.com". */
 function parseHostsLine(line: string): string | null {
   const withoutComment = line.split('#')[0].trim();
@@ -157,6 +188,7 @@ export function parseFeed(kind: ThreatSource['kind'], body: string): ThreatEntry
     // domains: a bare hostname per line, sometimes with a leading "*." or ".".
     const host = line.replace(/^\*?\./, '').toLowerCase().replace(/\.$/, '');
     if (!host.includes('.') || /\s/.test(host) || seen.has(host)) continue;
+    if (isSharedPlatformHost(host)) continue;
     seen.add(host);
     entries.push({ entry: host, host });
   }

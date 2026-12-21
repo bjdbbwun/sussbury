@@ -111,7 +111,7 @@ export function detectPasswordField(html: string): boolean {
 // Hosted form services. A small site that sends its contact form to Formspree,
 // Google Forms or a newsletter provider is not exfiltrating anything, and
 // flagging it told a Marrakech hotel that its own site was suspicious.
-const FORM_ENDPOINT_ALLOWLIST = new Set([
+export const FORM_ENDPOINT_ALLOWLIST = new Set([
   "formspree.io", "docs.google.com", "forms.gle", "typeform.com", "jotform.com",
   "mailchimp.com", "list-manage.com", "hubspot.com", "hsforms.com", "hsforms.net",
   "web3forms.com", "getform.io", "usebasin.com", "formsubmit.co", "tally.so",
@@ -366,7 +366,7 @@ export function detectOffsitePayment(html: string): boolean {
 
 // Free hosting: a shop can live here legitimately, so this is only ever
 // context, never a finding on its own.
-const FREE_HOSTS = ["weebly.com", "wixsite.com", "blogspot.com", "wordpress.com", "github.io",
+export const FREE_HOSTS = ["weebly.com", "wixsite.com", "blogspot.com", "wordpress.com", "github.io",
   "netlify.app", "vercel.app", "web.app", "firebaseapp.com", "000webhostapp.com", "glitch.me",
   "sites.google.com", "tumblr.com", "jimdofree.com", "webnode.page",
   "pages.dev", "workers.dev", "r2.dev", "webflow.io", "bubbleapps.io", "carrd.co", "notion.site"];
@@ -1217,8 +1217,20 @@ const SEVERITY_WEIGHT: Record<SignalSeverity, number> = { proof: 100, high: 40, 
  */
 export const DNS_ONLY_FEED = "destroylist";
 
+/**
+ * Feeds whose entry is a lead, not a finding.
+ *
+ * Phishing.Database is a community list whose entries are tested for liveness
+ * by its maintainers, not pages a publisher confirmed one by one, and its own
+ * issue tracker carries a steady stream of false-positive reports. A hit from
+ * it raises a verdict to suspicious and no further, which is the same treatment
+ * destroylist's DNS-verified file gets. A feed that starts confirming each page
+ * itself moves to the full weight instead of being assumed into it.
+ */
+export const LEAD_ONLY_FEEDS = new Set([DNS_ONLY_FEED, "phishing_database"]);
+
 export function blocklistHitSeverity(source: string | null | undefined): SignalSeverity {
-  return String(source ?? "").trim().toLowerCase() === DNS_ONLY_FEED ? "medium" : "high";
+  return LEAD_ONLY_FEEDS.has(String(source ?? "").trim().toLowerCase()) ? "medium" : "high";
 }
 
 /**

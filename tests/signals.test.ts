@@ -160,6 +160,7 @@ test('a DNS-verified listing is a lead, not a finding', () => {
   // call a working site a scam. It is still not clean, so it lands on
   // suspicious, and the person is told which list it came from.
   assert.equal(blocklistHitSeverity('destroylist'), 'medium');
+  assert.equal(blocklistHitSeverity('phishing_database'), 'medium');
   assert.equal(blocklistHitSeverity('destroylist_verified'), 'high');
   assert.equal(blocklistHitSeverity('phishtank'), 'high');
   assert.equal(blocklistHitSeverity(undefined), 'high');

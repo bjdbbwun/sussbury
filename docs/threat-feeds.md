@@ -29,6 +29,7 @@ having two columns.
 | `spam404` | CC BY-SA 4.0, (c) 2021 Spam404. Commercial use allowed; credit the source, link the licence, share adaptations alike. The licence sits in a directory called `LICENSE.md`, which is why an earlier read of the repository said it had none. | high |
 | `destroylist` | MIT, (c) 2019 PhishDestroy. Its copyright page releases the data and any database rights on the same terms, and asks for credit. | medium |
 | `destroylist_verified` | Same, for the subset where the phishing page was fetched and confirmed. | high |
+| `phishing_database` | MIT, (c) 2018-2025 Mitchell Krog, Nissar Chababy and Phishing.Database Contributors. Commercial use permitted; keep the notice. | medium |
 
 Weight is the severity the hit carries. A blocklist hit is external evidence,
 which is what can carry a verdict to dangerous on its own, so the weight is the
@@ -48,6 +49,48 @@ taken for. The CDN is the fallback because it is what the project recommends
 against a 429, and one request a day is not the load that causes one. Every run
 records the url that served it in `threat_feed_runs.served_from`, so the log
 tells freshness from the host.
+
+## Phishing.Database, added 21 December 2026
+
+What replaced the freshness OpenPhish took with it when it left on 20 December.
+It does not restore the freshness: it is a list, and lists lag. What it does
+restore is breadth, and almost none of it overlaps what we already hold.
+
+- Source: `https://phish.co.za/latest/phishing-domains-ACTIVE.txt`, the file the
+  project's own README names as its official download. Single origin, no mirror,
+  and the host rate-limits downloads: one pull a day, no retry loop.
+- Licence: MIT, quoted in the migration. The project states it in its `LICENSE`
+  file; that is the line we hold them to.
+- Provenance, as the project describes itself: community-reported through
+  `github.com/Phishing-Database/phishing`, reviewed by named Community
+  Safekeepers, and every entry retested for liveness with PyFunceble before it
+  reaches an ACTIVE file. It names no upstream feed and does not describe itself
+  as an aggregator, which is the thing that ruled out Phishing Army.
+- Measured 21 Dec 2026: 393,401 entries, 10,055 of them already in the table,
+  383,346 new.
+- Weight: medium, like destroylist's DNS-verified file. It is community-reported
+  and liveness-tested, not page-confirmed per entry, and its issue tracker is
+  full of false-positive reports, so a hit raises a verdict to suspicious and
+  never carries one to dangerous alone. `LEAD_ONLY_FEEDS` in `signals.ts` holds
+  that decision.
+
+Two entries are dropped at ingest because a domain-kind listing for a shared
+platform condemns everyone who uses it: `sites.google.com` and
+`123formbuilder.com`. `SHARED_PLATFORM_HOSTS` in `ingest.ts` is that list, and a
+test keeps it in step with the free-host and form-endpoint lists in `signals.ts`.
+A listing for one specific page on a free host, `one-scam.weebly.com`, is kept:
+that is a claim about a page.
+
+One listed domain is a real Moroccan site: `2m.ma`, the television channel. It
+stays in the list because we do not curate other people's feeds by hand, and a
+hit there reads "suspicious" rather than "dangerous" because of the weight. It
+belongs upstream as a false-positive report.
+
+**Order matters when this row goes live.** `app.ts` treats a source with no
+successful run as stale, and one stale source makes the whole table stale, which
+makes every scan answer "could not verify". Apply the migration, deploy, and
+call `/api/v1/internal/ingest/phishing_database` in the same window, before any
+real traffic. The cron entry in `vercel.json` exists for the days after.
 
 ## How a lookup matches
 
