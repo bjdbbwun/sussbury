@@ -298,16 +298,27 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final boolean ok = Api.requestPasswordReset(email);
+                final Api.Result result = Api.requestPasswordReset(email);
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
+                        boolean ok = result.ok();
                         note.setTextColor(ok ? MUTED : DANGER);
-                        note.setText(getString(ok ? R.string.forgot_sent : R.string.forgot_failed));
+                        note.setText(getString(ok ? R.string.forgot_sent : causeText(result.cause)));
                     }
                 });
             }
         }).start();
+    }
+
+    /** The sentence for a cause, so a failure names what the person can act on. */
+    private int causeText(String cause) {
+        if (Api.Result.NO_NETWORK.equals(cause)) return R.string.err_no_network;
+        if (Api.Result.TIMEOUT.equals(cause)) return R.string.err_timeout;
+        if (Api.Result.RATE_LIMITED.equals(cause)) return R.string.err_rate_limited;
+        if (Api.Result.BAD_CREDENTIALS.equals(cause)) return R.string.err_bad_email;
+        if (Api.Result.SERVER.equals(cause)) return R.string.err_server;
+        return R.string.err_other;
     }
 
     private void signIn(final Button button) {
@@ -337,7 +348,15 @@ public class MainActivity extends Activity {
                         } else {
                             button.setEnabled(true);
                             button.setText(getString(R.string.sign_in));
-                            errorView.setText(getString(R.string.sign_in_failed));
+                            String cause = Api.lastSignInCause;
+                            int line;
+                            if (Api.Result.BAD_CREDENTIALS.equals(cause)) line = R.string.err_bad_credentials;
+                            else if (Api.Result.NO_NETWORK.equals(cause)) line = R.string.err_no_network;
+                            else if (Api.Result.TIMEOUT.equals(cause)) line = R.string.err_timeout;
+                            else if (Api.Result.RATE_LIMITED.equals(cause)) line = R.string.err_rate_limited;
+                            else if (Api.Result.SERVER.equals(cause)) line = R.string.err_server;
+                            else line = R.string.err_other;
+                            errorView.setText(getString(line));
                         }
                     }
                 });

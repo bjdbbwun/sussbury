@@ -71,4 +71,11 @@
     <string name="role_dialog_body">ليعرض سوسبري بطاقته فوق المكالمة قبل أن ترد، يحتاج إذن «فحص المكالمات» من النظام. إذا رفضت، لن تظهر أي بطاقة عند المكالمة، ويبقى فحص الرسائل يعمل.</string>
     <string name="role_dialog_continue">متابعة</string>
     <string name="role_dialog_later">لاحقاً</string>
+    <string name="err_no_network">لا يوجد اتصال بالإنترنت. تحقّق من الشبكة، وإن كنت تستعمل شبكة افتراضية (VPN) جرّب إيقافها، ثم أعد المحاولة.</string>
+    <string name="err_timeout">لم يصل جواب من الخادم في الوقت المتوقع. قد تكون الشبكة بطيئة أو منقطعة. أعد المحاولة.</string>
+    <string name="err_rate_limited">الخادم رفض الطلب لأن عدد الرسائل المسموح به في الساعة قد امتلأ. انتظر قليلاً ثم أعد المحاولة.</string>
+    <string name="err_bad_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة.</string>
+    <string name="err_bad_email">هذا البريد لا يبدو صحيحاً. تحقّق منه ثم أعد المحاولة.</string>
+    <string name="err_server">المشكلة من جهتنا، لا من جهتك. أعد المحاولة بعد قليل.</string>
+    <string name="err_other">تعذّر إتمام الطلب. تحقّق من الاتصال وأعد المحاولة.</string>
 </resources>

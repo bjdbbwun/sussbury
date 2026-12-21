@@ -71,4 +71,11 @@
     <string name="role_dialog_body">To show its card over a call before you answer, Sussbury needs the call-screening permission from the system. If you refuse, no card appears on a call, and message checking keeps working.</string>
     <string name="role_dialog_continue">Continue</string>
     <string name="role_dialog_later">Later</string>
+    <string name="err_no_network">No internet connection. Check the network, and if you use a VPN try turning it off, then try again.</string>
+    <string name="err_timeout">The server did not answer in time. The network may be slow or dropping. Try again.</string>
+    <string name="err_rate_limited">The server refused: the number of mails allowed per hour is used up. Wait a little, then try again.</string>
+    <string name="err_bad_credentials">The email or the password is not correct.</string>
+    <string name="err_bad_email">That email does not look right. Check it and try again.</string>
+    <string name="err_server">The problem is on our side, not yours. Try again shortly.</string>
+    <string name="err_other">The request could not be completed. Check the connection and try again.</string>
 </resources>
