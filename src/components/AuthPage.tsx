@@ -345,23 +345,10 @@ export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }:
                 <Preview c={c} />
               </div>
             )}
-            <h1 className="mt-2.5 text-[20px] font-semibold leading-tight lg:mt-6 lg:text-[30px]" style={{ letterSpacing: 0 }}>
-              {c.headline}
-            </h1>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed lg:text-[13.5px]" style={{ color: MUTED }}>
-              {c.sub}
-            </p>
-            <span
-              className="mt-1.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] lg:py-1.5"
-              style={{ background: 'rgba(212,175,55,0.10)', border: `1px solid ${HAIRLINE}`, color: '#F7E38C' }}
-            >
-              <ShieldCheck size={12} aria-hidden="true" />
-              {c.trustPill}
-            </span>
           </div>
 
           <section
-            className="mt-3 rounded-[22px] p-3 sm:p-4 lg:mt-0 lg:rounded-[24px] lg:p-5"
+            className="mt-3.5 rounded-[22px] p-3 sm:p-4 lg:mt-0 lg:rounded-[24px] lg:p-5"
             style={{
               background: 'rgba(12,18,28,0.72)',
               backdropFilter: 'blur(20px)',

@@ -9,10 +9,7 @@
 import type { Language } from '../../i18n';
 
 export interface AuthCopy {
-  headline: string;
-  sub: string;
   badge: string;
-  trustPill: string;
   previewExample: string;
   exampleTag: string;
   sampleLabel: string;
@@ -60,9 +57,6 @@ export interface AuthCopy {
 
 export const AUTH: Record<Language, AuthCopy> = {
   Arabic: {
-    headline: 'الحماية قبل أن تثق',
-    sub: 'نفحص الرسالة والرابط والصور، ونقول لك السبب قبل أن تثق.',
-    trustPill: 'فحص فوري للروابط والرسائل والصور',
     previewExample: 'مثال توضيحي — ليس فحصاً حقيقياً.',
     exampleTag: 'مثال',
     sampleLabel: 'رابط مشبوه',
@@ -109,9 +103,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'اللغة',
   },
   English: {
-    headline: 'Protection before you trust',
-    sub: 'We check the message, the link and the pictures, and say why before you trust them.',
-    trustPill: 'Instant checks on links, messages and pictures',
     previewExample: 'An illustration, not a real check.',
     exampleTag: 'Example',
     sampleLabel: 'Suspicious link',
@@ -158,9 +149,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Language',
   },
   French: {
-    headline: 'La protection avant la confiance',
-    sub: 'Nous vérifions le message, le lien et les images, et disons pourquoi avant que vous fassiez confiance.',
-    trustPill: 'Vérification immédiate des liens, des messages et des images',
     previewExample: 'Une illustration, pas une vraie vérification.',
     exampleTag: 'Exemple',
     sampleLabel: 'Lien douteux',
@@ -207,9 +195,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Langue',
   },
   German: {
-    headline: 'Schutz, bevor du vertraust',
-    sub: 'Wir prüfen Nachricht, Link und Bilder und sagen dir warum, bevor du vertraust.',
-    trustPill: 'Sofortige Prüfung von Links, Nachrichten und Bildern',
     previewExample: 'Eine Veranschaulichung, keine echte Prüfung.',
     exampleTag: 'Beispiel',
     sampleLabel: 'Verdächtiger Link',
@@ -256,9 +241,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Sprache',
   },
   Spanish: {
-    headline: 'Protección antes de confiar',
-    sub: 'Comprobamos el mensaje, el enlace y las imágenes, y decimos por qué antes de que confíes.',
-    trustPill: 'Comprobación inmediata de enlaces, mensajes e imágenes',
     previewExample: 'Una ilustración, no una comprobación real.',
     exampleTag: 'Ejemplo',
     sampleLabel: 'Enlace dudoso',
@@ -305,9 +287,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Idioma',
   },
   Dutch: {
-    headline: 'Bescherming voordat je vertrouwt',
-    sub: 'We controleren het bericht, de link en de afbeeldingen, en zeggen waarom voordat je vertrouwt.',
-    trustPill: 'Directe controle van links, berichten en afbeeldingen',
     previewExample: 'Een illustratie, geen echte controle.',
     exampleTag: 'Voorbeeld',
     sampleLabel: 'Verdachte link',
