@@ -10,11 +10,6 @@ import type { Language } from '../../i18n';
 
 export interface AuthCopy {
   badge: string;
-  previewExample: string;
-  exampleTag: string;
-  sampleLabel: string;
-  sampleValue: string;
-  sampleStatus: string;
   signInTitle: string;
   createTitle: string;
   email: string;
@@ -57,11 +52,6 @@ export interface AuthCopy {
 
 export const AUTH: Record<Language, AuthCopy> = {
   Arabic: {
-    previewExample: 'مثال توضيحي — ليس فحصاً حقيقياً.',
-    exampleTag: 'مثال',
-    sampleLabel: 'رابط مشبوه',
-    sampleValue: 'secure-login.example',
-    sampleStatus: 'مشبوه',
     badge: 'خمسة فحوص لكل رابط قبل أن تفتحه',
     signInTitle: 'تسجيل الدخول',
     createTitle: 'إنشاء حساب',
@@ -103,11 +93,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'اللغة',
   },
   English: {
-    previewExample: 'An illustration, not a real check.',
-    exampleTag: 'Example',
-    sampleLabel: 'Suspicious link',
-    sampleValue: 'secure-login.example',
-    sampleStatus: 'Suspicious',
     badge: 'Five checks on every link before you open it',
     signInTitle: 'Sign in',
     createTitle: 'Create account',
@@ -149,11 +134,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Language',
   },
   French: {
-    previewExample: 'Une illustration, pas une vraie vérification.',
-    exampleTag: 'Exemple',
-    sampleLabel: 'Lien douteux',
-    sampleValue: 'secure-login.example',
-    sampleStatus: 'Douteux',
     badge: 'Cinq vérifications sur chaque lien avant de l’ouvrir',
     signInTitle: 'Connexion',
     createTitle: 'Créer un compte',
@@ -195,11 +175,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Langue',
   },
   German: {
-    previewExample: 'Eine Veranschaulichung, keine echte Prüfung.',
-    exampleTag: 'Beispiel',
-    sampleLabel: 'Verdächtiger Link',
-    sampleValue: 'secure-login.example',
-    sampleStatus: 'Verdächtig',
     badge: 'Fünf Prüfungen für jeden Link, bevor du ihn öffnest',
     signInTitle: 'Anmelden',
     createTitle: 'Konto erstellen',
@@ -241,11 +216,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Sprache',
   },
   Spanish: {
-    previewExample: 'Una ilustración, no una comprobación real.',
-    exampleTag: 'Ejemplo',
-    sampleLabel: 'Enlace dudoso',
-    sampleValue: 'secure-login.example',
-    sampleStatus: 'Dudoso',
     badge: 'Cinco comprobaciones en cada enlace antes de abrirlo',
     signInTitle: 'Iniciar sesión',
     createTitle: 'Crear cuenta',
@@ -287,11 +257,6 @@ export const AUTH: Record<Language, AuthCopy> = {
     language: 'Idioma',
   },
   Dutch: {
-    previewExample: 'Een illustratie, geen echte controle.',
-    exampleTag: 'Voorbeeld',
-    sampleLabel: 'Verdachte link',
-    sampleValue: 'secure-login.example',
-    sampleStatus: 'Verdacht',
     badge: 'Vijf controles op elke link voordat je hem opent',
     signInTitle: 'Inloggen',
     createTitle: 'Account aanmaken',

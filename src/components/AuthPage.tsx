@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, Eye, EyeOff, Globe, Link2, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { Check, ChevronDown, Eye, EyeOff, Globe, Loader2, Lock, Mail, User } from 'lucide-react';
 import { LANGUAGES, isRtl, type Language } from '../i18n';
 import supabase from '../lib/supabase';
 import { AUTH, type AuthCopy } from './auth/copy';
 
 /* ---------------------------------------------------------------------------
    The sign-in screen, drawn from scratch: an obsidian ground with one
-   champagne-gold glow, a live-preview widget that is labelled as an example,
-   and one compact glass card.
+   champagne-gold glow and a single compact glass card.
 
    The auth itself is not this file's business. It calls the same Supabase
    methods it always called (signInWithPassword, signUp, signInWithOAuth,
@@ -38,96 +37,6 @@ const GoogleIcon = () => (
     <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
   </svg>
 );
-
-/**
- * The live preview. Everything in it is an illustration and the caption under
- * it says so: a widget that looks like a real result without saying it is one
- * would be the first lie on a screen about trust.
- */
-function Preview({ c }: { c: AuthCopy }) {
-  return (
-    <div
-      className="relative overflow-hidden rounded-[24px] p-4"
-      style={{
-        background: 'rgba(12,18,28,0.72)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        border: `1px solid ${HAIRLINE}`,
-        boxShadow: '0 24px 60px -34px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.08)',
-      }}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-24"
-        style={{ background: 'radial-gradient(60% 100% at 50% -20%, rgba(212,175,55,0.22), transparent 72%)' }}
-      />
-
-      <div className="relative flex flex-col items-center">
-        <div className="relative flex h-[64px] w-[64px] items-center justify-center sm:h-[96px] sm:w-[96px]">
-          {/* Two rings stay put so the widget still reads as a radar in a still
-              picture; the two behind them are the pulse. */}
-          <span className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(212,175,55,0.34)' }} aria-hidden="true" />
-          <span className="absolute inset-[8px] rounded-full sm:inset-[12px]" style={{ border: '1px solid rgba(212,175,55,0.20)' }} aria-hidden="true" />
-          <span className="ssb-ring absolute inset-0 rounded-full" style={{ border: '1px solid rgba(247,227,140,0.55)' }} aria-hidden="true" />
-          <span className="ssb-ring ssb-ring-2 absolute inset-[8px] rounded-full sm:inset-[12px]" style={{ border: '1px solid rgba(247,227,140,0.40)' }} aria-hidden="true" />
-          <span
-            className="absolute inset-[16px] rounded-full sm:inset-[24px]"
-            style={{ background: 'radial-gradient(circle at 50% 30%, rgba(247,227,140,0.28), rgba(212,175,55,0.06) 70%)' }}
-            aria-hidden="true"
-          />
-          <ShieldCheck size={30} strokeWidth={1.7} color="#F7E38C" aria-hidden="true" />
-        </div>
-
-        <div className="mt-2 flex h-4 items-end gap-[3px]" aria-hidden="true">
-          {[0, 1, 2, 3, 4, 5, 6].map((bar) => (
-            <span
-              key={bar}
-              className="ssb-bar w-[3px] rounded-full"
-              style={{ background: 'rgba(247,227,140,0.75)', animationDelay: `${bar * 120}ms` }}
-            />
-          ))}
-        </div>
-
-        <div
-          className="mt-2 w-full rounded-[16px] p-2.5"
-          style={{ background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.07)' }}
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgba(212,175,55,0.12)' }}>
-              <Link2 size={14} color="#F7E38C" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate text-[12.5px]" style={{ color: INK }}>
-                  {c.sampleLabel}
-                </span>
-                <span
-                  className="shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px]"
-                  style={{ background: 'rgba(255,255,255,0.06)', color: MUTED }}
-                >
-                  {c.exampleTag}
-                </span>
-              </div>
-              <p className="truncate text-[10.5px]" dir="ltr" style={{ color: MUTED }}>
-                {c.sampleValue}
-              </p>
-            </div>
-            <span
-              className="shrink-0 rounded-full px-2 py-[2px] text-[10.5px]"
-              style={{ background: 'rgba(245,158,11,0.16)', color: '#F59E0B' }}
-            >
-              {c.sampleStatus}
-            </span>
-          </div>
-        </div>
-
-        <p className="mt-1.5 text-center text-[10px]" style={{ color: MUTED }}>
-          {c.previewExample}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }: AuthPageProps) {
   const c: AuthCopy = AUTH[language] ?? AUTH.English;
@@ -275,14 +184,8 @@ export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }:
       />
 
       <style>{`
-        @keyframes ssb-pulse { 0% { transform: scale(1); opacity: .55 } 70% { transform: scale(1.18); opacity: 0 } 100% { transform: scale(1.18); opacity: 0 } }
-        @keyframes ssb-bars { 0%,100% { height: 5px; opacity: .55 } 50% { height: 15px; opacity: 1 } }
-        .ssb-ring { animation: ssb-pulse 3.4s ease-out infinite; }
-        .ssb-ring-2 { animation-delay: 1.1s; }
-        .ssb-bar { height: 6px; animation: ssb-bars 1.4s ease-in-out infinite; }
         .ssb-field:focus-within { box-shadow: 0 0 0 3px rgba(212,175,55,0.16); border-radius: 14px; }
         .ssb-field input:focus { border-color: rgba(212,175,55,0.65) !important; }
-        @media (prefers-reduced-motion: reduce) { .ssb-ring, .ssb-bar { animation: none; } }
       `}</style>
 
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-5 pb-3 pt-2.5 lg:max-w-[1060px] lg:px-8 lg:py-10">
@@ -336,19 +239,9 @@ export function AuthPage({ language, onSuccess, onLanguageChange, dark = true }:
           </div>
         </header>
 
-        <div className="mt-3 flex flex-1 flex-col justify-center lg:mt-0 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-center lg:gap-14">
-          <div className="lg:max-w-[440px]">
-            {mode === 'signin' ? (
-              <Preview c={c} />
-            ) : (
-              <div className="hidden lg:block">
-                <Preview c={c} />
-              </div>
-            )}
-          </div>
-
+        <div className="mt-3.5 flex flex-1 flex-col lg:mt-0 lg:justify-center">
           <section
-            className="mt-3.5 rounded-[22px] p-3 sm:p-4 lg:mt-0 lg:rounded-[24px] lg:p-5"
+            className="rounded-[22px] p-3 sm:p-4 lg:mx-auto lg:w-full lg:max-w-[440px] lg:rounded-[24px] lg:p-6"
             style={{
               background: 'rgba(12,18,28,0.72)',
               backdropFilter: 'blur(20px)',
