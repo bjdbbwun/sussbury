@@ -1,4 +1,5 @@
 import { DirectionA } from './DirectionA';
+import { DirectionB } from './DirectionB';
 import type { LoginV3Props } from './shared';
 
 /**
@@ -7,7 +8,7 @@ import type { LoginV3Props } from './shared';
  */
 export function LoginV3(props: LoginV3Props) {
   const dir = new URLSearchParams(window.location.search).get('dir');
-  if (dir === 'a') return <DirectionA {...props} />;
+  if (dir === 'b') return <DirectionB {...props} />;
   return <DirectionA {...props} />;
 }
 
