@@ -63,7 +63,11 @@ export type MessageSignalCode =
   | 'MSG_PRIVATE_HANDOFF'
   | 'MSG_NOTHING_FOUND';
 
-export type PhoneFindingCode = 'PHONE_OFFICIAL_CHANNEL' | 'PHONE_NOT_IN_REGISTRY' | 'PHONE_NETWORK_LABEL';
+export type PhoneFindingCode =
+  | 'PHONE_OFFICIAL_CHANNEL'
+  | 'PHONE_NOT_IN_REGISTRY'
+  | 'PHONE_NETWORK_LABEL'
+  | 'PHONE_OUTSIDE_MOROCCO';
 
 export interface PhoneFinding {
   code: PhoneFindingCode;
@@ -818,6 +822,13 @@ function findPhoneFinding(text: string, lang: MessageLanguage): PhoneFinding | n
         },
       };
     }
+    // A number from another country is not ours to place. Saying nothing at
+    // all reads as a bug, so it gets one sentence that is true everywhere:
+    // outside Morocco, and we hold nothing on it.
+    if (number.kind === 'foreign') {
+      return { code: 'PHONE_OUTSIDE_MOROCCO', raw: number.raw, kind: number.kind, params: { number: number.raw } };
+    }
+
     // A Moroccan number the plan places is still not a known sender: the label
     // says who carries the line, never who is calling. It replaces the bare
     // "we hold nothing" sentence only because the plan gives us something true

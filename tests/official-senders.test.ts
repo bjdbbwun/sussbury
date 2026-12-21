@@ -140,3 +140,22 @@ test('the three numbers verified from the brief are in the registry', () => {
   assert.ok(numbers.includes('0522588888')); // Attijariwafa
   assert.ok(numbers.includes('0522060000')); // Banque Populaire, lost and stolen cards
 });
+
+test('a number outside Morocco gets one honest line instead of silence', () => {
+  const report = checkMessage('البنك: عيّط ليا على +33612345678 من بعد.', 'ar');
+  assert.equal(report.phone?.code, 'PHONE_OUTSIDE_MOROCCO');
+  assert.equal(report.phone?.params.number, '+33612345678');
+  assert.equal(report.verdict, 'clean');
+  const line = renderReasons(
+    [{ code: report.phone!.code, severity: 'info', params: report.phone!.params }],
+    'Arabic',
+    1,
+  )[0];
+  assert.match(line, /خارج المغرب/);
+});
+
+test('a foreign number in an ordinary message still says nothing', () => {
+  // A cousin in Paris is not a finding, exactly like a cousin in Rabat.
+  const report = checkMessage('مرحبا، عيّط ليا على +33612345678 من بعد.', 'ar');
+  assert.equal(report.phone, null);
+});

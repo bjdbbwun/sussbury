@@ -21,7 +21,14 @@
 // who sent a message.
 // ---------------------------------------------------------------------------
 
-export type MoroccanNumberKind = 'mobile' | 'fixed' | 'non-geographic' | 'short' | 'unknown';
+export type MoroccanNumberKind =
+  | 'mobile'
+  | 'fixed'
+  | 'non-geographic'
+  | 'short'
+  /** A number outside Morocco: real, but not ours to place. */
+  | 'foreign'
+  | 'unknown';
 
 export interface MoroccanNumber {
   /** The number as it was written, separators and all. */
@@ -45,6 +52,12 @@ export interface MoroccanNumber {
 const INTERNATIONAL = /(?:\+|00)\s?212(?:[\s.-]?\d){9}/g;
 const NATIONAL = /(?<!\d)0[5-8](?:[\s.-]?\d){8}(?!\d)/g;
 const SHORT = /(?<![\d+])\d{3,5}(?![\d])/g;
+
+// A number from another country: a plus or a 00, a country code that is not
+// 212, and eight to fifteen digits in total. Silence about a number someone was
+// told to call reads as a bug, so these get one sentence of their own: outside
+// Morocco, and we hold nothing on it.
+const FOREIGN = /(?:\+|00)(?!212)[1-9](?:[\s.-]?\d){7,14}/g;
 
 // The words that turn a bare number into a number to call. Deliberately the
 // verbs and the nouns, not every preposition: "على" appears in half the
@@ -102,6 +115,26 @@ export function parseMoroccanNumbers(text: string): MoroccanNumber[] {
       national,
       e164: '+' + dialled,
       kind: kindOfNational(national),
+      called: true,
+    });
+  }
+
+  for (const match of body.matchAll(FOREIGN)) {
+    const raw = match[0];
+    const start = match.index ?? 0;
+    const end = start + raw.length;
+    if (overlaps(start, end)) continue;
+    const dialled = raw.replace(/\D/g, '').replace(/^00/, '');
+    // Eight digits is the shortest national number in the world; sixteen is
+    // past the E.164 limit, and past that it is a price or an account number.
+    if (dialled.length < 8 || dialled.length > 15) continue;
+    taken.push([start, end]);
+    numbers.push({
+      raw: raw.trim(),
+      digits: '+' + dialled,
+      national: null,
+      e164: '+' + dialled,
+      kind: 'foreign',
       called: true,
     });
   }

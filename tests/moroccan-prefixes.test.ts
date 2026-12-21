@@ -99,3 +99,22 @@ test('the operator names are the three the plan uses', () => {
   }
   assert.deepEqual([...seen].sort(), ['iam', 'inwi', 'orange']);
 });
+
+test('a foreign number is recognised as a number, and as not ours', async () => {
+  const { parseMoroccanNumbers } = await import('../src/lib/moroccan-numbers.ts');
+  const cases: Array<[string, string]> = [
+    ['عيّط على +33612345678', '+33612345678'],
+    ['اتصل على 0034612345678', '+34612345678'],
+    ['call +1 415 555 2671', '+14155552671'],
+  ];
+  for (const [text, expected] of cases) {
+    const [number] = parseMoroccanNumbers(text);
+    assert.equal(number?.e164, expected);
+    assert.equal(number?.kind, 'foreign');
+    assert.equal(number?.national, null);
+  }
+  assert.deepEqual(parseMoroccanNumbers('+33 6 12'), []);
+  const [ma] = parseMoroccanNumbers('+212 661 234 567');
+  assert.equal(ma?.kind, 'mobile');
+  assert.equal(ma?.national, '0661234567');
+});
