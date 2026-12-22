@@ -35,7 +35,8 @@ export function AppFrame({
   children: ReactNode;
 }) {
   const copy = shellCopy(language);
-  const labels = [copy.nav.home, copy.nav.check, copy.nav.family, copy.nav.history, copy.nav.settings];
+  // The rail reads right to left: home, check, then the history, then the circle.
+  const labels = [copy.nav.home, copy.nav.check, copy.nav.history, copy.nav.family, copy.nav.settings];
 
   return (
     <div dir={isRtl(language) ? 'rtl' : 'ltr'} className="min-h-[100dvh]" style={{ background: 'var(--nb-bg)', color: 'var(--nb-text)' }}>
