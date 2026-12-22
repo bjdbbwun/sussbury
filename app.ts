@@ -71,7 +71,7 @@ import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/lear
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
-import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
+import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, setRegistryOwnedDomains, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
@@ -224,6 +224,45 @@ async function enabledSourceNames(): Promise<{ names: string[]; fetchable: strin
   } catch (error: any) {
     console.error("[Sussbury Enabled Sources Error]:", error?.message || error);
     return enabledCache ?? { names: [], fetchable: [] };
+  }
+}
+
+// Ownership proven in the registry, handed to the engine.
+//
+// The engine decides whether a host belongs to a brand, and that decision is
+// what lets a brand's own site be called safe when its bot check hides the page
+// from us. It kept its own copy of the answer in a static list, which is how the
+// registry's proof for attijariwafabank.com never reached it: the bank's own site
+// came back "could not be verified". The list here is the registry's, filtered
+// to the rows that carry a proof (`confidence = 'own-page'`), and the engine
+// reads it on every check.
+//
+// A failure is logged and changes nothing: the static list still applies, and
+// the next scan tries again rather than serving a poisoned empty set.
+let ownedDomainsCache: { expiresAt: number } | null = null;
+const OWNED_DOMAINS_TTL_MS = 10 * 60 * 1000;
+
+async function loadOwnedDomains(): Promise<void> {
+  if (ownedDomainsCache && ownedDomainsCache.expiresAt > Date.now()) return;
+  try {
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase
+      .from("brand_registry")
+      .select("brand_id, official_domains")
+      .eq("confidence", "own-page");
+    if (error) throw new Error(error.message);
+    const rows: Array<{ brand: string; domain: string }> = [];
+    for (const row of (data ?? []) as Array<{ brand_id?: unknown; official_domains?: unknown }>) {
+      const brand = String(row.brand_id ?? "").trim();
+      if (!brand) continue;
+      for (const domain of Array.isArray(row.official_domains) ? row.official_domains : []) {
+        rows.push({ brand, domain: String(domain) });
+      }
+    }
+    setRegistryOwnedDomains(rows);
+    ownedDomainsCache = { expiresAt: Date.now() + OWNED_DOMAINS_TTL_MS };
+  } catch (error: any) {
+    console.error("[Sussbury Brand Registry Error]:", error?.message || error);
   }
 }
 
@@ -1162,6 +1201,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
             lookupThreatTable(linkUrl, linkHost),
             lookupDns(linkHost),
           ]);
+          await loadOwnedDomains();
           linkReport = await analyzeUrlSignals(linkUrl, {
             domainAgeDays:
               linkAge.status === "known" && typeof linkAge.ageDays === "number" ? linkAge.ageDays : null,
@@ -1471,6 +1511,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     ]);
     let report: SignalReport;
     try {
+      await loadOwnedDomains();
       report = await analyzeUrlSignals(scanUrl, {
         domainAgeDays:
           domainAge.status === "known" && typeof domainAge.ageDays === "number" ? domainAge.ageDays : null,
