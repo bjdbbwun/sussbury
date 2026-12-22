@@ -409,7 +409,10 @@ interface CloudflareCallOptions {
  */
 export async function callCloudflare(options: CloudflareCallOptions): Promise<CloudflareCallResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const timeoutMs = options.timeoutMs ?? 4000;
+  // The model is the second opinion, not the check: past a second and a half the
+  // answer arrives after the person has stopped waiting, and an unconfirmed
+  // message is a better answer than a slow one.
+  const timeoutMs = options.timeoutMs ?? 1500;
   const base = options.baseUrl ?? 'https://api.cloudflare.com/client/v4';
   const url = `${base}/accounts/${options.accountId}/ai/v1/chat/completions`;
   const started = Date.now();

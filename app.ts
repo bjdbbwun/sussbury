@@ -296,7 +296,9 @@ async function lookupDns(host: string): Promise<"resolves" | "no-record" | "unkn
 }
 const DOMAIN_AGE_HIT_TTL_MS = 24 * 60 * 60 * 1000;
 const DOMAIN_AGE_MISS_TTL_MS = 60 * 60 * 1000;
-const DOMAIN_AGE_TIMEOUT_MS = 5000;
+// The registration date is one input among several, and a slow registry is not
+// a reason to keep someone waiting: past this, the age is simply unknown.
+const DOMAIN_AGE_TIMEOUT_MS = 1200;
 
 // IANA publishes the RDAP service for every TLD. Resolving the TLD here means
 // we query the registry that owns the domain directly, instead of depending on
