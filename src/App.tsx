@@ -19,6 +19,7 @@ import { SettingsView } from './components/SettingsView';
 import { NotificationSystem } from './components/NotificationSystem';
 import { LoginV3 } from './components/login-v3';
 import { LegalPage } from './components/LegalPage';
+import { ContactForm } from './components/ContactForm';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
 import { ForgotPasswordPage } from './components/ForgotPasswordPage';
 import AuthCallbackPage from './components/AuthCallbackPage';
@@ -556,7 +557,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               {copy.tabSettings}
             </Button>
           }
-        />
+        >
+          <ContactForm language={language} />
+        </Dialog>
         <Dialog
           open={confirmDelete}
           onClose={() => setConfirmDelete(false)}
@@ -686,7 +689,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             {copy.tabSettings}
           </Button>
         }
-      />
+      >
+        <ContactForm language={language} />
+      </Dialog>
 
       <Dialog
         open={confirmDelete}

@@ -76,6 +76,7 @@ import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
+import { CONTACT_PER_HOUR, checkContactMessage } from "./src/lib/contact-message.js";
 import {
   chooseThreatHit,
   isCommerciallyUsable,
@@ -2018,6 +2019,97 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (error: any) {
       console.error("[Sussbury Learning Stats]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The count is not available right now." });
+    }
+  });
+
+  // The one place a person can reach the operator. The message is stored, not
+  // mailed: this deployment has no mail provider, and a form that says "sent"
+  // while nothing arrives is worse than no form. The row is the delivery - the
+  // owner reads it in the dashboard - and the screen says it arrived, which is
+  // true.
+  app.post("/api/v1/contact", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const check = checkContactMessage({ subject: req.body?.subject, body: req.body?.body });
+    if (!check.ok) {
+      const message =
+        check.reason === 'empty_subject'
+          ? "A subject is required."
+          : check.reason === 'empty_body'
+            ? "A message is required."
+            : "That message is longer than the form accepts.";
+      return res.status(400).json({ success: false, code: check.reason, message });
+    }
+
+    // One account, a few messages an hour: the table is the operator's inbox,
+    // not a scratch pad.
+    if (user.id) {
+      try {
+        const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+        const { data } = await getSupabaseAdmin().rpc("rate_limit_hit", {
+          p_bucket: `contact:${user.id}`,
+          p_window_start: windowStart,
+        });
+        if (typeof data === "number" && data > CONTACT_PER_HOUR) {
+          return res.status(429).json({ success: false, code: "too_many", message: "That is a lot of messages in one hour. Try again later." });
+        }
+      } catch (limitError: any) {
+        console.error("[Sussbury Contact Limit]:", limitError?.message || limitError);
+      }
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error } = await supabase.from("contact_messages").insert({
+        user_id: user.id ?? null,
+        from_email: user.email ? String(user.email) : null,
+        subject: check.subject,
+        body: check.body,
+      });
+      if (error) throw new Error(error.message);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sussbury Contact]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The message could not be saved. Try again in a moment." });
+    }
+  });
+
+  // What the owner reads. The same allowlist as the rest of the owner surface:
+  // the messages carry what a person chose to write, so they are not public.
+  app.get("/api/v1/owner/contact", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const allowlist = (process.env.OWNER_EMAILS ?? "")
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean);
+    const email = String(user.email ?? "").toLowerCase();
+    if (allowlist.length === 0 || !allowlist.includes(email)) {
+      return res.status(403).json({ success: false, message: "Not available for this account." });
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data, error } = await supabase
+        .from("contact_messages")
+        .select("id, from_email, subject, body, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw new Error(error.message);
+      const messages = (data ?? []).map((row: any) => ({
+        id: String(row.id),
+        from: row.from_email ? String(row.from_email) : null,
+        subject: String(row.subject ?? ""),
+        body: String(row.body ?? ""),
+        status: String(row.status ?? "new"),
+        at: String(row.created_at ?? ""),
+      }));
+      return res.json({ success: true, messages });
+    } catch (error: any) {
+      console.error("[Sussbury Owner Contact]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The messages are not available right now." });
     }
   });
 

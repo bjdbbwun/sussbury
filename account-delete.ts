@@ -168,8 +168,12 @@ export async function deleteAccountData(
   // it behind - the account was gone and its identifier was still in the
   // database, under a screen that had just said the account and its data were
   // deleted.
+  // Every bucket that names this account, whatever it is called: the scan
+  // budget and the contact budget both end in the id, and a future bucket will
+  // too. Matching the suffix means a new bucket cannot quietly outlive the
+  // account again.
   const failedLimit = await step('your check limits', () =>
-    store.from('rate_limit_windows').delete().eq('bucket', `scan:${userId}`),
+    store.from('rate_limit_windows').delete().like('bucket', `%:${userId}`),
   );
   if (failedLimit) return { ok: false, failed: failedLimit };
 
