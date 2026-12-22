@@ -37,10 +37,10 @@ const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
 
 // The four doors out of the home screen. Each one goes somewhere that exists.
 const GRID = [
-  { id: 'family' as const, icon: Users, ink: '#4FDDA0', soft: 'rgba(79,221,160,0.12)', border: 'rgba(79,221,160,0.28)' },
-  { id: 'reports' as const, icon: BarChart3, ink: '#8AB4FF', soft: 'rgba(138,180,255,0.12)', border: 'rgba(138,180,255,0.28)' },
-  { id: 'academy' as const, icon: GraduationCap, ink: '#F0B24A', soft: 'rgba(240,178,74,0.12)', border: 'rgba(240,178,74,0.28)' },
-  { id: 'engine' as const, icon: ScanSearch, ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)', border: 'rgba(255,122,107,0.28)' },
+  { id: 'family' as const, icon: Users },
+  { id: 'reports' as const, icon: BarChart3 },
+  { id: 'academy' as const, icon: GraduationCap },
+  { id: 'engine' as const, icon: ScanSearch },
 ];
 
 const TILE_COPY: Record<string, Record<string, { title: string; sub: string }>> = {
@@ -225,9 +225,9 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
                 <div className="flex items-start gap-2.5 p-3.5">
                   <span
                     className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-                    style={{ background: tile.soft, border: `1px solid ${tile.border}` }}
+                    style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)' }}
                   >
-                    <Icon size={16} strokeWidth={1.9} color={tile.ink} aria-hidden="true" />
+                    <Icon size={16} strokeWidth={1.9} color="var(--nb-muted)" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[13.5px] font-semibold leading-tight">{words.title}</span>

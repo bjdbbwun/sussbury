@@ -21,6 +21,7 @@ const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en', French: 'fr', 
 const COPY: Record<Lang, {
   title: string; sub: string; split: string; week: string; tipTitle: string; tip: string;
   empty: string; emptySub: string; checks: (n: number) => string; day: (d: number) => string;
+  kinds?: string; kindLabel?: Record<string, string>;
 }> = {
   ar: {
     title: 'التقارير',
@@ -31,6 +32,8 @@ const COPY: Record<Lang, {
     tip: 'الحكم يجي من الفحص وحدو: قوائم احتيال معروفة، تاريخ تسجيل النطاق، شهادة الاتصال، وما كتطلبو الصفحة. ملي ما كنلقاو دليل، هادشي ماشي وعد بالأمان.',
     empty: 'لا توجد فحوصات بعد.',
     emptySub: 'افحص أول رابط أو رسالة، وستظهر الأرقام هنا من سجلك.',
+    kinds: 'حسب النوع',
+    kindLabel: { url: 'روابط', message: 'رسائل', image: 'صور', crypto_wallet: 'محافظ', other: 'أخرى' },
     checks: (n) => (n === 1 ? 'فحص واحد' : n === 2 ? 'فحصين' : n <= 10 ? `${n} فحوصات` : `${n} فحصًا`),
     day: (d) => ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][d] ?? '',
   },
@@ -43,6 +46,8 @@ const COPY: Record<Lang, {
     tip: 'The verdict comes from the check alone: known scam lists, domain age, the TLS certificate, and what the page asks for. When we find nothing, that is not a promise of safety.',
     empty: 'No checks yet.',
     emptySub: 'Check your first link or message and the numbers here come from your own history.',
+    kinds: 'By kind',
+    kindLabel: { url: 'Links', message: 'Messages', image: 'Images', crypto_wallet: 'Wallets', other: 'Other' },
     checks: (n) => `${n} check${n === 1 ? '' : 's'}`,
     day: (d) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d] ?? '',
   },
@@ -170,6 +175,22 @@ export function ReportsScreen({ language, history, words }: ReportsScreenProps) 
           ))}
         </div>
       </section>
+
+      {t.kinds ? (<section className="rounded-[20px] p-4" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>
+        <p className="text-[12px]" style={{ color: 'var(--nb-faint)' }}>{t.kinds}</p>
+        <ul className="mt-2 space-y-1.5">
+          {(['url', 'message', 'image', 'crypto_wallet'] as const).map((kind) => {
+            const count = history.filter((row) => (row.content_type ?? 'other') === kind).length;
+            if (count === 0) return null;
+            return (
+              <li key={kind} className="flex items-center gap-2 text-[12.5px]">
+                <span style={{ color: 'var(--nb-muted)' }}>{t.kindLabel?.[kind] ?? kind}</span>
+                <span className="ms-auto tabular-nums" style={{ color: 'var(--ink)' }}>{count}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>) : null}
 
       <section className="rounded-[20px] p-4" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>
         <p className="text-[13px] font-bold">{t.tipTitle}</p>
