@@ -129,25 +129,40 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
         </div>
       </Card>
 
+      {/* The one action the app exists for. It is the loudest thing on the
+          screen on purpose: a shield you can press, then the words, then a
+          button that is a button. */}
       <button type="button" onClick={onCheck} className="block w-full text-start">
         <Card>
-          <div className="flex items-center gap-3 p-4">
-            <span
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px]"
+          <div className="p-4">
+            <div className="flex items-start gap-3">
+              <span
+                className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px]"
+                style={{
+                  background: 'linear-gradient(180deg, var(--nb-accent-bright) 0%, var(--nb-accent) 52%, var(--nb-accent-deep) 100%)',
+                  boxShadow: '0 14px 30px -14px var(--nb-accent)',
+                }}
+              >
+                <ShieldCheck size={26} strokeWidth={2} color="#0A1526" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[19px] font-semibold leading-snug tracking-[-0.01em]">{copy.home.checkTitle}</p>
+                <p className="mt-1 text-[13px] leading-[1.5]" style={{ color: 'var(--nb-muted)' }}>
+                  {copy.home.checkSub}
+                </p>
+              </div>
+            </div>
+            <div
+              className="mt-3.5 flex h-11 w-full items-center justify-center gap-2 rounded-[13px] text-[14.5px] font-semibold"
               style={{
                 background: 'linear-gradient(180deg, var(--nb-accent-bright) 0%, var(--nb-accent) 52%, var(--nb-accent-deep) 100%)',
-                boxShadow: '0 10px 24px -12px var(--nb-accent)',
+                color: '#0A1526',
+                boxShadow: '0 14px 30px -18px var(--nb-accent)',
               }}
             >
-              <ShieldCheck size={20} strokeWidth={2} color="#0A1526" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[15.5px] font-semibold leading-snug">{copy.home.checkTitle}</p>
-              <p className="mt-0.5 truncate text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
-                {copy.home.checkSub}
-              </p>
+              {copy.nav.check}
+              <Chevron size={16} color="#0A1526" aria-hidden="true" />
             </div>
-            <Chevron size={18} color="var(--nb-accent)" aria-hidden="true" />
           </div>
         </Card>
       </button>
