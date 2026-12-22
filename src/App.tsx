@@ -380,8 +380,16 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     const newest = history[0];
     const toneOf = (verdict: string): 'safe' | 'suspicious' | 'dangerous' | 'unknown' =>
       verdict === 'safe' || verdict === 'suspicious' || verdict === 'dangerous' ? verdict : 'unknown';
-    const kindOf = (row: ScanRow): 'url' | 'message' | 'image' =>
-      row.content_type === 'url' ? 'url' : row.content_type === 'image' ? 'image' : 'message';
+    // The stored type, not a guess from the preview: a wallet check is not a
+    // message, and a picture check is not a message either.
+    const kindOf = (row: ScanRow): 'url' | 'message' | 'wallet' | 'image' =>
+      row.content_type === 'url'
+        ? 'url'
+        : row.content_type === 'image'
+          ? 'image'
+          : row.content_type === 'crypto_wallet'
+            ? 'wallet'
+            : 'message';
     const TONE_RANK: Record<string, number> = { dangerous: 0, suspicious: 1, safe: 2, unknown: 3 };
     const labelOf = (row: ScanRow) =>
       verdictMeta(toneOf(row.verdict), row.risk_level, copy, verdictLine[language]).label;

@@ -2,7 +2,7 @@
 // they would show, so a chip never promises a row that is not there.
 
 import { useState } from 'react';
-import { Download, Image as ImageIcon, Link2, MessageSquare, Trash2 } from 'lucide-react';
+import { Download, Image as ImageIcon, Link2, MessageSquare, Trash2, Wallet } from 'lucide-react';
 import { type Language } from '../../i18n';
 import { Button, Dialog } from '../../ui';
 import { Card, VerdictChip } from './AppFrame';
@@ -14,7 +14,7 @@ export interface HistoryItem {
   tone: Tone;
   label: string;
   time: string;
-  kind: 'url' | 'message' | 'image';
+  kind: 'url' | 'message' | 'wallet' | 'image';
 }
 
 export interface HistoryProps {
@@ -27,7 +27,7 @@ export interface HistoryProps {
   onCheck: () => void;
 }
 
-const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
+const KIND_ICON = { url: Link2, message: MessageSquare, wallet: Wallet, image: ImageIcon };
 type Filter = 'all' | 'safe' | 'suspicious' | 'dangerous';
 
 export function HistoryScreen({ language, words, rows, onExport, onClear, onCheck }: HistoryProps) {
@@ -137,8 +137,23 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                     <p className="line-clamp-2 text-[13px] leading-relaxed" dir="auto">
                       {row.preview || '—'}
                     </p>
-                    <div className="mt-1.5 flex items-center gap-2">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <VerdictChip tone={row.tone} label={row.label} />
+                      {/* What was checked, as the server recorded it. The row
+                          used to carry only an icon, so a picture and a
+                          message looked the same in the list. */}
+                      <span
+                        className="rounded-full px-2 py-[2px] text-[10.5px]"
+                        style={{ background: 'var(--nb-panel)', color: 'var(--nb-muted)', border: '1px solid var(--nb-border)' }}
+                      >
+                        {row.kind === 'url'
+                          ? copy.history.kindUrl
+                          : row.kind === 'wallet'
+                            ? copy.history.kindWallet
+                            : row.kind === 'image'
+                              ? copy.history.kindImage
+                              : copy.history.kindMessage}
+                      </span>
                       <span className="text-[11px] tabular-nums" style={{ color: 'var(--nb-faint)' }}>
                         {row.time}
                       </span>

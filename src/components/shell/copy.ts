@@ -36,6 +36,10 @@ export interface ShellCopy {
   history: {
     title: string;
     all: string;
+    kindUrl: string;
+    kindMessage: string;
+    kindWallet: string;
+    kindImage: string;
     empty: string;
     emptyBody: string;
     goCheck: string;
@@ -120,6 +124,10 @@ const AR: ShellCopy = {
   history: {
     title: 'السجل',
     all: 'الكل',
+    kindUrl: 'رابط',
+    kindMessage: 'رسالة',
+    kindWallet: 'محفظة',
+    kindImage: 'صورة',
     empty: 'لا سجل بعد',
     emptyBody: 'كل فحص تقوم به يُحفظ هنا بنتيجته ووقته.',
     goCheck: 'افحص الآن',
@@ -204,6 +212,10 @@ const EN: ShellCopy = {
   history: {
     title: 'History',
     all: 'All',
+    kindUrl: 'Link',
+    kindMessage: 'Message',
+    kindWallet: 'Wallet',
+    kindImage: 'Picture',
     empty: 'No history yet',
     emptyBody: 'Every check you run is kept here with its result and time.',
     goCheck: 'Check now',
@@ -288,6 +300,10 @@ const FR: ShellCopy = {
   history: {
     title: 'Historique',
     all: 'Tout',
+    kindUrl: 'Lien',
+    kindMessage: 'Message',
+    kindWallet: 'Portefeuille',
+    kindImage: 'Image',
     empty: 'Aucun historique',
     emptyBody: 'Chaque vérification est gardée ici avec son résultat et son heure.',
     goCheck: 'Vérifier',
@@ -372,6 +388,10 @@ const DE: ShellCopy = {
   history: {
     title: 'Verlauf',
     all: 'Alle',
+    kindUrl: 'Link',
+    kindMessage: 'Nachricht',
+    kindWallet: 'Wallet',
+    kindImage: 'Bild',
     empty: 'Noch kein Verlauf',
     emptyBody: 'Jede Prüfung wird hier mit Ergebnis und Zeit aufbewahrt.',
     goCheck: 'Jetzt prüfen',
@@ -456,6 +476,10 @@ const ES: ShellCopy = {
   history: {
     title: 'Historial',
     all: 'Todo',
+    kindUrl: 'Enlace',
+    kindMessage: 'Mensaje',
+    kindWallet: 'Cartera',
+    kindImage: 'Imagen',
     empty: 'Aún no hay historial',
     emptyBody: 'Cada comprobación se guarda aquí con su resultado y su hora.',
     goCheck: 'Comprobar ahora',
@@ -540,6 +564,10 @@ const NL: ShellCopy = {
   history: {
     title: 'Geschiedenis',
     all: 'Alles',
+    kindUrl: 'Link',
+    kindMessage: 'Bericht',
+    kindWallet: 'Wallet',
+    kindImage: 'Afbeelding',
     empty: 'Nog geen geschiedenis',
     emptyBody: 'Elke controle wordt hier bewaard met resultaat en tijd.',
     goCheck: 'Nu controleren',
