@@ -57,7 +57,8 @@ function arabicDate(iso: string | null): string {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('ar-MA', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  // -u-nu-latn: Western digits, the same as every other date in the app.
+  return new Intl.DateTimeFormat('ar-MA-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 
 /** The page, as one string. Nothing here is decided by the caller. */

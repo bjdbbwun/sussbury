@@ -99,3 +99,18 @@ test('the circle can be invited by number, not only by address', () => {
 test('the last time an account was seen is written on every check', () => {
   assert.match(app, /update\(\{ last_seen: new Date\(\)\.toISOString\(\) \}\)/);
 });
+
+test('both ends of the circle can let go, and only of their own', () => {
+  const privacy = readFileSync(
+    fileURLToPath(new URL('../supabase_migration_family_privacy.sql', import.meta.url)),
+    'utf8',
+  );
+  for (const fn of ['set_share_level', 'leave_circle', 'remove_member']) {
+    assert.match(privacy, new RegExp(`create or replace function public\\.${fn}`));
+  }
+  assert.equal((privacy.match(/security definer/g) ?? []).length, 3);
+  assert.equal((privacy.match(/set search_path = ''/g) ?? []).length, 3);
+  assert.equal((privacy.match(/auth\.uid\(\)/g) ?? []).length, 3);
+  assert.match(privacy, /where id = p_senior_id and guardian_id = v_uid/);
+  assert.equal(/drop table|drop column|delete from/i.test(privacy), false);
+});
