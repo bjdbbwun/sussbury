@@ -728,19 +728,34 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
     try {
       const supabase = getSupabaseAdmin();
-      const { data, error } = await supabase.rpc("money_report_summary", { p_value: target.value });
+      // Only this person's own reports come back. A report is a suspicion, not a
+      // finding, and showing one person's report to another is publishing an
+      // accusation: under Law 09-08 that is the operator's liability, and it is
+      // not a thing this app does. The row is still written; it is simply read
+      // back by the person who filed it and nobody else.
+      const { data, error } = await supabase
+        .from("money_reports")
+        .select("created_at, reason")
+        .eq("target_value", target.value)
+        .eq("reporter_key", reporterKeyFor(user.id))
+        .order("created_at", { ascending: false });
       if (error) throw new Error(error.message);
-      const summary = (data ?? {}) as { count?: number; first?: string; last?: string; reasons?: Record<string, number> };
+      const mine = (data ?? []) as Array<{ created_at?: string; reason?: string }>;
+      const reasons: Record<string, number> = {};
+      for (const row of mine) {
+        const reason = String(row.reason ?? "");
+        if (reason) reasons[reason] = (reasons[reason] ?? 0) + 1;
+      }
       return res.json({
         success: true,
         kind: target.kind,
         value: target.value,
         display: formatMoneyTarget(target),
         reports: {
-          count: Number(summary.count ?? 0),
-          firstAt: summary.first ?? null,
-          lastAt: summary.last ?? null,
-          reasons: summary.reasons ?? {},
+          count: mine.length,
+          firstAt: mine.length ? mine[mine.length - 1].created_at ?? null : null,
+          lastAt: mine.length ? mine[0].created_at ?? null : null,
+          reasons,
         },
       });
     } catch (error: any) {
@@ -806,12 +821,13 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   // report count to a phone number or an account is a claim about an
   // identifiable person, and until the legal question is settled it does not
   // reach the open web.
-  const publicReportsEnabled = (): boolean => (process.env.PUBLIC_REPORTS ?? "").trim().toLowerCase() === "on";
+  // The public report pages are gone, not switched off: no value of a variable
+  // brings back a page that publishes one person's accusation about another.
+  const publicReportsEnabled = (): boolean => false;
   // A second switch, because existing and being indexable are two decisions.
   // The pages stay out of search engines until someone says the legal question
   // is settled.
-  const publicReportsIndexable = (): boolean =>
-    publicReportsEnabled() && (process.env.PUBLIC_REPORTS_INDEX ?? "").trim().toLowerCase() === "on";
+  const publicReportsIndexable = (): boolean => false;
 
   const originOf = (req: any): string => {
     // The canonical address is configured, not read from the request: a host
@@ -829,6 +845,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         .type("application/xml")
         .send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
     }
+    // Nothing to list: the reported values are not public pages any more, so the
+    // sitemap carries no address for them.
+    return res
+      .status(200)
+      .type("application/xml")
+      .send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
     try {
       const supabase = getSupabaseAdmin();
       const { data, error } = await supabase
@@ -919,11 +941,13 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   };
 
-  app.get("/r/:value", (req, res) => renderPublicReport(String(req.params?.value ?? ""), req, res));
+  // The public page for a reported value is removed: a report is a suspicion,
+  // and publishing it about a number is an accusation the operator cannot stand
+  // behind without a CNDP authorisation. The route answers nothing at all.
   // Vercel sends the clean address here through a rewrite; the value travels in
   // the query so the page keeps its path on the way in.
   app.get("/", (req, res, next) => {
-    if (req.query?.page === "report") return renderPublicReport(String(req.query?.value ?? ""), req, res);
+    if (req.query?.page === "report") return res.status(404).type("text/plain").send("not found");
     if (req.query?.page === "sitemap") return renderSitemap(req, res);
     return next();
   });

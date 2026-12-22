@@ -796,7 +796,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         <Card className="space-y-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className={`text-[19px] font-semibold leading-tight ${money.count > 0 ? 'text-warn-ink' : 'text-ink'}`}>
-              {money.count === 0 ? mc.noReports : money.count === 1 ? mc.oneReport : mc.reports.replace('{n}', String(money.count))}
+              {money.count > 0 ? mc.yourReport : mc.yourReportNone}
             </p>
             <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-faint">
               {money.target.kind === 'phone' ? mc.phoneLabel : money.target.kind === 'link' ? mc.linkLabel : mc.accountLabel}

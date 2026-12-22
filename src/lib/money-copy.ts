@@ -22,6 +22,9 @@ export interface MoneyCopy {
   reports: string;      // {n}
   oneReport: string;
   noReports: string;
+  /** This person's own report on this value, which is the only one shown. */
+  yourReport: string;
+  yourReportNone: string;
   noReportsNote: string;
   noReportsNotePhone: string;
   noReportsNoteAccount: string;
@@ -63,6 +66,8 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     reports: '{n} reports',
     oneReport: '1 report',
     noReports: 'No reports found',
+    yourReport: 'You reported this number',
+    yourReportNone: 'You have not reported this number',
     noReportsNote: 'Nobody has reported this number or account yet. That is not the same as safe.',
     noReportsNotePhone: 'Nobody has reported this number yet. That is not the same as safe.',
     noReportsNoteAccount: 'Nobody has reported this account yet. That is not the same as safe.',
@@ -91,6 +96,8 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     reports: '{n} تبليغات',
     oneReport: 'تبليغ واحد',
     noReports: 'لا يوجد أي تبليغ',
+    yourReport: 'أنت من بلّغ عن هذا الرقم',
+    yourReportNone: 'لم تبلّغ أنت عن هذا الرقم',
     noReportsNote: 'لم يبلّغ أحد عن هذا الرقم أو الحساب بعد. وهذا لا يعني أنه آمن.',
     noReportsNotePhone: 'لم يبلّغ أحد عن هذا الرقم بعد. وهذا لا يعني أنه آمن.',
     noReportsNoteAccount: 'لم يبلّغ أحد عن هذا الحساب بعد. وهذا لا يعني أنه آمن.',
@@ -126,6 +133,8 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     reports: '{n} signalements',
     oneReport: '1 signalement',
     noReports: 'Aucun signalement',
+    yourReport: 'Vous avez signalé ce numéro',
+    yourReportNone: 'Vous n’avez pas signalé ce numéro',
     noReportsNote: "Personne n'a encore signalé ce numéro ni ce compte. Ce n'est pas la même chose que sûr.",
     noReportsNotePhone: "Personne n'a encore signalé ce numéro. Ce n'est pas la même chose que sûr.",
     noReportsNoteAccount: "Personne n'a encore signalé ce compte. Ce n'est pas la même chose que sûr.",
@@ -161,6 +170,8 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     reports: '{n} denuncias',
     oneReport: '1 denuncia',
     noReports: 'No hay denuncias',
+    yourReport: 'Tú denunciaste este número',
+    yourReportNone: 'No has denunciado este número',
     noReportsNote: 'Nadie ha denunciado todavía este número ni esta cuenta. Eso no significa que sea seguro.',
     noReportsNotePhone: 'Nadie ha denunciado todavía este número. Eso no significa que sea seguro.',
     noReportsNoteAccount: 'Nadie ha denunciado todavía esta cuenta. Eso no significa que sea seguro.',
@@ -196,6 +207,8 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     reports: '{n} Meldungen',
     oneReport: '1 Meldung',
     noReports: 'Keine Meldungen',
+    yourReport: 'Du hast diese Nummer gemeldet',
+    yourReportNone: 'Du hast diese Nummer nicht gemeldet',
     noReportsNote: 'Niemand hat diese Nummer oder dieses Konto bisher gemeldet. Das ist nicht dasselbe wie sicher.',
     noReportsNotePhone: 'Niemand hat diese Nummer bisher gemeldet. Das ist nicht dasselbe wie sicher.',
     noReportsNoteAccount: 'Niemand hat dieses Konto bisher gemeldet. Das ist nicht dasselbe wie sicher.',
@@ -231,6 +244,8 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     reports: '{n} meldingen',
     oneReport: '1 melding',
     noReports: 'Geen meldingen',
+    yourReport: 'Jij hebt dit nummer gemeldet',
+    yourReportNone: 'Jij hebt dit nummer niet gemeld',
     noReportsNote: 'Niemand heeft dit nummer of deze rekening gemeld. Dat is niet hetzelfde als veilig.',
     noReportsNotePhone: 'Niemand heeft dit nummer gemeld. Dat is niet hetzelfde als veilig.',
     noReportsNoteAccount: 'Niemand heeft deze rekening gemeld. Dat is niet hetzelfde als veilig.',
