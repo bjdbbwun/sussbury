@@ -1375,6 +1375,62 @@ export interface AnalyzeOptions {
   }>;
 }
 
+
+/**
+ * The rules that read the address itself: no DNS, no page, no waiting.
+ *
+ * Each one is a named signal so the card can say which rule fired, and each is
+ * exported on its own so it can be tested without a network.
+ */
+export function addressSignals(url: string): Signal[] {
+  const out: Signal[] = [];
+  let host = "";
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return out;
+  }
+  // These five need no network at all: the string already tells the story, and
+  // a person holding a phone deserves that answer even when the page is slow or
+  // gone. Each one is its own named signal so the card can say which rule fired.
+  const hostIsIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith("[");
+  const pathname = (() => { try { return new URL(url).pathname.toLowerCase(); } catch { return ""; } })();
+  const schemeIsHttpsEarly = url.toLowerCase().startsWith("https:");
+  const LOGIN_PATH = /(^|\/)(login|sign-?in|verify|verification|account|bank|wallet|secure|auth|password)(\/|$)/i;
+
+  // One rule for a bare IP, not two: the two facts are about the same address,
+  // and adding them together would carry a heuristic to "dangerous" on its own.
+  if (hostIsIp && LOGIN_PATH.test(pathname)) {
+    // An address bar with numbers and a sign-in path is how a page that has no
+    // domain at all asks for a password.
+    out.push({ code: "RAW_IP_LOGIN_PATH", severity: "high", params: { host } });
+  } else if (hostIsIp && !schemeIsHttpsEarly) {
+    out.push({ code: "RAW_IP_NO_TLS", severity: "high", params: { host } });
+  }
+  if (host.split(".").some((label) => label.startsWith("xn--"))) {
+    // Punycode is how a name that is not Latin is written in a URL. It is also
+    // how аpple.com with a Cyrillic а gets past a reader's eye.
+    out.push({ code: "PUNYCODE_HOST", severity: "high", params: { host } });
+  }
+  const SHORTENERS = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly", "cutt.ly", "rb.gy", "shorturl.at", "tiny.cc", "rebrand.ly", "lnkd.in", "t.ly", "bit.do", "s.id"];
+  const shortenerHost = SHORTENERS.find((short) => host === short || host.endsWith("." + short));
+  if (shortenerHost) {
+    // A shortener is not a verdict. It hides where you are going, which is a
+    // fact worth showing and not a reason to condemn the link on its own.
+    out.push({ code: "SHORTENER_LINK", severity: "low", params: { host: shortenerHost } });
+  }
+
+
+  return out;
+}
+
+
+/** A password field on a page served without TLS. Its own function so the rule
+ *  can be tested without opening a page. */
+export function passwordOverPlainHttp(passwordField: boolean, url: string): boolean {
+  return Boolean(passwordField) && !String(url).toLowerCase().startsWith("https:");
+}
+
 export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): Promise<SignalReport> {
   const signals: Signal[] = [];
   const sourcesChecked: string[] = [];
@@ -1386,6 +1442,9 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   } catch {
     return { signals: [{ code: "URL_INVALID", severity: "info" }], verdict: "suspicious", riskScore: 50, sourcesChecked, sourcesFailed };
   }
+
+  // 0. What the address itself says (pure string rules, no network).
+  signals.push(...addressSignals(url));
 
   // 1. Blocklists ---------------------------------------------------------
   // Sussbury's own table first: it is a single indexed lookup and it does not
@@ -1555,6 +1614,11 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // does. On its own it is context, not a finding, so it weighs little; it only
   // matters next to evidence like a brand-new domain or a form posting away.
   if (page.passwordField) signals.push({ code: "PAGE_PASSWORD_FIELD", severity: "low" });
+  if (passwordOverPlainHttp(page.passwordField, url)) {
+    // A password typed into a page with no TLS travels in clear text. That is
+    // not a suspicion, it is a fact about the connection.
+    signals.push({ code: "PASSWORD_FIELD_NO_TLS", severity: "high" });
+  }
   if (page.cardField) signals.push({ code: "PAGE_CARD_FIELD", severity: "low" });
   if (page.crossOriginForm) signals.push({ code: "PAGE_CROSS_ORIGIN_FORM", severity: "high" });
   if (!page.reached) signals.push({ code: "PAGE_UNREACHABLE", severity: "info" });

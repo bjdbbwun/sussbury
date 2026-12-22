@@ -144,8 +144,20 @@ export function ScanNeonScreen({
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        console.error('[Sussbury Scan]:', payload?.message || 'no message');
-        setError(copy.serviceDown);
+        console.error('[Sussbury Scan]:', payload?.message || 'no message', payload?.code || '');
+        // Name the cause instead of blaming the moment. An address that does
+        // not resolve, one that did not answer, and a check that fell over on
+        // our side are three different things to a person holding a phone.
+        const code = String(payload?.code ?? '');
+        const cause =
+          code === 'DNS_NO_RECORD'
+            ? copy.addressNotFound
+            : code === 'UPSTREAM_TIMEOUT' || code === 'TIMEOUT' || code === 'NO_RESPONSE'
+              ? copy.addressNoAnswer
+              : response.status >= 500
+                ? copy.engineDown
+                : copy.serviceDown;
+        setError(cause);
         setAnswer({
           tone: 'unknown',
           label: verdictMeta('unknown', null, copy, verdictLine[language], kind).label,
