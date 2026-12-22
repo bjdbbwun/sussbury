@@ -362,7 +362,10 @@ export function ScanNeon({ language, verdict, verified = false, verdictWord = ''
     setMode(kind);
     requestAnimationFrame(() => fieldRef.current?.focus());
   };
-  const colour = verdict ? verdictColour(verdict) : GOLD;
+  // Green is a claim, not a mood: it belongs to a domain proven to be the
+  // brand's own. A quiet scan is neutral, so the card cannot be mistaken for a
+  // clearance at a glance.
+  const colour = verdict ? (verdict === 'safe' && !verified ? UNVERIFIED : verdictColour(verdict)) : GOLD;
   // The table decides the word, not the caller: a card that took its word
   // from somewhere else is how the same check ended up with two of them.
   const word = verdict ? wordForVerdict(verdict, language, verified) : '';
