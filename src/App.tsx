@@ -36,7 +36,25 @@ import { verdictMeta, type ScanRow, type Verdict } from './lib/types';
 type TabId = 'scanner' | 'scan' | 'history' | 'family' | 'settings' | 'owner';
 
 /** 24 hours, no Latin AM/PM in the middle of an Arabic screen. */
-const clock = (date: Date | string) => new Date(date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+// How long ago a check was made, in the reader's own words.
+//
+// An absolute clock time is only right if the device's timezone is right, and a
+// phone that reports one zone while showing another turns 12:10 into 13:10 for
+// no reason the person can see. Minutes ago is true whatever the device thinks
+// the timezone is, and it is the fact a person actually wants from a history
+// row: "four minutes ago", not "13:10".
+const clock = (date: Date | string, language?: string) => {
+  const when = new Date(date);
+  const minutes = Math.max(0, Math.round((Date.now() - when.getTime()) / 60000));
+  const arabic = String(language ?? '').toLowerCase().startsWith('ar') || language === 'Arabic';
+  if (minutes < 1) return arabic ? 'الآن' : 'now';
+  if (minutes < 60) return arabic ? `قبل ${minutes} دقيقة` : `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return arabic ? `قبل ${hours} ساعة` : `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return arabic ? `قبل ${days} يوم` : `${days} d ago`;
+  return when.toLocaleDateString('en-GB');
+};
 
 /** The rail the new screens draw, in the order the design has it. */
 const NEON_ORDER: TabId[] = ['scanner', 'scan', 'family', 'history', 'settings'];
@@ -395,10 +413,10 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       verdictMeta(toneOf(row.verdict), row.risk_level, copy, verdictLine[language]).label;
     // A row from another day keeps its date: a bare «23:58» in a list that spans
     // weeks is a time nobody can place.
-    const whenOf = (row: ScanRow) => {
-      const date = new Date(row.timestamp);
-      return date.toDateString() === new Date().toDateString() ? clock(date) : `${formatDay(date, language)} ${clock(date)}`;
-    };
+    // One function decides how a check's time reads: minutes ago while that is
+    // still the useful answer, the date after that. It never depends on the
+    // device's idea of the timezone for a recent check.
+    const whenOf = (row: ScanRow) => clock(row.timestamp, language);
     const rows = history.map((row) => ({
       id: row.id,
       preview: String(row.content_preview ?? ''),
