@@ -43,7 +43,7 @@ export type ImageRead =
 export const MAX_UPLOAD_BYTES = 3_400_000;
 
 /** The longest side the reader needs. Bigger than this is bytes for nobody. */
-export const TARGET_SIDE = 1600;
+export const TARGET_SIDE = 1200;
 
 /** A failure the screen can name, carried out of the reader. */
 class ReadError extends Error {
@@ -264,7 +264,7 @@ export async function shrinkPicture(file: Blob, maxSide = TARGET_SIDE, quality =
  * almost never carries one. Otherwise the text, which the message path reads.
  */
 /** The sizes the ladder tries, largest first. */
-export const SHRINK_LADDER = [TARGET_SIDE, 1200, 900, 700] as const;
+export const SHRINK_LADDER = [TARGET_SIDE, 900, 700] as const;
 const LAST_GOOD_KEY = 'sussbury_picture_side';
 
 /** The size that worked last time on this device, when one did. */

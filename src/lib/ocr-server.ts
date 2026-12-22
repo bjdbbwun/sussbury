@@ -85,6 +85,13 @@ async function readWith(model: string, image: Buffer): Promise<ReadResult> {
 export async function readImageText(image: Buffer): Promise<ReadResult> {
   const arabic = await readWith(ARABIC_MODEL, image);
   if (arabic.confidence >= GOOD_ENOUGH) return { ...arabic, text: cleanOcrText(arabic.text) };
+  // If the Arabic pass came back with Arabic letters in it, the Latin model
+  // cannot improve on that reading: it has no Arabic in it at all. The second
+  // pass used to run anyway on every screenshot, which doubled the time a person
+  // waited for a read the first pass had already got right.
+  if (/[\u0600-\u06FF]/.test(arabic.text) && arabic.confidence >= 40) {
+    return { ...arabic, text: cleanOcrText(arabic.text) };
+  }
   const latin = await readWith(LATIN_MODEL, image);
   return betterReading(arabic, latin);
 }
