@@ -63,18 +63,63 @@ export function betterReading(arabic: ReadResult, latin: ReadResult | null): Rea
     : { ...arabic, text: arabicText };
 }
 
-async function readWith(model: string, image: Buffer): Promise<ReadResult> {
+/**
+ * The workers, kept alive between requests on the same instance.
+ *
+ * Building a worker loads the engine and the language data, and that was paid on
+ * every single picture: a read of a 1200-pixel photo measured 8.1 seconds, most
+ * of it spent starting up rather than reading. The worker is kept for a few
+ * minutes and reused; a worker that throws is dropped so the next request builds
+ * a fresh one instead of failing on a dead engine.
+ */
+const WORKER_TTL_MS = 5 * 60 * 1000;
+interface KeptWorker {
+  recognize: (image: Buffer) => Promise<{ data?: { text?: string; confidence?: number } }>;
+  terminate: () => Promise<unknown>;
+}
+const workers = new Map<string, { worker: KeptWorker; at: number }>();
+
+async function workerFor(model: string): Promise<KeptWorker> {
+  const cached = workers.get(model);
+  if (cached && Date.now() - cached.at < WORKER_TTL_MS) return cached.worker;
+  if (cached) {
+    await cached.worker.terminate().catch(() => undefined);
+    workers.delete(model);
+  }
   const { createWorker } = await import('tesseract.js');
-  const worker = await createWorker(model, undefined, {
+  const worker = (await createWorker(model, undefined, {
     langPath: tessdataDir(),
     gzip: false,
     cachePath: path.join('/tmp', 'sussbury-tessdata'),
-  });
+  })) as unknown as KeptWorker;
+  workers.set(model, { worker, at: Date.now() });
+  return worker;
+}
+
+/**
+ * Close the kept workers.
+ *
+ * A live worker holds a child process open, which is what keeps a function warm
+ * and what keeps a test run from ever finishing. The tests close them when the
+ * last read is done.
+ */
+export async function closeOcrWorkers(): Promise<void> {
+  const kept = [...workers.values()];
+  workers.clear();
+  await Promise.all(kept.map((entry) => entry.worker.terminate().catch(() => undefined)));
+}
+
+async function readWith(model: string, image: Buffer): Promise<ReadResult> {
+  const worker = await workerFor(model);
   try {
     const { data } = await worker.recognize(image);
     return { text: String(data?.text ?? ''), model, confidence: Number(data?.confidence ?? 0) };
-  } finally {
-    await worker.terminate();
+  } catch (error) {
+    // A worker that threw is not trusted again: drop it so the next read builds
+    // a fresh one rather than failing on the same broken engine.
+    await worker.terminate().catch(() => undefined);
+    workers.delete(model);
+    throw error;
   }
 }
 
