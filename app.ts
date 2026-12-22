@@ -943,7 +943,8 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
   // The public page for a reported value is removed: a report is a suspicion,
   // and publishing it about a number is an accusation the operator cannot stand
-  // behind without a CNDP authorisation. The route answers nothing at all.
+  // behind without a CNDP authorisation. The address answers 404, not a page.
+  app.get("/r/*", (_req, res) => res.status(404).type("text/plain").send("not found"));
   // Vercel sends the clean address here through a rewrite; the value travels in
   // the query so the page keeps its path on the way in.
   app.get("/", (req, res, next) => {
