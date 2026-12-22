@@ -298,7 +298,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   // The labels are keyed by language code; the app passes the language name.
   const why = EXPLANATION_LABELS[resolveLanguage(language) as ExplainLanguage];
   const [mode, setMode] = useState<'link' | 'message'>('link');
-  const [showAllReasons, setShowAllReasons] = useState(false);
+  const [showAllReasons, setShowAllReasons] = useState(true);
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
   const pickEntry = (kind: 'link' | 'message' | 'media') => {
@@ -338,12 +338,15 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
         style={{ background: `radial-gradient(120% 90% at 50% -20%, rgba(126,196,255,0.26), rgba(5,10,18,0) 70%)` }}
       />
-      <div className="relative px-3.5 pb-3.5 pt-4">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full" style={{ background: 'rgba(126,196,255,0.14)', border: '1px solid rgba(126,196,255,0.42)' }}>
-            <Glyph d={ICON.shield} colour={GOLD} size={16} />
+      <div className="relative px-4 pb-4 pt-5">
+        <div className="flex items-center gap-3">
+          <span
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full"
+            style={{ background: 'rgba(126,196,255,0.16)', border: '1px solid rgba(126,196,255,0.55)', boxShadow: '0 0 26px -6px rgba(126,196,255,0.55)' }}
+          >
+            <Glyph d={ICON.shield} colour={GOLD} size={19} />
           </span>
-          <p className="text-[16px]" style={{ fontWeight: 500 }}>{mode === 'message' ? labels.heroMsg : labels.hero}</p>
+          <p className="text-[18px] leading-tight" style={{ fontWeight: 600, letterSpacing: '-0.2px' }}>{mode === 'message' ? labels.heroMsg : labels.hero}</p>
         </div>
 
         {mode === 'message' ? (
@@ -612,7 +615,9 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
         ) : null}
 
         {showAllReasons && reasons.length > 0 ? (
-          <ol className="mt-2 space-y-1.5">
+          <>
+            <p className="mt-3 text-[11.5px] uppercase tracking-wide" style={{ color: P.faint }}>{labels.reasons}</p>
+            <ol className="mt-1.5 space-y-1.5">
             {reasons.map((reason, index) => (
               <li key={index} className="flex items-start gap-2">
                 <span className="mt-[3px] w-5 shrink-0 text-[11px] tabular-nums" style={{ color: P.faint }}>
@@ -627,7 +632,8 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
                 </span>
               </li>
             ))}
-          </ol>
+            </ol>
+          </>
         ) : null}
 
         {showAllReasons && notes.length > 0 ? (
