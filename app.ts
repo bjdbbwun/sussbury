@@ -1004,10 +1004,16 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           if (seniorId) {
             const { data: senior } = await supabase
               .from("profiles")
-              .select("full_name")
+              .select("full_name, share_level")
               .eq("id", seniorId)
               .maybeSingle();
             name = (senior as { full_name?: string } | null)?.full_name ?? null;
+            // The level decides whether a device rings at all. At 'checks' the
+            // circle sees the verdict when it opens the app and nothing is
+            // pushed: a notification says something needs attention now, and at
+            // that level nothing was shared for that.
+            const level = String((senior as { share_level?: string } | null)?.share_level ?? "checks");
+            if (level === "checks") return;
           }
         } catch {
           name = null;
@@ -1038,6 +1044,19 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (!user) return;
     }
     const scanSource: "user" | "system" = systemRequest ? "system" : "user";
+
+    // Seen: the family screen says «متصل» from this, instead of guessing from
+    // nothing. One row by primary key, and a failure never fails the check.
+    if (user?.id) {
+      try {
+        await getSupabaseAdmin()
+          .from("profiles")
+          .update({ last_seen: new Date().toISOString() })
+          .eq("id", user.id);
+      } catch (seenError: any) {
+        console.warn("[Sussbury Last Seen]:", seenError?.message || seenError);
+      }
+    }
 
     // One account, so many scans an hour. The IP limiter above is shared by
     // everyone behind one carrier NAT; this is the account's own budget.

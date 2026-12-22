@@ -71,3 +71,31 @@ test('the location is thrown away after a day', () => {
   const vercel = readFileSync(fileURLToPath(new URL('../vercel.json', import.meta.url)), 'utf8');
   assert.match(vercel, /purge-sos-locations/);
 });
+
+test('the level decides what the server does, not only what a screen says', () => {
+  // 'checks' rings no device: the push is skipped before it is built.
+  assert.match(app, /share_level"\)\) \?\? "checks"|share_level\?: string \} \| null\)\?\.share_level \?\? "checks"/);
+  assert.match(app, /if \(level === "checks"\) return;/);
+  // The location is recorded only at the level that shares it.
+  const levels = readFileSync(
+    fileURLToPath(new URL('../supabase_migration_family_levels.sql', import.meta.url)),
+    'utf8',
+  );
+  assert.match(levels, /v_has_location := v_level = 'location'/);
+  assert.match(levels, /share_level in \('checks', 'alerts', 'location'\)/);
+});
+
+test('the circle can be invited by number, not only by address', () => {
+  const levels = readFileSync(
+    fileURLToPath(new URL('../supabase_migration_family_levels.sql', import.meta.url)),
+    'utf8',
+  );
+  assert.match(levels, /create or replace function public\.create_family_invite_by_phone/);
+  assert.match(levels, /invitee_phone text/);
+  // Additive only: the email invite keeps its signature.
+  assert.equal(/drop function if exists public\.create_family_invite\b/.test(levels), false);
+});
+
+test('the last time an account was seen is written on every check', () => {
+  assert.match(app, /update\(\{ last_seen: new Date\(\)\.toISOString\(\) \}\)/);
+});
