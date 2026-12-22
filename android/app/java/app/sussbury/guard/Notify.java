@@ -19,10 +19,10 @@ public final class Notify {
     static final String CH_VERDICT = "verdict";
     static final String CH_CALLS = "calls";
 
-    private static final int COLOR_SAFE = 0xFF22C78A;
-    private static final int COLOR_WARN = 0xFFF2B84B;
-    private static final int COLOR_DANGER = 0xFFEF5350;
-    private static final int COLOR_UNKNOWN = 0xFFA8B4C2;
+    private static final int COLOR_SAFE = 0xFF4FDDA0;
+    private static final int COLOR_WARN = 0xFFF0B24A;
+    private static final int COLOR_DANGER = 0xFFFF7A6B;
+    private static final int COLOR_UNKNOWN = 0xFFAEB7B3;
 
     private Notify() {}
 

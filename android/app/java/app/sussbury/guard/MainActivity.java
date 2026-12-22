@@ -43,14 +43,14 @@ public class MainActivity extends Activity {
     private static final int REQ_CONTACTS = 13;
     private static final int REQ_ROLE = 14;
 
-    private static final int BG = 0xFF0B1422;
-    private static final int SURFACE = 0xFF172638;
-    private static final int LINE = 0xFF22334A;
-    private static final int INK = 0xFFF4F7FA;
-    private static final int MUTED = 0xFFA8B4C2;
-    private static final int ACCENT = 0xFF8FD0FF;
-    private static final int ON_ACCENT = 0xFF061422;
-    private static final int DANGER = 0xFFEF5350;
+    private static final int BG = 0xFF0E1211;
+    private static final int SURFACE = 0xFF202423;
+    private static final int LINE = 0xFF2B2E2D;
+    private static final int INK = 0xFFF2F5F3;
+    private static final int MUTED = 0xFFAEB7B3;
+    private static final int ACCENT = 0xFF3DDC97;
+    private static final int ON_ACCENT = 0xFF0E1211;
+    private static final int DANGER = 0xFFFF7A6B;
 
     private LinearLayout root;
     private EditText emailField;
@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Blocklist.addListener(listArrived);
         super.onCreate(savedInstanceState);
         Notify.ensureChannels(this);
         SyncJob.schedule(this);
@@ -112,6 +113,18 @@ public class MainActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- layout
+
+    private final Runnable listArrived = new Runnable() {
+        @Override
+        public void run() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    render();
+                }
+            });
+        }
+    };
 
     private void render() {
         if (root == null) return;
@@ -164,9 +177,9 @@ public class MainActivity extends Activity {
     /** A field with the site's quiet border, not the platform's underline. */
     private GradientDrawable field() {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFF0E1B2C);
+        g.setColor(0xFF262A29);
         g.setCornerRadius(dp(12));
-        g.setStroke(dp(1), 0xFF2A3F5C);
+        g.setStroke(dp(1), 0xFF2B2E2D);
         return g;
     }
 
@@ -208,7 +221,7 @@ public class MainActivity extends Activity {
         b.setTextColor(ON_ACCENT);
         GradientDrawable g = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF9BD8FF, 0xFF5AA9E6});
+                new int[]{0xFF6FE8B4, 0xFF2FBF85});
         g.setCornerRadius(dp(14));
         b.setBackground(g);
         b.setPadding(dp(14), dp(10), dp(14), dp(10));
@@ -250,6 +263,9 @@ public class MainActivity extends Activity {
         passwordField = new EditText(this);
         passwordField.setHint(getString(R.string.password));
         passwordField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        // A password field is drawn in a monospace face by default, and Arabic in
+        // monospace reads as if every space were doubled. Keep the normal face.
+        passwordField.setTypeface(android.graphics.Typeface.DEFAULT);
         passwordField.setTextColor(INK);
         passwordField.setHintTextColor(MUTED);
         passwordField.setBackground(field());
@@ -438,7 +454,20 @@ public class MainActivity extends Activity {
 
         // 5. the list
         int count = Prefs.listCount(this);
-        if (count == 0) count = Blocklist.get(this).size();
+        if (count == 0) {
+            // get() never parses on this thread: it hands back the list if it is
+            // already there, and starts the load in the background if it is not.
+            // The card is redrawn when the list lands.
+            count = Blocklist.get(this).size();
+            if (count == 0) {
+                new android.os.Handler(getMainLooper()).post(new Runnable() {
+                    @Override
+                    public void run() {
+                        Blocklist.ensureLoaded(MainActivity.this);
+                    }
+                });
+            }
+        }
         long last = Prefs.lastSync(this);
         String stamp = last == 0 ? getString(R.string.list_empty)
                 : new SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(new Date(last));
@@ -658,5 +687,11 @@ public class MainActivity extends Activity {
                 Blocklist.sync(MainActivity.this);
             }
         }).start();
+    }
+
+    @Override
+    protected void onDestroy() {
+        Blocklist.removeListener(listArrived);
+        super.onDestroy();
     }
 }

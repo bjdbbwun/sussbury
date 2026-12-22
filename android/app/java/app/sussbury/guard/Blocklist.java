@@ -39,7 +39,11 @@ public final class Blocklist {
         public String sources = "";
     }
 
-    private static Blocklist instance;
+    private static volatile Blocklist instance;
+    private static volatile boolean loading;
+    private static final Blocklist EMPTY = new Blocklist();
+    private static final java.util.List<Runnable> listeners =
+            new java.util.concurrent.CopyOnWriteArrayList<Runnable>();
 
     private final HashMap<String, Entry> exact = new HashMap<String, Entry>();
     private final List<Prefix> prefixes = new ArrayList<Prefix>();
@@ -50,17 +54,74 @@ public final class Blocklist {
         Entry entry;
     }
 
-    public static synchronized Blocklist get(Context c) {
-        if (instance == null) {
-            instance = new Blocklist();
-            instance.load(c);
-        }
-        return instance;
+    /**
+     * The list as it stands. Never blocks and never parses on the caller's
+     * thread: if it is not loaded yet the caller gets an empty list and the
+     * load runs in the background. Screening a call must never wait for it -
+     * a number that is not in the list is never blocked anyway.
+     */
+    public static Blocklist get(Context c) {
+        Blocklist b = instance;
+        if (b != null) return b;
+        ensureLoaded(c);
+        return EMPTY;
     }
 
-    public static synchronized void reload(Context c) {
-        instance = null;
-        get(c);
+    /** Loads the list once, off the calling thread. Safe from the UI thread. */
+    public static void ensureLoaded(Context c) {
+        if (instance != null || loading) return;
+        synchronized (Blocklist.class) {
+            if (instance != null || loading) return;
+            loading = true;
+        }
+        final Context app = c.getApplicationContext();
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Blocklist b = new Blocklist();
+                try {
+                    b.load(app);
+                } catch (Throwable ignored) {
+                }
+                publish(b);
+            }
+        }, "blocklist-load");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
+    private static void publish(Blocklist b) {
+        instance = b;
+        loading = false;
+        for (int i = 0; i < listeners.size(); i++) {
+            try {
+                listeners.get(i).run();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** Called after the list arrives, on the loading thread. */
+    public static void addListener(Runnable r) {
+        if (r != null && !listeners.contains(r)) listeners.add(r);
+    }
+
+    public static void removeListener(Runnable r) {
+        listeners.remove(r);
+    }
+
+    /** Blocks the calling thread until the list is there, for workers only. */
+    public static Blocklist await(Context c, long ms) {
+        Blocklist b = get(c);
+        long end = System.currentTimeMillis() + ms;
+        while (instance == null && System.currentTimeMillis() < end) {
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+        return instance != null ? instance : b;
     }
 
     public int size() { return size; }
@@ -162,7 +223,7 @@ public final class Blocklist {
      * Download the list and keep it. Returns the number of entries, or -1 when
      * the download failed and the copy on disk was left alone.
      */
-    public static synchronized int sync(Context c) {
+    public static int sync(Context c) {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(URL).openConnection();
@@ -186,9 +247,11 @@ public final class Blocklist {
             if (target.exists() && !target.delete()) return -1;
             if (!tmp.renameTo(target)) return -1;
             Prefs.setLastSync(c, System.currentTimeMillis());
-            reload(c);
-            Prefs.setListCount(c, get(c).size());
-            return get(c).size();
+            Blocklist fresh = new Blocklist();
+            fresh.load(c);
+            publish(fresh);
+            Prefs.setListCount(c, fresh.size());
+            return fresh.size();
         } catch (Exception e) {
             return -1;
         } finally {
