@@ -30,11 +30,16 @@ export function AlertDevice({ language }: { language: Language }) {
         if (!cancelled) setHasCircle(false);
         return;
       }
-      const { count } = await supabase
-        .from('profiles')
-        .select('id', { count: 'exact', head: true })
-        .eq('guardian_id', user.id);
-      if (!cancelled) setHasCircle((count ?? 0) > 0);
+      // A circle is a person linked to this account either way: the family
+      // screen writes a trusted contact, and a linked senior carries the
+      // guardian on its own profile. Only one of the two was counted, so a
+      // guardian who added people from the family screen never saw this switch,
+      // and the alert had no device to reach.
+      const [linked, contacts] = await Promise.all([
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('guardian_id', user.id),
+        supabase.from('trusted_contacts').select('id', { count: 'exact', head: true }).eq('owner_id', user.id),
+      ]);
+      if (!cancelled) setHasCircle((linked.count ?? 0) > 0 || (contacts.count ?? 0) > 0);
       const subscription = await currentSubscription();
       if (!cancelled) setOn(Boolean(subscription));
     })();

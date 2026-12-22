@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { pushConfigured, pushPayloadFor, publicKey, sendToUser } from '../push.ts';
 import { notifyFamily } from '../family-alert.ts';
@@ -148,4 +149,14 @@ test('a warning never pushes', async () => {
   });
   assert.equal(result.notified, false);
   assert.deepEqual(delivered, []);
+});
+
+test('the family screen offers the device switch to anyone with a circle, however it was made', () => {
+  // A trusted contact is written by the family screen; a linked senior carries
+  // the guardian on its own profile. Only the second was counted, so a guardian
+  // who added people from the family screen never saw the switch and the alert
+  // had no device to reach.
+  const source = readFileSync(new URL('../src/components/AlertDevice.tsx', import.meta.url), 'utf8');
+  assert.match(source, /from\('trusted_contacts'\)[\s\S]{0,120}eq\('owner_id', user\.id\)/);
+  assert.match(source, /\(linked\.count \?\? 0\) > 0 \|\| \(contacts\.count \?\? 0\) > 0/);
 });
