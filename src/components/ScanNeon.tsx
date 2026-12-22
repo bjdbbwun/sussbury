@@ -64,6 +64,7 @@ interface Labels {
   entryMediaSub: string;
   lastCheck: string;
   action: string;
+  checking: string;
   nav: string[];
 }
 
@@ -87,6 +88,7 @@ const LABELS: Record<string, Labels> = {
     details: 'التفاصيل', hideDetails: 'إخفاء التفاصيل',
     empty: 'لا نتيجة بعد. الصق رابطاً أو رسالة لنفحصها.',
     action: 'ما العمل الآن',
+  checking: 'نجري الفحوص…',
     nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
   },
   English: {
@@ -108,6 +110,7 @@ const LABELS: Record<string, Labels> = {
     details: 'Details', hideDetails: 'Hide details',
     empty: 'No result yet. Paste a link or a message and we will check it.',
     action: 'What to do now',
+    checking: 'Running the checks…',
     nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
@@ -129,6 +132,7 @@ const LABELS: Record<string, Labels> = {
     details: 'Détails', hideDetails: 'Masquer les détails',
     empty: 'Pas encore de résultat. Collez un lien ou un message.',
     action: 'Que faire maintenant',
+    checking: 'Les vérifications sont en cours…',
     nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
@@ -150,6 +154,7 @@ const LABELS: Record<string, Labels> = {
     details: 'Details', hideDetails: 'Details ausblenden',
     empty: 'Noch kein Ergebnis. Link oder Nachricht einfügen.',
     action: 'Was jetzt zu tun ist',
+    checking: 'Die Prüfungen laufen…',
     nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
@@ -171,6 +176,7 @@ const LABELS: Record<string, Labels> = {
     details: 'Detalles', hideDetails: 'Ocultar detalles',
     empty: 'Aún no hay resultado. Pega un enlace o un mensaje.',
     action: 'Qué hacer ahora',
+    checking: 'Ejecutando las comprobaciones…',
     nav: ['Inicio', 'Revisar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
@@ -192,6 +198,7 @@ const LABELS: Record<string, Labels> = {
     details: 'Details', hideDetails: 'Details verbergen',
     empty: 'Nog geen resultaat. Plak een link of een bericht.',
     action: 'Wat nu te doen',
+    checking: 'De controles lopen…',
     nav: ['Start', 'Controleren', 'Gezin', 'Geschiedenis', 'Instellingen'],
   },
 };
@@ -548,6 +555,11 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
             <path d={ICON.shield} fill="none" stroke={colour} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(78 54) scale(1.05)" />
           </svg>
         </div>
+        {busy ? (
+          <p role="status" aria-live="polite" className="mt-3 text-[12.5px]" style={{ color: P.muted }}>
+            {labels.checking}
+          </p>
+        ) : null}
         {preview && (
           <div className="relative mt-3">
             <p
