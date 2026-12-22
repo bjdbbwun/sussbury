@@ -258,6 +258,8 @@ export interface ScanNeonProps {
   /** null until a check has run */
   verdict: ScanVerdict | null;
   verdictWord?: string;
+  /** True when the engine proved the domain belongs to the name it carries. */
+  verified?: boolean;
   riskWord?: string;
   preview?: string;
   /** The whole value that was checked, so a long message can be copied entire. */
@@ -305,7 +307,7 @@ export interface ScanNeonProps {
   bare?: boolean;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', copyValue = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, senderValue = '', onSenderChange, senderLabel = '', senderHint = '', onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verified = false, verdictWord = '', riskWord = '', preview = '', copyValue = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, senderValue = '', onSenderChange, senderLabel = '', senderHint = '', onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   // The labels are keyed by language code; the app passes the language name.
@@ -363,7 +365,7 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   const colour = verdict ? verdictColour(verdict) : GOLD;
   // The table decides the word, not the caller: a card that took its word
   // from somewhere else is how the same check ended up with two of them.
-  const word = verdict ? wordForVerdict(verdict, language) : '';
+  const word = verdict ? wordForVerdict(verdict, language, verified) : '';
 
   const railItems = labels.nav.map((label, index) => ({ label, index }));
 

@@ -654,7 +654,16 @@ export function normalizeArabic(text: string): string {
     // The marks people actually type: a shadda on «أكّد» or a kasra on «أدِّ»
     // must not be the reason a rule misses the word. They carry pronunciation,
     // never meaning, so the rules read the bare letters.
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    // Construct state: a word ending in ة writes that ة as ت when a pronoun is
+    // attached, so "بطاقة" becomes "بطاقتك" and every rule written for the bare
+    // noun stops matching the moment the message says "your card". Measured on
+    // 22 Dec 2026: "أرسل رقم بطاقتك" scored suspicious 25 while "أرسل رقم
+    // البطاقة" scored dangerous 100, one word apart. The stems here are the ones
+    // the rules below are written for; "معلوماتك" is untouched because its ت is
+    // part of the plural, not a ة.
+    .replace(/(بطاق|هوي|جائز|قسيم|رسال|معلوم|شرك|خدم|معامل|شحن)ت(ك|كم|ها|ه|هم|نا)(?![\u0600-\u06FF])/g, '$1ة');
+
 }
 
 // ---------------------------------------------------------------------------
@@ -1093,6 +1102,11 @@ export function checkMessage(
   // talking about a real CNSS refund has none of those.
   const compensationBait =
     has('MSG_COMPENSATION') && (Boolean(link) || Boolean(phone) || foreignNumber);
+  // A prize that names a way to collect it. "You have won" alone is a boast and
+  // stays a hint; "you have won, write to this number" is the shape of the whole
+  // scam, and it scored suspicious 50 on 22 Dec 2026 for want of this line.
+  const namesAPhone = parseMoroccanNumbers(matchBody).length > 0;
+  const prizeWithContact = has('MSG_PRIZE') && (Boolean(link) || Boolean(phone) || namesAPhone || foreignNumber);
   // A profit plus a fee to release it is the platform shape the regulator warned
   // about. The money leaves through the withdrawal, not through the "gains".
   const investmentBait = has('MSG_INVESTMENT') && (Boolean(link) || has('MSG_PAYMENT_ASK'));
@@ -1125,6 +1139,7 @@ export function checkMessage(
     // A deposit for goods the seller keeps out of reach is the whole finding.
     has('MSG_GOODS_UNREACHABLE') ||
     compensationBait ||
+    prizeWithContact ||
     investmentBait ||
     payoutReceipt ||
     profitPromise ||

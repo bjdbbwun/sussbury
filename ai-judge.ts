@@ -507,7 +507,11 @@ export function signalsForDecision(decision: AiDecision): AiSignal[] {
   const mapped = SIGNAL_BY_REASON[decision.judgement.reasonCode];
   if (mapped && !NEUTRAL_REASONS.includes(decision.judgement.reasonCode)) {
     signals.push({
-      code: mapped,
+      // The finding carries its own prefix. A sentence the rules measured and a
+      // sentence a model estimated are not the same evidence, and the card has
+      // to be able to say which one it is showing: the app reads the AI_ prefix
+      // and says so in words, in the reader's language.
+      code: `AI_${mapped}`,
       severity: decision.verdict === 'dangerous' ? 'high' : 'medium',
     });
   }

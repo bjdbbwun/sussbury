@@ -1188,12 +1188,23 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const messageVerdict =
         report.verdict === "dangerous" ? "dangerous" : report.verdict === "suspicious" ? "suspicious" : "safe";
       const linkVerdict = linkReport?.verdict ?? "unknown";
+      // A message is only as clean as the link inside it was checked.
+      //
+      // "unknown" from the link means the link was never verified: the page did
+      // not open, a feed was down, or the analysis threw. The URL box already
+      // refuses to answer for a link in that state, and this path used to call
+      // the whole message safe, so the same address could be "cannot check" in
+      // one box and green inside a message. A message carrying a link nobody
+      // could check is unverified, whatever its words look like.
+      const linkUnverified = Boolean(report.link) && linkVerdict === "unknown";
       const ruleVerdict: "dangerous" | "suspicious" | "safe" | "unknown" =
         messageVerdict === "dangerous" || linkVerdict === "dangerous"
           ? "dangerous"
           : messageVerdict === "suspicious" || linkVerdict === "suspicious"
             ? "suspicious"
-            : "safe";
+            : linkUnverified
+              ? "unknown"
+              : "safe";
 
       // The rules have answered. When their answer is "nothing matched", that is
       // not the same as "this message is fine": it is the rules saying they do
@@ -1315,10 +1326,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           riskScore: proofSignal ? 100 : verdict === "unknown" ? null : mergedScore,
           // Silent sharing is not acceptable: the screen says the circle was told.
           familyNotified: family.notified,
-          // Who decided. A green "safe" has to know whether a rule cleared the
-          // message or only the model found nothing.
+          // Who decided. This said "rules" for every dangerous or suspicious
+          // answer the model produced, because it only ever named the model for
+          // a green card, and the model can no longer produce one. The basis now
+          // names the layer whose verdict is the one being shown.
           verdictBasis:
-            ai && ai.status === "decided" && verdict === "safe" ? "model" : "rules",
+            ai && ai.status === "decided" && verdict === ai.verdict ? "model" : "rules",
           explanation: signals.map((signal) => signal.code).join("; ") || "NO_SIGNALS",
           processingStatus: "completed",
           processedAt: new Date().toISOString(),
@@ -1379,6 +1392,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // would have sent, so a bare host is scanned as the address it names.
     const scanUrl = parsedUrl.toString();
     const hostname = parsedUrl.hostname.toLowerCase();
+    const validLanguages = ["en", "ar", "fr", "es", "de", "nl"];
+    const validatedLanguage = validLanguages.includes(language) ? language : "en";
+    const supabase = getSupabaseAdmin();
     // The literal-string check stays as a fast refusal, but the real guard is
     // the resolved address: it also catches 127.0.0.2, decimal IPs, IPv6-mapped
     // forms and any name that points inside the network. The page fetch repeats
@@ -1401,10 +1417,64 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const dnsAnswer = isLiteralAddress ? "resolves" : await lookupDns(hostname);
       console.error("[Sussbury Host Guard] refused", hostname, "|", message, "| dns:", dnsAnswer);
       if (message.includes("HOST_NOT_RESOLVING") || dnsAnswer === "no-record") {
-        return res.status(400).json({
-          success: false,
-          code: "DNS_NO_RECORD",
-          message: "That domain does not resolve to any address. A site that has been taken down cannot be checked, and a scam domain disappearing is itself a sign the scam was real.",
+        // A name that does not resolve is a fact about the address, not a
+        // failure of the check. It used to leave as a 400, so the link box and
+        // the message box answered the same input two different ways: one with
+        // an error the app had to special-case, one with a verdict. Both answer
+        // the same now - 200, the verdict nobody can stand behind (unknown), and
+        // one sentence - so a dead domain is a result, not a fault.
+        const deadSignals = [{ code: "DNS_NO_RECORD", severity: "info" as const }];
+        const processedAt = new Date().toISOString();
+        let deadScanId = "";
+        try {
+          const { data } = await supabase
+            .from("scan_history")
+            .insert({
+              user_id: user?.id ?? null,
+              source: scanSource,
+              content_type: recordedContentType("url", fromPicture),
+              content_preview: sanitizePreview("url", scanUrl),
+              verdict: "unknown",
+              threat_type: "none",
+              risk_level: "medium",
+              explanation: "DNS_NO_RECORD",
+              language_detected: validatedLanguage,
+              risk_score: null,
+              confidence_score: null,
+              processing_status: "completed",
+              processed_at: processedAt,
+              processing_error: null,
+            })
+            .select("id")
+            .single();
+          deadScanId = data?.id ?? "";
+        } catch (deadErr: any) {
+          console.error("[Sussbury Scan Record Failed]:", deadErr?.message || deadErr);
+        }
+        return res.json({
+          success: true,
+          scan: {
+            id: deadScanId,
+            contentType: recordedContentType("url", fromPicture),
+            verdict: "unknown",
+            threatType: "none",
+            riskLevel: "medium",
+            riskScore: null,
+            familyNotified: false,
+            explanation: "DNS_NO_RECORD",
+            processingStatus: "completed",
+            processedAt,
+            createdAt: processedAt,
+          },
+          evidence: {
+            signals: deadSignals,
+            sourcesChecked: [],
+            sourcesFailed: [],
+            domainAge: { status: "unknown", domain: registrableDomain(hostname) },
+            redirects: [],
+          },
+          incidentId: null,
+          notificationId: null,
         });
       }
       if (dnsAnswer === "unknown") {
@@ -1419,10 +1489,6 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       return res.status(400).json({ success: false, message: "URLs with embedded authentication are not permitted." });
     }
 
-    const validLanguages = ["en", "ar", "fr", "es", "de", "nl"];
-    const validatedLanguage = validLanguages.includes(language) ? language : "en";
-
-    const supabase = getSupabaseAdmin();
     let scanId = "";
 
     try {

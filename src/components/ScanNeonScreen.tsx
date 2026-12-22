@@ -7,6 +7,7 @@ import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
 import { readImage } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
 import { verdictMeta, type ScanRow } from '../lib/types';
+import { isVerifiedDomain } from '../lib/verdict-card';
 import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
 import { ResultFeedback } from './ResultFeedback';
@@ -47,6 +48,8 @@ interface Answer {
   model?: string;
   /** The rule codes, never the page text. */
   signalCodes?: string[];
+  /** True when the engine proved the domain belongs to the name it carries. */
+  verified?: boolean;
 }
 
 // The word under the preview: what was checked. A wallet address is not a
@@ -200,8 +203,8 @@ export function ScanNeonScreen({
       // decided the type itself. The row and the card now say one word.
       const shownKind = metaKindOf(payload?.scan?.contentType, kind);
       const basis = payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules';
-      const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, verdictLine[language], kind, basis);
       const signals = Array.isArray(payload?.evidence?.signals) ? payload.evidence.signals : [];
+      const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, verdictLine[language], kind, basis, null, isVerifiedDomain(signals));
       const level = payload?.scan?.riskLevel;
       const riskLevel = level === 'low' || level === 'medium' || level === 'high' || level === 'critical' ? level : null;
       const score = typeof payload?.scan?.riskScore === 'number' ? payload.scan.riskScore : null;
@@ -212,11 +215,17 @@ export function ScanNeonScreen({
       const explanation = found
         ? explainVerdict({ verdict: tone, signals, kind, content: value, language })
         : null;
+      // A green card that says only «موثق» leaves the person guessing what was
+      // proven. The proof is the engine's own sentence about the domain, and it
+      // is the headline when there is nothing else to say.
+      const proofLine = isVerifiedDomain(signals)
+        ? renderReasons(signals.filter((signal: { code?: string }) => signal?.code === 'VERIFIED_DOMAIN'), language, 1)[0] ?? null
+        : null;
       setAnswer({
         tone,
         label: meta.label,
         line: meta.line,
-        headline: explanation?.headline ?? null,
+        headline: explanation?.headline ?? proofLine ?? null,
         evidence: explanation?.evidence ?? [],
         notes: explanation?.notes ?? [],
         reasons: explanation?.supporting ?? [],
@@ -229,6 +238,7 @@ export function ScanNeonScreen({
         kind: isUrl ? 'url' : kind === 'wallet' ? 'wallet' : 'message',
         model: typeof payload?.scan?.aiModel === 'string' ? payload.scan.aiModel : 'rules-only',
         signalCodes: signals.map((signal: { code?: string }) => String(signal?.code ?? '')).filter(Boolean),
+        verified: isVerifiedDomain(signals),
       });
       setField('');
       onScanned?.();
@@ -340,6 +350,7 @@ export function ScanNeonScreen({
         wide={wide}
         verdict={answer ? answer.tone : null}
         verdictWord={answer?.label}
+        verified={answer?.verified ?? false}
         preview={answer?.preview}
         copyValue={answer?.content ?? ''}
         meta={answer?.meta}

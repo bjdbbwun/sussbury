@@ -162,7 +162,9 @@ test('a decided answer adds the mapped rule sentence and never the model prose',
   });
   const signals = signalsForDecision(decision);
   assert.deepEqual(signals[0], { code: 'AI_READ', severity: 'info' });
-  assert.deepEqual(signals[1], { code: 'MSG_ACCOUNT_THREAT', severity: 'high' });
+  // The model's finding is marked as the model's: the card must not show it
+  // with the same sentence a measured rule would use.
+  assert.deepEqual(signals[1], { code: 'AI_MSG_ACCOUNT_THREAT', severity: 'high' });
   // Evidence stays out of the card: it is the model's phrasing, not a measurement.
   assert.ok(!signals.some((signal) => signal.code.includes('suspicious .xyz')));
 });

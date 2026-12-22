@@ -32,6 +32,7 @@ import { isLabelOnlyPreview } from '../scan-history';
 import { formatDay, formatWhen } from './lib/when';
 import { PENDING_SHARE_KEY } from './lib/share';
 import { verdictMeta, type ScanRow, type Verdict } from './lib/types';
+import { isVerifiedExplanation } from './lib/verdict-card';
 
 type TabId = 'scanner' | 'scan' | 'history' | 'family' | 'settings' | 'owner';
 
@@ -109,7 +110,7 @@ function HistoryView({
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--r-lg)] border border-line bg-surface">
           {history.map((row) => {
-            const rowMeta = verdictMeta(row.verdict, row.risk_level, copy, verdictLine[language]);
+            const rowMeta = verdictMeta(row.verdict, row.risk_level, copy, verdictLine[language], 'url', 'rules', null, isVerifiedExplanation(row.explanation));
             // A stored explanation is the engine's finding, and under a safe
             // verdict it reads as an accusation. A safe row shows its verdict
             // and nothing else.
@@ -410,7 +411,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             : 'message';
     const TONE_RANK: Record<string, number> = { dangerous: 0, suspicious: 1, safe: 2, unknown: 3 };
     const labelOf = (row: ScanRow) =>
-      verdictMeta(toneOf(row.verdict), row.risk_level, copy, verdictLine[language]).label;
+      verdictMeta(toneOf(row.verdict), row.risk_level, copy, verdictLine[language], 'url', 'rules', null, isVerifiedExplanation(row.explanation)).label;
     // A row from another day keeps its date: a bare «23:58» in a list that spans
     // weeks is a time nobody can place.
     // One function decides how a check's time reads: minutes ago while that is

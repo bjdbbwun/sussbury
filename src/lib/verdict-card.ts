@@ -11,7 +11,14 @@
 export type CardTone = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 
 /** Which word the chip shows. Each key has copy in all six languages. */
-export type CardLabel = 'safe' | 'noKnownSign' | 'suspicious' | 'dangerous' | 'unknown' | 'unsure' | 'nothingSuspicious';
+export type CardLabel =
+  | 'verified'
+  | 'nothingFound'
+  | 'suspicious'
+  | 'dangerous'
+  | 'unknown'
+  | 'unsure'
+  | 'nothingSuspicious';
 
 export interface CardState {
   tone: CardTone;
@@ -27,6 +34,8 @@ export interface CardInput {
   /** What the model layer did, from the response. */
   aiStatus?: 'decided' | 'undecided' | 'unavailable' | 'capped' | 'skipped' | null;
   kind?: 'url' | 'wallet' | 'message' | 'file';
+  /** True only when the engine proved the domain belongs to the name it carries. */
+  verified?: boolean;
 }
 
 /**
@@ -45,15 +54,17 @@ export function cardStateFor(input: CardInput): CardState {
     case 'suspicious':
       return { tone: 'suspicious', label: 'suspicious', green: false };
     case 'safe':
-      // A "safe" that the model produced on its own, or that arrives with the
-      // model layer in any other state, is not the green word.
-      if (input.basis === 'model') {
-        return { tone: 'safe', label: 'noKnownSign', green: true };
-      }
-      if (input.basis === undefined || input.basis === null || input.basis === 'rules') {
-        return { tone: 'safe', label: 'safe', green: true };
-      }
-      return { tone: 'safe', label: 'noKnownSign', green: true };
+      // Four states, four meanings, and the green one is the narrowest:
+      //   danger      - a rule found something that decides it
+      //   suspicious  - a strong signal, short of proof
+      //   no evidence - the rules read it and found nothing either way
+      //   verified    - the domain is proven to belong to the name it carries
+      // A quiet scan is "we found no evidence", which is a fact about our
+      // search, not about the site. Green is kept for the one claim we can
+      // actually prove, so that when it appears it means something.
+      return input.verified
+        ? { tone: 'safe', label: 'verified', green: true }
+        : { tone: 'unknown', label: 'nothingFound', green: false };
     default: {
       // Two different facts, two different sentences. A message the engine
       // actually read, and found nothing in, says so. A message the engine
@@ -67,6 +78,16 @@ export function cardStateFor(input: CardInput): CardState {
       };
     }
   }
+}
+
+/** True when the scan carries the engine's ownership proof for the domain. */
+export function isVerifiedDomain(signals: { code: string }[] | undefined | null): boolean {
+  return Array.isArray(signals) && signals.some((signal) => signal.code === 'VERIFIED_DOMAIN');
+}
+
+/** The same question for a stored row, where only the code text survives. */
+export function isVerifiedExplanation(text: string | null | undefined): boolean {
+  return typeof text === 'string' && text.includes('VERIFIED_DOMAIN');
 }
 
 /**
