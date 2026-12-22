@@ -10,7 +10,7 @@ import { HomeScreen } from './components/shell/HomeScreen';
 import { ReportsScreen } from './components/ReportsScreen';
 import { AcademyScreen } from './components/AcademyScreen';
 import { HistoryScreen } from './components/shell/HistoryScreen';
-import { FamilyScreen } from './components/shell/FamilyScreen';
+import { FamilyCenterScreen } from './components/FamilyCenterScreen';
 import { SettingsScreen } from './components/shell/SettingsScreen';
 import { shellCopy } from './components/shell/copy';
 import { ScanNeonScreen } from './components/ScanNeonScreen';
@@ -69,7 +69,8 @@ const clock = (date: Date | string, language?: string) => {
 };
 
 /** The rail the new screens draw, in the order the design has it. */
-const NEON_ORDER: TabId[] = ['scanner', 'scan', 'family', 'history', 'settings'];
+// The rail's own order: the label at index i opens the tab at index i.
+const NEON_ORDER: TabId[] = ['scanner', 'scan', 'history', 'family', 'settings'];
 
 // ---------------------------------------------------------------------------
 // History
@@ -241,7 +242,15 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     };
   }, [user.id]);
 
+  // The circle shows "online now" from this: written when the app opens and
+  // after a check lands, never on a timer.
+  const touchLastSeen = useCallback(async () => {
+    if (!user?.id) return;
+    await (supabase as any).from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', user.id);
+  }, [user?.id]);
+
   const fetchHistory = useCallback(async () => {
+    void touchLastSeen();
     try {
       const { data, error } = await supabase
         .from('scan_history')
@@ -523,38 +532,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             onCheck={() => setActiveTab('scan')}
           />
         ) : activeTab === 'family' ? (
-          <FamilyScreen
-            language={language}
-            contacts={contacts.map((row) => ({ ...row, relationship: row.relationship ?? '' }))}
-            alerts={unreadAlerts}
-            onCall={(phone) => {
-              window.location.href = `tel:${phone}`;
-            }}
-            onText={(phone) => {
-              window.location.href = `sms:${phone}`;
-            }}
-            onRemove={async (id) => {
-              const { error } = await (supabase.from('trusted_contacts') as any).delete().eq('id', id);
-              if (error) return false;
-              setContacts((prev) => prev.filter((row) => row.id !== id));
-              return true;
-            }}
-            onAdd={async (contact) => {
-              const { error } = await (supabase.from('trusted_contacts') as any).insert({
-                owner_id: user.id,
-                name: contact.name,
-                relationship: contact.relationship || null,
-                phone: contact.phone,
-                email: null,
-              });
-              if (error) return false;
-              const { data } = await (supabase.from('trusted_contacts') as any)
-                .select('id, name, relationship, phone')
-                .order('created_at', { ascending: true });
-              setContacts((data ?? []) as { id: string; name: string; relationship: string; phone: string }[]);
-              return true;
-            }}
-          />
+          <FamilyCenterScreen language={language} userId={user?.id ?? ''} />
         ) : (
           <SettingsScreen
             language={language}
