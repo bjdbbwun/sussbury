@@ -12,7 +12,8 @@ import { shellCopy } from './copy';
 
 export type TabIndex = 0 | 1 | 2 | 3 | 4;
 
-const ICONS = [Home, ShieldCheck, Users, Clock, Settings];
+// Same order as the labels below: home, check, history, family, settings.
+const ICONS = [Home, ShieldCheck, Clock, Users, Settings];
 
 export function AppFrame({
   language,

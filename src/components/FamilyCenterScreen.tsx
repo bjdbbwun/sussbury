@@ -31,7 +31,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     title: 'العائلة',
     sub: 'حلقة تطمئن على بعضها',
     circle: 'أفراد في حلقتك',
-    noMembers: 'لا أحد في حلقتك بعد.',
+    noMembers: 'لا يوجد أفراد في حلقتك بعد.',
     noMembersSub: 'الدائرة تنبهك حين يعود فحص على حساب أحد أفراد عائلتك خطيرًا، وتتيح له طلب النجدة بضغطة واحدة. تدعو فردًا برقم هاتفه، ويقبل الدعوة من تطبيقه.',
     invite: 'دعوة فرد جديد',
     pending: 'دعوات في انتظار القبول',
@@ -45,9 +45,10 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelChecks: 'الفحص فقط',
     levelAlerts: 'الفحص والتنبيهات',
     levelLocation: 'الفحص والموقع في الطوارئ',
-    levelHint: 'المستوى يحدد ما يصل إلى الوصي — الشخص المسجل مسؤولًا عنك. لا يُستخدم الموقع إلا عند الضغط على «أبلغ العائلة»، ويُمسح بعد 24 ساعة.',
+    levelHint: 'الوصي هو الشخص الذي يسجّل مسؤولًا عنك، والمستوى يحدد ما يصله. لا يُستخدم الموقع إلا عند الضغط على «أبلغ العائلة»، ويُمسح بعد 24 ساعة.',
     sos: 'أبلغ العائلة',
     sosHint: 'يرسل تنبيهًا فوريًا إلى الوصي، ومعه موقعك حين يكون متاحًا.',
+    sosData: 'يُرسل موقعك مرة واحدة، ويُحذف بعد 24 ساعة.',
     sosSending: 'جارٍ الإبلاغ…',
     sosSent: 'وصل التنبيه إلى الوصي.',
     sosNoLocation: 'وصل التنبيه دون موقع (لم يكن الموقع متاحًا).',
@@ -66,7 +67,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     title: 'Family',
     sub: 'A circle that looks out for each other',
     circle: 'People in your circle',
-    noMembers: 'Nobody in your circle yet.',
+    noMembers: 'There is nobody in your circle yet.',
     noMembersSub: 'The circle tells you when a check on a family member’s account comes back dangerous, and lets them call for help in one press. Invite someone by phone number; they accept from their own app.',
     invite: 'Invite someone',
     pending: 'Invitations waiting to be accepted',
@@ -83,6 +84,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelHint: 'The level decides what reaches your guardian - the person registered as responsible for you. Location is used only when you press “Tell the family”, and is cleared after 24 hours.',
     sos: 'Tell the family',
     sosHint: 'Sends an alert to your guardian straight away, with your location when it is available.',
+    sosData: 'Your location is sent once and deleted after 24 hours.',
     sosSending: 'Sending…',
     sosSent: 'Your guardian has the alert.',
     sosNoLocation: 'The alert went without a location (none was available).',
@@ -264,14 +266,15 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
   return (
     <div className="space-y-4 pb-6" style={{ color: C.ink }}>
       <header>
-        <h1 className="text-[24px] font-bold leading-tight">{t.title}</h1>
-        <p className="mt-1 text-[13px]" style={{ color: C.ink2 }}>{t.sub}</p>
+        <p className="text-[13px]" style={{ color: C.ink2 }}>{t.sub}</p>
       </header>
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <p className="text-[13px] font-bold">{members.length} {t.circle}</p>
+        {members.length > 0 ? (
+          <p className="text-[13px] font-bold">{members.length} {t.circle}</p>
+        ) : null}
         {members.length === 0 ? (
-          <div className="mt-2">
+          <div>
             <p className="text-[14px] font-semibold">{t.noMembers}</p>
             <p className="mt-1.5 text-[13px] leading-[1.75]" style={{ color: C.ink2 }}>{t.noMembersSub}</p>
           </div>
@@ -372,6 +375,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
           {busy ? t.sosSending : t.sos}
         </button>
         <p className="mt-2 text-[11.5px] leading-[1.7]" style={{ color: C.ink2 }}>{t.sosHint}</p>
+        <p className="mt-1 text-[11.5px] leading-[1.7]" style={{ color: C.ink3 }}>{t.sosData}</p>
       </section>
 
       {note ? <p className="text-[12.5px]" style={{ color: C.green }}>{note}</p> : null}
