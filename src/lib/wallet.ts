@@ -42,7 +42,12 @@ export function chainsMatching(value: string): WalletChain[] {
     if (chain === "solana" && /[0OIl]/.test(text)) continue;
     if (!chains.includes(chain)) chains.push(chain);
   }
-  return chains;
+  // Solana's shape is the loose one: it fits most 32-to-44-character base58
+  // strings, which is every TRON and XRP address and a legacy BTC one. When a
+  // stricter shape claimed the same string, that shape is the answer; the
+  // ambiguity is real only between two strict shapes.
+  const strict = chains.filter((chain) => chain !== "solana");
+  return strict.length > 0 ? strict : chains;
 }
 
 // Characters that mean the string is part of a path, a query or an identifier
@@ -88,6 +93,22 @@ export function detectWalletAddresses(text: string): WalletHit[] {
 /** The first wallet address in the text, or null. Used by the input path. */
 export function firstWalletAddress(text: string): WalletHit | null {
   return detectWalletAddresses(text)[0] ?? null;
+}
+
+/**
+ * The wallet address a submitted check is about, or null.
+ *
+ * The web check has one field, so an address pasted into it was filed as a
+ * message: the person checked a BTC address and the history said they checked a
+ * message. The shape decides the type, not the box it arrived in. A link is the
+ * exception: a block explorer URL carries an address, but the page is what gets
+ * opened and the page is what has to be judged.
+ */
+export function walletAddressIn(content: string): WalletHit | null {
+  const text = String(content ?? '').trim();
+  if (!text) return null;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /\bwww\./i.test(text)) return null;
+  return firstWalletAddress(text);
 }
 
 export function detectWalletDemand(text: string): string | null {

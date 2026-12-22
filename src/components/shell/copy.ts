@@ -639,6 +639,23 @@ export function shellCopy(language: Language): ShellCopy {
 }
 
 /**
+ * Whether a stored preview is the type word itself rather than a preview.
+ *
+ * A message row keeps no text, so its preview was the word "message" in the
+ * language the scan was made in. Next to the chip that now says the same word,
+ * that reads as a contradiction: a picture row showed «صورة» on the chip and
+ * «رسالة» above it. Every language is checked, because the row remembers the
+ * language of the scan, not the one being read now.
+ */
+export function isKindWord(value: string): boolean {
+  const word = value.trim();
+  if (!word) return false;
+  return Object.values(SHELL).some((copy) =>
+    [copy.history.kindUrl, copy.history.kindMessage, copy.history.kindWallet, copy.history.kindImage].includes(word),
+  );
+}
+
+/**
  * A count with its noun. Arabic needs four forms; the other five need two, and
  * a bare number in front of a singular noun is the one thing that reads wrong
  * in every one of them.

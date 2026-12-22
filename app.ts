@@ -69,7 +69,7 @@ import { buildPushDeliverer, publicKey, pushPayloadFor } from "./push.js";
 import { sendSms, smsConfigured, smsTextFor } from "./sms.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
 import { signalsForDecision } from "./ai-judge.js";
-import { chainsMatching } from "./src/lib/wallet.js";
+import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
 import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
@@ -1016,14 +1016,22 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // it takes the same path as a typed one. Only the record says where it came
     // from: the history labels the row by what the person actually did.
     const fromPicture = fromPictureRaw === true;
+    // A wallet address is not a link and not a message, whatever box it was
+    // pasted into. The web check has one field, so a BTC address pasted there
+    // was filed as a message and the history row said the person had checked a
+    // message. The shape is the evidence, so it decides the type.
+    const submitted = String(content ?? "").trim();
+    const typedAsWallet = contentType === "wallet";
+    const walletInText = typedAsWallet ? null : walletAddressIn(submitted);
+    const isWalletCheck = typedAsWallet || walletInText !== null;
 
-    if (contentType === "wallet") {
+    if (isWalletCheck) {
       // A wallet address is not a page. There is no host to fetch, no title to
       // read and no registration date to look up, so the honest answer is a
       // short one: what the address is, what can be known about it, and what
       // cannot. Saying "safe" or "dangerous" here would be a guess dressed as a
       // measurement.
-      const pasted = String(content ?? "").trim();
+      const pasted = submitted;
       // A bare address is judged on the whole string, not on a fragment of it, so
       // a malformed address is reported as malformed rather than reclassified as
       // another chain's shape.
