@@ -73,6 +73,8 @@ import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
 import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
+import { recordDomainSighting } from "./src/lib/first-seen-store.js";
+import { sightingSignals } from "./src/lib/first-seen.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
@@ -1493,6 +1495,25 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       await markScanAsFailed(scanId, error?.message || "SIGNAL_ERROR");
       return res.status(503).json({ success: false, scanId, message: "The checks could not run. Try again in a moment." });
     }
+
+    // The day we first saw the domain. Recorded after the checks and before the
+    // verdict is filed, so the card can say it and the row carries it. The
+    // history is the one thing only we have: a list can only report a site that
+    // has already hurt someone.
+    const sighting = await recordDomainSighting(supabase, {
+      domain: hostname,
+      reporterId: user?.id ?? null,
+      verdict: report.verdict,
+    });
+    // History only ever adds. The young-domain and spread signals are findings;
+    // the clean record is info, so it is context on the card and can never lower
+    // a verdict or turn into "safe".
+    const historySignals = sightingSignals({
+      sighting,
+      domainAgeDays:
+        domainAge.status === "known" && typeof domainAge.ageDays === "number" ? domainAge.ageDays : null,
+    });
+    if (historySignals.length > 0) report.signals.push(...(historySignals as Signal[]));
 
     const threatType = report.signals.some(
       (signal) =>

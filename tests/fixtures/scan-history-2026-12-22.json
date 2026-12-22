@@ -1,0 +1,108 @@
+{
+  "captured_at": "2026-12-22",
+  "source": "public.scan_history, project hiyaggqmnshuaypafucu, content_type='url' rows (1218 of 1423), aggregated per host. No account ids, no text, no previews.",
+  "registered_on": {
+    "example.com": "1995-08-14",
+    "cih-bank.com": "2026-09-15",
+    "baridbank.com": "2026-09-16",
+    "goldtradetech.digital": "2026-04-12"
+  },
+  "domains": [
+    {
+      "domain": "example.com",
+      "scans": 34,
+      "reporters": 6,
+      "firstSeenAt": "2026-07-20 09:27:41.282847+00",
+      "lastSeenAt": "2026-12-22 18:49:53.254966+00",
+      "flagged": 4
+    },
+    {
+      "domain": "irs.gov",
+      "scans": 32,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-18 12:35:51.053375+00",
+      "lastSeenAt": "2026-12-18 18:40:46.894613+00",
+      "flagged": 0
+    },
+    {
+      "domain": "paypal-secure-login.verify-account.info",
+      "scans": 27,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-18 11:44:14.819186+00",
+      "lastSeenAt": "2026-12-18 18:22:13.078703+00",
+      "flagged": 27
+    },
+    {
+      "domain": "cih-bank.com",
+      "scans": 17,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-21 11:48:10.626789+00",
+      "lastSeenAt": "2026-12-22 16:23:07.210328+00",
+      "flagged": 16
+    },
+    {
+      "domain": "goldtradetech.digital",
+      "scans": 19,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-18 12:39:00.152435+00",
+      "lastSeenAt": "2026-12-18 15:08:23.268943+00",
+      "flagged": 19
+    },
+    {
+      "domain": "baridbank.com",
+      "scans": 7,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-21 11:55:12.453843+00",
+      "lastSeenAt": "2026-12-22 11:56:51.529308+00",
+      "flagged": 7
+    },
+    {
+      "domain": "attijariwafabank.com",
+      "scans": 8,
+      "reporters": 2,
+      "firstSeenAt": "2026-12-17 22:16:27.676933+00",
+      "lastSeenAt": "2026-12-22 18:28:37.907543+00",
+      "flagged": 0
+    },
+    {
+      "domain": "docs.google.com",
+      "scans": 20,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-18 18:25:18.629031+00",
+      "lastSeenAt": "2026-12-18 18:37:19.816863+00",
+      "flagged": 0
+    },
+    {
+      "domain": "eljazouliavocat.com",
+      "scans": 1,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-17 22:50:19.767367+00",
+      "lastSeenAt": "2026-12-17 22:50:19.767367+00",
+      "flagged": 0
+    },
+    {
+      "domain": "fake-microsoft-login.example",
+      "scans": 1,
+      "reporters": 1,
+      "firstSeenAt": "2026-07-20 09:36:33.505815+00",
+      "lastSeenAt": "2026-07-20 09:36:33.505815+00",
+      "flagged": 1
+    },
+    {
+      "domain": "caballus.ma",
+      "scans": 1,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-17 20:59:48.73449+00",
+      "lastSeenAt": "2026-12-17 20:59:48.73449+00",
+      "flagged": 1
+    },
+    {
+      "domain": "baronduparfum.ma",
+      "scans": 1,
+      "reporters": 1,
+      "firstSeenAt": "2026-12-17 20:59:57.072586+00",
+      "lastSeenAt": "2026-12-17 20:59:57.072586+00",
+      "flagged": 1
+    }
+  ]
+}
