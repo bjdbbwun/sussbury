@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { copyFor, type Language } from '../i18n';
-import { fileVerdictLine, inputCopy, verdictLine } from '../i18n/check';
+import { fileVerdictLine, inputCopy, messageVerdictLine, verdictLine } from '../i18n/check';
 import { getAuthHeaders } from '../lib/api';
 import { renderReasons } from '../lib/reasons';
 import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
@@ -88,6 +88,11 @@ function metaKindOf(contentType: unknown, fallback: 'url' | 'message' | 'wallet'
   if (contentType === 'crypto_wallet') return 'wallet';
   return fallback;
 }
+
+// The sentence under the verdict names what was checked. A message read as a
+// link told its reader «هذا الرابط» about a text message.
+const lineTable = (kind: 'url' | 'wallet' | 'message' | 'image' | 'file', language: Language) =>
+  kind === 'message' ? messageVerdictLine[language] : verdictLine[language];
 
 export function ScanNeonScreen({
   language,
@@ -196,8 +201,8 @@ export function ScanNeonScreen({
         setError(cause);
         setAnswer({
           tone: 'unknown',
-          label: verdictMeta('unknown', null, copy, verdictLine[language], kind).label,
-          line: verdictLine[language].unknown,
+          label: verdictMeta('unknown', null, copy, lineTable(kind, language), kind).label,
+          line: lineTable(kind, language).unknown,
           reasons: [],
           preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
           meta: [word(kind), clock()],
@@ -213,7 +218,7 @@ export function ScanNeonScreen({
       const shownKind = metaKindOf(payload?.scan?.contentType, kind);
       const basis = payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules';
       const signals = Array.isArray(payload?.evidence?.signals) ? payload.evidence.signals : [];
-      const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, verdictLine[language], kind, basis, null, isVerifiedDomain(signals));
+      const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, lineTable(shownKind, language), kind, basis, null, isVerifiedDomain(signals));
       const level = payload?.scan?.riskLevel;
       const riskLevel = level === 'low' || level === 'medium' || level === 'high' || level === 'critical' ? level : null;
       const score = typeof payload?.scan?.riskScore === 'number' ? payload.scan.riskScore : null;
