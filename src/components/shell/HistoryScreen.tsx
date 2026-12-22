@@ -29,6 +29,14 @@ export interface HistoryProps {
 }
 
 const KIND_ICON = { url: Link2, message: MessageSquare, wallet: Wallet, image: ImageIcon };
+
+// The icon wears the verdict's colour, the same three tones used everywhere.
+const ROW_SKIN: Record<string, { ink: string; soft: string }> = {
+  dangerous: { ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)' },
+  suspicious: { ink: '#F0B24A', soft: 'rgba(240,178,74,0.12)' },
+  safe: { ink: '#4FDDA0', soft: 'rgba(79,221,160,0.12)' },
+  unknown: { ink: '#AEB7B3', soft: 'rgba(174,183,179,0.10)' },
+};
 type Filter = 'all' | 'safe' | 'suspicious' | 'dangerous';
 
 export function HistoryScreen({ language, words, rows, onExport, onClear, onCheck }: HistoryProps) {
@@ -164,9 +172,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                 >
                   <span
                     className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px]"
-                    style={{ background: 'var(--nb-panel)' }}
+                    style={{ background: ROW_SKIN[row.tone]?.soft ?? ROW_SKIN.unknown.soft }}
                   >
-                    <Icon size={15} strokeWidth={1.8} color="var(--nb-muted)" aria-hidden="true" />
+                    <Icon size={15} strokeWidth={1.8} color={ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     {showPreview ? (

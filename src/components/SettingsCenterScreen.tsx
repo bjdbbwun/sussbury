@@ -6,7 +6,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Globe, Info, Lock, LogOut, Moon, BarChart3, Bell, Users } from 'lucide-react';
-import { isRtl, type Language } from '../i18n';
+import { isRtl, LANGUAGES, type Language } from '../i18n';
 
 const C = {
   surface: '#202423',
@@ -86,6 +86,8 @@ export function SettingsCenterScreen({
   const rtl = isRtl(language);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
   const [changing, setChanging] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [draft, setDraft] = useState('');
   const [note, setNote] = useState<string | null>(null);
 
@@ -119,14 +121,42 @@ export function SettingsCenterScreen({
       </section>
 
       <section className="overflow-hidden rounded-[20px]" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        {row(<Globe size={15} strokeWidth={1.9} aria-hidden="true" />, t.language, language === 'Arabic' ? 'العربية' : 'English', () => onLanguage(language === 'Arabic' ? 'English' : 'Arabic'))}
+        {row(<Globe size={15} strokeWidth={1.9} aria-hidden="true" />, t.language, LANGUAGES.find((item) => item.id === language)?.label ?? 'العربية', () => setPicking((open) => !open))}
         {row(<Moon size={15} strokeWidth={1.9} aria-hidden="true" />, t.appearance, t.dark)}
         {row(<Bell size={15} strokeWidth={1.9} aria-hidden="true" />, t.notifications, null, onNotifications)}
         {row(<Lock size={15} strokeWidth={1.9} aria-hidden="true" />, t.security, null, () => setChanging((open) => !open))}
         {row(<Users size={15} strokeWidth={1.9} aria-hidden="true" />, t.family, null, onFamily)}
-        {row(<BarChart3 size={15} strokeWidth={1.9} aria-hidden="true" />, t.reports, null, onReports)}
+        {row(<BarChart3 size={15} strokeWidth={1.9} aria-hidden="true" />, t.reports, null, () => setExporting((open) => !open))}
         {row(<Info size={15} strokeWidth={1.9} aria-hidden="true" />, t.about, null, onAbout)}
       </section>
+
+      {picking ? (
+        <section className="overflow-hidden rounded-[20px]" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+          {LANGUAGES.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => { onLanguage(item.id); setPicking(false); }}
+              className="flex w-full items-center justify-between px-4 py-3 text-[14px]"
+              style={{ borderTop: index === 0 ? 'none' : `1px solid ${C.line}`, color: item.id === language ? '#3DDC97' : C.ink }}
+            >
+              {item.label}
+              {item.id === language ? <span aria-hidden>✓</span> : null}
+            </button>
+          ))}
+        </section>
+      ) : null}
+
+      {exporting ? (
+        <section className="space-y-2 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+          <button type="button" onClick={onReports} className="w-full rounded-[12px] py-2.5 text-[14px] font-bold" style={{ background: '#3DDC97', color: '#0E1211' }}>
+            {t.reports}
+          </button>
+          <button type="button" onClick={onExport} className="w-full rounded-[12px] py-2.5 text-[13.5px]" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
+            {t.exportCsv}
+          </button>
+        </section>
+      ) : null}
 
       {changing ? (
         <section className="space-y-2 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
@@ -156,9 +186,6 @@ export function SettingsCenterScreen({
               {t.cancel}
             </button>
           </div>
-          <button type="button" onClick={onExport} className="w-full rounded-[12px] py-2.5 text-[13px]" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
-            {t.exportCsv}
-          </button>
           <button type="button" onClick={onDeleteAccount} className="w-full rounded-[12px] py-2.5 text-[13px]" style={{ border: `1px solid rgba(255,122,107,0.35)`, color: C.danger }}>
             {t.deleteAccount}
           </button>
