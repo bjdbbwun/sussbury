@@ -12,6 +12,7 @@
 // ---------------------------------------------------------------------------
 
 import { hostSkeleton, textSkeleton } from "./src/lib/host-skeleton.js";
+import { lureWordIn } from "./src/lib/impersonation-words.js";
 
 export type BrandConfidence = "own-page" | "domain-answered" | "dns-only";
 
@@ -252,13 +253,14 @@ export function moroccanBrandInTitle(title: string, host: string): MoroccanBrand
 
   for (const brand of MOROCCAN_BRANDS) {
     if (isOfficialDomain(host, brand.officialDomains)) continue;
-    for (const alias of brand.aliases) {
-      const aliasTokens = alias.split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
-      if (aliasTokens.length === 0) continue;
-      for (let i = 0; i + aliasTokens.length <= tokens.length; i++) {
-        if (aliasTokens.every((token, offset) => tokens[i + offset] === token)) return brand;
-      }
-    }
+    const aliases = aliasesIn(tokens, brand);
+    if (aliases.length === 0) continue;
+    // A three-letter alias in a title is a company name as often as it is a
+    // bank's: "CIH株式会社" is a catalogue company in Japan, and it was called
+    // dangerous on the strength of that word alone. Next to a lure word the
+    // title is doing what a phishing page does; on its own it is a name.
+    if (allShort(aliases) && !lureWordIn(title)) continue;
+    return brand;
   }
   return null;
 }
@@ -268,26 +270,65 @@ export function moroccanBrandInTitle(title: string, host: string): MoroccanBrand
  * not the brand's. A blank lookalike page has no title to read, but
  * attijariwafabank.cn still says what it is copying.
  */
-export function moroccanBrandInHost(host: string): MoroccanBrand | null {
-  // The host is read the way it is drawn. A Cyrillic a in "аttijariwafa.com"
-  // arrives as punycode, and the brand list is written in Latin letters: without
-  // the skeleton, a lookalike of a Moroccan bank was invisible to this check
-  // while the same trick on a Latin name was not.
+/**
+ * The aliases of this brand that appear in the host, as whole tokens.
+ *
+ * The host is read the way it is drawn. A Cyrillic a in "аttijariwafa.com"
+ * arrives as punycode, and the brand list is written in Latin letters: without
+ * the skeleton, a lookalike of a Moroccan bank was invisible to this check
+ * while the same trick on a Latin name was not.
+ */
+/** The brand's aliases that appear in these tokens, as whole words in order. */
+function aliasesIn(tokens: string[], brand: MoroccanBrand): string[] {
+  const found: string[] = [];
+  for (const alias of brand.aliases) {
+    const aliasTokens = alias.split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
+    if (aliasTokens.length === 0) continue;
+    // A one-word alias inside a domain label is the shape that matters;
+    // "banque-populaire" in a host is matched the same way.
+    for (let i = 0; i + aliasTokens.length <= tokens.length; i++) {
+      if (aliasTokens.every((token, offset) => tokens[i + offset] === token)) {
+        found.push(alias);
+        break;
+      }
+    }
+  }
+  return found;
+}
+
+export function matchedAliases(host: string, brand: MoroccanBrand): string[] {
   const hostname = hostSkeleton(host);
   const tokens = hostname.split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
+  return aliasesIn(tokens, brand);
+}
 
+/**
+ * How short an alias has to be before it means nothing on its own.
+ *
+ * "cih", "cmi" and "bcp" are three letters of a company name that also belongs
+ * to companies in Japan and the United States. "attijari" and "wafabank" are
+ * not. Below this length the name is only taken as impersonation next to a lure
+ * word (see src/lib/impersonation-words.ts).
+ */
+export const SHORT_ALIAS_LENGTH = 3;
+
+/** True when every alias that matched is a short one. */
+export function allShort(aliases: string[]): boolean {
+  return aliases.length > 0 && aliases.every((alias) => alias.replace(/[^a-z0-9]/gi, "").length <= SHORT_ALIAS_LENGTH);
+}
+
+export function moroccanBrandInHost(host: string): MoroccanBrand | null {
   for (const brand of MOROCCAN_BRANDS) {
     // Ownership is decided on the host as it was sent, not on the skeleton: a
     // proven domain is proven by its own spelling.
     if (isOfficialDomain(host.toLowerCase().replace(/\.$/, ""), brand.officialDomains)) continue;
-    for (const alias of brand.aliases) {
-      const aliasTokens = alias.split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
-      // A one-word alias inside a domain label is the shape that matters;
-      // "banque-populaire" in a host is matched the same way.
-      for (let i = 0; i + aliasTokens.length <= tokens.length; i++) {
-        if (aliasTokens.every((token, offset) => tokens[i + offset] === token)) return brand;
-      }
-    }
+    const aliases = matchedAliases(host, brand);
+    if (aliases.length === 0) continue;
+    // A short alias on its own is a company name too: cih.jp is a catalogue
+    // company in Japan and cmi.com is a packaging company in the United States.
+    // Next to a lure word in the same host it is a lookalike.
+    if (allShort(aliases) && !lureWordIn(host)) continue;
+    return brand;
   }
   return null;
 }

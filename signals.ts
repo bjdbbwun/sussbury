@@ -16,7 +16,7 @@ import { getDomain, parse as parseHost } from "tldts";
 import { hostSkeleton, stripInvisible, textSkeleton } from "./src/lib/host-skeleton.js";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { moroccanBrandInHost, moroccanBrandInTitle } from "./moroccan-brands.js";
+import { moroccanBrandInHost, moroccanBrandInTitle, type MoroccanBrand } from "./moroccan-brands.js";
 import { GOVERNMENT_BRANDS, isGovernmentBrand } from "./src/lib/government-brands.js";
 import { isVerifiedBrandDomain } from "./src/lib/verified-brand-domains.js";
 import { detectProofAsk } from "./src/lib/proof-asks.js";
@@ -886,6 +886,36 @@ export interface PageFacts {
  * the app shows as unconfirmed. A domain proven to belong to the brand is the
  * exception, because there the ownership is the evidence, not the body.
  */
+/**
+ * A Moroccan brand's name in a host that is not that brand's is never safe.
+ *
+ * The weight of the impersonation signal stays what it is: `medium`, because a
+ * name that resembles a brand is a lead and the page has to show something
+ * before the card accuses anyone. What changes is the floor under the verdict.
+ * cih-bank.com carries CIH Bank's name, is not the bank, and came back "safe"
+ * whenever no feed happened to list it — a person typing a lookalike of their
+ * own bank was told it was fine.
+ *
+ * A short alias on its own is not a name: "cih" is CIH Bank and it is also a
+ * catalogue company in Japan, and "cmi" belongs to a packaging company in the
+ * United States. moroccanBrandInHost already refuses to return a brand for those
+ * unless a lure word sits in the same host (src/lib/impersonation-words.ts), so
+ * anything that reaches this function has passed that rule.
+ *
+ * A proven domain is the one exception, and it is not really one: cihbank.ma is
+ * the bank's own site, the impersonation check never fires on it, and nothing
+ * here touches it.
+ */
+export function brandNameFloor(
+  verdict: SignalReport["verdict"],
+  riskScore: number | null,
+  facts: { brand: MoroccanBrand | null; owned: boolean },
+): { verdict: SignalReport["verdict"]; riskScore: number | null } {
+  if (!facts.brand || facts.owned) return { verdict, riskScore };
+  if (verdict !== "safe") return { verdict, riskScore };
+  return { verdict: "suspicious", riskScore: Math.max(riskScore ?? 0, 25) };
+}
+
 export function unreadablePageVerdict(
   verdict: SignalReport["verdict"],
   facts: { reached: boolean; wall?: boolean; jsShell?: boolean; ownedBrand: boolean },
@@ -1979,6 +2009,14 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
       riskScore = null;
     }
   }
+  // A brand's name on a host that is not the brand's is never called safe.
+  const floored = brandNameFloor(verdict, riskScore, {
+    brand: moroccanHostBrand,
+    owned: Boolean(ownedBrand),
+  });
+  verdict = floored.verdict;
+  riskScore = floored.riskScore;
+
   // A wall is not content, and neither is a shell. If nothing else was found,
   // the honest answer is that the body could not be read. A domain we have
   // proven belongs to the brand is the exception: the ownership is the evidence,
