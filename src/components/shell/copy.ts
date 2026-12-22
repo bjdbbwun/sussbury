@@ -52,6 +52,10 @@ export interface ShellCopy {
     clear: string;
     cleared: string;
     clearFailed: string;
+    /** Said before a clear that cannot be taken back. */
+    clearWarn: string;
+    /** The badge on a row the person marked to keep. */
+    savedMark: string;
   };
   family: {
     title: string;
@@ -145,6 +149,8 @@ const AR: ShellCopy = {
     clear: 'مسح السجل',
     cleared: 'مُسح السجل',
     clearFailed: 'لم يُمسح. أعد المحاولة.',
+    clearWarn: 'لا يمكن التراجع عن هذه العملية. سيُحذف السجل كله.',
+    savedMark: 'محفوظ',
   },
   family: {
     title: 'العائلة',
@@ -238,6 +244,8 @@ const EN: ShellCopy = {
     clear: 'Clear history',
     cleared: 'History cleared',
     clearFailed: 'Not cleared. Try again.',
+    clearWarn: 'This cannot be undone. The whole history is deleted.',
+    savedMark: 'Saved',
   },
   family: {
     title: 'Family',
@@ -331,6 +339,8 @@ const FR: ShellCopy = {
     clear: 'Effacer l’historique',
     cleared: 'Historique effacé',
     clearFailed: 'Non effacé. Réessayez.',
+    clearWarn: 'Action irréversible. Tout l’historique sera supprimé.',
+    savedMark: 'Enregistré',
   },
   family: {
     title: 'Famille',
@@ -424,6 +434,8 @@ const DE: ShellCopy = {
     clear: 'Verlauf löschen',
     cleared: 'Verlauf gelöscht',
     clearFailed: 'Nicht gelöscht. Nochmal versuchen.',
+    clearWarn: 'Das lässt sich nicht rückgängig machen. Der ganze Verlauf wird gelöscht.',
+    savedMark: 'Gespeichert',
   },
   family: {
     title: 'Familie',
@@ -517,6 +529,8 @@ const ES: ShellCopy = {
     clear: 'Borrar historial',
     cleared: 'Historial borrado',
     clearFailed: 'No se borró. Inténtalo otra vez.',
+    clearWarn: 'Esto no se puede deshacer. Se borrará todo el historial.',
+    savedMark: 'Guardado',
   },
   family: {
     title: 'Familia',
@@ -610,6 +624,8 @@ const NL: ShellCopy = {
     clear: 'Geschiedenis wissen',
     cleared: 'Geschiedenis gewist',
     clearFailed: 'Niet gewist. Probeer opnieuw.',
+    clearWarn: 'Dit kan niet ongedaan worden gemaakt. De hele geschiedenis wordt gewist.',
+    savedMark: 'Opgeslagen',
   },
   family: {
     title: 'Gezin',

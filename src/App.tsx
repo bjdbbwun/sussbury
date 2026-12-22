@@ -261,7 +261,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     try {
       const { data, error } = await supabase
         .from('scan_history')
-        .select('id, content_type, content_preview, verdict, risk_level, threat_type, processing_status, risk_score, explanation, family_notified, created_at')
+        .select('id, content_type, content_preview, verdict, risk_level, threat_type, processing_status, risk_score, explanation, family_notified, created_at, saved')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(100);
@@ -288,6 +288,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
           processing_status: row.processing_status,
           risk_score: row.risk_score,
           explanation: row.explanation,
+          saved: row.saved === true,
           created_at: row.created_at,
           timestamp: new Date(row.created_at),
           risk: row.risk_level === 'high' || row.risk_level === 'critical' ? 'High' : row.risk_level === 'medium' ? 'Medium' : 'Low',
@@ -455,6 +456,10 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     const rows = history.map((row) => ({
       id: row.id,
       preview: String(row.content_preview ?? ''),
+      // A message is not stored, so the sentence the engine gave is the only
+      // thing that tells two message checks apart in the list.
+      reason: row.explanation ? renderStoredExplanation(row.explanation, language, 1) : '',
+      saved: row.saved === true,
       tone: toneOf(row.verdict),
       label: labelOf(row),
       time: whenOf(row),

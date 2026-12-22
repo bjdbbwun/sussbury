@@ -15,6 +15,8 @@ export interface ScanRow {
   processing_status: string | null;
   risk_score: number | null;
   explanation: string | null;
+  /** Marked by the person to keep. */
+  saved: boolean | null;
   created_at: string;
   timestamp: Date;
   risk: 'Low' | 'Medium' | 'High';
