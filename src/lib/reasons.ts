@@ -178,7 +178,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     DOMAIN_AGE_UNKNOWN: 'السجل لم يُرجع تاريخ التسجيل.',
     BRAND_IMPERSONATION: 'النطاق يقلد ⁨{brand}⁩ وليس تابعاً لها.',
     DESTINATION_BRAND: 'الرابط يؤدي إلى ⁨{host}⁩، وهو نطاق يقلد ⁨{brand}⁩.',
-    PAGE_JS_SHELL: 'قرأنا HTML هذه الصفحة وكانت شبه فارغة: سكربت هو الذي يبني النموذج، فلم نرَ ما يعرضه المتصفح.',
+    PAGE_JS_SHELL: 'قرأنا الصفحة بصيغة HTML فوجدناها شبه فارغة: سكربت هو الذي يبني النموذج، فلم نرَ ما يعرضه المتصفح.',
     MANY_REDIRECTS: 'عند فتحه مرّ عبر ⁨{count}⁩ تحويلات.',
     CROSS_DOMAIN_REDIRECT: 'حوّل إلى نطاق آخر (⁨{count}⁩ تحويلات).',
     NO_HTTPS: 'الموقع لا يستخدم HTTPS، أي أن الاتصال غير مشفر.',
