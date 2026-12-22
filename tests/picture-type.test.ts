@@ -23,7 +23,7 @@ test('the three existing types keep the values they always had', () => {
   assert.equal(recordedContentType('wallet', false), 'crypto_wallet');
 });
 
-test('a picture row is labelled image and still carries no text', () => {
+test('a picture row is labelled image and carries no preview word', () => {
   const row = buildMessageHistoryRow({
     userId: 'user-test',
     source: 'user',
@@ -35,7 +35,9 @@ test('a picture row is labelled image and still carries no text', () => {
     fromPicture: true,
   });
   assert.equal(row.content_type, 'image');
-  assert.equal(row.content_preview, 'رسالة');
+  // The chip says «صورة». A preview reading «رسالة» next to it said the opposite,
+  // and the text read out of a picture is not kept either, so the row has none.
+  assert.equal(row.content_preview, '');
 });
 
 test('the table already allows image, so no migration is needed', () => {

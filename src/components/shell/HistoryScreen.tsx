@@ -6,7 +6,7 @@ import { Download, Image as ImageIcon, Link2, MessageSquare, Trash2, Wallet } fr
 import { type Language } from '../../i18n';
 import { Button, Dialog } from '../../ui';
 import { Card, VerdictChip } from './AppFrame';
-import { shellCopy, withCount, type Tone } from './copy';
+import { shellCopy, isKindWord, withCount, type Tone } from './copy';
 
 export interface HistoryItem {
   id: string;
@@ -121,10 +121,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
           <ul>
             {shown.map((row, index) => {
               const Icon = KIND_ICON[row.kind] ?? MessageSquare;
-              // One type per row. The server stores the type word itself as the
-              // preview for a message or a picture (the content is not kept), so
-              // printing it next to the chip said "message message". The chip is
-              // the one place the type is said.
+              // One type per row. The chip is the one place the type is said, so
+              // a preview that is only a type word (in any language) is not a
+              // preview: the row keeps the chip and drops the word.
               const kindText =
                 row.kind === 'url'
                   ? copy.history.kindUrl
@@ -134,7 +133,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                       ? copy.history.kindImage
                       : copy.history.kindMessage;
               const previewText = (row.preview || '').trim();
-              const showPreview = previewText.length > 0 && previewText !== kindText;
+              const showPreview = previewText.length > 0 && !isKindWord(previewText);
               return (
                 <li
                   key={row.id}

@@ -7,6 +7,7 @@ import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
 import { readImage } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
 import { verdictMeta, type ScanRow } from '../lib/types';
+import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
 import { ResultFeedback } from './ResultFeedback';
 
@@ -42,19 +43,22 @@ interface Answer {
   score?: number | null;
   /** What the person actually checked, kept for the feedback control only. */
   content?: string;
-  kind?: 'url' | 'message';
+  kind?: 'url' | 'message' | 'wallet';
   model?: string;
   /** The rule codes, never the page text. */
   signalCodes?: string[];
 }
 
-const KIND_WORD: Record<string, { url: string; message: string; file: string }> = {
-  Arabic: { url: 'رابط', message: 'رسالة', file: 'ملف' },
-  English: { url: 'Link', message: 'Message', file: 'File' },
-  French: { url: 'Lien', message: 'Message', file: 'Fichier' },
-  German: { url: 'Link', message: 'Nachricht', file: 'Datei' },
-  Spanish: { url: 'Enlace', message: 'Mensaje', file: 'Archivo' },
-  Dutch: { url: 'Link', message: 'Bericht', file: 'Bestand' },
+// The word under the preview: what was checked. A wallet address is not a
+// message, and a picture is not a message either: the server records both, and
+// the card says the same word the history row says.
+const KIND_WORD: Record<string, { url: string; message: string; file: string; wallet: string; image: string }> = {
+  Arabic: { url: 'رابط', message: 'رسالة', file: 'ملف', wallet: 'محفظة', image: 'صورة' },
+  English: { url: 'Link', message: 'Message', file: 'File', wallet: 'Wallet', image: 'Picture' },
+  French: { url: 'Lien', message: 'Message', file: 'Fichier', wallet: 'Portefeuille', image: 'Image' },
+  German: { url: 'Link', message: 'Nachricht', file: 'Datei', wallet: 'Wallet', image: 'Bild' },
+  Spanish: { url: 'Enlace', message: 'Mensaje', file: 'Archivo', wallet: 'Cartera', image: 'Imagen' },
+  Dutch: { url: 'Link', message: 'Bericht', file: 'Bestand', wallet: 'Wallet', image: 'Afbeelding' },
 };
 
 const LANG_CODE: Record<string, string> = { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
@@ -70,6 +74,13 @@ function toneOf(verdict: unknown): Tone {
 
 function looksLikeUrl(value: string): boolean {
   return /^[a-z][a-z0-9+.-]*:\/\//i.test(value) || /^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(value);
+}
+
+/** The type word the card shows, taken from what the server recorded. */
+function metaKindOf(contentType: unknown, fallback: 'url' | 'message' | 'wallet' | 'image'): 'url' | 'message' | 'wallet' | 'image' {
+  if (contentType === 'url' || contentType === 'message' || contentType === 'image') return contentType;
+  if (contentType === 'crypto_wallet') return 'wallet';
+  return fallback;
 }
 
 export function ScanNeonScreen({
@@ -95,8 +106,8 @@ export function ScanNeonScreen({
   bare?: boolean;
 }) {
   const copy = copyFor(language);
-  // The word under the preview: a link, a message, or a file.
-  const word = (kind: 'url' | 'message' | 'file') => (KIND_WORD[language] ?? KIND_WORD.English)[kind];
+  // The word under the preview: a link, a message, a wallet or a picture.
+  const word = (kind: 'url' | 'message' | 'file' | 'wallet' | 'image') => (KIND_WORD[language] ?? KIND_WORD.English)[kind];
   const [field, setField] = useState('');
   // Optional, and it never leaves the request: the server keeps the verdict and
   // the signals, never this.
@@ -107,9 +118,22 @@ export function ScanNeonScreen({
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const newest = history[0];
+  const newestPreview = String(newest?.content_preview ?? '').trim();
   const lastCheck = newest
     ? {
-        label: `${String(newest.content_preview ?? '').slice(0, 6)}…${String(newest.content_preview ?? '').slice(-4)}`,
+        // A picture row keeps no preview, so there is nothing to shorten: the
+        // row's own type word stands in rather than an empty ellipsis.
+        label: newestPreview
+          ? `${newestPreview.slice(0, 6)}…${newestPreview.slice(-4)}`
+          : word(
+              newest.content_type === 'url'
+                ? 'url'
+                : newest.content_type === 'crypto_wallet'
+                  ? 'wallet'
+                  : newest.content_type === 'image'
+                    ? 'image'
+                    : 'message',
+            ),
         verdict: toneOf(newest.verdict) === 'unknown' ? 'suspicious' : (toneOf(newest.verdict) as 'safe' | 'suspicious' | 'dangerous'),
         time: clock(new Date(newest.timestamp)),
       }
@@ -129,7 +153,7 @@ export function ScanNeonScreen({
         setError(copy.needAuth);
         return;
       }
-      const kind = isUrl ? 'url' : 'message';
+      const kind = isUrl ? 'url' : firstWalletAddress(value) ? 'wallet' : 'message';
       const response = await fetch('/api/v1/scans/analyze', {
         method: 'POST',
         headers,
@@ -171,6 +195,10 @@ export function ScanNeonScreen({
         return;
       }
       const tone = toneOf(payload?.scan?.verdict);
+      // What the server recorded wins over the client's guess: a BTC address
+      // pasted into the one field came back labelled «رسالة» because the screen
+      // decided the type itself. The row and the card now say one word.
+      const shownKind = metaKindOf(payload?.scan?.contentType, kind);
       const basis = payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules';
       const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, verdictLine[language], kind, basis);
       const signals = Array.isArray(payload?.evidence?.signals) ? payload.evidence.signals : [];
@@ -194,11 +222,11 @@ export function ScanNeonScreen({
         reasons: explanation?.supporting ?? [],
         findingCount: explanation?.findingCount ?? 0,
         preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
-        meta: [word(kind), clock()],
+        meta: [word(shownKind), clock()],
         riskLevel,
         score,
         content: value,
-        kind,
+        kind: isUrl ? 'url' : kind === 'wallet' ? 'wallet' : 'message',
         model: typeof payload?.scan?.aiModel === 'string' ? payload.scan.aiModel : 'rules-only',
         signalCodes: signals.map((signal: { code?: string }) => String(signal?.code ?? '')).filter(Boolean),
       });

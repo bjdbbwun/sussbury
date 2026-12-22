@@ -77,13 +77,21 @@ export interface MessageHistoryInput {
   fromPicture?: boolean;
 }
 
-/** The scan_history row for a message. No field carries the text. */
+/**
+ * The scan_history row for a message. No field carries the text.
+ *
+ * A picture is the same: the text read out of it is still the sender's text, so
+ * it is not kept either. The preview was the word "message", which next to a
+ * row whose chip says "picture" read as a contradiction, so a picture row now
+ * carries no preview at all and the chip is the only word on it.
+ */
 export function buildMessageHistoryRow(input: MessageHistoryInput) {
+  const fromPicture = input.fromPicture === true;
   return {
     user_id: input.userId,
     source: input.source,
-    content_type: recordedContentType('message', input.fromPicture === true),
-    content_preview: messageHistoryLabel(input.language),
+    content_type: recordedContentType('message', fromPicture),
+    content_preview: fromPicture ? '' : messageHistoryLabel(input.language),
     verdict: input.verdict,
     threat_type: input.verdict === 'dangerous' ? 'phishing' : 'none',
     risk_level: recordedRiskLevel(input.verdict),
