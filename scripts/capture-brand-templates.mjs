@@ -18,7 +18,12 @@ import { writeFileSync } from 'node:fs';
 import { fingerprintPage } from '../src/lib/page-fingerprint.ts';
 
 const PAGES = [
-  { id: 'bmci-home', brand: 'BMCI', domains: ['bmci.ma'], url: 'https://www.bmci.ma/' },
+  { id: 'bmci-home', brand: 'BMCI', domains: ['bmci.ma'], url: 'https://www.bmci.ma/', kind: 'home' },
+  // The sign-in page of Bank of Africa's online banking, linked from its own
+  // site. It is the page a login clone copies, and the only one of the eight
+  // brands whose sign-in form is in the HTML: the others build it with a script
+  // and show nothing to read.
+  { id: 'bankofafrica-login', brand: 'Bank of Africa', domains: ['bankofafrica.ma', 'bmcebank.ma', 'bmcedirect.ma'], url: 'https://www.bmcedirect.ma/fr/identification/authentification.html', kind: 'login' },
   { id: 'creditdumaroc-home', brand: 'Crédit du Maroc', domains: ['creditdumaroc.ma'], url: 'https://www.creditdumaroc.ma/' },
   { id: 'cashplus-home', brand: 'Cash Plus', domains: ['cashplus.ma'], url: 'https://www.cashplus.ma/' },
   { id: 'bankofafrica-home', brand: 'Bank of Africa', domains: ['bankofafrica.ma', 'bmcebank.ma'], url: 'https://www.bankofafrica.ma/' },
@@ -45,6 +50,7 @@ const body = entries
     (entry) => `  {
     id: '${entry.id}',
     brand: '${entry.brand}',
+    kind: '${entry.kind ?? "home"}',
     officialDomains: ${JSON.stringify(entry.domains)},
     source: '${entry.url}',
     capturedAt: '${entry.capturedAt}',

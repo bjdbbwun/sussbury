@@ -66,6 +66,8 @@ export interface KnownTemplate {
   brand: string;
   /** The domains that belong to the brand: a page here is never a copy. */
   officialDomains: string[];
+  /** Whether the page is the brand's public home page or its sign-in page. */
+  kind?: 'home' | 'login';
   /** The page the fingerprint was taken from, and when. */
   source: string;
   capturedAt: string;
