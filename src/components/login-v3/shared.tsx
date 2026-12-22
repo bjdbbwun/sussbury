@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { LANGUAGES, isRtl, type Language } from '../../i18n';
 import supabase from '../../lib/supabase';
@@ -174,11 +173,6 @@ export function LegalFooter({ c, rtl, compact = false }: { c: AuthCopy; rtl: boo
     <footer className={`text-center ${compact ? 'space-y-1' : 'space-y-1.5'}`}>
       <p className="mx-auto max-w-[62ch] text-[10.5px] leading-relaxed" style={{ color: FAINT }}>
         {c.privacyNote}
-      </p>
-      <p className="text-[10.5px]" style={{ color: FAINT }}>
-        <Link to="/privacy" style={{ color: GOLD_LIGHT, textDecoration: 'underline', textUnderlineOffset: 3 }}>{c.privacy}</Link>
-        <span className="px-1.5">·</span>
-        <Link to="/terms" style={{ color: GOLD_LIGHT, textDecoration: 'underline', textUnderlineOffset: 3 }}>{c.terms}</Link>
       </p>
       {rtl ? null : null}
     </footer>
