@@ -87,5 +87,6 @@ test('the Arabic pass alone is enough when it read Arabic letters', () => {
   // A second pass with the Latin model cannot improve a reading that already
   // contains Arabic letters, so it must not run and double the wait.
   assert.match(source, /if \(\/\[\\u0600-\\u06FF\]\/\.test\(arabic\.text\) && arabic\.confidence >= 40\)/);
-  assert.match(source, /export const TARGET_SIDE = 1200;/);
+  const shrink = readFileSync(fileURLToPath(new URL('../src/lib/image-read.ts', import.meta.url)), 'utf8');
+  assert.ok(shrink.includes('export const TARGET_SIDE = 1200;'), 'pictures still start at 1600');
 });
