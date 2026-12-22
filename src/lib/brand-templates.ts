@@ -40,11 +40,13 @@ export const BRAND_TEMPLATES: KnownTemplate[] = [
     officialDomains: ["bankofafrica.ma","bmcebank.ma","bmcedirect.ma"],
     source: 'https://www.bmcedirect.ma/fr/identification/authentification.html',
     capturedAt: '2026-12-22',
+    // The sign-in form on its own: the page around it carries three redirect
+    // forms that a clone never copies.
     fingerprint: {
-      forms: 4,
-      actions: ["self","/fr/banques/redirect.html","/fr/banques/redirect.html","/fr/banques/redirect.html"],
-      types: ["text","hidden","hidden","password"],
-      names: ["cmuser","flag","charset","cmpwd"],
+      forms: 1,
+      actions: ["self"],
+      types: ["text","password"],
+      names: ["cmuser","cmpwd"],
       buttons: [],
       titleWords: 6,
     },
@@ -111,6 +113,26 @@ export const BRAND_TEMPLATES: KnownTemplate[] = [
       names: ["usename","password"],
       buttons: ["button","button","button","button","button","button","button","button","submit"],
       titleWords: 4,
+    },
+  },
+  {
+    // The sign-in page of Crédit Agricole du Maroc, read from the rendered DOM
+    // on 22 December 2026. What is stored is the form a person fills: name and
+    // pass. The CMS's hidden anti-bot fields and the site search are on the page
+    // and are not part of it, because a copy never carries them.
+    id: 'creditagricole-login',
+    brand: 'Crédit Agricole du Maroc',
+    kind: 'login',
+    officialDomains: ["creditagricole.ma"],
+    source: 'https://www.creditagricole.ma/fr/user/login',
+    capturedAt: '2026-12-22',
+    fingerprint: {
+      forms: 1,
+      actions: ["/fr/user/login"],
+      types: ["text","password"],
+      names: ["name","pass"],
+      buttons: ["submit"],
+      titleWords: 11,
     },
   },
 ];
