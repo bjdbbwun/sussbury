@@ -488,7 +488,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       active={active}
       onNav={goTab}
       onBack={extraScreen ? () => { setExtraScreen(null); setAlertId(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); } : activeTab === 'scan' ? goBackFromScan : undefined}
-      action={
+      action={extraScreen === 'notifications' ? undefined : (
         <button
           type="button"
           onClick={() => setExtraScreen('notifications')}
@@ -504,7 +504,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             <span aria-hidden className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full" style={{ background: '#FF7A6B' }} />
           ) : null}
         </button>
-      }
+      )}
       backLabel={shellCopy(language).back}
     >
         {extraScreen === 'notifications' ? (
