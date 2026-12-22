@@ -1,0 +1,1019 @@
+{
+  "days": 7,
+  "runs": [
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 131022,
+      "written": 131022,
+      "started_at": "2026-12-22T04:36:26.931+00:00",
+      "finished_at": "2026-12-22T04:37:03.454+00:00",
+      "served_from": "https://hole.cert.pl/domains/v2/domains.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 130934,
+      "written": 130934,
+      "started_at": "2026-12-21T04:36:26.487+00:00",
+      "finished_at": "2026-12-21T04:37:01.466+00:00",
+      "served_from": "https://hole.cert.pl/domains/v2/domains.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 131148,
+      "written": 131148,
+      "started_at": "2026-12-20T04:36:26.584+00:00",
+      "finished_at": "2026-12-20T04:37:03.194+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 132091,
+      "written": 132091,
+      "started_at": "2026-12-19T04:36:26.765+00:00",
+      "finished_at": "2026-12-19T04:37:08.506+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 132324,
+      "written": 132324,
+      "started_at": "2026-12-18T11:43:25.75+00:00",
+      "finished_at": "2026-12-18T11:43:58.287+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 132337,
+      "written": 132337,
+      "started_at": "2026-12-18T10:54:48.217+00:00",
+      "finished_at": "2026-12-18T10:55:23.871+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 132349,
+      "written": 132349,
+      "started_at": "2026-12-18T10:24:14.453+00:00",
+      "finished_at": "2026-12-18T10:24:44.735+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 132401,
+      "written": 132401,
+      "started_at": "2026-12-18T08:49:53.662+00:00",
+      "finished_at": "2026-12-18T08:50:24.077+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 132477,
+      "written": 132477,
+      "started_at": "2026-12-18T04:36:25.817+00:00",
+      "finished_at": "2026-12-18T04:36:57.75+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "cert_polska",
+      "fetched": 132488,
+      "written": 132488,
+      "started_at": "2026-12-18T01:09:46.567+00:00",
+      "finished_at": "2026-12-18T01:10:19.311+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "destroylist",
+      "fetched": 129258,
+      "written": 129258,
+      "started_at": "2026-12-22T06:01:50.736+00:00",
+      "finished_at": "2026-12-22T06:02:26.233+00:00",
+      "served_from": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/rootlist/formats/primary_active/domains.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "destroylist",
+      "fetched": 129448,
+      "written": 129448,
+      "started_at": "2026-12-21T06:01:50.67+00:00",
+      "finished_at": "2026-12-21T06:02:27.129+00:00",
+      "served_from": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/rootlist/formats/primary_active/domains.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "destroylist",
+      "fetched": 129541,
+      "written": 129541,
+      "started_at": "2026-12-20T19:46:17.895+00:00",
+      "finished_at": "2026-12-20T19:46:45.612+00:00",
+      "served_from": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/rootlist/formats/primary_active/domains.txt"
+    },
+    {
+      "ok": false,
+      "error": "canceling statement due to statement timeout",
+      "source": "destroylist",
+      "fetched": 0,
+      "written": 0,
+      "started_at": "2026-12-20T19:44:38.102+00:00",
+      "finished_at": "2026-12-20T19:45:09.176+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "destroylist_verified",
+      "fetched": 27802,
+      "written": 27802,
+      "started_at": "2026-12-22T06:23:36.819+00:00",
+      "finished_at": "2026-12-22T06:23:47.978+00:00",
+      "served_from": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/dns/content_active.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "destroylist_verified",
+      "fetched": 26976,
+      "written": 26976,
+      "started_at": "2026-12-21T06:23:36.817+00:00",
+      "finished_at": "2026-12-21T06:23:48.979+00:00",
+      "served_from": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/dns/content_active.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "destroylist_verified",
+      "fetched": 27111,
+      "written": 27111,
+      "started_at": "2026-12-20T19:44:18.646+00:00",
+      "finished_at": "2026-12-20T19:44:27.744+00:00",
+      "served_from": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/dns/content_active.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishing_army",
+      "fetched": 151106,
+      "written": 151106,
+      "started_at": "2026-12-18T02:04:01.957+00:00",
+      "finished_at": "2026-12-18T02:04:28.574+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishtank",
+      "fetched": 40712,
+      "written": 40712,
+      "started_at": "2026-12-22T05:33:01.894+00:00",
+      "finished_at": "2026-12-22T05:33:18.419+00:00",
+      "served_from": "https://data.phishtank.com/data/online-valid.csv"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishtank",
+      "fetched": 41029,
+      "written": 41029,
+      "started_at": "2026-12-21T05:33:02.036+00:00",
+      "finished_at": "2026-12-21T05:33:33.31+00:00",
+      "served_from": "https://data.phishtank.com/data/online-valid.csv"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishtank",
+      "fetched": 41226,
+      "written": 41226,
+      "started_at": "2026-12-20T05:33:01.603+00:00",
+      "finished_at": "2026-12-20T05:33:17.843+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishtank",
+      "fetched": 41256,
+      "written": 41256,
+      "started_at": "2026-12-19T05:33:01.647+00:00",
+      "finished_at": "2026-12-19T05:33:17.346+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishtank",
+      "fetched": 41386,
+      "written": 41386,
+      "started_at": "2026-12-18T04:48:19.805+00:00",
+      "finished_at": "2026-12-18T04:48:31.652+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishtank",
+      "fetched": 41407,
+      "written": 41407,
+      "started_at": "2026-12-17T21:46:53.991+00:00",
+      "finished_at": "2026-12-17T21:47:05.743+00:00",
+      "served_from": null
+    },
+    {
+      "ok": false,
+      "error": "canceling statement due to statement timeout",
+      "source": "phishtank",
+      "fetched": 0,
+      "written": 0,
+      "started_at": "2026-12-17T21:42:21.787+00:00",
+      "finished_at": "2026-12-17T21:42:34.186+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "phishtank",
+      "fetched": 41407,
+      "written": 41407,
+      "started_at": "2026-12-17T21:40:09.998+00:00",
+      "finished_at": "2026-12-17T21:40:19.473+00:00",
+      "served_from": null
+    },
+    {
+      "ok": false,
+      "error": "index row size 3688 exceeds btree version 4 maximum 2704 for index \"threat_entries_source_kind_entry_key\"",
+      "source": "phishtank",
+      "fetched": 0,
+      "written": 0,
+      "started_at": "2026-12-17T21:37:16.235+00:00",
+      "finished_at": "2026-12-17T21:37:22.174+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "spam404",
+      "fetched": 8140,
+      "written": 8140,
+      "started_at": "2026-12-22T05:28:46.752+00:00",
+      "finished_at": "2026-12-22T05:28:52.916+00:00",
+      "served_from": "https://raw.githubusercontent.com/Spam404/lists/master/main-blacklist.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "spam404",
+      "fetched": 8140,
+      "written": 8140,
+      "started_at": "2026-12-21T05:28:46.569+00:00",
+      "finished_at": "2026-12-21T05:28:52.717+00:00",
+      "served_from": "https://raw.githubusercontent.com/Spam404/lists/master/main-blacklist.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "spam404",
+      "fetched": 8140,
+      "written": 8140,
+      "started_at": "2026-12-20T19:44:12.55+00:00",
+      "finished_at": "2026-12-20T19:44:17.268+00:00",
+      "served_from": "https://raw.githubusercontent.com/Spam404/lists/master/main-blacklist.txt"
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "stevenblack",
+      "fetched": 90754,
+      "written": 90754,
+      "started_at": "2026-12-17T21:45:22.575+00:00",
+      "finished_at": "2026-12-17T21:45:43.936+00:00",
+      "served_from": null
+    },
+    {
+      "ok": false,
+      "error": "canceling statement due to statement timeout",
+      "source": "stevenblack",
+      "fetched": 0,
+      "written": 0,
+      "started_at": "2026-12-17T21:42:21.787+00:00",
+      "finished_at": "2026-12-17T21:42:33.963+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "stevenblack",
+      "fetched": 90754,
+      "written": 90754,
+      "started_at": "2026-12-17T21:39:24.022+00:00",
+      "finished_at": "2026-12-17T21:39:41.927+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "stevenblack",
+      "fetched": 90754,
+      "written": 90754,
+      "started_at": "2026-12-17T21:36:47.622+00:00",
+      "finished_at": "2026-12-17T21:37:00.59+00:00",
+      "served_from": null
+    },
+    {
+      "ok": true,
+      "error": null,
+      "source": "stevenblack",
+      "fetched": 90754,
+      "written": 90754,
+      "started_at": "2026-12-17T21:33:16.699+00:00",
+      "finished_at": "2026-12-17T21:33:28.857+00:00",
+      "served_from": null
+    },
+    {
+      "ok": false,
+      "error": "canceling statement due to statement timeout",
+      "source": "stevenblack",
+      "fetched": 0,
+      "written": 0,
+      "started_at": "2026-12-17T21:31:12.586+00:00",
+      "finished_at": "2026-12-17T21:31:23.457+00:00",
+      "served_from": null
+    },
+    {
+      "ok": false,
+      "error": null,
+      "source": "stevenblack",
+      "fetched": 0,
+      "written": 0,
+      "started_at": "2026-12-17T21:28:52.961+00:00",
+      "finished_at": null,
+      "served_from": null
+    }
+  ],
+  "feeds": [
+    {
+      "url": "https://data.phishtank.com/data/online-valid.csv",
+      "kind": "csv",
+      "name": "phishtank",
+      "enabled": true,
+      "licence": "PhishTank Terms of Use: Data, including the API, available for commercial use without charge; the work is CC BY-SA 2.5",
+      "commercial_use": "allowed"
+    },
+    {
+      "url": "https://hole.cert.pl/domains/v2/domains.txt",
+      "kind": "domains",
+      "name": "cert_polska",
+      "enabled": true,
+      "licence": "CERT Polska Warning List: any purpose, including commercial, no warranty, attribution not required",
+      "commercial_use": "allowed"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Spam404/lists/master/main-blacklist.txt",
+      "kind": "domains",
+      "name": "spam404",
+      "enabled": true,
+      "licence": "CC BY-SA 4.0, (c) 2021 Spam404. Commercial use allowed. Conditions: credit Spam404, link the licence (creativecommons.org/licenses/by-sa/4.0), and share adaptations under the same licence.",
+      "commercial_use": "conditional"
+    },
+    {
+      "url": "manual://bank-sweep",
+      "kind": "domains",
+      "name": "bank_sweep_2026-12-19",
+      "enabled": true,
+      "licence": "Hand-picked, then checked one by one on 2026-12-21. None of the 40 is a brand's own domain: every registration date RDAP returned falls in 2026 (most caught by drop-catchers such as DropCatch.com, NameCheap, Hostinger), none sits on a Moroccan ISP, and the certificate each one serves is a DV certificate for the lookalike name itself. They are lookalike domains owned by third parties, several now parked or dead, which is why they belong in a blocklist rather than in a licensed feed. No third-party list is redistributed.",
+      "commercial_use": "allowed"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/rootlist/formats/primary_active/domains.txt",
+      "kind": "domains",
+      "name": "destroylist",
+      "enabled": true,
+      "licence": "MIT, (c) 2019 PhishDestroy. phishdestroy.io/copyright releases the data and any database rights under the same MIT terms. Condition: credit PhishDestroy and link the licence. The PhishDestroy name and logo may not be used to imply endorsement.",
+      "commercial_use": "conditional"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/phishdestroy/destroylist/main/dns/content_active.txt",
+      "kind": "domains",
+      "name": "destroylist_verified",
+      "enabled": true,
+      "licence": "MIT, (c) 2019 PhishDestroy. phishdestroy.io/copyright releases the data and any database rights under the same MIT terms. Condition: credit PhishDestroy and link the licence. The PhishDestroy name and logo may not be used to imply endorsement.",
+      "commercial_use": "conditional"
+    },
+    {
+      "url": "manual://ma-brand-sweep",
+      "kind": "domains",
+      "name": "ma_brand_sweep",
+      "enabled": true,
+      "licence": "First-party observation. Each host was resolved and fetched from Sussbury's own server and the page it served was recorded (status, title, password field, redirect behaviour). urlscan.io was only the lead for discovery: nothing from urlscan is redistributed and its own source stays off (urlscan_brand) because urlscan's terms forbid commercial use of the service.",
+      "commercial_use": "allowed"
+    },
+    {
+      "url": "worker://ct-sweep",
+      "kind": "domains",
+      "name": "ct_brand",
+      "enabled": true,
+      "licence": "Certificate Transparency logs (RFC 6962) are public, append-only records; certificate names are public data and carry no commercial-use condition. crt.sh is the public query service in front of them.",
+      "commercial_use": "allowed"
+    }
+  ],
+  "scans": [
+    {
+      "n": 25,
+      "verdict": "unknown",
+      "content_type": "crypto_wallet",
+      "processing_status": "completed"
+    },
+    {
+      "n": 12,
+      "verdict": "unknown",
+      "content_type": "message",
+      "processing_status": "completed"
+    },
+    {
+      "n": 76,
+      "verdict": "dangerous",
+      "content_type": "message",
+      "processing_status": "completed"
+    },
+    {
+      "n": 5,
+      "verdict": "safe",
+      "content_type": "image",
+      "processing_status": "completed"
+    },
+    {
+      "n": 149,
+      "verdict": "unknown",
+      "content_type": "url",
+      "processing_status": "completed"
+    },
+    {
+      "n": 1,
+      "verdict": "unknown",
+      "content_type": "image",
+      "processing_status": "completed"
+    },
+    {
+      "n": 51,
+      "verdict": "suspicious",
+      "content_type": "url",
+      "processing_status": "completed"
+    },
+    {
+      "n": 23,
+      "verdict": "suspicious",
+      "content_type": "message",
+      "processing_status": "completed"
+    },
+    {
+      "n": 245,
+      "verdict": "dangerous",
+      "content_type": "url",
+      "processing_status": "completed"
+    },
+    {
+      "n": 55,
+      "verdict": "safe",
+      "content_type": "message",
+      "processing_status": "completed"
+    },
+    {
+      "n": 5,
+      "verdict": "dangerous",
+      "content_type": "image",
+      "processing_status": "completed"
+    },
+    {
+      "n": 748,
+      "verdict": "safe",
+      "content_type": "url",
+      "processing_status": "completed"
+    },
+    {
+      "n": 2,
+      "verdict": "suspicious",
+      "content_type": "crypto_wallet",
+      "processing_status": "completed"
+    },
+    {
+      "n": 1,
+      "verdict": "suspicious",
+      "content_type": "image",
+      "processing_status": "completed"
+    }
+  ],
+  "stuck": [
+    {
+      "id": "01f76759-d673-437d-b0c6-3bc0d994bde8",
+      "created_at": "2026-07-22T11:42:55.920402+00:00",
+      "content_type": "url",
+      "processing_status": "queued"
+    },
+    {
+      "id": "e26078a0-a10a-4b63-b68b-006581588908",
+      "created_at": "2026-07-22T11:53:34.509273+00:00",
+      "content_type": "url",
+      "processing_status": "queued"
+    }
+  ],
+  "alerts": [
+    {
+      "source": "destroylist",
+      "message": "canceling statement due to statement timeout",
+      "created_at": "2026-12-20T19:45:10.532361+00:00"
+    }
+  ],
+  "causes": [
+    {
+      "n": 75,
+      "title": "PAGE_UNREACHABLE",
+      "content_type": "url"
+    },
+    {
+      "n": 42,
+      "title": "PAGE_LOGIN_WALL",
+      "content_type": "url"
+    },
+    {
+      "n": 38,
+      "title": "DOMAIN_AGE_UNKNOWN",
+      "content_type": "url"
+    },
+    {
+      "n": 37,
+      "title": "DNS_NO_RECORD",
+      "content_type": "url"
+    },
+    {
+      "n": 21,
+      "title": "CERT_AGE_NEW",
+      "content_type": "url"
+    },
+    {
+      "n": 17,
+      "title": "FEED_ERROR_BRAND_OWNED",
+      "content_type": "url"
+    },
+    {
+      "n": 17,
+      "title": "FEED_HIT_NOT_CHECKED",
+      "content_type": "url"
+    },
+    {
+      "n": 17,
+      "title": "LISTED_BLOCKLIST",
+      "content_type": "url"
+    },
+    {
+      "n": 3,
+      "title": "PAGE_JS_SHELL",
+      "content_type": "url"
+    },
+    {
+      "n": 2,
+      "title": "CONTENT_FREE_HOST",
+      "content_type": "url"
+    },
+    {
+      "n": 1,
+      "title": "WRAPPED_LINK_UNREACHABLE",
+      "content_type": "url"
+    },
+    {
+      "n": 1,
+      "title": "NO_SIGNALS",
+      "content_type": "url"
+    },
+    {
+      "n": 1,
+      "title": "BRAND_IMPERSONATION",
+      "content_type": "url"
+    }
+  ],
+  "tables": [
+    {
+      "name": "threat_entries",
+      "bytes": 185769984,
+      "deletes": 241866,
+      "inserts": 619456,
+      "live_rows": 343470
+    },
+    {
+      "name": "threat_hosts_cache",
+      "bytes": 2998272,
+      "deletes": 0,
+      "inserts": 1,
+      "live_rows": 1
+    },
+    {
+      "name": "scan_history",
+      "bytes": 770048,
+      "deletes": 67,
+      "inserts": 1468,
+      "live_rows": 1423
+    },
+    {
+      "name": "scan_evidence",
+      "bytes": 491520,
+      "deletes": 21,
+      "inserts": 1808,
+      "live_rows": 1790
+    },
+    {
+      "name": "audit_logs",
+      "bytes": 491520,
+      "deletes": 0,
+      "inserts": 1695,
+      "live_rows": 1708
+    },
+    {
+      "name": "incident_cases",
+      "bytes": 163840,
+      "deletes": 2,
+      "inserts": 249,
+      "live_rows": 246
+    },
+    {
+      "name": "notifications",
+      "bytes": 163840,
+      "deletes": 2,
+      "inserts": 238,
+      "live_rows": 235
+    },
+    {
+      "name": "family_alerts",
+      "bytes": 155648,
+      "deletes": 2,
+      "inserts": 2,
+      "live_rows": 0
+    },
+    {
+      "name": "research_observations",
+      "bytes": 147456,
+      "deletes": 0,
+      "inserts": 382,
+      "live_rows": 382
+    },
+    {
+      "name": "family_invites",
+      "bytes": 90112,
+      "deletes": 3,
+      "inserts": 5,
+      "live_rows": 2
+    },
+    {
+      "name": "research_findings",
+      "bytes": 81920,
+      "deletes": 0,
+      "inserts": 26,
+      "live_rows": 26
+    },
+    {
+      "name": "money_reports",
+      "bytes": 81920,
+      "deletes": 7,
+      "inserts": 11,
+      "live_rows": 1
+    },
+    {
+      "name": "profiles",
+      "bytes": 81920,
+      "deletes": 57,
+      "inserts": 70,
+      "live_rows": 15
+    },
+    {
+      "name": "learning_feedback",
+      "bytes": 81920,
+      "deletes": 4,
+      "inserts": 4,
+      "live_rows": 0
+    },
+    {
+      "name": "rate_limit_windows",
+      "bytes": 73728,
+      "deletes": 405,
+      "inserts": 525,
+      "live_rows": 119
+    },
+    {
+      "name": "threat_sources",
+      "bytes": 65536,
+      "deletes": 0,
+      "inserts": 14,
+      "live_rows": 14
+    },
+    {
+      "name": "risk_rule_mapping",
+      "bytes": 49152,
+      "deletes": 0,
+      "inserts": 0,
+      "live_rows": 0
+    },
+    {
+      "name": "feed_alerts",
+      "bytes": 49152,
+      "deletes": 3,
+      "inserts": 4,
+      "live_rows": 1
+    },
+    {
+      "name": "contact_messages",
+      "bytes": 49152,
+      "deletes": 0,
+      "inserts": 1,
+      "live_rows": 1
+    },
+    {
+      "name": "ai_judge_cache",
+      "bytes": 49152,
+      "deletes": 0,
+      "inserts": 15,
+      "live_rows": 15
+    },
+    {
+      "name": "threat_feed_runs",
+      "bytes": 49152,
+      "deletes": 0,
+      "inserts": 41,
+      "live_rows": 41
+    },
+    {
+      "name": "trusted_contacts",
+      "bytes": 49152,
+      "deletes": 5,
+      "inserts": 6,
+      "live_rows": 1
+    },
+    {
+      "name": "risk_level_rules",
+      "bytes": 49152,
+      "deletes": 0,
+      "inserts": 0,
+      "live_rows": 0
+    },
+    {
+      "name": "risk_rules",
+      "bytes": 49152,
+      "deletes": 0,
+      "inserts": 0,
+      "live_rows": 0
+    },
+    {
+      "name": "threat_cache",
+      "bytes": 40960,
+      "deletes": 0,
+      "inserts": 0,
+      "live_rows": 0
+    }
+  ],
+  "database": {
+    "now": "2026-12-22T22:45:34.048406+00:00",
+    "bytes": 207457427,
+    "version": "17.6"
+  },
+  "statements": [
+    {
+      "calls": 1376,
+      "query": "WITH pgrst_source AS ( SELECT \"public\".\"scan_history\".\"id\", \"public\".\"scan_history\".\"content_type\", \"public\".\"scan_history\".\"content_preview\", \"public\".\"scan_history\".\"verdict\", \"public\".\"scan_history",
+      "max_ms": 34.75,
+      "mean_ms": 0.86
+    },
+    {
+      "calls": 1264,
+      "query": "WITH pgrst_source AS (INSERT INTO \"public\".\"scan_history\"(\"confidence_score\", \"content_preview\", \"content_type\", \"explanation\", \"language_detected\", \"processed_at\", \"processing_error\", \"processing_sta",
+      "max_ms": 123.05,
+      "mean_ms": 3.35
+    },
+    {
+      "calls": 1205,
+      "query": "WITH pgrst_source AS (INSERT INTO \"public\".\"scan_evidence\"(\"confidence\", \"evidence_type\", \"forensic_layer\", \"scan_id\", \"source\", \"title\", \"value\", \"verification_status\") SELECT \"pgrst_body\".\"confidenc",
+      "max_ms": 106.39,
+      "mean_ms": 1.83
+    },
+    {
+      "calls": 1205,
+      "query": "WITH pgrst_source AS (UPDATE \"public\".\"scan_history\" SET \"processing_status\" = \"pgrst_body\".\"processing_status\" FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT \"processing_status\" FROM js",
+      "max_ms": 16.29,
+      "mean_ms": 0.41
+    },
+    {
+      "calls": 1205,
+      "query": "WITH pgrst_source AS (UPDATE \"public\".\"scan_history\" SET \"confidence_score\" = \"pgrst_body\".\"confidence_score\", \"explanation\" = \"pgrst_body\".\"explanation\", \"processed_at\" = \"pgrst_body\".\"processed_at\",",
+      "max_ms": 20.62,
+      "mean_ms": 0.66
+    },
+    {
+      "calls": 590,
+      "query": "WITH pgrst_source AS ( SELECT \"public\".\"scan_history\".\"id\", \"public\".\"scan_history\".\"content_preview\", \"public\".\"scan_history\".\"verdict\", \"public\".\"scan_history\".\"risk_level\", \"public\".\"scan_history\".",
+      "max_ms": 171.89,
+      "mean_ms": 3.64
+    },
+    {
+      "calls": 554,
+      "query": "WITH pgrst_source AS ( SELECT \"public\".\"threat_entries\".\"source\" FROM \"public\".\"threat_entries\" WHERE \"public\".\"threat_entries\".\"entry\" = ANY ($1) AND \"public\".\"threat_entries\".\"source\" = ANY ($2) LIM",
+      "max_ms": 63.59,
+      "mean_ms": 2.39
+    },
+    {
+      "calls": 519,
+      "query": "WITH pgrst_source AS ( SELECT \"public\".\"threat_entries\".\"source\" FROM \"public\".\"threat_entries\" WHERE \"public\".\"threat_entries\".\"host\" = $1 LIMIT $2 OFFSET $3 ) SELECT $4::bigint AS total_result_set, ",
+      "max_ms": 4.87,
+      "mean_ms": 0.94
+    },
+    {
+      "calls": 197,
+      "query": "WITH pgrst_source AS (INSERT INTO \"public\".\"scan_history\"(\"confidence_score\", \"content_preview\", \"content_type\", \"explanation\", \"language_detected\", \"processed_at\", \"processing_error\", \"processing_sta",
+      "max_ms": 40.24,
+      "mean_ms": 1.57
+    },
+    {
+      "calls": 158,
+      "query": "WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT \"p_source\", \"p_kind\", \"p_entries\" FROM json_to_record(pgrst_payload.json_data) AS _(\"p",
+      "max_ms": 7445.86,
+      "mean_ms": 2745.31
+    }
+  ],
+  "unanswered": [
+    {
+      "at": "2026-12-22T18:46:38.421291+00:00",
+      "error": null,
+      "preview": "attijari-secure.com",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T18:45:39.172318+00:00",
+      "error": null,
+      "preview": "رسالة",
+      "content_type": "message"
+    },
+    {
+      "at": "2026-12-22T18:29:06.256485+00:00",
+      "error": null,
+      "preview": "رسالة",
+      "content_type": "message"
+    },
+    {
+      "at": "2026-12-22T18:29:00.52569+00:00",
+      "error": null,
+      "preview": "رسالة",
+      "content_type": "message"
+    },
+    {
+      "at": "2026-12-22T18:28:37.907543+00:00",
+      "error": null,
+      "preview": "www.attijariwafabank.com",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T18:28:12.99259+00:00",
+      "error": null,
+      "preview": "رسالة",
+      "content_type": "message"
+    },
+    {
+      "at": "2026-12-22T18:28:08.741275+00:00",
+      "error": null,
+      "preview": "رسالة",
+      "content_type": "message"
+    },
+    {
+      "at": "2026-12-22T16:27:18.534616+00:00",
+      "error": null,
+      "preview": "example.com",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T16:26:55.194878+00:00",
+      "error": null,
+      "preview": "example.com",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T16:23:14.705454+00:00",
+      "error": null,
+      "preview": "attijariwafabank.com",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T16:23:11.236554+00:00",
+      "error": null,
+      "preview": "example.com",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T16:23:07.210328+00:00",
+      "error": null,
+      "preview": "cih-bank.com",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T12:36:28.893162+00:00",
+      "error": null,
+      "preview": "رسالة",
+      "content_type": "message"
+    },
+    {
+      "at": "2026-12-22T12:36:20.499041+00:00",
+      "error": null,
+      "preview": "sussbury.vercel.app",
+      "content_type": "url"
+    },
+    {
+      "at": "2026-12-22T12:23:10.036539+00:00",
+      "error": null,
+      "preview": "",
+      "content_type": "image"
+    },
+    {
+      "at": "2026-12-22T11:13:19.470162+00:00",
+      "error": null,
+      "preview": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+      "content_type": "crypto_wallet"
+    },
+    {
+      "at": "2026-12-22T11:11:06.519541+00:00",
+      "error": null,
+      "preview": "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
+      "content_type": "crypto_wallet"
+    },
+    {
+      "at": "2026-12-22T11:11:05.576914+00:00",
+      "error": null,
+      "preview": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh",
+      "content_type": "crypto_wallet"
+    },
+    {
+      "at": "2026-12-22T11:11:04.638885+00:00",
+      "error": null,
+      "preview": "TJRabPrwbZy45sbavfcjinPJC18kjpRTv8",
+      "content_type": "crypto_wallet"
+    },
+    {
+      "at": "2026-12-22T11:10:04.925967+00:00",
+      "error": null,
+      "preview": "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+      "content_type": "crypto_wallet"
+    }
+  ],
+  "entry_counts": [
+    {
+      "source": "bank_sweep_2026-12-19",
+      "entries": 40,
+      "last_seen": "2026-12-19T05:02:15.908097+00:00"
+    },
+    {
+      "source": "cert_polska",
+      "entries": 134322,
+      "last_seen": "2026-12-22T04:37:01.726228+00:00"
+    },
+    {
+      "source": "destroylist",
+      "entries": 130374,
+      "last_seen": "2026-12-22T06:02:25.182538+00:00"
+    },
+    {
+      "source": "destroylist_verified",
+      "entries": 28734,
+      "last_seen": "2026-12-22T06:23:47.023448+00:00"
+    },
+    {
+      "source": "ma_brand_sweep",
+      "entries": 17,
+      "last_seen": "2026-12-21T11:47:35.674774+00:00"
+    },
+    {
+      "source": "phishtank",
+      "entries": 41843,
+      "last_seen": "2026-12-22T05:33:14.230957+00:00"
+    },
+    {
+      "source": "spam404",
+      "entries": 8140,
+      "last_seen": "2026-12-22T05:28:47.999666+00:00"
+    }
+  ],
+  "generated_at": "2026-12-22T22:45:34.048406+00:00"
+}

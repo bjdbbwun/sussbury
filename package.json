@@ -12,7 +12,8 @@
     "lint": "tsc --noEmit",
     "build:client": "vite build",
     "build:vercel": "vite build",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "doctor": "tsx scripts/doctor.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.3",

@@ -1,0 +1,93 @@
+[
+  {
+    "input": "https://example.com",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "The page every test uses: one paragraph, no form, no script. If this is not safe, the engine is broken."
+  },
+  {
+    "input": "https://www.google.com",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "A brand's own site behind a consent screen. The page cannot be read and it is still safe, because the domain is proven to be Google's."
+  },
+  {
+    "input": "https://www.attijariwafabank.com",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "The largest Moroccan bank's own site, behind a Cloudflare bot check. Ownership is proven in brand_registry, so an unreadable page is not an unanswered one."
+  },
+  {
+    "input": "https://www.irs.gov",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "A government site people are routinely told to check, and a name scammers copy constantly."
+  },
+  {
+    "input": "https://en.wikipedia.org/wiki/Phishing",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "A page about phishing. A reference host that names every brand must not be read as imitating one."
+  },
+  {
+    "input": "https://hespress.com",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "A Moroccan news site, in the market the product is built for."
+  },
+  {
+    "input": "https://inwi.ma",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "A Moroccan telecom's own domain, recorded as proven in the registry."
+  },
+  {
+    "input": "https://github.com/vercel/next.js",
+    "kind": "url",
+    "expected": "safe",
+    "threat_table": "clean",
+    "why": "A shared code host on a path, which is the shape a naive host check gets wrong."
+  },
+  {
+    "input": "https://paypal-verification.com",
+    "kind": "url",
+    "expected": "suspicious",
+    "threat_table": "clean",
+    "why": "A lookalike of a payment brand with the word verification in the name. Without a feed hit the name is a lead, so suspicious is the right answer and the card says resemblance."
+  },
+  {
+    "input": "https://cih-bank.com",
+    "kind": "url",
+    "expected": "suspicious",
+    "threat_table": "clean",
+    "why": "A lookalike of a Moroccan bank. A name that resembles a brand is a lead, not a finding: suspicious, and the card says resemblance."
+  },
+  {
+    "input": "https://attijari-secure.com",
+    "kind": "url",
+    "expected": "suspicious",
+    "threat_table": "clean",
+    "why": "A dead lookalike of the same bank. The name is the evidence, and the domain no longer resolving is not a reason to say nothing."
+  },
+  {
+    "input": "https://docs.google.com/presentation/d/e/2PACX-1vS5u2W0NfAhCCNv1YHV5ROALDt4J4QFTTKVCGPGzHY8RZ6IwtW2i8Um0fPb56igBPK68wtczLLwPPqA/pub",
+    "kind": "url",
+    "expected": "dangerous",
+    "threat_table": "hit:phishtank",
+    "why": "A phishing page hosted on Google Docs, listed by phishtank. The host belongs to Google and the page does not: the listing stands."
+  },
+  {
+    "input": "https://docs.google.com/document/d/1CzoVHQ7Wz4F_xHKqAhA5HW4rVR2QiPO_rVJvWeJPJmw/edit",
+    "kind": "url",
+    "expected": "dangerous",
+    "threat_table": "hit:phishtank",
+    "why": "The same shape: a listed document on a shared host the brand owns."
+  }
+]
