@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanOcrText, looksLikeAMessage, qrToUrl } from '../src/lib/image-read.ts';
-import { betterReading, readImageText } from '../src/lib/ocr-server.ts';
+import { betterReading, closeOcrWorkers, readImageText } from '../src/lib/ocr-server.ts';
 import { checkMessage } from '../src/lib/message-check.ts';
 
 // The picture layer decides nothing: it reads, and hands the reading to the
@@ -82,4 +82,10 @@ test('the server reader reads an Arabic screenshot', async () => {
   assert.ok(reading.confidence >= 60, `confidence ${reading.confidence}`);
   assert.match(reading.text, /فاتورة الضو/, reading.text);
   assert.match(reading.text, /التصويرة/, reading.text);
+});
+
+// The reader keeps its worker between requests, so the run has to close it or
+// node never exits.
+test('the reader is closed at the end of the run', async () => {
+  await closeOcrWorkers();
 });
