@@ -61,7 +61,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
             type="button"
             onClick={onExport}
             disabled={rows.length === 0}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:opacity-45"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:cursor-not-allowed disabled:opacity-30"
             style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--nb-muted)' }}
           >
             <Download size={13} aria-hidden="true" />
@@ -71,7 +71,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
             type="button"
             onClick={() => setConfirm(true)}
             disabled={rows.length === 0}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:opacity-45"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:cursor-not-allowed disabled:opacity-30"
             style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--danger-ink)' }}
           >
             <Trash2 size={13} aria-hidden="true" />
