@@ -15,6 +15,7 @@ export interface ShellCopy {
   reports?: { title: string };
   academy?: { title: string };
   notifications?: { title: string };
+  about?: { title: string };
   home: {
     title: string;
     week: string;
@@ -106,6 +107,7 @@ const AR: ShellCopy = {
   nav: { home: 'الرئيسية', check: 'افحص', history: 'السجل', family: 'العائلة', settings: 'الإعدادات' },
   reports: { title: 'التقارير' },
   notifications: { title: 'الإشعارات' },
+  about: { title: 'حول التطبيق' },
   academy: { title: 'الأكاديمية' },
   home: {
     title: 'سسبري',
@@ -198,6 +200,7 @@ const EN: ShellCopy = {
   nav: { home: 'Home', check: 'Check', family: 'Family', history: 'History', settings: 'Settings' },
   reports: { title: 'Reports' },
   notifications: { title: 'Notifications' },
+  about: { title: 'About' },
   academy: { title: 'Academy' },
   home: {
     title: 'Sussbury',
@@ -290,6 +293,7 @@ const FR: ShellCopy = {
   nav: { home: 'Accueil', check: 'Vérifier', family: 'Famille', history: 'Historique', settings: 'Réglages' },
   reports: { title: 'Rapports' },
   notifications: { title: 'Notifications' },
+  about: { title: 'À propos' },
   academy: { title: 'Académie' },
   home: {
     title: 'Sussbury',
@@ -382,6 +386,7 @@ const DE: ShellCopy = {
   nav: { home: 'Start', check: 'Prüfen', family: 'Familie', history: 'Verlauf', settings: 'Einstellungen' },
   reports: { title: 'Berichte' },
   notifications: { title: 'Mitteilungen' },
+  about: { title: 'Über die App' },
   academy: { title: 'Akademie' },
   home: {
     title: 'Sussbury',
@@ -474,6 +479,7 @@ const ES: ShellCopy = {
   nav: { home: 'Inicio', check: 'Revisar', family: 'Familia', history: 'Historial', settings: 'Ajustes' },
   reports: { title: 'Informes' },
   notifications: { title: 'Avisos' },
+  about: { title: 'Acerca de' },
   academy: { title: 'Academia' },
   home: {
     title: 'Sussbury',
@@ -566,6 +572,7 @@ const NL: ShellCopy = {
   nav: { home: 'Start', check: 'Controleren', family: 'Gezin', history: 'Geschiedenis', settings: 'Instellingen' },
   reports: { title: 'Rapporten' },
   notifications: { title: 'Meldingen' },
+  about: { title: 'Over de app' },
   academy: { title: 'Academie' },
   home: {
     title: 'Sussbury',

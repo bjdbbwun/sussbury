@@ -10,6 +10,8 @@ import { HomeScreen } from './components/shell/HomeScreen';
 import { ReportsScreen } from './components/ReportsScreen';
 import { AcademyScreen } from './components/AcademyScreen';
 import { NotificationsScreen } from './components/NotificationsScreen';
+import { SettingsCenterScreen } from './components/SettingsCenterScreen';
+import { AboutScreen } from './components/AboutScreen';
 import { HistoryScreen } from './components/shell/HistoryScreen';
 import { FamilyCenterScreen } from './components/FamilyCenterScreen';
 import { SettingsScreen } from './components/shell/SettingsScreen';
@@ -172,7 +174,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   // Reports and the academy are places you go to from the home grid, not tabs.
   // A push lands on /notifications?alert=<id>: that alert opens by itself.
   const [alertId, setAlertId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('alert'));
-  const [extraScreen, setExtraScreen] = useState<'reports' | 'academy' | 'notifications' | null>(
+  const [extraScreen, setExtraScreen] = useState<'reports' | 'academy' | 'notifications' | 'about' | null>(
     () => (new URLSearchParams(window.location.search).get('alert') ? 'notifications' : null),
   );
   // The tab this person was on before the check screen, so its back control can
@@ -484,7 +486,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     return (
       <AppFrame
       language={language}
-      title={extraScreen === 'notifications' ? (shellCopy(language).notifications?.title ?? '') : extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : shellTitle()}
+      title={extraScreen === 'about' ? (shellCopy(language).about?.title ?? '') : extraScreen === 'notifications' ? (shellCopy(language).notifications?.title ?? '') : extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : shellTitle()}
       active={active}
       onNav={goTab}
       onBack={extraScreen ? () => { setExtraScreen(null); setAlertId(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); } : activeTab === 'scan' ? goBackFromScan : undefined}
@@ -507,7 +509,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       )}
       backLabel={shellCopy(language).back}
     >
-        {extraScreen === 'notifications' ? (
+        {extraScreen === 'about' ? (
+          <AboutScreen language={language} />
+        ) : extraScreen === 'notifications' ? (
           <NotificationsScreen language={language} userId={user?.id ?? ''} openAlertId={alertId} />
         ) : extraScreen === 'reports' ? (
           <ReportsScreen language={language} history={history} words={words} />
@@ -558,18 +562,22 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         ) : activeTab === 'family' ? (
           <FamilyCenterScreen language={language} userId={user?.id ?? ''} />
         ) : (
-          <SettingsScreen
+          <SettingsCenterScreen
             language={language}
-            name={profile?.full_name || ''}
-            email={user?.email || ''}
-            theme={theme}
-            onLanguage={setLanguage}
-            onTheme={setTheme}
-            onHelp={() => setShowHelp(true)}
-            onSignOut={() => {
-              void handleLogout();
+            onLanguage={(next) => setLanguage(next)}
+            profile={profile}
+            email={user?.email ?? ''}
+            onNotifications={() => setExtraScreen('notifications')}
+            onFamily={() => setActiveTab('family')}
+            onReports={() => setExtraScreen('reports')}
+            onAbout={() => setExtraScreen('about')}
+            onExport={exportCsv}
+            onSignOut={() => { void handleLogout(); }}
+            onChangePassword={async (next) => {
+              const { error } = await supabase.auth.updateUser({ password: next });
+              return !error;
             }}
-            onDelete={() => setConfirmDelete(true)}
+            onDeleteAccount={() => setConfirmDelete(true)}
           />
         )}
 
@@ -674,34 +682,23 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         )}
 
         {activeTab === 'settings' && (
-          <div className="mx-auto w-full max-w-[760px] space-y-4">
-            <SettingsView
-              language={language}
-              setLanguage={setLanguage}
-              theme={theme}
-              setTheme={setTheme}
-              user={user}
-              profile={profile}
-              onLogout={handleLogout}
-              onOpenHelp={() => setShowHelp(true)}
-            />
-
-            <Card className="space-y-3">
-              <h2 className="text-[15px] font-semibold text-ink">{copy.deleteTitle}</h2>
-              <p className="text-[13px] leading-relaxed text-muted">{copy.deleteSentence}</p>
-              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-                {copy.deleteTitle}
-              </Button>
-              {deleteError ? <p role="alert" className="text-[12.5px] text-danger-ink">{deleteError}</p> : null}
-            </Card>
-
-            {accountDeleted ? (
-              <Card className="space-y-2">
-                <h2 className="text-[15px] font-semibold text-ink">{copy.deletedTitle}</h2>
-                <p className="text-[13px] leading-relaxed text-muted">{copy.deletedBody}</p>
-              </Card>
-            ) : null}
-          </div>
+          <SettingsCenterScreen
+            language={language}
+            onLanguage={(next) => setLanguage(next)}
+            profile={profile}
+            email={user?.email ?? ''}
+            onNotifications={() => setExtraScreen('notifications')}
+            onFamily={() => setActiveTab('family')}
+            onReports={() => setExtraScreen('reports')}
+            onAbout={() => setExtraScreen('about')}
+            onExport={exportCsv}
+            onSignOut={() => { void handleLogout(); }}
+            onChangePassword={async (next) => {
+              const { error } = await supabase.auth.updateUser({ password: next });
+              return !error;
+            }}
+            onDeleteAccount={() => setConfirmDelete(true)}
+          />
         )}
       </AppShell>
 

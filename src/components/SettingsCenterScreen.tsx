@@ -1,0 +1,180 @@
+// Settings: the account at the top, then one row per place you can go.
+//
+// Every row leads somewhere real. The appearance row has no chevron and does
+// not take a press, because the app is dark and there is nothing to switch: a
+// control that looks pressable and does nothing is worse than a line of text.
+
+import { useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Globe, Info, Lock, LogOut, Moon, BarChart3, Bell, Users } from 'lucide-react';
+import { isRtl, type Language } from '../i18n';
+
+const C = {
+  surface: '#202423',
+  line: '#2B2E2D',
+  ink: '#F2F5F3',
+  ink2: '#AEB7B3',
+  ink3: '#939C98',
+  danger: '#FF7A6B',
+};
+
+type Lang = 'ar' | 'en';
+const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en' };
+
+const COPY: Record<Lang, Record<string, string>> = {
+  ar: {
+    account: 'الحساب',
+    language: 'اللغة',
+    appearance: 'المظهر',
+    dark: 'داكن',
+    notifications: 'الإشعارات',
+    security: 'أمان الحساب',
+    family: 'إدارة العائلة',
+    reports: 'التقارير والتصدير',
+    about: 'معلومات التطبيق',
+    signOut: 'تسجيل الخروج',
+    password: 'تغيير كلمة المرور',
+    newPassword: 'كلمة المرور الجديدة',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    saved: 'تم التغيير.',
+    failed: 'لم يتم التغيير. تحقق من كلمة المرور الجديدة.',
+    deleteAccount: 'حذف الحساب',
+    exportCsv: 'تصدير السجل CSV',
+  },
+  en: {
+    account: 'Account',
+    language: 'Language',
+    appearance: 'Appearance',
+    dark: 'Dark',
+    notifications: 'Notifications',
+    security: 'Account security',
+    family: 'Manage the family',
+    reports: 'Reports and export',
+    about: 'App information',
+    signOut: 'Sign out',
+    password: 'Change password',
+    newPassword: 'New password',
+    save: 'Save',
+    cancel: 'Cancel',
+    saved: 'Changed.',
+    failed: 'Not changed. Check the new password.',
+    deleteAccount: 'Delete account',
+    exportCsv: 'Export history as CSV',
+  },
+};
+
+export interface SettingsCenterProps {
+  language: Language;
+  onLanguage: (language: Language) => void;
+  profile: { full_name?: string | null } | null;
+  email: string;
+  onNotifications: () => void;
+  onFamily: () => void;
+  onReports: () => void;
+  onAbout: () => void;
+  onExport: () => void;
+  onSignOut: () => void;
+  onChangePassword: (next: string) => Promise<boolean>;
+  onDeleteAccount: () => void;
+}
+
+export function SettingsCenterScreen({
+  language, onLanguage, profile, email, onNotifications, onFamily, onReports, onAbout,
+  onExport, onSignOut, onChangePassword, onDeleteAccount,
+}: SettingsCenterProps) {
+  const t = COPY[LANG[language] ?? 'ar'];
+  const rtl = isRtl(language);
+  const Chevron = rtl ? ChevronLeft : ChevronRight;
+  const [changing, setChanging] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [note, setNote] = useState<string | null>(null);
+
+  const row = (icon: ReactNode, label: string, value: string | null, onClick?: () => void) => (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      className="flex w-full items-center gap-3 px-4 py-3 text-start disabled:cursor-default"
+      style={{ borderTop: `1px solid ${C.line}` }}
+    >
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgba(255,255,255,0.04)', color: C.ink2 }}>
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1 text-[14px]" style={{ color: C.ink }}>{label}</span>
+      {value ? <span className="text-[12.5px]" style={{ color: C.ink3 }}>{value}</span> : null}
+      {onClick ? <Chevron size={16} color={C.ink3} aria-hidden="true" /> : null}
+    </button>
+  );
+
+  return (
+    <div className="space-y-4 pb-6" style={{ color: C.ink }}>
+      <section className="flex items-center gap-3 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[17px] font-bold" style={{ background: 'rgba(61,220,151,0.14)', color: '#3DDC97' }}>
+          {(profile?.full_name ?? email ?? '?').slice(0, 1)}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-semibold">{profile?.full_name ?? t.account}</span>
+          <span className="block truncate text-[12px]" style={{ color: C.ink3 }} dir="ltr">{email}</span>
+        </span>
+      </section>
+
+      <section className="overflow-hidden rounded-[20px]" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+        {row(<Globe size={15} strokeWidth={1.9} aria-hidden="true" />, t.language, language === 'Arabic' ? 'العربية' : 'English', () => onLanguage(language === 'Arabic' ? 'English' : 'Arabic'))}
+        {row(<Moon size={15} strokeWidth={1.9} aria-hidden="true" />, t.appearance, t.dark)}
+        {row(<Bell size={15} strokeWidth={1.9} aria-hidden="true" />, t.notifications, null, onNotifications)}
+        {row(<Lock size={15} strokeWidth={1.9} aria-hidden="true" />, t.security, null, () => setChanging((open) => !open))}
+        {row(<Users size={15} strokeWidth={1.9} aria-hidden="true" />, t.family, null, onFamily)}
+        {row(<BarChart3 size={15} strokeWidth={1.9} aria-hidden="true" />, t.reports, null, onReports)}
+        {row(<Info size={15} strokeWidth={1.9} aria-hidden="true" />, t.about, null, onAbout)}
+      </section>
+
+      {changing ? (
+        <section className="space-y-2 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+          <p className="text-[13px] font-bold">{t.security}</p>
+          <input
+            type="password"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={t.newPassword}
+            className="w-full rounded-[12px] px-3 py-2.5 text-[14px] outline-none"
+            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.line}`, color: C.ink }}
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={async () => {
+                const ok = await onChangePassword(draft);
+                setNote(ok ? t.saved : t.failed);
+                if (ok) setDraft('');
+              }}
+              className="flex-1 rounded-[12px] py-2.5 text-[14px] font-bold"
+              style={{ background: '#3DDC97', color: '#0E1211' }}
+            >
+              {t.save}
+            </button>
+            <button type="button" onClick={() => setChanging(false)} className="rounded-[12px] px-4 py-2.5 text-[14px]" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
+              {t.cancel}
+            </button>
+          </div>
+          <button type="button" onClick={onExport} className="w-full rounded-[12px] py-2.5 text-[13px]" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
+            {t.exportCsv}
+          </button>
+          <button type="button" onClick={onDeleteAccount} className="w-full rounded-[12px] py-2.5 text-[13px]" style={{ border: `1px solid rgba(255,122,107,0.35)`, color: C.danger }}>
+            {t.deleteAccount}
+          </button>
+          {note ? <p className="text-[12px]" style={{ color: note === t.saved ? '#3DDC97' : C.danger }}>{note}</p> : null}
+        </section>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={onSignOut}
+        className="flex w-full items-center justify-center gap-2 rounded-[20px] py-3 text-[14.5px] font-semibold"
+        style={{ border: `1px solid rgba(255,122,107,0.45)`, color: C.danger, background: 'rgba(255,122,107,0.06)' }}
+      >
+        <LogOut size={16} strokeWidth={1.9} aria-hidden="true" />
+        {t.signOut}
+      </button>
+    </div>
+  );
+}
