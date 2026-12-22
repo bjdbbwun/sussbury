@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import supabase from '../../lib/supabase';
 import { AUTH, type AuthCopy } from '../auth/copy';
 import { ACCENT, type Accent } from './accent';
-import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, LegalFooter, MUTED, ShieldHalo, Wordmark, authErrorCopy, copyFor, useRtl, type LoginV3Props } from './shared';
+import { CTA, FAINT, GOLD, GOLD_LIGHT, GoogleMark, INK, LangPill, MUTED, ShieldHalo, Wordmark, authErrorCopy, copyFor, useRtl, type LoginV3Props } from './shared';
 
 /* ---------------------------------------------------------------------------
    Creating an account, drawn the same way as the sign-in screen (direction B):
@@ -21,7 +21,6 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [role, setRole] = useState<'guardian' | 'senior'>('guardian');
-  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
@@ -37,7 +36,6 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
     // still sign in with what it has.
     if (password.length < 8) return fail(c.errShort);
     if (password !== confirm) return fail(c.errMismatchPass);
-    if (!agreed) return fail(c.errTerms);
     setBusy(true);
     try {
       const { error: authError } = await supabase.auth.signUp({
@@ -146,27 +144,6 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
                 {chip('senior', c.roleSenior)}
               </div>
 
-              <div className="flex items-start gap-2 pt-0.5">
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={agreed}
-                  onClick={() => setAgreed((v) => !v)}
-                  className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px]"
-                  style={{ background: agreed ? CTA : 'rgba(255,255,255,0.04)', border: `1px solid ${agreed ? 'rgba(126,196,255,0.6)' : 'rgba(255,255,255,0.16)'}` }}
-                >
-                  {agreed ? (
-                    <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7" fill="none" stroke="#0A0F18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  ) : null}
-                </button>
-                <span className="text-[11.5px] leading-[1.5]" style={{ color: MUTED }}>
-                  {c.agreeLead}{' '}
-                  <Link to="/terms" className="underline underline-offset-2" style={{ color: GOLD_LIGHT }}>{c.terms}</Link>
-                  {' '}{c.and}{' '}
-                  <Link to="/privacy" className="underline underline-offset-2" style={{ color: GOLD_LIGHT }}>{c.privacy}</Link>
-                </span>
-              </div>
-
               <button
                 type="submit"
                 disabled={busy}
@@ -207,7 +184,6 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
           </div>
         </div>
 
-        <LegalFooter c={c} rtl={rtl} compact />
       </div>
     </div>
   );
