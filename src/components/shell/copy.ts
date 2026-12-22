@@ -65,6 +65,7 @@ export interface ShellCopy {
   };
   settings: {
     title: string;
+    noName: string;
     account: string;
     name: string;
     email: string;
@@ -150,6 +151,7 @@ const AR: ShellCopy = {
     title: 'الإعدادات',
     account: 'الحساب',
     name: 'الاسم',
+    noName: 'حساب بلا اسم',
     email: 'البريد الإلكتروني',
     app: 'التطبيق',
     language: 'اللغة',
@@ -233,6 +235,7 @@ const EN: ShellCopy = {
     title: 'Settings',
     account: 'Account',
     name: 'Name',
+    noName: 'Account without a name',
     email: 'Email',
     app: 'App',
     language: 'Language',
@@ -316,6 +319,7 @@ const FR: ShellCopy = {
     title: 'Réglages',
     account: 'Compte',
     name: 'Nom',
+    noName: 'Compte sans nom',
     email: 'E-mail',
     app: 'Application',
     language: 'Langue',
@@ -399,6 +403,7 @@ const DE: ShellCopy = {
     title: 'Einstellungen',
     account: 'Konto',
     name: 'Name',
+    noName: 'Konto ohne Namen',
     email: 'E-Mail',
     app: 'App',
     language: 'Sprache',
@@ -482,6 +487,7 @@ const ES: ShellCopy = {
     title: 'Ajustes',
     account: 'Cuenta',
     name: 'Nombre',
+    noName: 'Cuenta sin nombre',
     email: 'Correo',
     app: 'Aplicación',
     language: 'Idioma',
@@ -565,6 +571,7 @@ const NL: ShellCopy = {
     title: 'Instellingen',
     account: 'Account',
     name: 'Naam',
+    noName: 'Account zonder naam',
     email: 'E-mail',
     app: 'App',
     language: 'Taal',

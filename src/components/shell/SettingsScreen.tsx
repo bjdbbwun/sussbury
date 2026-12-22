@@ -27,6 +27,10 @@ export function SettingsScreen({ language, name, email, theme, onLanguage, onThe
   const copy = shellCopy(language);
   const rtl = isRtl(language);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
+  // A name that is only the email's local part is not a name: the app derived
+  // it, nobody typed it. Say what is true instead of showing a half identity.
+  const derived = email ? email.split('@')[0] : '';
+  const shownName = name && name.trim() && name.trim() !== derived ? name : copy.settings.noName;
   const [langOpen, setLangOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -82,7 +86,7 @@ export function SettingsScreen({ language, name, email, theme, onLanguage, onThe
           {copy.settings.account}
         </p>
         <Card>
-          <Row icon={<User size={16} />} label={copy.settings.name} value={name || '—'} />
+          <Row icon={<User size={16} />} label={copy.settings.name} value={shownName} />
           <Row icon={<ShieldQuestion size={16} />} label={copy.settings.email} value={email || '—'} last />
         </Card>
       </section>
