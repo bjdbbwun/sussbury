@@ -97,4 +97,20 @@ export const BRAND_TEMPLATES: KnownTemplate[] = [
       titleWords: 12,
     },
   },
+  {
+    id: 'creditdumaroc-login',
+    brand: 'Crédit du Maroc',
+    kind: 'login',
+    officialDomains: ["creditdumaroc.ma","mycdm.ma"],
+    source: 'https://www.mycdm.ma/',
+    capturedAt: '2026-12-22',
+    fingerprint: {
+      forms: 1,
+      actions: ["self"],
+      types: ["text","password"],
+      names: ["usename","password"],
+      buttons: ["button","button","button","button","button","button","button","button","submit"],
+      titleWords: 4,
+    },
+  },
 ];

@@ -29,6 +29,28 @@ const PAGES = [
   { id: 'bankofafrica-home', brand: 'Bank of Africa', domains: ['bankofafrica.ma', 'bmcebank.ma'], url: 'https://www.bankofafrica.ma/' },
 ];
 
+// Sign-in pages whose form is built by a script: the HTML a fetch returns holds
+// no input at all, so these were read from the rendered DOM in a browser, with
+// the same extraction the module uses on the HTML path. Everything else about
+// them is identical to an HTML capture.
+const RENDERED = [
+  {
+    id: 'creditdumaroc-login',
+    brand: 'Crédit du Maroc',
+    domains: ['creditdumaroc.ma', 'mycdm.ma'],
+    url: 'https://www.mycdm.ma/',
+    kind: 'login',
+    fingerprint: {
+      forms: 1,
+      actions: ['self'],
+      types: ['text', 'password'],
+      names: ['usename', 'password'],
+      buttons: ['button', 'button', 'button', 'button', 'button', 'button', 'button', 'button', 'submit'],
+      titleWords: 4,
+    },
+  },
+];
+
 const UA = 'Mozilla/5.0 (compatible; sussbury-template-study/1.0; +https://sussbury.vercel.app)';
 const capturedAt = new Date().toISOString().slice(0, 10);
 
@@ -43,6 +65,11 @@ for (const page of PAGES) {
     continue;
   }
   entries.push({ ...page, capturedAt, fingerprint: fp });
+}
+
+for (const page of RENDERED) {
+  console.log(page.id, 'rendered', `${page.fingerprint.forms} forms`, `${page.fingerprint.names.length} fields`);
+  entries.push({ ...page, capturedAt });
 }
 
 const body = entries
