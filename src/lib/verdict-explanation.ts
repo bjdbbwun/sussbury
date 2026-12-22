@@ -22,7 +22,7 @@
 // combined sentence, and the evidence rows.
 // ---------------------------------------------------------------------------
 
-import { renderReasons, resolveLanguage, type ScanSignal } from './reasons.js';
+import { renderReasons, resolveLanguage, sourceLabel, type ScanSignal } from './reasons.js';
 
 export type ExplainLanguage = 'en' | 'ar' | 'fr' | 'es' | 'de' | 'nl';
 export type ExplainKind = 'url' | 'message' | 'file' | 'wallet';
@@ -415,8 +415,13 @@ const LIST_NAMES: Record<string, string> = {
   urlhaus: 'URLhaus',
 };
 
-function listName(value: string): string {
+function listName(value: string, language: string): string {
   const key = value.toLowerCase();
+  // The ingest jobs write operator keys (bank_sweep_2026-12-19). The label a
+  // person reads comes from the same table the sentence uses, so the row and
+  // the sentence never disagree about whose list made the claim.
+  const labelled = sourceLabel(value, language);
+  if (labelled !== value) return labelled;
   return LIST_NAMES[key] ?? value;
 }
 
@@ -462,7 +467,7 @@ function evidenceFrom(signals: ScanSignal[], host: string | null, language: stri
         if (params.phrase) add('template', String(params.phrase));
         break;
       case 'LISTED_BLOCKLIST':
-        if (params.source) add('list', listName(String(params.source)));
+        if (params.source) add('list', listName(String(params.source), language));
         break;
       case 'CONTENT_WALLET_DEPOSIT':
       case 'CONTENT_WALLET_ADDRESS':
