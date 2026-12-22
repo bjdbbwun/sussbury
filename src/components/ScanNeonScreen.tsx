@@ -10,6 +10,7 @@ import { verdictMeta, type ScanRow } from '../lib/types';
 import { isVerifiedDomain } from '../lib/verdict-card';
 import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
+import { ScanScreen } from './ScanScreen';
 import { ResultFeedback } from './ResultFeedback';
 
 /* ---------------------------------------------------------------------------
@@ -94,6 +95,7 @@ export function ScanNeonScreen({
   onNav,
   onScanned,
   onBack,
+  onHelp,
   bare = false,
 }: {
   language: Language;
@@ -105,6 +107,8 @@ export function ScanNeonScreen({
   onScanned?: () => void;
   /** Leaves the screen: the header's back control, when the screen draws one. */
   onBack?: () => void;
+  /** Opens the help sheet, the same one the settings screen opens. */
+  onHelp?: () => void;
   /** Drawn inside the app frame: no top bar and no rail of its own. */
   bare?: boolean;
 }) {
@@ -339,6 +343,27 @@ export function ScanNeonScreen({
       setBusy(false);
     }
   };
+
+  // The check screen is the dark design now; the result still renders through
+  // the existing card until its own screen is converted.
+  if (!answer) {
+    return (
+      <ScanScreen
+        language={language}
+        value={field}
+        onValue={setField}
+        onSubmit={() => void submit()}
+        busy={busy}
+        error={error}
+        onPaste={() => {
+          void navigator.clipboard?.readText?.().then((text) => {
+            if (text) setField(text);
+          }).catch(() => undefined);
+        }}
+        onPick={onPicture}
+      />
+    );
+  }
 
   return (
     <div className="w-full">
