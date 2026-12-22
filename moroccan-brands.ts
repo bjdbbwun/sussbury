@@ -99,7 +99,7 @@ export const MOROCCAN_BRANDS: MoroccanBrand[] = [
   {
     id: "albarid",
     name: "Al Barid Bank",
-    aliases: ["al barid bank", "al barid", "barid bank"],
+    aliases: ["al barid bank", "al barid", "barid bank", "baridbank"],
     officialDomains: ["albaridbank.ma"],
     category: "bank",
     confidence: "own-page",

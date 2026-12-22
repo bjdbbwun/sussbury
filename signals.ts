@@ -1392,8 +1392,23 @@ export function decideVerdict(
   // phrase is a scam even if every other signal is clean.
   const proof = signals.some((signal) => signal.severity === "proof");
 
+  // A score built out of names and redirects is not a finding. A resemblance
+  // weighs 40 and a redirect to somewhere else weighs 15, which together reach
+  // the threshold without anyone having seen a page that asks for anything. So
+  // points alone carry a verdict to dangerous only when the page itself said
+  // something: a form, a field, or the content rules.
+  const pageEvidence = signals.some(
+    (signal) =>
+      signal.severity !== "info" &&
+      (CONTENT_SIGNAL_CODES.has(signal.code) ||
+        signal.code === "PAGE_CROSS_ORIGIN_FORM" ||
+        signal.code === "PAGE_PASSWORD_FIELD" ||
+        signal.code === "PAGE_CARD_FIELD" ||
+        signal.code === "PAGE_FORM_OFFSITE_BRAND"),
+  );
+
   let verdict: SignalReport["verdict"];
-  if (proof || externalEvidence || score >= 70 || (contentAgreement && pageReached && score >= 45)) verdict = "dangerous";
+  if (proof || externalEvidence || (score >= 70 && pageEvidence) || (contentAgreement && pageReached && score >= 45)) verdict = "dangerous";
   else if (score >= 25 || leadOnlyHit) verdict = "suspicious";
   else if (!pageReached || sourcesFailed.length > 0) verdict = "unknown";
   else verdict = "safe";
@@ -1497,6 +1512,30 @@ const FOR_SALE_MARKERS = [
   "dan.com",
   "lease to own this domain",
 ];
+
+/**
+ * The marketplaces that park a name and offer it for sale.
+ *
+ * A lookalike domain that lands here is a name someone is trying to sell, not a
+ * page that asks for a password. The parking page is usually a script shell with
+ * no readable text, so the host it lands on is the evidence.
+ */
+const MARKETPLACE_HOSTS = [
+  "hugedomains.com",
+  "sedo.com",
+  "afternic.com",
+  "dan.com",
+  "domainmarket.com",
+  "buydomains.com",
+  "undeveloped.com",
+  "squadhelp.com",
+];
+
+export function isDomainMarketplaceHost(host: string | null | undefined): boolean {
+  const value = String(host ?? "").toLowerCase().replace(/\.$/, "");
+  if (!value) return false;
+  return MARKETPLACE_HOSTS.some((market) => value === market || value.endsWith(`.${market}`));
+}
 
 export function isDomainForSalePage(
   title: string | null | undefined,
@@ -1777,6 +1816,11 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // built by a script, so what a browser shows was never seen by us.
   if (page.reached && page.jsShell) {
     signals.push({ code: "PAGE_JS_SHELL", severity: "info", params: { host: finalHost || host } });
+  }
+  // The name is on sale. Nobody has been asked for a password on the
+  // marketplace, so this is a sale and not a phishing page.
+  if (isDomainMarketplaceHost(finalHost || host)) {
+    signals.push({ code: "PAGE_DOMAIN_FOR_SALE", severity: "info", params: { host: finalHost || host } });
   }
 
   // 4d-early. The feed hit against a brand's own domain ---------------------
