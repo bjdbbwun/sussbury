@@ -215,17 +215,55 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     };
   }, []);
 
-  // The overview only ever counts rows that exist: checks from scan_history
-  // that are already loaded, and alerts the server says are unread. Nothing on
-  // that screen is a score, and nothing claims the account is protected.
+  // The card says "this week", so its numbers are counted by the server over
+  // the same seven days. Counting the loaded rows instead was right only while
+  // a person had fewer checks than the list holds: past that the card would
+  // quietly report a smaller week than the one that happened.
+  const [weekCounts, setWeekCounts] = useState<{ checks: number; safe: number; suspicious: number; dangerous: number } | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    (async () => {
+      const count = async (verdict?: string) => {
+        let query = supabase
+          .from('scan_history')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+          .gte('created_at', since);
+        if (verdict) query = query.eq('verdict', verdict);
+        const { count: value, error } = await query;
+        if (error) throw new Error(error.message);
+        return value ?? 0;
+      };
+      try {
+        const [checks, safe, suspicious, dangerous] = await Promise.all([
+          count(),
+          count('safe'),
+          count('suspicious'),
+          count('dangerous'),
+        ]);
+        if (!cancelled) setWeekCounts({ checks, safe, suspicious, dangerous });
+      } catch {
+        // The loaded rows still give a smaller, honest number rather than none.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, history.length]);
+
+  // The overview only ever counts rows that exist: checks from scan_history,
+  // and alerts the server says are unread. Nothing on that screen is a score,
+  // and nothing claims the account is protected.
   const weekStatus: WeekStatus = (() => {
     const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const week = history.filter((row) => row.timestamp.getTime() >= since);
     return {
-      checks: week.length,
-      safe: week.filter((row) => row.verdict === 'safe').length,
-      suspicious: week.filter((row) => row.verdict === 'suspicious').length,
-      dangerous: week.filter((row) => row.verdict === 'dangerous').length,
+      checks: weekCounts?.checks ?? week.length,
+      safe: weekCounts?.safe ?? week.filter((row) => row.verdict === 'safe').length,
+      suspicious: weekCounts?.suspicious ?? week.filter((row) => row.verdict === 'suspicious').length,
+      dangerous: weekCounts?.dangerous ?? week.filter((row) => row.verdict === 'dangerous').length,
       alerts: unreadAlerts,
     };
   })();
