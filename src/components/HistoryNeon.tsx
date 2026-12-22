@@ -98,7 +98,7 @@ const LABELS: Record<string, Labels> = {
     empty: 'لا فحوصات في هذه الفترة',
     clearAsk: 'مسح السجل؟', clearBody: 'سيُحذف كل سجل الفحوصات من هذا الحساب. لا يمكن الرجوع.', cancel: 'إلغاء', clearConfirm: 'امسح', copied: 'تم النسخ', copy: 'نسخ',
     exportCsv: 'تصدير CSV', clearHistory: 'مسح السجل',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],
   },
   English: {
     title: 'History', today: 'Today', checks: 'checks',

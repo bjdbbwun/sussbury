@@ -376,8 +376,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   const tabs: ShellTab[] = [
     { id: 'scanner', label: copy.tabScanner, icon: ShieldCheck },
     { id: 'scan', label: copy.tabScanner, icon: ShieldCheck },
-    { id: 'family', label: copy.tabFamily, icon: Users },
     { id: 'history', label: copy.tabHistory, icon: HistoryIcon },
+    { id: 'family', label: copy.tabFamily, icon: Users },
     ...(isOwner ? [{ id: 'owner', label: copy.tabOwner, icon: BarChart3 }] : []),
     { id: 'settings', label: copy.tabSettings, icon: SettingsIcon },
   ];
