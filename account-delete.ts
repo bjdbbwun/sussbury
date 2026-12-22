@@ -162,6 +162,17 @@ export async function deleteAccountData(
   );
   if (failedUsage) return { ok: false, failed: failedUsage };
 
+  // The rate-limit windows are keyed by bucket, and the scan bucket is the
+  // account id: `scan:<uuid>`. It is the one table where the id sits inside a
+  // text key rather than in a column, so the deletion that walked columns left
+  // it behind - the account was gone and its identifier was still in the
+  // database, under a screen that had just said the account and its data were
+  // deleted.
+  const failedLimit = await step('your check limits', () =>
+    store.from('rate_limit_windows').delete().eq('bucket', `scan:${userId}`),
+  );
+  if (failedLimit) return { ok: false, failed: failedLimit };
+
   // The messages this person chose to share, keyed by the same kind of salted
   // hash and found by recomputing it.
   if (hasFeedbackPepper) {

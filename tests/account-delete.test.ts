@@ -208,6 +208,11 @@ test('the app_settings table and the user_id delete are gone for good', () => {
   // One owner for the deletion. The route never refuses up front for a missing
   // salt any more: it passes what it has and the delete reports a real failure.
   assert.equal((app.match(/deleteAccountData\(/g) ?? []).length, 1);
+  // The rate-limit rows carry the account id inside a text bucket, so no column
+  // walk would ever have found them. They are deleted by the key itself, and a
+  // deletion that leaves the id behind contradicts what the screen promises.
+  const deletion = readFileSync(fileURLToPath(new URL('../account-delete.ts', import.meta.url)), 'utf8');
+  assert.match(deletion, /from\('rate_limit_windows'\)[\s\S]{0,120}?bucket[\s\S]{0,60}?scan:/);
   assert.equal(/code: "not_configured"\s*,\s*\n\s*message: "Account deletion/.test(app), false);
   assert.match(app, /code: "incomplete"/);
 });
