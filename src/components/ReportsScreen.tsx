@@ -24,7 +24,7 @@ const COPY: Record<Lang, {
 }> = {
   ar: {
     title: 'التقارير',
-    sub: 'إحصاءات محفظتك',
+    sub: 'إحصاءات فحوصاتك',
     split: 'توزيع الفحوصات',
     week: 'آخر 7 أيام',
     tipTitle: 'نصيحة اليوم',
@@ -36,7 +36,7 @@ const COPY: Record<Lang, {
   },
   en: {
     title: 'Reports',
-    sub: 'Your checks in numbers',
+    sub: 'What your checks add up to',
     split: 'How the checks split',
     week: 'Last 7 days',
     tipTitle: 'Today’s note',
@@ -87,7 +87,7 @@ export function ReportsScreen({ language, history, words }: ReportsScreenProps) 
 
   if (total === 0) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 pb-6">
         <header>
                     <p className="text-[13px]" style={{ color: 'var(--nb-muted)' }}>{t.sub}</p>
         </header>

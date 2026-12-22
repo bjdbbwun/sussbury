@@ -29,6 +29,8 @@ export interface HomeProps {
   onOpenFamily: () => void;
   onOpenReports: () => void;
   onOpenAcademy: () => void;
+  /** False until the first read of the history comes back. */
+  ready?: boolean;
 }
 
 const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
@@ -80,7 +82,7 @@ const unverifiedLine = (n: number, language: string) => {
   return (UNVERIFIED[key] ?? UNVERIFIED.en)(n);
 };
 
-export function HomeScreen({ language, words, week, lastCheck, recent, alerts, onCheck, onSeeAll, onOpenFamily, onOpenReports, onOpenAcademy }: HomeProps) {
+export function HomeScreen({ language, words, week, lastCheck, recent, alerts, onCheck, onSeeAll, onOpenFamily, onOpenReports, onOpenAcademy, ready = true }: HomeProps) {
   const copy = shellCopy(language);
   const key = LANG_KEY[language] ?? 'en';
   const tileCopy = TILE_COPY[key] ?? TILE_COPY.en;
@@ -88,7 +90,9 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   const state =
-    week.checks === 0
+    !ready
+      ? { title: copy.home.stateLoading ?? 'جارٍ التحميل…', sub: '', tone: 'neutral' }
+      : week.checks === 0
       ? { title: copy.home.stateEmpty, sub: copy.home.stateEmptySub, tone: 'neutral' }
       : week.dangerous > 0
         ? { title: copy.home.stateDanger, sub: copy.home.stateDangerSub, tone: 'dangerous' }
@@ -136,7 +140,7 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
           </p>
 
           <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-[38px] font-semibold leading-none tabular-nums">{week.checks}</span>
+            <span className="text-[38px] font-semibold leading-none tabular-nums">{ready ? week.checks : '—'}</span>
             <span className="text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
               {countLabel(week.checks, language, 'checks')}
             </span>

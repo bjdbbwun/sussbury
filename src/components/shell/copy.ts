@@ -20,6 +20,7 @@ export interface ShellCopy {
     lastCheck: string;
     noCheck: string;
     stateEmpty: string;
+    stateLoading?: string;
     stateEmptySub: string;
     stateDanger: string;
     stateDangerSub: string;
@@ -110,6 +111,7 @@ const AR: ShellCopy = {
     lastCheck: 'آخر فحص',
     noCheck: 'لا فحص بعد',
     stateEmpty: 'جاهز للفحص',
+    stateLoading: 'جارٍ التحميل…',
     stateEmptySub: 'لم يُجرَ أي فحص بعد. أول رسالة تفحصها تظهر هنا.',
     stateDanger: 'ظهر خطر خلال هذا الأسبوع',
     stateDangerSub: 'راجع السجل لتعرف ما وجدناه.',
@@ -200,6 +202,7 @@ const EN: ShellCopy = {
     lastCheck: 'Last check',
     noCheck: 'No checks yet',
     stateEmpty: 'Ready to check',
+    stateLoading: 'Loading…',
     stateEmptySub: 'Nothing checked yet. The first message you check shows up here.',
     stateDanger: 'Something dangerous this week',
     stateDangerSub: 'Open the history to see what we found.',

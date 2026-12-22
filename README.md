@@ -137,6 +137,13 @@ Redis counter with `@upstash/ratelimit` wrapped around the same middleware, or a
 row in Supabase incremented per request. Until one of those is in place, treat
 the limits as a speed bump.
 
+## Known dead weight
+
+- `family_members` exists in the schema and is **not used** by the app: the
+  circle is `profiles` (membership and `share_level`) plus `family_invites`
+  (pending invitations). Do not build on `family_members`; it is left in place
+  until after the current deploy settles, then dropped in its own migration.
+
 ## Architecture
 
 ```

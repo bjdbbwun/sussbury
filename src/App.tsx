@@ -178,6 +178,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   }, [activeTab]);
   const goBackFromScan = () => setActiveTab(backTarget(previousTab.current, 'scan') as TabId);
   const [history, setHistory] = useState<ScanRow[]>([]);
+  // Until the first read comes back, the screen must not claim there is nothing:
+  // an empty list and an unread list look identical, and one of them is a lie.
+  const [historyReady, setHistoryReady] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -249,8 +252,10 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
 
       if (error) {
         console.error('Could not load scan history:', error.message);
+        setHistoryReady(true);
         return;
       }
+      setHistoryReady(true);
 
       setHistory(
         (data ?? []).map((row: any) => ({
@@ -486,6 +491,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               dangerous: weekStatus.dangerous,
             }}
             lastCheck={newest ? clock(newest.timestamp, language) : ''}
+            ready={historyReady}
             recent={recentRows}
             alerts={unreadAlerts}
             onCheck={() => setActiveTab('scan')}
