@@ -53,9 +53,13 @@ export function loadLanguage(): Language {
     const saved = localStorage.getItem(LANGUAGE_KEY);
     if (isLanguage(saved)) return saved;
   } catch {
-    /* storage blocked: the device language decides */
+    /* storage blocked: Arabic is still the default */
   }
-  return detectLanguage();
+  // Arabic is the default, always, whatever the phone is set to: the app is
+  // written for a Moroccan reader first, and Settings is where a different
+  // language is chosen. The device language used to decide, which is how the
+  // whole app came up in English on a phone set to English.
+  return 'Arabic';
 }
 
 export function saveLanguage(language: Language): void {
