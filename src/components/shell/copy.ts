@@ -285,12 +285,15 @@ const EN: ShellCopy = {
 const FR: ShellCopy = {
   back: 'Retour',
   nav: { home: 'Accueil', check: 'Vérifier', family: 'Famille', history: 'Historique', settings: 'Réglages' },
+  reports: { title: 'Rapports' },
+  academy: { title: 'Académie' },
   home: {
     title: 'Sussbury',
     week: 'Cette semaine',
     lastCheck: 'Dernière vérification',
     noCheck: 'Aucune vérification',
     stateEmpty: 'Prêt à vérifier',
+    stateLoading: 'Chargement…',
     stateEmptySub: 'Rien de vérifié pour l’instant. Votre première vérification apparaîtra ici.',
     stateDanger: 'Un danger cette semaine',
     stateDangerSub: 'Ouvrez l’historique pour voir ce que nous avons trouvé.',
@@ -373,12 +376,15 @@ const FR: ShellCopy = {
 const DE: ShellCopy = {
   back: 'Zurück',
   nav: { home: 'Start', check: 'Prüfen', family: 'Familie', history: 'Verlauf', settings: 'Einstellungen' },
+  reports: { title: 'Berichte' },
+  academy: { title: 'Akademie' },
   home: {
     title: 'Sussbury',
     week: 'Diese Woche',
     lastCheck: 'Letzte Prüfung',
     noCheck: 'Noch keine Prüfung',
     stateEmpty: 'Bereit zum Prüfen',
+    stateLoading: 'Wird geladen…',
     stateEmptySub: 'Noch nichts geprüft. Die erste Prüfung erscheint hier.',
     stateDanger: 'Diese Woche eine Gefahr',
     stateDangerSub: 'Öffne den Verlauf, um zu sehen, was wir gefunden haben.',
@@ -461,12 +467,15 @@ const DE: ShellCopy = {
 const ES: ShellCopy = {
   back: 'Atrás',
   nav: { home: 'Inicio', check: 'Revisar', family: 'Familia', history: 'Historial', settings: 'Ajustes' },
+  reports: { title: 'Informes' },
+  academy: { title: 'Academia' },
   home: {
     title: 'Sussbury',
     week: 'Esta semana',
     lastCheck: 'Última comprobación',
     noCheck: 'Aún no hay comprobaciones',
     stateEmpty: 'Listo para comprobar',
+    stateLoading: 'Cargando…',
     stateEmptySub: 'Todavía no has comprobado nada. La primera aparecerá aquí.',
     stateDanger: 'Algo peligroso esta semana',
     stateDangerSub: 'Abre el historial para ver qué encontramos.',
@@ -549,12 +558,15 @@ const ES: ShellCopy = {
 const NL: ShellCopy = {
   back: 'Terug',
   nav: { home: 'Start', check: 'Controleren', family: 'Gezin', history: 'Geschiedenis', settings: 'Instellingen' },
+  reports: { title: 'Rapporten' },
+  academy: { title: 'Academie' },
   home: {
     title: 'Sussbury',
     week: 'Deze week',
     lastCheck: 'Laatste controle',
     noCheck: 'Nog geen controle',
     stateEmpty: 'Klaar om te controleren',
+    stateLoading: 'Laden…',
     stateEmptySub: 'Nog niets gecontroleerd. De eerste controle verschijnt hier.',
     stateDanger: 'Iets gevaarlijks deze week',
     stateDangerSub: 'Open de geschiedenis om te zien wat we vonden.',
