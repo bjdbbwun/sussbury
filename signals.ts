@@ -1325,13 +1325,21 @@ export function decideVerdict(
     (signal) => signal.code === "LISTED_BLOCKLIST" && !signal.params?.downgraded,
   );
   const confirmedHit = blocklistHits.some((signal) => signal.severity === "high");
-  const leadOnlyHit = blocklistHits.length > 0 && !confirmedHit;
+  // A candidate listing is a lead, like a DNS-only listing: it says the name is
+  // on a list of lookalikes, which is not the same as a page that was caught.
+  const candidateHit = signals.some((signal) => signal.code === "LISTED_CANDIDATE");
+  const leadOnlyHit = (blocklistHits.length > 0 && !confirmedHit) || candidateHit;
   // A link that lands on a copy of a brand is the same evidence as a host that
   // is one: the destination is where the person ends up, and the wrapper's name
   // says nothing about it.
+  //
+  // A name that resembles a brand is not evidence by itself. Anyone can register
+  // baridbank.com, and a domain offered for sale is not a scam that was caught:
+  // the resemblance makes it a lead, and the page has to show something before
+  // the card calls it phishing. A page that does show it reaches dangerous on the
+  // score the brand and the content signals add up to.
   const externalEvidence =
     confirmedHit ||
-    signals.some((signal) => signal.code === "BRAND_IMPERSONATION") ||
     // Only the confident version of a destination hit carries a verdict to
     // dangerous; a brand we know only through DNS stays a lead, the same way a
     // DNS-verified blocklist entry does.
@@ -1362,7 +1370,7 @@ export interface AnalyzeOptions {
   /** Registration age in days, or null when neither RDAP nor WHOIS could answer. */
   domainAgeDays: number | null;
   /** What Sussbury's own threat table said about this host, if it was asked. */
-  threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string };
+  threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string; evidence?: "confirmed" | "candidate" };
   /** DNS-over-HTTPS answer for the host, when one was made. */
   dns?: "resolves" | "no-record" | "unknown";
   /**
@@ -1371,7 +1379,7 @@ export interface AnalyzeOptions {
    */
   destination?: (host: string) => Promise<{
     domainAgeDays: number | null;
-    threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string };
+    threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string; evidence?: "confirmed" | "candidate" };
   }>;
 }
 
@@ -1431,6 +1439,38 @@ export function passwordOverPlainHttp(passwordField: boolean, url: string): bool
   return Boolean(passwordField) && !String(url).toLowerCase().startsWith("https:");
 }
 
+/**
+ * Whether the page is a marketplace selling the domain itself.
+ *
+ * A parked name on sale is not a phishing page: nobody has been asked for a
+ * password there. Saying it is one is how a lookalike domain that its owner is
+ * trying to sell became a confirmed scam. The words below are the ones the
+ * parking services put on the page, and only the page's own text is read.
+ */
+const FOR_SALE_MARKERS = [
+  "buy this domain",
+  "this domain is for sale",
+  "domain is for sale",
+  "domain name is for sale",
+  "the domain is for sale",
+  "make an offer on this domain",
+  "inquire about this domain",
+  "hugedomains",
+  "afternic",
+  "sedo.com",
+  "dan.com",
+  "lease to own this domain",
+];
+
+export function isDomainForSalePage(
+  title: string | null | undefined,
+  text: string | null | undefined,
+): boolean {
+  const hay = `${title ?? ""}\n${text ?? ""}`.toLowerCase();
+  if (!hay.trim()) return false;
+  return FOR_SALE_MARKERS.some((marker) => hay.includes(marker));
+}
+
 export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): Promise<SignalReport> {
   const signals: Signal[] = [];
   const sourcesChecked: string[] = [];
@@ -1455,11 +1495,18 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
 
   if (table?.status === "hit") {
     sourcesChecked.push("threat-table");
-    signals.push({
-      code: "LISTED_BLOCKLIST",
-      severity: blocklistHitSeverity(table.source),
-      params: { source: table.source ?? "threat-table" },
-    });
+    // A candidate is a name a sweep wrote down, not a page someone reported. It
+    // is said out loud, and it is a lead: a name that looks like a bank is not
+    // evidence that the name was used to phish with it.
+    if (table.evidence === "candidate") {
+      signals.push({ code: "LISTED_CANDIDATE", severity: "medium", params: { source: table.source ?? "threat-table" } });
+    } else {
+      signals.push({
+        code: "LISTED_BLOCKLIST",
+        severity: blocklistHitSeverity(table.source),
+        params: { source: table.source ?? "threat-table" },
+      });
+    }
   } else if (table?.status === "clean") {
     sourcesChecked.push("threat-table");
   } else if (table) {
@@ -1742,6 +1789,12 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     }
     if (detectUrgencyDemand(page.text)) {
       signals.push({ code: "CONTENT_URGENCY_DEMAND", severity: "medium" });
+    }
+    // A domain offered for sale is not a scam that was caught. A name that looks
+    // like a bank and a page selling that name is a lead, and the card says so
+    // instead of accusing the page of phishing.
+    if (isDomainForSalePage(page.title, page.text)) {
+      signals.push({ code: "PAGE_DOMAIN_FOR_SALE", severity: "info", params: { host: leftTheHost ? finalHost : host } });
     }
     if (page.hiddenEmbed) {
       signals.push({ code: "CONTENT_HIDDEN_EMBED", severity: "high" });

@@ -258,13 +258,13 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
     const parents = parentDomainKeys(host);
     const { data: rows, error: hitError } = await supabase
       .from("threat_entries")
-      .select("source, kind, entry")
+      .select("source, kind, entry, evidence")
       .in("entry", [...keys, ...parents])
       .in("source", enabled)
       .limit(20);
     if (hitError) throw new Error(hitError.message);
     const hit = chooseThreatHit(rows ?? [], keys, parents);
-    return hit ? { status: "hit", source: hit.source, matched: hit.entry } : { status: "clean" };
+    return hit ? { status: "hit", source: hit.source, matched: hit.entry, evidence: hit.evidence } : { status: "clean" };
   } catch (error: any) {
     console.error("[Sussbury Threat Table Error]:", error?.message || error);
     return { status: "unavailable" };
