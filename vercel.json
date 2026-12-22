@@ -37,6 +37,10 @@
   ],
   "crons": [
     {
+      "path": "/api/v1/internal/purge-sos-locations",
+      "schedule": "20 4 * * *"
+    },
+    {
       "path": "/api/v1/internal/ingest/cert_polska",
       "schedule": "47 3 * * *"
     },

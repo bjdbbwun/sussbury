@@ -975,9 +975,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     const smsOn = smsConfigured();
     if (!push && !smsOn) return undefined;
 
-    return async (guardianId: string) => {
+    return async (guardianId: string, alertId: string | null) => {
       let language: string | null = null;
       let phone: string | null = null;
+      let name: string | null = null;
       try {
         const { data } = await supabase
           .from("profiles")
@@ -990,9 +991,31 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         language = null;
         phone = null;
       }
+      // The name the notification says out loud. Read from the alert row, so a
+      // push can only ever name the person the alert is about.
+      if (alertId) {
+        try {
+          const { data: alert } = await supabase
+            .from("family_alerts")
+            .select("senior_id")
+            .eq("id", alertId)
+            .maybeSingle();
+          const seniorId = (alert as { senior_id?: string } | null)?.senior_id ?? null;
+          if (seniorId) {
+            const { data: senior } = await supabase
+              .from("profiles")
+              .select("full_name")
+              .eq("id", seniorId)
+              .maybeSingle();
+            name = (senior as { full_name?: string } | null)?.full_name ?? null;
+          }
+        } catch {
+          name = null;
+        }
+      }
       // The guardian's own language decides the words, not the language of the
       // person who was checked.
-      if (push) await push(guardianId, pushPayloadFor(language));
+      if (push) await push(guardianId, pushPayloadFor(language, { alertId, kind: "threat", name }));
       if (smsOn) await sendSms(phone, smsTextFor(language));
     };
   };
@@ -2019,6 +2042,124 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (error: any) {
       console.error("[Sussbury Learning Stats]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The count is not available right now." });
+    }
+  });
+
+  // The emergency button. It lives on the server for one reason: the row and
+  // the push have to be one act. The screen used to insert the row itself, so
+  // an SOS reached the guardian only if the guardian opened the app - which is
+  // the one moment they are not looking.
+  app.post("/api/v1/sos", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    // A button pressed twice, or a page reloaded mid-countdown, is one SOS.
+    if (user.id) {
+      try {
+        const windowStart = new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
+        const { data } = await getSupabaseAdmin().rpc("rate_limit_hit", {
+          p_bucket: `sos:${user.id}`,
+          p_window_start: windowStart,
+        });
+        if (typeof data === "number" && data > 3) {
+          return res.status(429).json({ success: false, code: "too_many", message: "An SOS was already sent. Give it a minute." });
+        }
+      } catch (limitError: any) {
+        console.error("[Sussbury SOS Limit]:", limitError?.message || limitError);
+      }
+    }
+
+    const lat = Number(req.body?.lat);
+    const lng = Number(req.body?.lng);
+    const accuracy = Number(req.body?.accuracy);
+    const hasLocation =
+      Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      // The write is an RPC: the row, the circle and the caller's identity are
+      // decided inside the database, not by anything the browser sent.
+      const { data, error } = await supabase.rpc("raise_sos", {
+        p_lat: hasLocation ? lat : null,
+        p_lng: hasLocation ? lng : null,
+        p_accuracy: hasLocation && Number.isFinite(accuracy) ? accuracy : null,
+      });
+      if (error) throw new Error(error.message);
+      const result = (data ?? {}) as { ok?: boolean; reason?: string; alert_id?: string; guardian_id?: string };
+      if (!result.ok || !result.alert_id) {
+        return res.status(409).json({ success: false, code: result.reason || "no_circle", message: "There is no family circle to tell yet." });
+      }
+
+      // The push is the alert. If it fails, the row still exists and the screen
+      // still says it was sent, because it was: the guardian will see it.
+      let notified = false;
+      try {
+        const push = buildPushDeliverer(supabase);
+        if (push) {
+          let language: string | null = null;
+          let name: string | null = null;
+          try {
+            const { data: guardian } = await supabase
+              .from("profiles")
+              .select("language")
+              .eq("id", result.guardian_id ?? "")
+              .maybeSingle();
+            language = (guardian as { language?: string } | null)?.language ?? null;
+            const { data: senior } = await supabase
+              .from("profiles")
+              .select("full_name")
+              .eq("id", user.id)
+              .maybeSingle();
+            name = (senior as { full_name?: string } | null)?.full_name ?? null;
+          } catch {
+            language = null;
+          }
+          const sent = await push(result.guardian_id as string, pushPayloadFor(language, {
+            alertId: result.alert_id,
+            kind: "sos",
+            name,
+          }));
+          notified = Number(sent?.sent ?? 0) > 0;
+        }
+      } catch (pushError: any) {
+        console.error("[Sussbury SOS Push]:", pushError?.message || pushError);
+      }
+
+      return res.json({
+        success: true,
+        alertId: result.alert_id,
+        notified,
+        // Said out loud so the screen can tell the person the truth: an SOS
+        // recorded with no device to ring is still recorded.
+        hasLocation,
+      });
+    } catch (error: any) {
+      console.error("[Sussbury SOS]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The SOS could not be sent. Try again." });
+    }
+  });
+
+  // Where an SOS was is kept for a day, and no longer. A location is the most
+  // sensitive thing this app ever holds, and holding it past the emergency is
+  // holding it for no reason.
+  app.all("/api/v1/internal/purge-sos-locations", async (req, res) => {
+    const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
+    const presented = String(req.headers.authorization ?? "");
+    if (!secret || !secretsMatch(presented, `Bearer ${secret}`)) {
+      return res.status(401).json({ success: false, message: "Not authorized." });
+    }
+    try {
+      const supabase = getSupabaseAdmin();
+      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { error } = await supabase
+        .from("family_alerts")
+        .update({ location_lat: null, location_lng: null, location_accuracy: null, location_at: null })
+        .lt("location_at", cutoff);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, cleared: true });
+    } catch (error: any) {
+      console.error("[Sussbury SOS Purge]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The purge did not run." });
     }
   });
 
