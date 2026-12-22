@@ -38,6 +38,21 @@ const WORD: Record<string, { title: string; reasons: string; actions: string; ag
   nl: { title: 'Resultaat', reasons: 'Belangrijkste redenen', actions: 'Wat nu te doen', again: 'Iets anders controleren', save: 'Resultaat bewaren', saved: 'Bewaard ✓' },
 };
 
+const ACTIONS: Record<string, Record<Tone, string[]>> = {
+  ar: {
+    dangerous: ['لا تفتح الرابط.', 'لا تعطِ أي معلومة.', 'لا ترسل مالًا.', 'امسح الرسالة.'],
+    suspicious: ['لا تفتح الرابط قبل أن تتأكد.', 'تحقق من المرسل بطريقة أخرى.'],
+    safe: ['لم نجد ما يدين هذا. ابقَ حذرًا: لا تعطِ معلومات ولا مالًا.'],
+    unknown: ['لا نعرف هذا. تعامله كأنه مشبوه.'],
+  },
+  en: {
+    dangerous: ['Do not open the link.', 'Do not give any information.', 'Do not send money.', 'Delete the message.'],
+    suspicious: ['Do not open the link until you are sure.', 'Check the sender another way.'],
+    safe: ['We found nothing against this. Stay careful: give no information and no money.'],
+    unknown: ['We do not know this. Treat it as suspicious.'],
+  },
+};
+
 const LANG: Record<string, string> = {
   Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl',
 };
@@ -67,6 +82,7 @@ export function ResultScreen({
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
   const skin = TONE[(tone as Tone) ?? 'unknown'] ?? TONE.unknown;
+  const steps = notes.length > 0 ? notes : (ACTIONS[LANG[language] ?? 'ar'] ?? ACTIONS.en)[(tone as Tone) ?? 'unknown'] ?? [];
 
   return (
     <div className="flex min-h-[70vh] w-full flex-col px-5 pb-8 pt-2" style={{ background: C.bg, color: C.ink }}>
@@ -96,10 +112,10 @@ export function ResultScreen({
 
       <div className="mt-2 flex flex-col items-center">
         <div
-          className="grid h-[104px] w-[104px] place-items-center rounded-full"
+          className="grid h-[132px] w-[132px] place-items-center rounded-full"
           style={{ background: skin.soft, border: `1.5px solid ${skin.border}` }}
         >
-          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke={skin.ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke={skin.ink} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
             {tone === 'dangerous'
               ? <><path d="M12 8v5" /><circle cx="12" cy="16.4" r="0.9" fill={skin.ink} stroke="none" /></>
@@ -112,7 +128,7 @@ export function ResultScreen({
         <p className="mt-4 text-center text-[40px] font-extrabold leading-[1.3]" style={{ color: skin.ink }}>{label}</p>
         {line ? <p className="mt-2 text-center text-[16px] leading-[1.75]" style={{ color: C.ink2 }}>{line}</p> : null}
         {preview ? (
-          <p className="mt-3 max-w-full truncate text-center text-[13px]" style={{ color: C.ink3 }} dir="ltr">{preview}</p>
+          <p className="mt-3 max-w-full text-center text-[13px] leading-[1.6]" style={{ color: C.ink3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }} dir="ltr">{preview}</p>
         ) : null}
       </div>
 
@@ -130,11 +146,11 @@ export function ResultScreen({
         </section>
       ) : null}
 
-      {notes.length > 0 ? (
+      {steps.length > 0 ? (
         <section className="mt-3 rounded-[20px] p-4" style={{ background: skin.soft, border: `1px solid ${skin.border}` }}>
           <h2 className="mb-2 text-[15px] font-bold" style={{ color: skin.ink }}>{t.actions}</h2>
           <ul className="space-y-2">
-            {notes.slice(0, 4).map((note, index) => (
+            {steps.slice(0, 5).map((note, index) => (
               <li key={index} className="text-[14px] leading-[1.7]" style={{ color: C.ink2 }}>{note}</li>
             ))}
           </ul>
