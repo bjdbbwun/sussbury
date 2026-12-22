@@ -49,12 +49,20 @@ const clock = (date: Date | string, language?: string) => {
   const when = new Date(date);
   const minutes = Math.max(0, Math.round((Date.now() - when.getTime()) / 60000));
   const arabic = String(language ?? '').toLowerCase().startsWith('ar') || language === 'Arabic';
+  // Arabic counts in fours: one, two, a few (3-10), then the singular again.
+  // "قبل 1 دقيقة" is the machine talking; "قبل دقيقة" is a person.
+  const ar = (n: number, one: string, two: string, few: string, many: string) => {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n <= 10) return `${n} ${few}`;
+    return `${n} ${many}`;
+  };
   if (minutes < 1) return arabic ? 'الآن' : 'now';
-  if (minutes < 60) return arabic ? `قبل ${minutes} دقيقة` : `${minutes} min ago`;
+  if (minutes < 60) return arabic ? `قبل ${ar(minutes, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')}` : `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return arabic ? `قبل ${hours} ساعة` : `${hours} h ago`;
+  if (hours < 24) return arabic ? `قبل ${ar(hours, 'ساعة', 'ساعتين', 'ساعات', 'ساعة')}` : `${hours} h ago`;
   const days = Math.round(hours / 24);
-  if (days < 7) return arabic ? `قبل ${days} يوم` : `${days} d ago`;
+  if (days < 7) return arabic ? `قبل ${ar(days, 'يوم', 'يومين', 'أيام', 'يومًا')}` : `${days} d ago`;
   return when.toLocaleDateString('en-GB');
 };
 
@@ -469,7 +477,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               suspicious: weekStatus.suspicious,
               dangerous: weekStatus.dangerous,
             }}
-            lastCheck={newest ? clock(newest.timestamp) : ''}
+            lastCheck={newest ? clock(newest.timestamp, language) : ''}
             recent={recentRows}
             alerts={unreadAlerts}
             onCheck={() => setActiveTab('scan')}

@@ -30,6 +30,28 @@ export interface HomeProps {
 
 const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
 
+// The colour of a state, in the same three tones the rest of the app uses.
+const TONE_SKIN: Record<string, { ink: string; soft: string; border: string }> = {
+  dangerous: { ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)', border: 'rgba(255,122,107,0.30)' },
+  suspicious: { ink: '#F0B24A', soft: 'rgba(240,178,74,0.12)', border: 'rgba(240,178,74,0.30)' },
+  safe: { ink: '#4FDDA0', soft: 'rgba(79,221,160,0.12)', border: 'rgba(79,221,160,0.30)' },
+  neutral: { ink: '#AEB7B3', soft: 'rgba(174,183,179,0.10)', border: 'rgba(174,183,179,0.26)' },
+};
+
+const UNVERIFIED: Record<string, (n: number) => string> = {
+  ar: (n) => (n === 1 ? 'تعذّر التحقق من فحص واحد' : n === 2 ? 'تعذّر التحقق من فحصين' : n <= 10 ? `تعذّر التحقق من ${n} فحوصات` : `تعذّر التحقق من ${n} فحصًا`),
+  en: (n) => `Could not verify ${n} check${n === 1 ? '' : 's'}`,
+  fr: (n) => `${n} vérification${n === 1 ? '' : 's'} impossible${n === 1 ? '' : 's'} à confirmer`,
+  es: (n) => `No se pudo verificar ${n} comprobación${n === 1 ? '' : 'es'}`,
+  de: (n) => `${n} Prüfung${n === 1 ? '' : 'en'} nicht bestätigt`,
+  nl: (n) => `${n} controle${n === 1 ? '' : 's'} niet te verifiëren`,
+};
+
+const unverifiedLine = (n: number, language: string) => {
+  const key = ({ Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' } as Record<string, string>)[language] ?? 'en';
+  return (UNVERIFIED[key] ?? UNVERIFIED.en)(n);
+};
+
 export function HomeScreen({ language, words, week, lastCheck, recent, alerts, onCheck, onSeeAll }: HomeProps) {
   const copy = shellCopy(language);
   const rtl = isRtl(language);
@@ -61,9 +83,9 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
           <div className="flex items-start justify-between gap-3">
             <span
               className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-              style={{ background: 'var(--nb-accent-soft)', border: '1px solid var(--nb-border)' }}
+              style={{ background: TONE_SKIN[state.tone].soft, border: `1px solid ${TONE_SKIN[state.tone].border}` }}
             >
-              <ShieldCheck size={20} strokeWidth={1.9} color="var(--nb-accent)" aria-hidden="true" />
+              <ShieldCheck size={20} strokeWidth={1.9} color={TONE_SKIN[state.tone].ink} aria-hidden="true" />
             </span>
             <span
               className="rounded-full px-2.5 py-1 text-[11px]"
@@ -74,7 +96,7 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
           </div>
 
           <div className="mt-3.5 flex items-center gap-2">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: dotColour(state.tone) }} aria-hidden="true" />
+            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: TONE_SKIN[state.tone].ink }} aria-hidden="true" />
             <h2 className="text-[20px] font-semibold leading-snug" style={{ letterSpacing: 0 }}>
               {state.title}
             </h2>
@@ -83,23 +105,14 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
             {state.sub}
           </p>
 
-          <div className="mt-4 flex items-end gap-6">
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[38px] font-semibold leading-none tabular-nums">{week.checks}</span>
-                <span className="text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
-                  {countLabel(week.checks, language, 'checks')}
-                </span>
-              </div>
-            </div>
-            <div className="pb-0.5">
-              <p className="text-[11px]" style={{ color: 'var(--nb-faint)' }}>
-                {copy.home.lastCheck}
-              </p>
-              <p className="mt-0.5 text-[13px] tabular-nums" style={{ color: lastCheck ? 'var(--nb-text)' : 'var(--nb-faint)' }}>
-                {lastCheck || copy.home.noCheck}
-              </p>
-            </div>
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-[38px] font-semibold leading-none tabular-nums">{week.checks}</span>
+            <span className="text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
+              {countLabel(week.checks, language, 'checks')}
+            </span>
+            <span className="text-[12px]" style={{ color: lastCheck ? 'var(--nb-text)' : 'var(--nb-faint)' }}>
+              · {copy.home.lastCheck} {lastCheck || copy.home.noCheck}
+            </span>
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-2">
@@ -123,7 +136,7 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
           {unknown > 0 ? (
             <p className="mt-2.5 flex items-center gap-1.5 text-[11.5px]" style={{ color: 'var(--nb-faint)' }}>
               <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: 'var(--faint)' }} aria-hidden="true" />
-              {unknown} {words.unknown}
+              {unverifiedLine(unknown, language)}
             </p>
           ) : null}
         </div>
@@ -139,11 +152,11 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
               <span
                 className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px]"
                 style={{
-                  background: 'linear-gradient(180deg, var(--nb-accent-bright) 0%, var(--nb-accent) 52%, var(--nb-accent-deep) 100%)',
+                  background: 'var(--nb-accent)',
                   boxShadow: '0 14px 30px -14px var(--nb-accent)',
                 }}
               >
-                <ShieldCheck size={26} strokeWidth={2} color="#0A1526" aria-hidden="true" />
+                <ShieldCheck size={26} strokeWidth={2} color="#0E1211" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[19px] font-semibold leading-snug tracking-[-0.01em]">{copy.home.checkTitle}</p>
@@ -155,13 +168,13 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
             <div
               className="mt-3.5 flex h-11 w-full items-center justify-center gap-2 rounded-[13px] text-[14.5px] font-semibold"
               style={{
-                background: 'linear-gradient(180deg, var(--nb-accent-bright) 0%, var(--nb-accent) 52%, var(--nb-accent-deep) 100%)',
+                background: 'var(--nb-accent)',
                 color: '#0A1526',
                 boxShadow: '0 14px 30px -18px var(--nb-accent)',
               }}
             >
               {copy.nav.check}
-              <Chevron size={16} color="#0A1526" aria-hidden="true" />
+              <Chevron size={16} color="#0E1211" aria-hidden="true" />
             </div>
           </div>
         </Card>
@@ -210,9 +223,9 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
                   >
                     <span
                       className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px]"
-                      style={{ background: 'var(--nb-panel)' }}
+                      style={{ background: TONE_SKIN[item.tone]?.soft ?? TONE_SKIN.neutral.soft }}
                     >
-                      <Icon size={15} strokeWidth={1.8} color="var(--nb-muted)" aria-hidden="true" />
+                      <Icon size={15} strokeWidth={1.8} color={TONE_SKIN[item.tone]?.ink ?? TONE_SKIN.neutral.ink} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px]" style={{ color: 'var(--nb-text)' }}>
