@@ -81,7 +81,7 @@ export const SCAM_TAXONOMY: ScamCategory[] = [
     ic3Category: 'Investment',
     mechanism:
       "They pretend to be a broker, a trading app or someone you met online with a tip. What they ask for is a deposit into a trading account, or crypto sent to a wallet. The money moves to them, and the balance you see is a number on their page.",
-    signals: ['CONTENT_WALLET_DEPOSIT', 'MSG_PROFIT_PROMISE', 'MSG_PAYOUT_RECEIPT'],
+    signals: ['CONTENT_WALLET_DEPOSIT'],
     complaints2025: 16926,
     losses2025: 3519296354,
   },

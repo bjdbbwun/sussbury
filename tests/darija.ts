@@ -29,6 +29,11 @@ export const DARIJA_WORDS = [
   'كيوصل', 'كتوصل', 'كيجي', 'كتجي', 'كيمشي', 'كتمشي', 'كيعرف', 'كتعرف',
   'كنعرف', 'كنشوف', 'كتشوف', 'كنقول', 'كتلقى', 'كيلقى', 'كتلقا',
   'مكتسمعش', 'كتسمع', 'مكتعرفش', 'مافيش',
+  // The words the message rules used before the move to Fusha. They are here so
+  // a rule that reaches for one again fails the guard instead of passing
+  // quietly: the engine reads Fusha and Spanish now.
+  'عيط', 'عيّط', 'صيفط', 'صيفطي', 'سيفط', 'كولي', 'كوليس', 'عطيني', 'عطيوني',
+  'وريني', 'ماتقولش', 'تقوليش', 'كارط', 'فالمستودع', 'فالمخزن', 'باش', 'تگول',
 ];
 
 /** Phrases, where one word alone would be ordinary Fusha. */

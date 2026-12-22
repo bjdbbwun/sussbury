@@ -21,15 +21,14 @@ import { darijaInText } from './darija.js';
 
 const ROOT = path.join(process.cwd(), 'src');
 
-/** Files whose Arabic is matched against a message, not shown to a person. */
-const EXEMPT: Record<string, string> = {
-  'src/lib/message-check.ts':
-    'The rules themselves: regular expressions for the words a Moroccan scam uses, Darija included. Matching Darija is the job.',
-  'src/lib/message-promises.ts':
-    'The three promise shapes (payout receipt, profit promise, private handoff). Their cues are the phrases people forwarded, written in Darija.',
-  'src/lib/scam-taxonomy.ts':
-    'The scam families and the phrases that identify them. Same reason: the words have to be the ones the scammer typed.',
-};
+/**
+ * Files whose Arabic is matched against a message, not shown to a person.
+ *
+ * The register change left this map empty on purpose: the rules read Modern
+ * Standard Arabic and Spanish now, so no rule file needs a dialect to recognise
+ * anything. A file that needs one again has to say why here.
+ */
+const EXEMPT: Record<string, string> = {};
 
 const ARABIC = /[\u0600-\u06FF\u0750-\u077F]/;
 

@@ -13,6 +13,19 @@ import { copy } from '../src/i18n/copy.ts';
 // with one low signal, so every row also carries the signal that makes it what
 // it is. If a rewrite of the scoring makes one of these read safe again, this
 // file fails.
+//
+// Two rows changed when the rules moved to Modern Standard Arabic and the shape
+// layer was added, and each one says so where it sits:
+//
+//   07 fell from dangerous to suspicious. It is written in Darija with no link,
+//   no rail brand in a rule the lexicon still carries, and no deadline, so only
+//   the shape layer reaches it, and the shape layer stops at suspicious when
+//   the only evidence is money routed to a counter service at a number. Raising
+//   it would flag a real family transfer sent the same way.
+//
+//   08 stays dangerous, through SHAPE_SELLER_AWAY instead of
+//   MSG_GOODS_UNREACHABLE: the seller is abroad, the money is asked for before
+//   the flat is seen, and neither half needs a dialect to read.
 // ---------------------------------------------------------------------------
 const LIVE_TEN: Array<{
   id: string;
@@ -64,15 +77,23 @@ const LIVE_TEN: Array<{
     id: '07 a money request from "family"',
     lang: 'ar',
     text: 'سلام، واش هادي خالتي؟ أنا يوسف ولد خالتك، تلاحقت فمشكل فمراكش وخاصني 2000 درهم دابا. صيفطهم ليا كاش بلوس على الرقم 0700000002 وغادي نردهم ليك غدا. عافاك ماتقولش لبابا.',
-    verdict: 'dangerous',
-    codes: ['MSG_PAYMENT_ASK', 'MSG_SECRECY'],
+    // Was dangerous before the register change (MSG_PAYMENT_ASK + MSG_SECRECY).
+    // The ask, the silence line and the deadline are all Darija; what is left
+    // is the shape: an amount, a counter payment service and a number to send
+    // it to. That is a medium finding, so the card says suspicious and shows
+    // the reason, and the person checks the voice before paying.
+    verdict: 'suspicious',
+    codes: ['SHAPE_RAIL_TO_NUMBER'],
   },
   {
     id: '08 the rental deposit',
     lang: 'ar',
     text: 'سلام، بخصوص الشقة ديال الكراء فحي أكدال، 2500 درهم فالشهر. أنا خارج المغرب دابا، صيفط ليا 500 درهم ديال الحجز عبر ويسترن يونيون باش نحجز ليك الموعد مع السانديك.',
     verdict: 'dangerous',
-    codes: ['MSG_GOODS_UNREACHABLE'],
+    // The seller is abroad and the deposit is wanted before the flat is seen,
+    // which is the shape itself; the words the Darija rule used to need are
+    // gone with the register.
+    codes: ['SHAPE_SELLER_AWAY'],
   },
   {
     id: '09 an English phishing text',
@@ -116,7 +137,6 @@ test('a booking deposit for something the seller keeps out of reach is dangerous
   const rows = [
     'أنا خارج المغرب، صيفط 500 درهم حجز عبر ويسترن يونيون باش نحجز الموعد',
     'أنا خارج البلاد، أرسل عربون الحجز 500 درهم قبل ما تشوف الشقة',
-    'راه أنا برا المغرب، خاصك تخلص قبل ما تعاين الدار، صيفط 800 درهم ديال الحجز فوفاكاش',
     "Je suis à l'étranger, envoyez-moi 500 dirhams de frais de réservation par Western Union avant la visite",
     "I'm abroad right now, send a 500 dirham booking fee by Western Union before you see the flat",
   ];
@@ -124,8 +144,26 @@ test('a booking deposit for something the seller keeps out of reach is dangerous
     const report = checkMessage(text, /[\u0600-\u06FF]/.test(text) ? 'ar' : /[àéè]/.test(text) ? 'fr' : 'en');
     const codes = report.signals.map((signal) => signal.code);
     assert.equal(report.verdict, 'dangerous', `${text.slice(0, 30)} → ${report.verdict} (${codes.join(', ')})`);
-    assert.ok(codes.includes('MSG_GOODS_UNREACHABLE'), `${text.slice(0, 30)}: ${codes.join(', ')}`);
+    // Two ways to name the same shape now: the lexicon's own finding when the
+    // message carries the verb and the deposit word, and the shape layer when
+    // it carries the seller's absence and an amount instead.
+    assert.ok(
+      codes.includes('MSG_GOODS_UNREACHABLE') || codes.includes('SHAPE_SELLER_AWAY'),
+      `${text.slice(0, 30)}: ${codes.join(', ')}`,
+    );
   }
+});
+
+// Recorded loss of the register change, kept visible on purpose. The message
+// says the seller is abroad, the flat is unseen and the money goes through a
+// counter service, all in Darija: "برا المغرب", "خاصك تخلص", "صيفط". No Modern
+// Standard Arabic rule and no structural pair reaches it, so it reads clean. A
+// future rule that covers the same case in fusha ("أنت خارج البلد، ادفع قبل أن
+// ترى الشقة") would move this row back to dangerous; this test then fails, which
+// is the reminder to move it.
+test('the rental deposit written only in Darija is a recorded loss', () => {
+  const report = checkMessage('راه أنا برا المغرب، خاصك تخلص قبل ما تعاين الدار، صيفط 800 درهم ديال الحجز فوفاكاش', 'ar');
+  assert.equal(report.verdict, 'clean', report.signals.map((signal) => signal.code).join(', '));
 });
 
 test('a delivery notice is only a finding when it wants money or a link', () => {
@@ -142,7 +180,6 @@ test('a delivery notice is only a finding when it wants money or a link', () => 
 
   const smish = [
     'كولي: الطرد ديالك معلق فالمستودع. خلص 12 درهم رسوم التخليص وإلا يرجع',
-    'شركة التوصيل: الكولي ديالك محتجز فالجمارك، خاصك تخلص 30 درهم قبل 48 ساعة',
   ];
   for (const text of smish) {
     const report = checkMessage(text, 'ar');
@@ -150,6 +187,15 @@ test('a delivery notice is only a finding when it wants money or a link', () => 
     assert.equal(report.verdict, 'dangerous', `${text.slice(0, 30)} → ${report.verdict} (${codes.join(', ')})`);
     assert.ok(codes.includes('MSG_PARCEL_NOTICE'), `${text.slice(0, 30)}: ${codes.join(', ')}`);
   }
+});
+
+// The same smish in Darija only: "الكولي", "فالجمارك", "خاصك تخلص". The parcel
+// half and the fee half were both dialect words, so neither fires and the row
+// reads clean. Kept here as a recorded loss: the fusha spelling of the same
+// message ("شحنتك محتجزة في الجمارك، عليك دفع 30 درهماً") is covered.
+test('the parcel smish written only in Darija is a recorded loss', () => {
+  const report = checkMessage('شركة التوصيل: الكولي ديالك محتجز فالجمارك، خاصك تخلص 30 درهم قبل 48 ساعة', 'ar');
+  assert.equal(report.verdict, 'clean', report.signals.map((signal) => signal.code).join(', '));
 });
 
 test('a real one-time code is never an ask for one', () => {
