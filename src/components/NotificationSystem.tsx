@@ -9,6 +9,8 @@ import { formatDay } from '../lib/when';
 interface NotificationSystemProps {
   language: Language;
   theme: 'light'| 'dark';
+  /** Where "view all" goes: the family screen, where the circle and its alerts live. */
+  onViewAll?: () => void;
 }
 
 interface AlertWithSenior extends FamilyAlert {
@@ -16,7 +18,7 @@ interface AlertWithSenior extends FamilyAlert {
 }
 
 
-export const NotificationSystem = ({ language, theme }: NotificationSystemProps) => {
+export const NotificationSystem = ({ language, theme, onViewAll }: NotificationSystemProps) => {
   const c = notificationsCopy[language];
   const [alerts, setAlerts] = useState<AlertWithSenior[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -313,7 +315,10 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
               )}
             </div>
 
-            <button className={`p-4 text-center text-[10px] font-normal ${theme === 'dark' ? 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]' : 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]'}`}>
+            <button
+              type="button"
+              onClick={() => onViewAll?.()}
+              className={`w-full p-4 text-center text-[10px] font-normal ${theme === 'dark' ? 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]' : 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]'}`}>
               {c.viewAll}
             </button>
           </div>

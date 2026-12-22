@@ -576,7 +576,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         active={activeTab}
         onTab={(id) => setActiveTab(id as TabId)}
         onHelp={() => setShowHelp(true)}
-        notifications={<NotificationSystem language={language} theme={theme} />}
+        notifications={
+          <NotificationSystem language={language} theme={theme} onViewAll={() => setActiveTab('family')} />
+        }
         account={{ name: profile?.full_name || '', email: user?.email || '' }}
         labels={{
           toggleTheme: copy.tabSettings,

@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
 import { verdictWord as wordForVerdict } from '../lib/verdict-words';
 import { EXPLANATION_LABELS, type EvidenceItem, type ExplainLanguage } from '../lib/verdict-explanation';
 import { resolveLanguage } from '../lib/reasons';
+import { nextStepsFor } from '../lib/next-steps';
 
 /* ---------------------------------------------------------------------------
    The scan screen: the field with the globe, the result card with its own
@@ -297,7 +299,11 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   const labels = LABELS[language] ?? LABELS.English;
   // The labels are keyed by language code; the app passes the language name.
   const why = EXPLANATION_LABELS[resolveLanguage(language) as ExplainLanguage];
+  // What to do now: numbered steps per verdict, in the reader's language. A
+  // cleared check gets none, and then the button is not drawn at all.
+  const steps = verdict ? nextStepsFor(verdict, resolveLanguage(language)) : [];
   const [mode, setMode] = useState<'link' | 'message'>('link');
+  const [stepsOpen, setStepsOpen] = useState(false);
   const [showAllReasons, setShowAllReasons] = useState(true);
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
@@ -657,19 +663,56 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           </div>
         )}
 
-        <button
-          type="button"
-          className="mt-3.5 flex h-[50px] w-full items-center justify-center text-[15px]"
-          style={{
-            borderRadius: 14,
-            background: `linear-gradient(180deg, ${GOLD_BRIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
-            color: '#0A1526',
-            fontWeight: 700,
-            boxShadow: '0 0 26px -8px rgba(126,196,255,0.55), inset 0 1px 0 rgba(255,255,255,0.45)',
-          }}
-        >
-          {labels.action}
-        </button>
+        {steps.length > 0 ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setStepsOpen((open) => !open)}
+              aria-expanded={stepsOpen}
+              aria-controls="what-to-do-now"
+              className="mt-3.5 flex h-[50px] w-full items-center justify-center gap-2 text-[15px]"
+              style={{
+                borderRadius: 14,
+                background: `linear-gradient(180deg, ${GOLD_BRIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
+                color: '#0A1526',
+                fontWeight: 700,
+                boxShadow: '0 0 26px -8px rgba(126,196,255,0.55), inset 0 1px 0 rgba(255,255,255,0.45)',
+              }}
+            >
+              {labels.action}
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                style={{ transform: stepsOpen ? 'rotate(180deg)' : 'none', transition: 'transform 180ms ease' }}
+              />
+            </button>
+            <div
+              id="what-to-do-now"
+              className="grid overflow-hidden"
+              style={{
+                gridTemplateRows: stepsOpen ? '1fr' : '0fr',
+                opacity: stepsOpen ? 1 : 0,
+                transition: 'grid-template-rows 220ms ease, opacity 180ms ease',
+              }}
+            >
+              <ol className="min-h-0 space-y-2 pt-3">
+                {steps.map((step, index) => (
+                  <li key={step} className="flex items-start gap-2.5">
+                    <span
+                      className="mt-[1px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] tabular-nums"
+                      style={{ background: P.chip, border: `1px solid ${P.chipLine}`, color: GOLD }}
+                    >
+                      {index + 1}
+                    </span>
+                    <span dir="auto" className="text-[13px] leading-[1.6]" style={{ color: P.muted }}>
+                      {step}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </>
+        ) : null}
       </div>
     </Panel>
   );
