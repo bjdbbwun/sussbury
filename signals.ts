@@ -21,6 +21,8 @@ import { GOVERNMENT_BRANDS, isGovernmentBrand } from "./src/lib/government-brand
 import { isVerifiedBrandDomain } from "./src/lib/verified-brand-domains.js";
 import { detectProofAsk } from "./src/lib/proof-asks.js";
 import { detectWalletAddresses, detectWalletDemand, firstWalletAddress } from "./src/lib/wallet.js";
+import { fingerprintPage, matchTemplate } from "./src/lib/page-fingerprint.js";
+import { BRAND_TEMPLATES } from "./src/lib/brand-templates.js";
 
 export type SignalSeverity = "proof" | "high" | "medium" | "low" | "info";
 
@@ -1714,6 +1716,32 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   const freeHostHop = hopHosts.find((hop) => isFreeHost(hop));
   if (freeHostHop && freeHostHop !== host) {
     signals.push({ code: "REDIRECT_TO_FREE_HOST", severity: "medium", params: { host: registrableDomain(freeHostHop) } });
+  }
+  // What the page is built out of, not what it says.
+  //
+  // A copy of a brand's page keeps its fields and its form targets and changes
+  // the address, so the structure is the one part of the page a new domain
+  // cannot launder. Two limits keep it honest: a page on the brand's own domain
+  // is never a copy of that brand, and a weak match is not a finding. A login
+  // form is what makes the copy worth building, so a match that also asks for a
+  // password or a card is a high finding, and one that does not is a medium.
+  if (page.html && !ownedBrand) {
+    const finding = matchTemplate(fingerprintPage(page.html), BRAND_TEMPLATES, host);
+    if (finding?.match === "same-template") {
+      signals.push({
+        code: "PAGE_TEMPLATE_MATCH",
+        severity: page.passwordField || page.cardField ? "high" : "medium",
+        params: { brand: finding.template.brand, score: finding.comparison.score },
+      });
+    } else if (finding?.match === "related") {
+      // Close, and not close enough to decide anything: recorded so the card can
+      // say what was measured, and never enough to move a verdict on its own.
+      signals.push({
+        code: "PAGE_TEMPLATE_MATCH",
+        severity: "info",
+        params: { brand: finding.template.brand, score: finding.comparison.score },
+      });
+    }
   }
   // A brand's own domain renews its certificate and redirects across its own
   // hosts as a matter of routine. Those two say nothing about a site we already
