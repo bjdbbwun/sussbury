@@ -4,6 +4,8 @@
 // parsing and the stale-table decision can be tested without a database and
 // without the internet.
 
+import { stripInvisible } from './src/lib/host-skeleton.js';
+
 export interface ThreatSource {
   name: string;
   url: string;
@@ -50,7 +52,11 @@ function parseHostsLine(line: string): string | null {
 /** A URL line, reduced to a stable key and its host. */
 function parseUrlLine(line: string): ThreatEntry | null {
   try {
-    const url = new URL(line);
+    // The same invisible characters the scan strips from a pasted link are
+    // stripped here, so a stored entry and the lookup for it are the same
+    // string. Without this the two sides of the comparison disagree on a link
+    // nobody can tell apart from the clean one.
+    const url = new URL(stripInvisible(line).trim());
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     const host = url.hostname.toLowerCase();
     if (!host.includes('.')) return null;

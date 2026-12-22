@@ -12,7 +12,9 @@
 // pattern gets "nothing known was found", which is what was actually measured.
 // ---------------------------------------------------------------------------
 
+import { parse as parseHost } from 'tldts';
 import { extractUrl } from './share.js';
+import { stripInvisible } from './host-skeleton.js';
 import { detectProofAsk } from './proof-asks.js';
 import { parseMoroccanNumbers, type MoroccanNumberKind } from './moroccan-numbers.js';
 import { OFFICIAL_SENDERS, findOfficialSender, senderMismatch } from './official-senders.js';
@@ -861,17 +863,40 @@ const DEPOSIT_WORD =
 const FOREIGN_NUMBER = /(?:^|[^\d])\+\d{1,3}(?!\d)/;
 const ENOUGH_DIGITS = /(?:\d[^\d]*){5,}/;
 
-const BARE_DOMAIN =
-  /(?<![@\w.-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|ma|net|org|info|top|help|click|xyz|site|online|shop|app|fr|es|de|nl|co|io|me|link|live|icu|buzz|support|pay|pro|store|website|space|club|vip|work|life|world|today|center|dev|biz|asia|africa|paris|cloud|email|news|sale|tech|zone|cyou|rest|fun|host|press|services|solutions|team|tools|uk|ca|be|ch|it|pt|ru|cn|tr|in|br|mx|ae|sa|qa|kw|eg|dz|tn))(?![\w-])(\/[^\s]*)?/i;
+// Which suffixes are addresses is not a list this file keeps. It was one, and it
+// drifted: .tk, .ml, .ga, .cf, .gq, .cc, .ws and .ly were all missing, so the
+// cheapest domains to register were the ones a bare domain in a text was never
+// seen on. The suffix now comes from the public suffix list (tldts, MIT).
+const DOMAIN_CANDIDATE =
+  /(?<![@\w.-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,24}))(?![\w-])(\/[^\s]*)?/gi;
+
+// Suffixes that are also file extensions. "report.zip" and "clip.mov" are files,
+// not addresses, and reading them as links would put a scan in front of a word
+// that is not a link. Kept out by decision, written down here rather than left
+// to whichever list happened to be typed.
+const FILE_EXTENSION_SUFFIXES = new Set([
+  'zip', 'mov', 'md', 'sh', 'py', 'rs', 'pl', 'csv', 'ts', 'tsv',
+  'apk', 'exe', 'dmg', 'iso', 'rar', 'gz', 'tar', 'json', 'txt', 'pdf', 'doc',
+  'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'html', 'htm', 'css', 'js', 'png', 'jpg',
+  'jpeg', 'gif', 'mp3', 'mp4', 'wav', 'avi', 'mkv', 'heic', 'svg', 'yml', 'yaml',
+  'bat', 'cmd', 'msi', 'ico', 'webp', 'tif', 'tiff', 'odt', 'ods', 'epub',
+]);
 
 function bareLink(body: string): string | null {
-  const match = BARE_DOMAIN.exec(body);
-  if (!match) return null;
-  const host = match[1].toLowerCase();
-  // A sentence that ends a clause is not an address: "شكرا.نتكلم" and the like
-  // carry no path, and a two-letter tail is a word, not a domain.
-  if (!match[2] && host.split('.').pop()!.length < 2) return null;
-  return `https://${host}${match[2] ?? ''}`;
+  for (const match of body.matchAll(DOMAIN_CANDIDATE)) {
+    const host = match[1].toLowerCase();
+    const suffix = match[2].toLowerCase();
+    const path = match[3] ?? '';
+    if (FILE_EXTENSION_SUFFIXES.has(suffix)) continue;
+    const parsed = parseHost(host, { allowPrivateDomains: false, validateHostname: false });
+    // Only a suffix the registry actually delegates: "شكرا.نتكلم" and a hundred
+    // other words with a dot in them are not addresses.
+    if (!parsed.isIcann || !parsed.domain) continue;
+    // "3.pm" is a time. A label that is only digits is not a registrant's name.
+    if (/^\d+$/.test(parsed.domainWithoutSuffix ?? '')) continue;
+    return `https://${host}${path}`;
+  }
+  return null;
 }
 
 export function checkMessage(
@@ -880,7 +905,12 @@ export function checkMessage(
   options: { sender?: string } = {},
 ): MessageReport {
   const lang = normalizeMessageLanguage(language);
-  const body = (text ?? '').trim();
+  // What the message says is what a person can see in it. A soft hyphen or a
+  // zero-width space changes nothing on the screen and everything in a string
+  // comparison: inside a domain it used to hide the address from the extractor,
+  // and inside a path it used to make the link miss its own blocklist entry.
+  // The text is read without them, on every language, before the link is found.
+  const body = stripInvisible((text ?? '').trim());
   const link = extractUrl({ title: '', text: body, url: '' }) ?? bareLink(body);
 
   if (!body) {

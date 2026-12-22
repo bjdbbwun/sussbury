@@ -11,6 +11,8 @@
 // 2026-12-17 from each brand's own site, DNS and published warnings.
 // ---------------------------------------------------------------------------
 
+import { hostSkeleton, textSkeleton } from "./src/lib/host-skeleton.js";
+
 export type BrandConfidence = "own-page" | "domain-answered" | "dns-only";
 
 export interface MoroccanBrand {
@@ -246,7 +248,7 @@ export function isOfficialDomain(host: string, domains: string[]): boolean {
  */
 export function moroccanBrandInTitle(title: string, host: string): MoroccanBrand | null {
   if (!title) return null;
-  const tokens = title.split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
+  const tokens = textSkeleton(title).split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
 
   for (const brand of MOROCCAN_BRANDS) {
     if (isOfficialDomain(host, brand.officialDomains)) continue;
@@ -267,11 +269,17 @@ export function moroccanBrandInTitle(title: string, host: string): MoroccanBrand
  * attijariwafabank.cn still says what it is copying.
  */
 export function moroccanBrandInHost(host: string): MoroccanBrand | null {
-  const hostname = host.toLowerCase().replace(/\.$/, "");
+  // The host is read the way it is drawn. A Cyrillic a in "аttijariwafa.com"
+  // arrives as punycode, and the brand list is written in Latin letters: without
+  // the skeleton, a lookalike of a Moroccan bank was invisible to this check
+  // while the same trick on a Latin name was not.
+  const hostname = hostSkeleton(host);
   const tokens = hostname.split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
 
   for (const brand of MOROCCAN_BRANDS) {
-    if (isOfficialDomain(hostname, brand.officialDomains)) continue;
+    // Ownership is decided on the host as it was sent, not on the skeleton: a
+    // proven domain is proven by its own spelling.
+    if (isOfficialDomain(host.toLowerCase().replace(/\.$/, ""), brand.officialDomains)) continue;
     for (const alias of brand.aliases) {
       const aliasTokens = alias.split(/[^a-z0-9à-ÿ]+/i).filter(Boolean).map((token) => token.toLowerCase());
       // A one-word alias inside a domain label is the shape that matters;
