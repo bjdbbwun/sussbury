@@ -138,7 +138,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     HTTPS_DOWNGRADE: 'عند فتحه، انتقل الاتصال من مشفر إلى غير مشفر في الموقع نفسه.',
     HTTPS_DOWNGRADE_OFFSITE: 'عند فتحه، انتقل الاتصال من مشفر إلى غير مشفر في ⁨{host}⁩.',
     OWNED_DOMAIN_NOT_READ: 'هذا نطاق تابع للعلامة نفسها. تعذر قراءة الصفحة اليوم، والملكية هي الدليل.',
-    CERT_AGE_NEW: 'شهادة الأمان لهذا الموقع صدرت منذ ⁨{days}⁩ أيام (⁨{issuer}⁩).',
+    CERT_AGE_NEW: 'شهادة الأمان لهذا الموقع صدرت {daysAgo} (⁨{issuer}⁩).',
     REDIRECT_THROUGH_SHORTENER: 'عند فتحه مرّ عبر مختصر روابط (⁨{host}⁩)، وهذا يخفي وجهته.',
     REDIRECT_TO_FREE_HOST: 'يحوّل إلى موقع على استضافة مجانية (⁨{host}⁩).',
     HOSTING_DISPOSABLE: 'خوادم الأسماء للنطاق تابعة لمزود مجاني أو مؤقت (⁨{nameserver}⁩).',
@@ -173,8 +173,8 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     PHONE_OFFICIAL_CHANNEL: 'الرقم ⁨{number}⁩ مكتوب في الرسالة، وهو {purpose} لدى {institution}. لكن هذا لا يثبت أن الرسالة منهم، اتصل بالرقم الذي تعرفه.',
     PHONE_NOT_IN_REGISTRY: 'الرقم ⁨{number}⁩ المذكور في الرسالة غير موجود في سجلنا.',
     DNS_NO_RECORD: 'هذا النطاق غير مسجَّل حاليًا، ولا يمكن فحص محتواه. غياب الموقع لا يعني أنه لم يكن احتيالًا.',
-    DOMAIN_AGE_NEW: 'النطاق مسجل منذ ⁨{days}⁩ أيام.',
-    DOMAIN_AGE_YOUNG: 'النطاق مسجل منذ ⁨{days}⁩ أيام، وهذا قريب.',
+    DOMAIN_AGE_NEW: 'النطاق مسجل {daysAgo}.',
+    DOMAIN_AGE_YOUNG: 'النطاق مسجل {daysAgo}، وهذا قريب.',
     DOMAIN_AGE_UNKNOWN: 'السجل لم يُرجع تاريخ التسجيل.',
     BRAND_IMPERSONATION: 'النطاق يقلد ⁨{brand}⁩ وليس تابعاً لها.',
     DESTINATION_BRAND: 'الرابط يؤدي إلى ⁨{host}⁩، وهو نطاق يقلد ⁨{brand}⁩.',
@@ -197,7 +197,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     WRAPPED_LINK_UNREACHABLE: 'هذا الرابط يمر عبر ⁨{wrapper}⁩ إلى ⁨{destination}⁩، وتعذر فتح الوجهة.',
     FEED_HIT_NOT_CHECKED: 'هذا العنوان مدرج في قائمة عامة للنطاقات الضارة، وتعذر فتح الصفحة حيث كانت محفوظة، لذلك لم تُفحص.',
     FEED_ERROR_BRAND_OWNED: 'قائمة عامة أشارت إلى هذا العنوان، لكنه تابع لـ⁨{brand}⁩، لذلك يُعامَل الإدراج كخطأ في القائمة لا كدليل.',
-    NO_SIGNALS: 'لم يجد أي فحص مشكلة.',
+    NO_SIGNALS: 'لم يجد الفحص أي مشكلة.',
     URL_INVALID: 'هذا ليس عنوان ويب صحيحاً.',
     MSG_COMPENSATION: 'تعرض عليك تعويضاً من صندوق لا يراسل الناس، وتطلب منك أن تتحرك: رابطاً أو اتصالاً أو معلوماتك البنكية.',
     MSG_INVESTMENT: 'تُظهر ربحاً وتطلب رسوماً للإفراج عنه، وهكذا تأخذ هذه المنصات المال.',
@@ -749,9 +749,24 @@ export function sourceLabel(source: unknown, language: string): string {
 }
 
 /** A signal's params with any source name swapped for its readable label. */
+// Arabic counts days in fours, and «27 أيام» is the machine talking. The
+// number and its unit are one phrase, so the template takes the phrase.
+export function arabicDaysAgo(days: number): string {
+  const n = Math.max(0, Math.round(days));
+  if (n <= 0) return 'منذ أقل من يوم';
+  if (n === 1) return 'منذ يوم واحد';
+  if (n === 2) return 'منذ يومين';
+  if (n <= 10) return `منذ ${n} أيام`;
+  return `منذ ${n} يومًا`;
+}
+
 function readableParams(signal: ScanSignal, language: string): Record<string, string | number> | undefined {
-  if (!signal.params || !('source' in signal.params)) return signal.params;
-  return { ...signal.params, source: sourceLabel(signal.params.source, language) };
+  const params = signal.params;
+  if (!params) return params;
+  const next: Record<string, string | number> = { ...params };
+  if ('source' in next) next.source = sourceLabel(next.source, language);
+  if (resolveLanguage(language) === 'ar' && typeof next.days === 'number') next.daysAgo = arabicDaysAgo(next.days);
+  return next;
 }
 
 export function renderReasons(signals: ScanSignal[] | undefined, language: string, limit?: number): string[] {

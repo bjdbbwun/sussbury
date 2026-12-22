@@ -196,13 +196,15 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                     <Icon size={15} strokeWidth={1.8} color={ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
+                    {/* Whole sentences, never cut with an ellipsis: a reason a
+                        person cannot finish reading is a reason not shown. */}
                     {mainText ? (
-                      <p className="line-clamp-2 text-[13px] leading-relaxed" dir="auto">
+                      <p className="text-[13px] leading-relaxed" dir="auto">
                         {mainText}
                       </p>
                     ) : null}
                     {secondLine ? (
-                      <p className="line-clamp-1 text-[11.5px] leading-relaxed" dir="auto" style={{ color: 'var(--nb-muted)' }}>
+                      <p className="text-[11.5px] leading-relaxed" dir="auto" style={{ color: 'var(--nb-muted)' }}>
                         {secondLine}
                       </p>
                     ) : null}
