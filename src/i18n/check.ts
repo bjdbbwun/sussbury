@@ -22,6 +22,11 @@ export const inputCopy = {
     "imageUnreadable": "We could not read a clear message in this picture. Try a sharper one, or paste the text.",
     "imageWrongType": "That is not an image. Choose a screenshot or a photo.",
     "imageReaderDown": "The text reader could not start on this device. Paste the text instead, and it will be checked the same way.",
+    "imageTooBig": "We could not take this picture: it is larger than the reader accepts. Try a smaller one, or paste the text.",
+    "imageSignIn": "Sign in first, then the picture can be read.",
+    "imageRateLimit": "Too many pictures in a short time. Wait a minute and try again.",
+    "imageServer": "The picture could not be read because of a problem on our side, not yours. Try again shortly.",
+    "imageFormat": "This browser cannot open this picture format. Save it as JPG, or paste the text.",
     "imageLimit": "We read the file itself before anything opens it. No app can stop a flaw in the phone’s own image reader, so this refuses a program dressed as a picture, and says what the file really is. A picture you send is read once and never stored."
   },
   "Arabic": {
@@ -42,6 +47,11 @@ export const inputCopy = {
     "imageUnreadable": "لم نقرأ رسالة واضحة في هذه الصورة. جرّب صورة أوضح، أو الصق النص.",
     "imageWrongType": "هذا ليس ملف صورة. اختر صورة من لقطات الشاشة أو من الكاميرا.",
     "imageReaderDown": "تعذر تشغيل قارئ النص على هذا الجهاز. الصق النص بدلاً من الصورة، وسيُفحص بنفس الطريقة.",
+    "imageTooBig": "لم نستطع أخذ هذه الصورة: إنها أكبر من أن يقرأها القارئ. جرّب صورة أصغر، أو الصق النص.",
+    "imageSignIn": "سجّل الدخول أولاً حتى تُقرأ الصورة.",
+    "imageRateLimit": "صور كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.",
+    "imageServer": "تعذّرت قراءة الصورة بسبب مشكل عندنا، لا عندك. أعد المحاولة بعد قليل.",
+    "imageFormat": "هذا المتصفح لا يفتح هذه الصيغة. احفظها بصيغة JPG، أو الصق النص.",
     "imageLimit": "نفحص الملف نفسه قبل أن يُفتح. لا يستطيع أي تطبيق أن يمنع خللاً في قارئ الصور داخل الهاتف، لذلك نرفض ملفاً يتنكّر في صورة، ونقول ما هو الملف فعلاً. الصورة التي ترسلها تُقرأ مرة واحدة ولا تُخزَّن."
   },
   "French": {
@@ -62,6 +72,11 @@ export const inputCopy = {
     "imageUnreadable": "Nous n’avons pas lu de message clair dans cette image. Essayez une image plus nette, ou collez le texte.",
     "imageWrongType": "Ce n’est pas une image. Choisissez une capture d’écran ou une photo.",
     "imageReaderDown": "Le lecteur de texte n’a pas pu démarrer sur cet appareil. Collez le texte à la place : il sera vérifié de la même façon.",
+    "imageTooBig": "Nous n’avons pas pu prendre cette image : elle dépasse ce que le lecteur accepte. Essayez-en une plus petite, ou collez le texte.",
+    "imageSignIn": "Connectez-vous d’abord, puis l’image pourra être lue.",
+    "imageRateLimit": "Trop d’images en peu de temps. Patientez une minute et réessayez.",
+    "imageServer": "L’image n’a pas pu être lue à cause d’un problème de notre côté, pas du vôtre. Réessayez bientôt.",
+    "imageFormat": "Ce navigateur n’ouvre pas ce format d’image. Enregistrez-la en JPG, ou collez le texte.",
     "imageLimit": "Nous lisons le fichier lui-même avant qu’il ne soit ouvert. Aucune application ne peut empêcher un défaut du lecteur d’images du téléphone : nous refusons donc un programme déguisé en photo, et nous disons ce qu’est le fichier. Une image envoyée est lue une fois et n’est pas conservée."
   },
   "Spanish": {
@@ -82,6 +97,11 @@ export const inputCopy = {
     "imageUnreadable": "No leímos un mensaje claro en esta imagen. Prueba con una más nítida, o pega el texto.",
     "imageWrongType": "Eso no es una imagen. Elige una captura de pantalla o una foto.",
     "imageReaderDown": "El lector de texto no pudo iniciarse en este dispositivo. Pega el texto y se revisará igual.",
+    "imageTooBig": "No pudimos tomar esta imagen: es mayor de lo que el lector acepta. Prueba con una más pequeña, o pega el texto.",
+    "imageSignIn": "Inicia sesión primero y la imagen se podrá leer.",
+    "imageRateLimit": "Demasiadas imágenes en poco tiempo. Espera un minuto y vuelve a intentarlo.",
+    "imageServer": "La imagen no se pudo leer por un problema nuestro, no tuyo. Vuelve a intentarlo en un momento.",
+    "imageFormat": "Este navegador no abre este formato de imagen. Guárdala como JPG, o pega el texto.",
     "imageLimit": "Leemos el archivo antes de que se abra. Ninguna aplicación puede evitar un fallo del lector de imágenes del teléfono, así que rechazamos un programa disfrazado de foto y decimos qué es el archivo. La imagen que envías se lee una vez y no se guarda."
   },
   "German": {
@@ -102,6 +122,11 @@ export const inputCopy = {
     "imageUnreadable": "Wir konnten in diesem Bild keine klare Nachricht lesen. Versuche ein schärferes Bild oder füge den Text ein.",
     "imageWrongType": "Das ist kein Bild. Wähle einen Screenshot oder ein Foto.",
     "imageReaderDown": "Der Textleser konnte auf diesem Gerät nicht starten. Füge stattdessen den Text ein; er wird genauso geprüft.",
+    "imageTooBig": "Wir konnten dieses Bild nicht annehmen: es ist größer, als der Leser zulässt. Versuche ein kleineres oder füge den Text ein.",
+    "imageSignIn": "Melde dich zuerst an, dann kann das Bild gelesen werden.",
+    "imageRateLimit": "Zu viele Bilder in kurzer Zeit. Warte eine Minute und versuche es erneut.",
+    "imageServer": "Das Bild konnte wegen eines Problems bei uns nicht gelesen werden, nicht bei dir. Versuche es gleich noch einmal.",
+    "imageFormat": "Dieser Browser öffnet dieses Bildformat nicht. Speichere es als JPG oder füge den Text ein.",
     "imageLimit": "Wir lesen die Datei selbst, bevor etwas sie öffnet. Keine App kann einen Fehler im Bildbetrachter des Telefons verhindern, deshalb lehnen wir ein Programm im Foto-Gewand ab und sagen, was die Datei wirklich ist. Ein gesendetes Bild wird einmal gelesen und nicht gespeichert."
   },
   "Dutch": {
@@ -122,6 +147,11 @@ export const inputCopy = {
     "imageUnreadable": "We lazen geen duidelijke boodschap in deze afbeelding. Probeer een scherpere, of plak de tekst.",
     "imageWrongType": "Dat is geen afbeelding. Kies een schermafbeelding of een foto.",
     "imageReaderDown": "De tekstlezer kon op dit apparaat niet starten. Plak de tekst; die wordt hetzelfde gecontroleerd.",
+    "imageTooBig": "We konden deze afbeelding niet aannemen: hij is groter dan de lezer toestaat. Probeer een kleinere, of plak de tekst.",
+    "imageSignIn": "Log eerst in, dan kan de afbeelding worden gelezen.",
+    "imageRateLimit": "Te veel afbeeldingen in korte tijd. Wacht een minuut en probeer opnieuw.",
+    "imageServer": "De afbeelding kon niet worden gelezen door een probleem bij ons, niet bij jou. Probeer het zo opnieuw.",
+    "imageFormat": "Deze browser opent dit afbeeldingsformaat niet. Sla het op als JPG, of plak de tekst.",
     "imageLimit": "We lezen het bestand zelf voordat er iets opent. Geen enkele app kan een fout in de beeldlezer van de telefoon voorkomen, dus weigeren we een programma dat zich als foto voordoet, en zeggen we wat het bestand echt is. Een verstuurde afbeelding wordt één keer gelezen en niet bewaard."
   }
 } as const;

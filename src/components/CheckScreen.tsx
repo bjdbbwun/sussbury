@@ -574,7 +574,17 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
             ? fields.imageWrongType
             : read.reason === 'reader-unavailable'
               ? fields.imageReaderDown
-              : fields.imageUnreadable,
+              : read.reason === 'too-big'
+                ? fields.imageTooBig
+                : read.reason === 'sign-in'
+                  ? fields.imageSignIn
+                  : read.reason === 'rate-limit'
+                    ? fields.imageRateLimit
+                    : read.reason === 'server'
+                      ? fields.imageServer
+                      : read.reason === 'format'
+                        ? fields.imageFormat
+                        : fields.imageUnreadable,
         );
         return;
       }

@@ -16,7 +16,44 @@ import { fixPlusPlacement } from './ocr-digits';
 export type ImageRead =
   | { kind: 'qr'; url: string }
   | { kind: 'text'; text: string }
-  | { kind: 'empty'; reason: 'no-qr' | 'no-text' | 'not-an-image' | 'reader-unavailable' | 'network' };
+  | {
+      kind: 'empty';
+      reason:
+        | 'no-qr'
+        | 'no-text'
+        | 'not-an-image'
+        | 'reader-unavailable'
+        | 'network'
+        | 'too-big'
+        | 'sign-in'
+        | 'rate-limit'
+        | 'server'
+        | 'format';
+    };
+
+/**
+ * The most a picture may weigh on the way up.
+ *
+ * Vercel refuses a request body over 4.5 MB before the function runs, and its
+ * refusal is a plain-text page, not JSON: the reader never sees it, and the app
+ * used to turn that into "the text reader could not start on this device". The
+ * person does not care about the limit, so the client stops below it and tries
+ * again smaller instead of ever sending something the platform will drop.
+ */
+export const MAX_UPLOAD_BYTES = 3_400_000;
+
+/** The longest side the reader needs. Bigger than this is bytes for nobody. */
+export const TARGET_SIDE = 1600;
+
+/** A failure the screen can name, carried out of the reader. */
+class ReadError extends Error {
+  reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server';
+  constructor(reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server', message: string) {
+    super(message);
+    this.name = 'ReadError';
+    this.reason = reason;
+  }
+}
 
 /** The languages the reader is asked for, in the order a Moroccan phone needs them. */
 export const READ_LANGUAGES = 'ara+fra+eng';
@@ -156,6 +193,20 @@ export async function readTextFromServer(
   } finally {
     clearTimeout(timer);
   }
+  // The status first, because a refusal is not always JSON: a body over the
+  // platform limit comes back as a plain-text page that no reader can parse.
+  if (response.status === 401 || response.status === 403) {
+    throw new ReadError('sign-in', 'The reader needs a signed-in session.');
+  }
+  if (response.status === 413) {
+    throw new ReadError('too-big', 'The picture is larger than the reader accepts.');
+  }
+  if (response.status === 429) {
+    throw new ReadError('rate-limit', 'Too many pictures were read in a row.');
+  }
+  if (response.status >= 500) {
+    throw new ReadError('server', 'The reader failed on the server.');
+  }
   const payload = (await response.json().catch(() => ({}))) as {
     success?: boolean;
     text?: string;
@@ -163,7 +214,7 @@ export async function readTextFromServer(
     message?: string;
   };
   if (!response.ok || !payload.success) {
-    throw new Error(payload.message ?? 'The text could not be read from this picture.');
+    throw new ReadError('server', payload.message ?? 'The text could not be read from this picture.');
   }
   return { text: cleanOcrText(payload.text ?? ''), usable: Boolean(payload.usable) };
 }
@@ -176,11 +227,18 @@ export async function readTextFromServer(
  * compressed format, is sent untouched so a normal phone on a normal connection
  * pays nothing for this.
  */
-export async function shrinkPicture(file: Blob, maxSide = 1400, quality = 0.82): Promise<Blob> {
-  if (typeof document === 'undefined') return file;
-  if (file.size <= 250_000) return file;
+export async function shrinkPicture(file: Blob, maxSide = TARGET_SIDE, quality = 0.82): Promise<Blob | null> {
+  if (typeof document === 'undefined') return file.size <= MAX_UPLOAD_BYTES ? file : null;
+  // HEIC and AVIF go through the canvas even when they are small: the reader
+  // behind this takes JPEG and PNG, and a phone camera writes HEIC. Converting
+  // here is what makes "any picture from the gallery" true.
+  const needsConversion = /heic|heif|avif/i.test(file.type ?? '');
+  if (file.size <= 250_000 && !needsConversion) return file;
   const bitmap = await loadBitmap(file);
-  if (!bitmap) return file;
+  // A picture the browser cannot decode is the case that used to travel whole:
+  // the original was posted, the platform refused it, and the app blamed the
+  // device. Saying so here is the honest answer.
+  if (!bitmap) return file.size <= MAX_UPLOAD_BYTES ? file : null;
   const width = 'width' in bitmap ? bitmap.width : 0;
   const height = 'height' in bitmap ? bitmap.height : 0;
   if (!width || !height) return file;
@@ -196,7 +254,9 @@ export async function shrinkPicture(file: Blob, maxSide = 1400, quality = 0.82):
   });
   // Never send something bigger than what arrived: a PNG of a flat screen can
   // re-encode larger than the original, and that would be a step backwards.
-  return encoded && encoded.size < file.size ? encoded : file;
+  if (!encoded) return file.size <= MAX_UPLOAD_BYTES ? file : null;
+  if (encoded.size >= file.size && file.size <= MAX_UPLOAD_BYTES) return file;
+  return encoded;
 }
 
 /**
@@ -214,7 +274,14 @@ export async function readImage(
   // One decode for both readers, and on the small copy: a QR scan on a full
   // phone screenshot is millions of pixels for a code that a quarter of the size
   // finds just as well, and the bytes that travel are the ones that were read.
-  const prepared = await shrinkPicture(file).catch(() => file);
+  let prepared = await shrinkPicture(file).catch(() => null);
+  if (!prepared) return { kind: 'empty', reason: 'format' };
+  if (prepared.size > MAX_UPLOAD_BYTES) {
+    // One more try, smaller and rougher: a photo that would not come down far
+    // enough the first time still has letters in it at a thousand pixels.
+    prepared = (await shrinkPicture(file, 1000, 0.7).catch(() => null)) ?? prepared;
+    if (prepared.size > MAX_UPLOAD_BYTES) return { kind: 'empty', reason: 'too-big' };
+  }
   const url = await readQr(prepared).catch(() => null);
   if (url) return { kind: 'qr', url };
   // A reader that could not run is not an unclear picture, and the two say
@@ -231,8 +298,11 @@ export async function readImage(
     console.error('[Sussbury Reader]:', detail);
     // A request that never reached the server is the connection, not the reader:
     // the two tell the person different things about what to do next.
+    if (error instanceof ReadError) return { kind: 'empty', reason: error.reason };
     const name = error instanceof Error ? error.name : '';
     if (name === 'AbortError' || error instanceof TypeError) return { kind: 'empty', reason: 'network' };
+    // Only a reader that genuinely could not run gets the sentence about the
+    // reader: everything the server answered has already been named above.
     return { kind: 'empty', reason: 'reader-unavailable' };
   }
   onProgress?.(1);

@@ -301,7 +301,17 @@ export function ScanNeonScreen({
               ? copy.networkDown
               : read.reason === 'reader-unavailable'
                 ? words.imageReaderDown
-                : words.imageUnreadable,
+                : read.reason === 'too-big'
+                  ? words.imageTooBig
+                  : read.reason === 'sign-in'
+                    ? words.imageSignIn
+                    : read.reason === 'rate-limit'
+                      ? words.imageRateLimit
+                      : read.reason === 'server'
+                        ? words.imageServer
+                        : read.reason === 'format'
+                          ? words.imageFormat
+                          : words.imageUnreadable,
         );
         return;
       }
