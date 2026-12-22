@@ -12,6 +12,8 @@ export interface ShellCopy {
   /** The back control's accessible name on a screen opened over the tabs. */
   back: string;
   nav: { home: string; check: string; family: string; history: string; settings: string };
+  reports?: { title: string };
+  academy?: { title: string };
   home: {
     title: string;
     week: string;
@@ -100,6 +102,8 @@ export interface ShellCopy {
 const AR: ShellCopy = {
   back: 'رجوع',
   nav: { home: 'الرئيسية', check: 'افحص', history: 'السجل', family: 'العائلة', settings: 'الإعدادات' },
+  reports: { title: 'التقارير' },
+  academy: { title: 'الأكاديمية' },
   home: {
     title: 'سسبري',
     week: 'هذا الأسبوع',
@@ -188,6 +192,8 @@ const AR: ShellCopy = {
 const EN: ShellCopy = {
   back: 'Back',
   nav: { home: 'Home', check: 'Check', family: 'Family', history: 'History', settings: 'Settings' },
+  reports: { title: 'Reports' },
+  academy: { title: 'Academy' },
   home: {
     title: 'Sussbury',
     week: 'This week',

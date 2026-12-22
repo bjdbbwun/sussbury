@@ -2,7 +2,7 @@
 // last. Every figure comes from rows that exist; with no rows the screen says
 // so instead of drawing a zero that looks like a score.
 
-import { Bell, ChevronLeft, ChevronRight, Image as ImageIcon, Link2, MessageSquare, ShieldCheck } from 'lucide-react';
+import { BarChart3, Bell, ChevronLeft, ChevronRight, GraduationCap, Image as ImageIcon, Link2, MessageSquare, ScanSearch, ShieldCheck, Users } from 'lucide-react';
 import { isRtl, type Language } from '../../i18n';
 import { Card, SectionTitle, VerdictChip, dotColour } from './AppFrame';
 import { countLabel, shellCopy, withCount, type Tone } from './copy';
@@ -26,9 +26,35 @@ export interface HomeProps {
   alerts: number;
   onCheck: () => void;
   onSeeAll: () => void;
+  onOpenFamily: () => void;
+  onOpenReports: () => void;
+  onOpenAcademy: () => void;
 }
 
 const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
+
+// The four doors out of the home screen. Each one goes somewhere that exists.
+const GRID = [
+  { id: 'family' as const, icon: Users, ink: '#4FDDA0', soft: 'rgba(79,221,160,0.12)', border: 'rgba(79,221,160,0.28)' },
+  { id: 'reports' as const, icon: BarChart3, ink: '#8AB4FF', soft: 'rgba(138,180,255,0.12)', border: 'rgba(138,180,255,0.28)' },
+  { id: 'academy' as const, icon: GraduationCap, ink: '#F0B24A', soft: 'rgba(240,178,74,0.12)', border: 'rgba(240,178,74,0.28)' },
+  { id: 'engine' as const, icon: ScanSearch, ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)', border: 'rgba(255,122,107,0.28)' },
+];
+
+const TILE_COPY: Record<string, Record<string, { title: string; sub: string }>> = {
+  ar: {
+    family: { title: 'العائلة', sub: 'إدارة وحماية' },
+    reports: { title: 'التقارير', sub: 'رؤى وإحصاءات' },
+    academy: { title: 'الأكاديمية', sub: 'تعلّم وحماية' },
+    engine: { title: 'محرك الفحص', sub: 'تحليل المخاطر' },
+  },
+  en: {
+    family: { title: 'Family', sub: 'Manage and protect' },
+    reports: { title: 'Reports', sub: 'Insights and numbers' },
+    academy: { title: 'Academy', sub: 'Learn and protect' },
+    engine: { title: 'The engine', sub: 'Risk analysis' },
+  },
+};
 
 // The colour of a state, in the same three tones the rest of the app uses.
 const TONE_SKIN: Record<string, { ink: string; soft: string; border: string }> = {
@@ -47,13 +73,17 @@ const UNVERIFIED: Record<string, (n: number) => string> = {
   nl: (n) => `${n} controle${n === 1 ? '' : 's'} niet te verifiëren`,
 };
 
+const LANG_KEY: Record<string, string> = { Arabic: 'ar', English: 'en' };
+
 const unverifiedLine = (n: number, language: string) => {
   const key = ({ Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' } as Record<string, string>)[language] ?? 'en';
   return (UNVERIFIED[key] ?? UNVERIFIED.en)(n);
 };
 
-export function HomeScreen({ language, words, week, lastCheck, recent, alerts, onCheck, onSeeAll }: HomeProps) {
+export function HomeScreen({ language, words, week, lastCheck, recent, alerts, onCheck, onSeeAll, onOpenFamily, onOpenReports, onOpenAcademy }: HomeProps) {
   const copy = shellCopy(language);
+  const key = LANG_KEY[language] ?? 'en';
+  const tileCopy = TILE_COPY[key] ?? TILE_COPY.en;
   const rtl = isRtl(language);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
@@ -179,6 +209,32 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
           </div>
         </Card>
       </button>
+
+      <section className="grid grid-cols-2 gap-3">
+        {GRID.map((tile) => {
+          const Icon = tile.icon;
+          const onClick = tile.id === 'family' ? onOpenFamily : tile.id === 'reports' ? onOpenReports : tile.id === 'academy' ? onOpenAcademy : onCheck;
+          const words = tileCopy[tile.id];
+          return (
+            <button key={tile.id} type="button" onClick={onClick} className="text-start">
+              <Card>
+                <div className="flex items-start gap-2.5 p-3.5">
+                  <span
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
+                    style={{ background: tile.soft, border: `1px solid ${tile.border}` }}
+                  >
+                    <Icon size={16} strokeWidth={1.9} color={tile.ink} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13.5px] font-semibold leading-tight">{words.title}</span>
+                    <span className="mt-1 block text-[11px] leading-snug" style={{ color: 'var(--nb-muted)' }}>{words.sub}</span>
+                  </span>
+                </div>
+              </Card>
+            </button>
+          );
+        })}
+      </section>
 
       {alerts > 0 ? (
         <button type="button" onClick={onSeeAll} className="block w-full text-start">

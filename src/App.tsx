@@ -7,6 +7,8 @@ import { AppShell, type ShellTab } from './components/AppShell';
 import { OverviewScreen, type WeekStatus } from './components/OverviewScreen';
 import { AppFrame } from './components/shell/AppFrame';
 import { HomeScreen } from './components/shell/HomeScreen';
+import { ReportsScreen } from './components/ReportsScreen';
+import { AcademyScreen } from './components/AcademyScreen';
 import { HistoryScreen } from './components/shell/HistoryScreen';
 import { FamilyScreen } from './components/shell/FamilyScreen';
 import { SettingsScreen } from './components/shell/SettingsScreen';
@@ -165,6 +167,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   const copy = copyFor(language);
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabId>('scanner');
+  // Reports and the academy are places you go to from the home grid, not tabs.
+  const [extraScreen, setExtraScreen] = useState<'reports' | 'academy' | null>(null);
   // The tab this person was on before the check screen, so its back control can
   // undo exactly one move. The check screen is a tab, not a route, so the
   // browser's history has no entry to go back to.
@@ -461,13 +465,17 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     return (
       <AppFrame
       language={language}
-      title={shellTitle()}
+      title={extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : shellTitle()}
       active={active}
       onNav={goTab}
-      onBack={activeTab === 'scan' ? goBackFromScan : undefined}
+      onBack={extraScreen ? () => setExtraScreen(null) : activeTab === 'scan' ? goBackFromScan : undefined}
       backLabel={shellCopy(language).back}
     >
-        {activeTab === 'scanner' ? (
+        {extraScreen === 'reports' ? (
+          <ReportsScreen language={language} history={history} words={words} />
+        ) : extraScreen === 'academy' ? (
+          <AcademyScreen language={language} />
+        ) : activeTab === 'scanner' ? (
           <HomeScreen
             language={language}
             words={words}
@@ -482,6 +490,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             alerts={unreadAlerts}
             onCheck={() => setActiveTab('scan')}
             onSeeAll={() => setActiveTab('history')}
+            onOpenFamily={() => setActiveTab('family')}
+            onOpenReports={() => setExtraScreen('reports')}
+            onOpenAcademy={() => setExtraScreen('academy')}
           />
         ) : activeTab === 'scan' ? (
           <ScanNeonScreen
