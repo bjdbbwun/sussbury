@@ -80,7 +80,7 @@ export function AppFrame({
             {action}
           </header>
 
-          <main className="min-w-0 flex-1 px-4 pb-28 lg:px-8 lg:pb-12">{children}</main>
+          <main className="min-w-0 flex-1 px-4 pb-32 lg:px-8 lg:pb-12">{children}</main>
 
           <nav
             className="fixed inset-x-0 bottom-0 z-30 lg:hidden"

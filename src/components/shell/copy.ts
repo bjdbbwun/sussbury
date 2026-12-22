@@ -99,7 +99,7 @@ export interface ShellCopy {
 
 const AR: ShellCopy = {
   back: 'رجوع',
-  nav: { home: 'الرئيسية', check: 'افحص', family: 'العائلة', history: 'السجل', settings: 'الإعدادات' },
+  nav: { home: 'الرئيسية', check: 'افحص', history: 'السجل', family: 'العائلة', settings: 'الإعدادات' },
   home: {
     title: 'سسبري',
     week: 'هذا الأسبوع',
