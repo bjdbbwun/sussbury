@@ -78,6 +78,9 @@ const RANK: Record<string, number> = {
 
   // On a list of known bad addresses.
   LISTED_BLOCKLIST: 88,
+  // On a list of lookalike names: a lead, so it ranks below a finding.
+  LISTED_CANDIDATE: 40,
+  PAGE_DOMAIN_FOR_SALE: 30,
 
   // Naming a brand it does not belong to.
   BRAND_IMPERSONATION: 80,
@@ -160,6 +163,10 @@ interface HeadlineTemplates {
   brandAge: { url: string; message: string };
   /** "This link imitates {brand}, and it is on a public list of bad addresses." */
   brandList: { url: string; message: string };
+  /** "The name imitates {brand}, and we found no evidence it is used to phish." */
+  brandCandidate: { url: string; message: string };
+  /** "The name imitates {brand}, and the domain is for sale, and we found no evidence it is used to phish." */
+  brandForSale: { url: string; message: string };
 }
 
 const HEADLINES: Record<ExplainLanguage, HeadlineTemplates> = {
@@ -176,6 +183,14 @@ const HEADLINES: Record<ExplainLanguage, HeadlineTemplates> = {
       url: 'This link imitates {brand}, and the address is on a public list of known bad sites.',
       message: 'The message carries a link that imitates {brand}, and the address is on a public list of known bad sites.',
     },
+    brandCandidate: {
+      url: 'The name imitates {brand}, and we found no confirmed evidence that it is used to phish.',
+      message: 'The name imitates {brand}, and we found no confirmed evidence that it is used to phish.',
+    },
+    brandForSale: {
+      url: 'The name imitates {brand}, the domain is offered for sale, and we found no evidence that it is used to phish.',
+      message: 'The name imitates {brand}, the domain is offered for sale, and we found no evidence that it is used to phish.',
+    },
   },
   ar: {
     brand: {
@@ -189,6 +204,14 @@ const HEADLINES: Record<ExplainLanguage, HeadlineTemplates> = {
     brandList: {
       url: 'هذا الرابط ينتحل موقع ⁨{brand}⁩، وهو مدرج في قائمة عامة للنطاقات الضارة.',
       message: 'الرسالة فيها رابط ينتحل موقع ⁨{brand}⁩، وهو مدرج في قائمة عامة للنطاقات الضارة.',
+    },
+    brandCandidate: {
+      url: 'الاسم يقلّد ⁨{brand}⁩، ولم نجد دليلًا مؤكدًا على استعماله في النصب.',
+      message: 'الاسم يقلّد ⁨{brand}⁩، ولم نجد دليلًا مؤكدًا على استعماله في النصب.',
+    },
+    brandForSale: {
+      url: 'الاسم يقلّد ⁨{brand}⁩، والنطاق معروض للبيع، ولم نجد دليلًا على استعماله في النصب.',
+      message: 'الاسم يقلّد ⁨{brand}⁩، والنطاق معروض للبيع، ولم نجد دليلًا على استعماله في النصب.',
     },
   },
   fr: {
@@ -204,6 +227,14 @@ const HEADLINES: Record<ExplainLanguage, HeadlineTemplates> = {
       url: 'Ce lien imite {brand}, et l’adresse figure sur une liste publique de sites dangereux connus.',
       message: 'Le message contient un lien qui imite {brand}, et l’adresse figure sur une liste publique de sites dangereux connus.',
     },
+    brandCandidate: {
+      url: 'Le nom imite {brand}, et nous n’avons trouvé aucune preuve confirmée qu’il serve à hameçonner.',
+      message: 'Le nom imite {brand}, et nous n’avons trouvé aucune preuve confirmée qu’il serve à hameçonner.',
+    },
+    brandForSale: {
+      url: 'Le nom imite {brand}, le domaine est mis en vente, et rien ne montre qu’il serve à hameçonner.',
+      message: 'Le nom imite {brand}, le domaine est mis en vente, et rien ne montre qu’il serve à hameçonner.',
+    },
   },
   es: {
     brand: {
@@ -217,6 +248,14 @@ const HEADLINES: Record<ExplainLanguage, HeadlineTemplates> = {
     brandList: {
       url: 'Este enlace imita a {brand}, y la dirección está en una lista pública de sitios peligrosos conocidos.',
       message: 'El mensaje trae un enlace que imita a {brand}, y la dirección está en una lista pública de sitios peligrosos conocidos.',
+    },
+    brandCandidate: {
+      url: 'El nombre imita a {brand}, y no encontramos prueba confirmada de que se use para estafar.',
+      message: 'El nombre imita a {brand}, y no encontramos prueba confirmada de que se use para estafar.',
+    },
+    brandForSale: {
+      url: 'El nombre imita a {brand}, el dominio está en venta, y no encontramos prueba de que se use para estafar.',
+      message: 'El nombre imita a {brand}, el dominio está en venta, y no encontramos prueba de que se use para estafar.',
     },
   },
   de: {
@@ -232,6 +271,14 @@ const HEADLINES: Record<ExplainLanguage, HeadlineTemplates> = {
       url: 'Dieser Link imitiert {brand}, und die Adresse steht auf einer öffentlichen Liste bekannter schädlicher Seiten.',
       message: 'Die Nachricht enthält einen Link, der {brand} imitiert, und die Adresse steht auf einer öffentlichen Liste bekannter schädlicher Seiten.',
     },
+    brandCandidate: {
+      url: 'Der Name imitiert {brand}, und wir haben keinen bestätigten Hinweis, dass er für Phishing genutzt wird.',
+      message: 'Der Name imitiert {brand}, und wir haben keinen bestätigten Hinweis, dass er für Phishing genutzt wird.',
+    },
+    brandForSale: {
+      url: 'Der Name imitiert {brand}, die Domain steht zum Verkauf, und Hinweise auf eine Phishing-Nutzung haben wir nicht gefunden.',
+      message: 'Der Name imitiert {brand}, die Domain steht zum Verkauf, und Hinweise auf eine Phishing-Nutzung haben wir nicht gefunden.',
+    },
   },
   nl: {
     brand: {
@@ -245,6 +292,14 @@ const HEADLINES: Record<ExplainLanguage, HeadlineTemplates> = {
     brandList: {
       url: 'Deze link doet zich voor als {brand}, en het adres staat op een openbare lijst van bekende schadelijke sites.',
       message: 'Het bericht bevat een link die zich voordoet als {brand}, en het adres staat op een openbare lijst van bekende schadelijke sites.',
+    },
+    brandCandidate: {
+      url: 'De naam lijkt op {brand}, en we vonden geen bevestigd bewijs dat hij voor phishing wordt gebruikt.',
+      message: 'De naam lijkt op {brand}, en we vonden geen bevestigd bewijs dat hij voor phishing wordt gebruikt.',
+    },
+    brandForSale: {
+      url: 'De naam lijkt op {brand}, het domein staat te koop, en bewijs dat het voor phishing wordt gebruikt, hebben we niet gevonden.',
+      message: 'De naam lijkt op {brand}, het domein staat te koop, en bewijs dat het voor phishing wordt gebruikt, hebben we niet gevonden.',
     },
   },
 };
@@ -467,6 +522,7 @@ function evidenceFrom(signals: ScanSignal[], host: string | null, language: stri
         if (params.phrase) add('template', String(params.phrase));
         break;
       case 'LISTED_BLOCKLIST':
+      case 'LISTED_CANDIDATE':
         if (params.source) add('list', listName(String(params.source), language));
         break;
       case 'CONTENT_WALLET_DEPOSIT':
@@ -518,9 +574,9 @@ export function explainVerdict(input: ExplainVerdictInput): VerdictExplanation {
     .filter((entry) => entry.signal.severity !== 'info')
     .sort((a, b) => rankOf(b.signal) - rankOf(a.signal) || severityWeight(b.signal) - severityWeight(a.signal) || a.index - b.index);
 
-  const notes = withText
-    .filter((entry) => entry.signal.severity === 'info' && entry.signal.code !== 'NO_SIGNALS')
-    .map((entry) => entry.text);
+  const noteEntries = withText.filter(
+    (entry) => entry.signal.severity === 'info' && entry.signal.code !== 'NO_SIGNALS',
+  );
 
   const host = input.content ? hostInText(input.content) : null;
 
@@ -533,6 +589,10 @@ export function explainVerdict(input: ExplainVerdictInput): VerdictExplanation {
   const brandEntry = findings.find((entry) => entry.signal.code === 'BRAND_IMPERSONATION' && entry.signal.params?.brand);
   const ageEntry = findings.find((entry) => AGE_CODES.includes(entry.signal.code) && entry.signal.params?.days !== undefined);
   const listedEntry = findings.find((entry) => entry.signal.code === 'LISTED_BLOCKLIST');
+  // The page itself naming the brand is what turns a lookalike name into a claim
+  // that the page is impersonating it.
+  const brandShownOnPage = findings.some((entry) => entry.signal.code === 'CONTENT_BRAND_TITLE');
+  const forSaleEntry = withText.find((entry) => entry.signal.code === 'PAGE_DOMAIN_FOR_SALE');
 
   if (brandEntry) {
     const templates = HEADLINES[lang];
@@ -544,8 +604,14 @@ export function explainVerdict(input: ExplainVerdictInput): VerdictExplanation {
     } else if (listedEntry) {
       headline = fill(templates.brandList[where], { brand });
       consumed.add(listedEntry.index);
+    } else if (forSaleEntry) {
+      // A name for sale is a lead, and the sentence says exactly that much: the
+      // name looks like the bank, the domain is being sold, and nothing shows it
+      // was used to phish.
+      headline = fill(templates.brandForSale[where], { brand });
+      consumed.add(forSaleEntry.index);
     } else {
-      headline = fill(templates.brand[where], { brand });
+      headline = fill(templates.brandCandidate[where], { brand });
     }
     consumed.add(brandEntry.index);
     headlineCode = 'BRAND_IMPERSONATION';
@@ -566,7 +632,10 @@ export function explainVerdict(input: ExplainVerdictInput): VerdictExplanation {
     supporting.push(entry.text);
   }
 
-  const uniqueNotes = [...new Set(notes)].filter((note) => !seen.has(note));
+  // A note the headline already used is not repeated underneath it.
+  const uniqueNotes = [...new Set(noteEntries.filter((entry) => !consumed.has(entry.index)).map((entry) => entry.text))].filter(
+    (note) => !seen.has(note),
+  );
 
   return {
     headline,

@@ -147,13 +147,13 @@ test('a parent domain only ever matches a domain-kind feed', () => {
       exactKeys,
       parentKeys,
     ),
-    { source: 'phishtank', entry: 'secure.listed-domain.tk' },
+    { source: 'phishtank', entry: 'secure.listed-domain.tk', evidence: 'confirmed' },
   );
 
   // A listed registrable domain covers the host under it.
   assert.deepEqual(
     chooseThreatHit([{ source: 'destroylist', kind: 'domains', entry: 'listed-domain.tk' }], exactKeys, parentKeys),
-    { source: 'destroylist', entry: 'listed-domain.tk' },
+    { source: 'destroylist', entry: 'listed-domain.tk', evidence: 'confirmed' },
   );
 
   // A url feed reported one page. Its row is never used to condemn the host or

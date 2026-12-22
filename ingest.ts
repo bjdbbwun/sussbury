@@ -170,6 +170,12 @@ export interface ThreatLookup {
   source?: string;
   /** The listed entry that matched, which for a parent match is not the host. */
   matched?: string;
+  /**
+   * How the listing was established. 'confirmed' is a feed that reported a page
+   * or a host it saw; 'candidate' is a name a sweep wrote down because it looks
+   * like a brand. A candidate is a lead, not a finding, and the verdict says so.
+   */
+  evidence?: 'confirmed' | 'candidate';
 }
 
 /** One row of a threat_entries lookup, as much of it as choosing a hit needs. */
@@ -177,6 +183,7 @@ export interface ThreatRow {
   source: string;
   kind: string;
   entry: string;
+  evidence?: string | null;
 }
 
 /**
@@ -192,13 +199,17 @@ export function chooseThreatHit(
   rows: ThreatRow[],
   exactKeys: string[],
   parentKeys: string[],
-): { source: string; entry: string } | null {
+): { source: string; entry: string; evidence: 'confirmed' | 'candidate' } | null {
+  // A row written before the evidence column existed has no value of its own,
+  // and every such row came from a feed, so the default is the feed's word.
+  const stateOf = (row: ThreatRow): 'confirmed' | 'candidate' =>
+    String(row.evidence ?? '').toLowerCase() === 'candidate' ? 'candidate' : 'confirmed';
   const exact = rows.find((row) => exactKeys.includes(row.entry));
-  if (exact) return { source: exact.source, entry: exact.entry };
+  if (exact) return { source: exact.source, entry: exact.entry, evidence: stateOf(exact) };
   const parent = rows.find(
     (row) => String(row.kind).toLowerCase() === 'domains' && parentKeys.includes(row.entry),
   );
-  return parent ? { source: parent.source, entry: parent.entry } : null;
+  return parent ? { source: parent.source, entry: parent.entry, evidence: stateOf(parent) } : null;
 }
 
 /**

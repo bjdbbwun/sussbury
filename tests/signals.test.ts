@@ -136,7 +136,9 @@ test('a blocklist that could not be reached is unknown, never safe', () => {
 test('one heuristic alone is never dangerous', () => {
   assert.equal(decideVerdict([signal('DOMAIN_AGE_NEW', 'high')], true, []).verdict, 'suspicious');
   assert.equal(decideVerdict([signal('PAGE_CROSS_ORIGIN_FORM', 'high')], true, []).verdict, 'suspicious');
-  assert.equal(decideVerdict([signal('BRAND_IMPERSONATION', 'high')], true, []).verdict, 'dangerous');
+  // A name that resembles a brand is a resemblance, and anyone can register one:
+  // it is a lead, so it lands on suspicious and never carries a verdict alone.
+  assert.equal(decideVerdict([signal('BRAND_IMPERSONATION', 'high')], true, []).verdict, 'suspicious');
 });
 
 test('a shop that asks for a card is not suspicious for it', () => {
@@ -176,9 +178,11 @@ test('a DNS-verified listing is a lead, not a finding', () => {
   // carries the verdict to dangerous.
   const confirmed = { code: 'LISTED_BLOCKLIST', severity: 'high', params: { source: 'destroylist_verified' } } as Signal;
   assert.equal(decideVerdict([confirmed], true, []).verdict, 'dangerous');
+  // A lead plus a resemblance is two leads, not evidence: still suspicious. The
+  // page has to show something, and then the score carries it.
   assert.equal(
     decideVerdict([leadHit, signal('BRAND_IMPERSONATION', 'high')], true, []).verdict,
-    'dangerous',
+    'suspicious',
   );
 });
 
