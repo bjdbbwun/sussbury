@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copyFor, type Language } from '../i18n';
 import { fileVerdictLine, inputCopy, verdictLine } from '../i18n/check';
 import { getAuthHeaders } from '../lib/api';
@@ -6,6 +6,7 @@ import { renderReasons } from '../lib/reasons';
 import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
 import { readImage } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
+import supabase from '../lib/supabase';
 import { verdictMeta, type ScanRow } from '../lib/types';
 import { isVerifiedDomain } from '../lib/verdict-card';
 import { firstWalletAddress } from '../lib/wallet';
@@ -123,6 +124,9 @@ export function ScanNeonScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  // The row this result is stored as. Saving is a flag on that row, so the person
+  // can come back to it without searching the whole history.
+  const [savedScan, setSavedScan] = useState<{ id: string; saved: boolean } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const newest = history[0];
@@ -256,6 +260,46 @@ export function ScanNeonScreen({
     }
   };
 
+  useEffect(() => {
+    if (!answer) {
+      setSavedScan(null);
+      return;
+    }
+    let alive = true;
+    // The row is written by the server as the check finishes, so it can land a
+    // moment after the answer does. Three tries, then the button simply is not
+    // offered rather than promising a save that has nothing to write to.
+    void (async () => {
+      for (let attempt = 0; attempt < 4 && alive; attempt += 1) {
+        const { data } = await (supabase as any)
+          .from('scan_history')
+          .select('id, saved')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (data) {
+          if (alive) setSavedScan({ id: data.id, saved: Boolean(data.saved) });
+          return;
+        }
+        await new Promise((resolve) => { setTimeout(resolve, 1500); });
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [answer]);
+
+  // Optimistic: the word changes the moment the finger lifts, and goes back if
+  // the write fails.
+  const toggleSaved = async () => {
+    if (!savedScan) return;
+    const next = !savedScan.saved;
+    setSavedScan({ ...savedScan, saved: next });
+    const { data, error } = await (supabase as any).rpc('toggle_saved_scan', { p_scan_id: savedScan.id });
+    if (error) setSavedScan({ ...savedScan, saved: !next });
+    else if (typeof data === 'boolean') setSavedScan({ ...savedScan, saved: data });
+  };
+
   const submit = async (raw?: string, fromPicture = false) => {
     const value = (raw ?? field).trim();
     if (!value || busy) return;
@@ -384,6 +428,9 @@ export function ScanNeonScreen({
           setField('');
           setError(null);
         }}
+        saved={savedScan?.saved ?? false}
+        canSave={Boolean(savedScan)}
+        onToggleSaved={() => void toggleSaved()}
         onShare={() => {
           const text = [answer.label, answer.line].filter(Boolean).join(' - ');
           if (navigator.share) {

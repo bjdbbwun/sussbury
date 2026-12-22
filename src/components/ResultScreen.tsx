@@ -29,13 +29,13 @@ const TONE: Record<Tone, { ink: string; soft: string; border: string }> = {
   unknown: { ink: C.ink2, soft: 'rgba(174,183,179,0.08)', border: 'rgba(174,183,179,0.24)' },
 };
 
-const WORD: Record<string, { title: string; reasons: string; actions: string; again: string }> = {
-  ar: { title: 'نتيجة الفحص', reasons: 'الأسباب الرئيسية', actions: 'ماذا تفعل الآن', again: 'فحص آخر' },
-  en: { title: 'Check result', reasons: 'Main reasons', actions: 'What to do now', again: 'Check something else' },
-  fr: { title: 'Résultat', reasons: 'Raisons principales', actions: 'Que faire maintenant', again: 'Vérifier autre chose' },
-  es: { title: 'Resultado', reasons: 'Motivos principales', actions: 'Qué hacer ahora', again: 'Comprobar otra cosa' },
-  de: { title: 'Ergebnis', reasons: 'Hauptgründe', actions: 'Was jetzt zu tun ist', again: 'Etwas anderes prüfen' },
-  nl: { title: 'Resultaat', reasons: 'Belangrijkste redenen', actions: 'Wat nu te doen', again: 'Iets anders controleren' },
+const WORD: Record<string, { title: string; reasons: string; actions: string; again: string; save: string; saved: string }> = {
+  ar: { title: 'نتيجة الفحص', reasons: 'الأسباب الرئيسية', actions: 'ماذا تفعل الآن', again: 'فحص آخر', save: 'حفظ النتيجة', saved: 'محفوظة ✓' },
+  en: { title: 'Check result', reasons: 'Main reasons', actions: 'What to do now', again: 'Check something else', save: 'Save result', saved: 'Saved ✓' },
+  fr: { title: 'Résultat', reasons: 'Raisons principales', actions: 'Que faire maintenant', again: 'Vérifier autre chose', save: 'Enregistrer', saved: 'Enregistré ✓' },
+  es: { title: 'Resultado', reasons: 'Motivos principales', actions: 'Qué hacer ahora', again: 'Comprobar otra cosa', save: 'Guardar resultado', saved: 'Guardado ✓' },
+  de: { title: 'Ergebnis', reasons: 'Hauptgründe', actions: 'Was jetzt zu tun ist', again: 'Etwas anderes prüfen', save: 'Ergebnis speichern', saved: 'Gespeichert ✓' },
+  nl: { title: 'Resultaat', reasons: 'Belangrijkste redenen', actions: 'Wat nu te doen', again: 'Iets anders controleren', save: 'Resultaat bewaren', saved: 'Bewaard ✓' },
 };
 
 const LANG: Record<string, string> = {
@@ -55,12 +55,15 @@ export interface ResultScreenProps {
   onBack?: () => void;
   onAgain?: () => void;
   onShare?: () => void;
+  saved?: boolean;
+  canSave?: boolean;
+  onToggleSaved?: () => void;
   children?: ReactNode;
 }
 
 export function ResultScreen({
   language, tone, label, line, headline, reasons = [], notes = [], meta = [], preview,
-  onBack, onAgain, onShare,
+  onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
   const skin = TONE[(tone as Tone) ?? 'unknown'] ?? TONE.unknown;
@@ -146,10 +149,21 @@ export function ResultScreen({
         <p className="mt-2 text-[12px]" style={{ color: C.ink3 }}>{meta.filter(Boolean).join(' · ')}</p>
       ) : null}
 
+      {canSave && onToggleSaved ? (
+        <button
+          type="button"
+          onClick={onToggleSaved}
+          className="mt-6 w-full rounded-[20px] py-3.5 text-[17px] font-extrabold"
+          style={{ background: saved ? skin.soft : C.green, border: saved ? `1px solid ${skin.border}` : 'none', color: saved ? skin.ink : C.bg }}
+        >
+          {saved ? t.saved : t.save}
+        </button>
+      ) : null}
+
       <button
         type="button"
         onClick={onAgain}
-        className="mt-6 w-full rounded-[20px] py-3.5 text-[16px] font-bold"
+        className="mt-3 w-full rounded-[20px] py-3.5 text-[16px] font-bold"
         style={{ background: 'transparent', border: `1px solid ${C.line}`, color: C.ink }}
       >
         {t.again}
