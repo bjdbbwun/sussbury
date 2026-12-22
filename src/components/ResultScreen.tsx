@@ -38,18 +38,86 @@ const WORD: Record<string, { title: string; reasons: string; actions: string; ag
   nl: { title: 'Resultaat', reasons: 'Belangrijkste redenen', actions: 'Wat nu te doen', again: 'Iets anders controleren', save: 'Resultaat bewaren', saved: 'Bewaard ✓' },
 };
 
-const ACTIONS: Record<string, Record<Tone, string[]>> = {
-  ar: {
-    dangerous: ['لا تفتح الرابط.', 'لا تعطِ أي معلومة.', 'لا ترسل مالًا.', 'امسح الرسالة.'],
-    suspicious: ['لا تفتح الرابط قبل أن تتأكد.', 'تحقق من المرسل بطريقة أخرى.'],
-    safe: ['لم نجد ما يدين هذا. ابقَ حذرًا: لا تعطِ معلومات ولا مالًا.'],
-    unknown: ['لا نعرف هذا. تعامله كأنه مشبوه.'],
+// What to do next follows the thing that was checked, from the same kind the
+// server recorded. A message read as a link told its reader «لا تفتح الرابط»
+// about a text that had no link in it.
+type Kind = 'url' | 'message' | 'wallet' | 'image';
+const ACTIONS: Record<'url' | 'message', Record<string, Record<Tone, string[]>>> = {
+  url: {
+    ar: {
+      dangerous: ['لا تفتح الرابط.', 'لا تُدخل معلوماتك.', 'لا ترسل مالًا.'],
+      suspicious: ['لا تفتح الرابط قبل أن تتأكد.', 'تحقق من المرسل بطريقة أخرى.'],
+      safe: ['لم نجد ما يدين هذا. ابقَ حذرًا: لا تعطِ معلومات ولا مالًا.'],
+      unknown: ['لا نعرف هذا. تعامله كأنه مشبوه.'],
+    },
+    en: {
+      dangerous: ['Do not open the link.', 'Do not enter your information.', 'Do not send money.'],
+      suspicious: ['Do not open the link until you are sure.', 'Check the sender another way.'],
+      safe: ['We found nothing against this. Stay careful: give no information and no money.'],
+      unknown: ['We do not know this. Treat it as suspicious.'],
+    },
+    fr: {
+      dangerous: ['N’ouvrez pas le lien.', 'Ne saisissez pas vos informations.', 'N’envoyez pas d’argent.'],
+      suspicious: ['N’ouvrez pas le lien avant d’être sûr.', 'Vérifiez l’expéditeur autrement.'],
+      safe: ['Nous n’avons rien trouvé contre ceci. Restez prudent : ni informations ni argent.'],
+      unknown: ['Nous ne connaissons pas ceci. Traitez-le comme suspect.'],
+    },
+    es: {
+      dangerous: ['No abras el enlace.', 'No introduzcas tus datos.', 'No envíes dinero.'],
+      suspicious: ['No abras el enlace hasta estar seguro.', 'Comprueba al remitente por otra vía.'],
+      safe: ['No encontramos nada en contra. Mantén la cautela: ni datos ni dinero.'],
+      unknown: ['No conocemos esto. Trátalo como sospechoso.'],
+    },
+    de: {
+      dangerous: ['Öffne den Link nicht.', 'Gib keine Daten ein.', 'Sende kein Geld.'],
+      suspicious: ['Öffne den Link erst, wenn du sicher bist.', 'Prüfe den Absender auf einem anderen Weg.'],
+      safe: ['Wir haben nichts dagegen gefunden. Bleib vorsichtig: keine Daten, kein Geld.'],
+      unknown: ['Das kennen wir nicht. Behandle es als verdächtig.'],
+    },
+    nl: {
+      dangerous: ['Open de link niet.', 'Vul je gegevens niet in.', 'Stuur geen geld.'],
+      suspicious: ['Open de link pas als je zeker bent.', 'Controleer de afzender via een andere weg.'],
+      safe: ['We vonden niets tegen dit. Blijf voorzichtig: geen gegevens, geen geld.'],
+      unknown: ['Dit kennen we niet. Behandel het als verdacht.'],
+    },
   },
-  en: {
-    dangerous: ['Do not open the link.', 'Do not give any information.', 'Do not send money.', 'Delete the message.'],
-    suspicious: ['Do not open the link until you are sure.', 'Check the sender another way.'],
-    safe: ['We found nothing against this. Stay careful: give no information and no money.'],
-    unknown: ['We do not know this. Treat it as suspicious.'],
+  message: {
+    ar: {
+      dangerous: ['لا تُجب.', 'لا ترسل مالًا.', 'لا تشارك أي رمز.', 'امسح الرسالة.'],
+      suspicious: ['لا تُجب قبل أن تتأكد.', 'تحقق من المرسل بطريقة أخرى.'],
+      safe: ['لم نجد ما يدين هذه الرسالة. ابقَ حذرًا: لا تعطِ معلومات ولا مالًا.'],
+      unknown: ['لا نعرف هذا المرسل. تعامل مع الرسالة كأنها مشبوهة.'],
+    },
+    en: {
+      dangerous: ['Do not reply.', 'Do not send money.', 'Do not share any code.', 'Delete the message.'],
+      suspicious: ['Do not reply until you are sure.', 'Check the sender another way.'],
+      safe: ['We found nothing against this message. Stay careful: give no information and no money.'],
+      unknown: ['We do not know this sender. Treat the message as suspicious.'],
+    },
+    fr: {
+      dangerous: ['Ne répondez pas.', 'N’envoyez pas d’argent.', 'Ne partagez aucun code.', 'Supprimez le message.'],
+      suspicious: ['Ne répondez pas avant d’être sûr.', 'Vérifiez l’expéditeur autrement.'],
+      safe: ['Nous n’avons rien trouvé contre ce message. Restez prudent : ni informations ni argent.'],
+      unknown: ['Nous ne connaissons pas cet expéditeur. Traitez le message comme suspect.'],
+    },
+    es: {
+      dangerous: ['No respondas.', 'No envíes dinero.', 'No compartas ningún código.', 'Borra el mensaje.'],
+      suspicious: ['No respondas hasta estar seguro.', 'Comprueba al remitente por otra vía.'],
+      safe: ['No encontramos nada contra este mensaje. Mantén la cautela: ni datos ni dinero.'],
+      unknown: ['No conocemos a este remitente. Trata el mensaje como sospechoso.'],
+    },
+    de: {
+      dangerous: ['Antworte nicht.', 'Sende kein Geld.', 'Teile keinen Code.', 'Lösche die Nachricht.'],
+      suspicious: ['Antworte erst, wenn du sicher bist.', 'Prüfe den Absender auf einem anderen Weg.'],
+      safe: ['Wir haben nichts gegen diese Nachricht gefunden. Bleib vorsichtig: keine Daten, kein Geld.'],
+      unknown: ['Dieser Absender ist uns unbekannt. Behandle die Nachricht als verdächtig.'],
+    },
+    nl: {
+      dangerous: ['Antwoord niet.', 'Stuur geen geld.', 'Deel geen code.', 'Verwijder het bericht.'],
+      suspicious: ['Antwoord pas als je zeker bent.', 'Controleer de afzender via een andere weg.'],
+      safe: ['We vonden niets tegen dit bericht. Blijf voorzichtig: geen gegevens, geen geld.'],
+      unknown: ['Deze afzender kennen we niet. Behandel het bericht als verdacht.'],
+    },
   },
 };
 
@@ -59,6 +127,8 @@ const LANG: Record<string, string> = {
 
 export interface ResultScreenProps {
   language: string;
+  /** What was checked, as the server recorded it: the next steps follow it. */
+  kind?: Kind;
   tone: Tone | string | null;
   label: string;
   line?: string;
@@ -77,12 +147,14 @@ export interface ResultScreenProps {
 }
 
 export function ResultScreen({
-  language, tone, label, line, headline, reasons = [], notes = [], meta = [], preview,
+  language, kind = 'url', tone, label, line, headline, reasons = [], notes = [], meta = [], preview,
   onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
   const skin = TONE[(tone as Tone) ?? 'unknown'] ?? TONE.unknown;
-  const steps = notes.length > 0 ? notes : (ACTIONS[LANG[language] ?? 'ar'] ?? ACTIONS.en)[(tone as Tone) ?? 'unknown'] ?? [];
+  const lang = LANG[language] ?? 'ar';
+  const table = ACTIONS[kind === 'message' ? 'message' : 'url'];
+  const steps = notes.length > 0 ? notes : (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
 
   return (
     <div className="flex min-h-[70vh] w-full flex-col px-5 pb-8 pt-2" style={{ background: C.bg, color: C.ink }}>

@@ -91,7 +91,9 @@ export function SettingsCenterScreen({
   const [draft, setDraft] = useState('');
   const [note, setNote] = useState<string | null>(null);
 
-  const row = (icon: ReactNode, label: string, value: string | null, onClick?: () => void) => (
+  // A row that opens a section further down the page is not a row that opens a
+  // page: the arrow promised a screen that does not exist.
+  const row = (icon: ReactNode, label: string, value: string | null, onClick?: () => void, chevron = true) => (
     <button
       type="button"
       onClick={onClick}
@@ -104,7 +106,7 @@ export function SettingsCenterScreen({
       </span>
       <span className="min-w-0 flex-1 text-[14px]" style={{ color: C.ink }}>{label}</span>
       {value ? <span className="text-[12.5px]" style={{ color: C.ink3 }}>{value}</span> : null}
-      {onClick ? <Chevron size={16} color={C.ink3} aria-hidden="true" /> : null}
+      {onClick && chevron ? <Chevron size={16} color={C.ink3} aria-hidden="true" /> : null}
     </button>
   );
 
@@ -124,9 +126,9 @@ export function SettingsCenterScreen({
         {row(<Globe size={15} strokeWidth={1.9} aria-hidden="true" />, t.language, LANGUAGES.find((item) => item.id === language)?.label ?? 'العربية', () => setPicking((open) => !open))}
         {row(<Moon size={15} strokeWidth={1.9} aria-hidden="true" />, t.appearance, t.dark)}
         {row(<Bell size={15} strokeWidth={1.9} aria-hidden="true" />, t.notifications, null, onNotifications)}
-        {row(<Lock size={15} strokeWidth={1.9} aria-hidden="true" />, t.security, null, () => setChanging((open) => !open))}
+        {row(<Lock size={15} strokeWidth={1.9} aria-hidden="true" />, t.security, null, () => setChanging((open) => !open), false)}
         {row(<Users size={15} strokeWidth={1.9} aria-hidden="true" />, t.family, null, onFamily)}
-        {row(<BarChart3 size={15} strokeWidth={1.9} aria-hidden="true" />, t.reports, null, () => setExporting((open) => !open))}
+        {row(<BarChart3 size={15} strokeWidth={1.9} aria-hidden="true" />, t.reports, null, () => setExporting((open) => !open), false)}
         {row(<Info size={15} strokeWidth={1.9} aria-hidden="true" />, t.about, null, onAbout)}
       </section>
 

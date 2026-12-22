@@ -419,6 +419,7 @@ export function ScanNeonScreen({
     return (
       <ResultScreen
         language={language}
+        kind={answer.kind ?? 'message'}
         tone={answer.tone}
         label={answer.label}
         line={answer.line}
