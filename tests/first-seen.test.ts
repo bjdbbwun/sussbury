@@ -23,12 +23,14 @@ import {
   type DomainSighting,
 } from '../src/lib/first-seen.js';
 import { recordDomainSighting, reporterKey } from '../src/lib/first-seen-store.js';
+import { parseWhoisCreationDate, whoisServerFor } from '../domain-age.js';
 
 const FIXTURE = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'tests/fixtures/scan-history-2026-12-22.json'), 'utf8'),
 ) as {
   captured_at: string;
   registered_on: Record<string, string>;
+  registered_source: string;
   domains: Array<{
     domain: string;
     scans: number;
@@ -56,7 +58,7 @@ function sightingOf(domain: string): DomainSighting {
 
 /** Days between the registry date and the first time a check carried the domain. */
 function ageAtFirstSighting(domain: string): number | null {
-  const registered = FIXTURE.registered_on[domain];
+  const registered = FIXTURE.registered_on[domain] ?? FIXTURE.registered_on[domain.replace(/^[^.]+\./, '')];
   if (!registered) return null;
   const row = FIXTURE.domains.find((entry) => entry.domain === domain);
   if (!row) return null;
@@ -114,24 +116,62 @@ test('real rows: an unknown registration date is silence, not a guess', () => {
   assert.deepEqual(codes(signals), ['DOMAIN_SEEN_BEFORE']);
 });
 
-test('real rows: two of the four signals never fire on today\'s volume, and that is the finding', () => {
-  // Stated as a test so it cannot be quietly forgotten: at 1218 URL rows, 581
-  // domains and 9 people, no domain is young at first sighting and none has the
-  // hundred checks a clean record needs. The thresholds are not wrong; the
-  // history is young. The moment the data reaches them, this test fails and the
-  // thresholds get measured instead of reasoned about.
-  const fired: string[] = [];
-  for (const row of FIXTURE.domains) {
-    const signals = sightingSignals({
-      sighting: sightingOf(row.domain),
-      domainAgeDays: ageAtFirstSighting(row.domain),
-      now: NOW,
-    });
-    fired.push(...codes(signals));
-  }
+test('real rows: every domain has an age now, and the young signal still does not fire', () => {
+  // The first measurement said "young never fires because the registry did not
+  // answer". That was a gap, not a finding. The registry answers for every TLD
+  // in the sample now - RDAP for .com/.gov/.info/.digital, the .ma WHOIS on
+  // port 43 for .ma - and the answer is the same, for a reason that is measured
+  // rather than missing: the youngest domain we have ever met was nine days old.
+  const known = FIXTURE.domains.filter((row) => ageAtFirstSighting(row.domain) !== null);
+  assert.equal(known.length, FIXTURE.domains.length - 1, 'only the reserved .example TLD has no registry');
+  assert.ok(/reserved TLD/.test(FIXTURE.registered_source));
+
+  const ages = known
+    .map((row) => ({ domain: row.domain, age: ageAtFirstSighting(row.domain) as number }))
+    .sort((a, b) => a.age - b.age);
+  const youngest = ages[0];
+  assert.equal(youngest.domain, 'baronduparfum.ma');
+  assert.ok(youngest.age > 8 && youngest.age < 11, `youngest was ${youngest.age} days old`);
+
+  const fired = FIXTURE.domains.flatMap((row) =>
+    codes(sightingSignals({ sighting: sightingOf(row.domain), domainAgeDays: ageAtFirstSighting(row.domain), now: NOW })),
+  );
   assert.ok(!fired.includes('DOMAIN_FIRST_SEEN_YOUNG'));
   assert.ok(!fired.includes('DOMAIN_LONG_CLEAN_RECORD'));
   assert.ok(!fired.includes('DOMAIN_SPREADING_FAST'));
+});
+
+test('real rows: the domain whose age was unknown is now dated, and still not young', () => {
+  // verify-account.info was registered on 23 September 2026 and first appeared
+  // on 18 December: 86 days. Before the WHOIS and RDAP routes were fixed this
+  // row was silence; now it is a measured "old enough to be judged on its own".
+  const age = ageAtFirstSighting('paypal-secure-login.verify-account.info');
+  assert.ok(age !== null && age > 80 && age < 92, `age ${age}`);
+  const signals = sightingSignals({
+    sighting: sightingOf('paypal-secure-login.verify-account.info'),
+    domainAgeDays: age,
+    now: NOW,
+  });
+  assert.deepEqual(codes(signals), ['DOMAIN_SEEN_BEFORE']);
+});
+
+test('a certificate bound can rule a domain out of being new, and can never make one look new', () => {
+  const base = {
+    domain: 'cert.example',
+    firstSeenAt: new Date(NOW.getTime() - 3_600_000).toISOString(),
+    lastSeenAt: NOW.toISOString(),
+    scanCount: 1,
+    reporterCount: 1,
+    flaggedCount: 0,
+  };
+  // A certificate issued an hour ago on a domain we just met: the bound says
+  // nothing about the registration, so the young signal stays silent.
+  const fresh = sightingSignals({ sighting: base, domainAgeDays: null, domainAgeLowerBoundDays: 0.04, now: NOW });
+  assert.deepEqual(codes(fresh), []);
+  // A certificate issued a year ago: the domain is at least a year old, so it
+  // cannot be young either - and the bound never turns into an age.
+  const old = sightingSignals({ sighting: base, domainAgeDays: null, domainAgeLowerBoundDays: 400, now: NOW });
+  assert.deepEqual(codes(old), []);
 });
 
 test('constructed: a domain registered six hours ago, met for the first time', () => {
@@ -347,6 +387,28 @@ test('historyDomain strips what the real rows show', () => {
   assert.equal(historyDomain('www.irs.gov'), 'irs.gov');
   assert.equal(historyDomain('https://WWW.Example.com/path?q=1'), 'example.com');
   assert.equal(historyDomain('example.com.'), 'example.com');
+});
+
+test('the WHOIS route covers the TLDs the rows actually contain', async () => {
+  // The shape each registry returns, as read on 22 December 2026.
+  assert.equal(
+    parseWhoisCreationDate('   Creation Date: 2026-09-15T01:56:44Z\n   Registry Expiry Date: 2027-09-15T01:56:44Z'),
+    '2026-09-15T01:56:44.000Z',
+  );
+  assert.equal(
+    parseWhoisCreationDate('Domain Name: caballus.ma\nCreated: 2026-06-07\n'),
+    '2026-06-07T00:00:00.000Z',
+  );
+  // A date in the future, or one before the web existed, is not a date.
+  assert.equal(parseWhoisCreationDate('Creation Date: 2099-01-01T00:00:00Z'), null);
+  assert.equal(parseWhoisCreationDate('Creation Date: 1970-01-01T00:00:00Z'), null);
+  assert.equal(parseWhoisCreationDate('no date here'), null);
+
+  // The TLDs in the sample have a server without asking IANA.
+  assert.equal(await whoisServerFor('com'), 'whois.verisign-grs.com');
+  assert.equal(await whoisServerFor('ma'), 'whois.registre.ma');
+  assert.equal(await whoisServerFor('.info'), 'whois.nic.info');
+  assert.equal(await whoisServerFor('shop'), 'whois.nic.shop');
 });
 
 test('the migration keeps the table shut and the key expiring', () => {

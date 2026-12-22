@@ -48,6 +48,15 @@ export interface SightingInput {
    * so an unknown age produces nothing rather than a guess.
    */
   domainAgeDays?: number | null;
+  /**
+   * How long the domain has existed at least, from the certificate it serves.
+   *
+   * It is accepted and it only ever suppresses: a bound of 400 days means the
+   * domain is not new, and a bound of one day means nothing at all, because a
+   * ten-year-old domain is issued a new certificate every year. There is no
+   * value of this number that can make a domain look young.
+   */
+  domainAgeLowerBoundDays?: number | null;
   /** For tests. */
   now?: Date;
 }

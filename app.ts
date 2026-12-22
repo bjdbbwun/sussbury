@@ -71,7 +71,7 @@ import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/lear
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
-import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
+import { analyzeUrlSignals, assertPublicHost, certificateFacts, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { recordDomainSighting } from "./src/lib/first-seen-store.js";
 import { sightingSignals } from "./src/lib/first-seen.js";
@@ -444,12 +444,21 @@ async function lookupDomainAge(host: string): Promise<DomainAgeLookup> {
       return result;
     }
 
+    // Neither registry record answered. The certificate is the last thing we
+    // hold, and it is a lower bound: it can say the domain existed at least this
+    // long ago, never that it is new. Reported as a bound so nothing downstream
+    // can mistake it for an age.
+    const certificate = await certificateFacts(host);
+
     // Never invent an age: report the signal as unknown.
     const result: DomainAgeLookup = {
       status: "unknown",
       domain,
       source: "RDAP",
       reason: error?.name === "AbortError" ? "RDAP lookup timed out" : (error?.message || "RDAP lookup failed"),
+      ...(typeof certificate.validFromDays === "number"
+        ? { ageLowerBoundDays: certificate.validFromDays, ageLowerBoundSource: "TLS" as const }
+        : {}),
     };
     domainAgeCache.set(domain, { value: result, expiresAt: Date.now() + DOMAIN_AGE_MISS_TTL_MS });
     return result;

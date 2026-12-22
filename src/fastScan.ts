@@ -150,6 +150,16 @@ export interface DomainAgeLookup {
   registeredAt?: string;
   source?: string;
   reason?: string;
+  /**
+   * How long the domain has existed at least, from the certificate it serves.
+   *
+   * A lower bound and nothing more: a certificate issued 400 days ago proves the
+   * domain is not new, and one issued yesterday proves nothing at all, because a
+   * ten-year-old domain gets a new certificate every year. So this can rule a
+   * domain out of being new; it can never make one look new.
+   */
+  ageLowerBoundDays?: number;
+  ageLowerBoundSource?: 'TLS';
 }
 
 const domainAgeCache = new Map<string, { value: DomainAgeLookup; expiresAt: number }>();
