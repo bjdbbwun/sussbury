@@ -704,6 +704,57 @@ export const BRAND_HOSTS: Record<string, string[]> = {
 };
 
 /**
+ * Domains proven to belong to a brand by the registry, not by the static list.
+ *
+ * `brand_registry` is where ownership is established and recorded with the proof
+ * that established it (`confidence = 'own-page'`: the brand's own site was read,
+ * or it published a notice in its own name). The list below is a second copy of
+ * that knowledge, and the two drifted: attijariwafabank.com is proven in the
+ * registry and missing from the list, so the bank's own site came back "could
+ * not be verified" behind its bot check. This map is filled from the registry at
+ * run time, so the engine reads the same record the registry does.
+ *
+ * Empty until `setRegistryOwnedDomains` is called: a process that never loaded
+ * the registry behaves exactly as before rather than guessing.
+ */
+const registryOwnedDomains = new Map<string, string>();
+
+/** The registry's proven domains, as (domain, brand) pairs. Replaces the set. */
+export function setRegistryOwnedDomains(rows: Array<{ brand?: unknown; domain?: unknown }>): void {
+  registryOwnedDomains.clear();
+  for (const row of rows) {
+    const domain = String(row?.domain ?? "").trim().toLowerCase().replace(/\.$/, "");
+    const brand = String(row?.brand ?? "").trim();
+    if (!domain || !brand || !domain.includes(".")) continue;
+    registryOwnedDomains.set(domain, brand);
+  }
+}
+
+/** The brand a registry-proven domain belongs to, or null. */
+export function registryBrandFor(host: string): string | null {
+  if (registryOwnedDomains.size === 0) return null;
+  const hostname = host.toLowerCase().replace(/\.$/, "");
+  const registrable = registrableDomain(hostname);
+  return registryOwnedDomains.get(hostname) ?? registryOwnedDomains.get(registrable) ?? null;
+}
+
+/**
+ * Whether a blocklist hit on this host is the feed being wrong about a brand.
+ *
+ * A brand's own apex or www is the only case: the brand owns the whole site, so
+ * a listing there is a feed error. A shared host under the brand's domain
+ * (docs.google.com, forms.office.com) is the opposite case: that is exactly
+ * where a phishing page lives under a name people trust, and treating it as a
+ * feed error turned a listed Google Docs phishing page into "could not verify".
+ */
+export function feedHitIsBrandError(host: string, ownedBrand: string | null): boolean {
+  if (!ownedBrand) return false;
+  const hostname = host.toLowerCase().replace(/\.$/, "");
+  const apex = registrableDomain(hostname);
+  return hostname === apex || hostname === `www.${apex}`;
+}
+
+/**
  * True when the host belongs to a brand we list, including its country domains
  * and the sign-in hosts its provider really uses. This is the guard that keeps a
  * wrong feed entry from condemning a real site.
@@ -721,7 +772,8 @@ export function isBrandOwnedHost(host: string): string | null {
       if (candidate && (isVerifiedBrandDomain(registrable) || isVerifiedBrandDomain(hostname))) return brand;
     }
   }
-  return null;
+  // The registry's own proof, which is the record the list above was copied from.
+  return registryBrandFor(hostname);
 }
 
 
@@ -1625,7 +1677,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // name we trust, and a hit we overrule is not a blocklist. See step 4d.
   const ownedBrand = isBrandOwnedHost(host);
   const feedHit = signals.some((signal) => signal.code === "LISTED_BLOCKLIST");
-  if (ownedBrand && feedHit) {
+  if (ownedBrand && feedHit && feedHitIsBrandError(host, ownedBrand)) {
     console.error(`[Sussbury Feed Error] blocklist listed ${host}, which belongs to ${ownedBrand}`);
     signals.push({ code: "FEED_ERROR_BRAND_OWNED", severity: "info", params: { brand: ownedBrand } });
   }
@@ -1827,8 +1879,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // Only the brand's own apex or www host is softened, and only when the page
   // itself opened. A shared user-content host keeps the hit at full weight: that
   // is exactly where a phishing form lives under a name we trust.
-  const apex = registrableDomain(host);
-  const atBrandApex = host === apex || host === `www.${apex}`;
+  const atBrandApex = feedHitIsBrandError(host, ownedBrand || "brand");
   const pageOpened = page.reached && typeof page.status === "number" && page.status >= 200 && page.status < 300;
   if (ownedBrand && feedHit && atBrandApex && pageOpened) {
     const hit = signals.find((signal) => signal.code === "LISTED_BLOCKLIST");
@@ -1839,7 +1890,10 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   }
   // The feed says this is bad and the page could not be opened where it was
   // stored: we cannot check it, so we say that instead of calling it clean.
-  const feedHitUnchecked = Boolean(ownedBrand) && feedHit && !pageOpened;
+  // Only the brand's own site can be excused by its ownership. A listing on a
+  // shared host it merely hosts (docs.google.com) keeps its weight: the page is
+  // the feed's evidence, and "we could not open it" must not soften it.
+  const feedHitUnchecked = feedHit && !pageOpened && feedHitIsBrandError(host, ownedBrand);
   if (feedHitUnchecked) {
     signals.push({ code: "FEED_HIT_NOT_CHECKED", severity: "info", params: { host } });
   }
@@ -1955,6 +2009,14 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // it today. A domain that merely resembles a brand never reaches this: it has no
   // ownership proof, so it goes through the full check.
   if (ownedBrand && !page.reached && !feedHit) {
+    // A name that does not resolve is the exception. Ownership of a domain says
+    // nothing about a domain that has stopped answering, and a brand's own name
+    // going dark is what a hijack or an expired registration looks like. Those
+    // stay unanswered instead of borrowing the ownership as an alibi.
+    if (options.dns === "no-record") {
+      const decided = decideVerdict(signals, false, sourcesFailed);
+      return { signals, verdict: decided.verdict, riskScore: decided.riskScore, sourcesChecked, sourcesFailed };
+    }
     signals.push({ code: "OWNED_DOMAIN_NOT_READ", severity: "info", params: { brand: ownedBrand } });
     return { signals, verdict: "safe", riskScore: 0, sourcesChecked, sourcesFailed };
   }
