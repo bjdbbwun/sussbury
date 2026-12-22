@@ -5,9 +5,11 @@ import {
   classify,
   compareFingerprints,
   fingerprintPage,
+  loginFormFingerprint,
   matchTemplate,
   SAME_TEMPLATE_SCORE,
   type KnownTemplate,
+  type PageFingerprint,
 } from '../src/lib/page-fingerprint.ts';
 import { BRAND_TEMPLATES } from '../src/lib/brand-templates.ts';
 
@@ -98,4 +100,139 @@ test('two real Moroccan home pages are not each other’s template', () => {
   const comparison = compareFingerprints(bmci!.fingerprint, credit!.fingerprint);
   assert.notEqual(classify(comparison), 'same-template', JSON.stringify(comparison));
   assert.ok(comparison.score < 70, `score ${comparison.score}`);
+});
+
+/** A page built out of a fingerprint: the same fields, the same shape, nothing else. */
+function pageFromFingerprint(fingerprint: PageFingerprint): string {
+  const title = Array.from({ length: fingerprint.titleWords }, (_, i) => `mot${i}`).join(' ');
+  const inputs = fingerprint.types
+    .map((type, i) => `<input type="${type}"${fingerprint.names[i] ? ` name="${fingerprint.names[i]}"` : ''}>`)
+    .join('');
+  const forms = Array.from({ length: Math.max(1, fingerprint.forms) }, (_, i) =>
+    i === 0
+      ? `<form method="post" action="${fingerprint.actions[0] ?? ''}">${inputs}</form>`
+      : `<form method="post" action="${fingerprint.actions[i] ?? ''}"></form>`,
+  ).join('');
+  const buttons = fingerprint.buttons.map((kind) => `<button type="${kind}"></button>`).join('');
+  return `<!doctype html><html><head><title>${title}</title></head><body>${forms}${buttons}</body></html>`;
+}
+
+// ---------------------------------------------------------------------------
+// Every template in the registry, both directions, in CI.
+//
+// The registry is the product here: a page nobody captured is a brand whose
+// clones are never found. So each entry is held to the two cases that decide
+// whether it is worth anything - a page built exactly like it, on a domain the
+// brand does not own, must be named; the same page on the brand's own domain
+// must never be.
+// ---------------------------------------------------------------------------
+
+test('every template in the registry: a copy on a foreign domain is named, the brand domain is not', () => {
+  assert.ok(BRAND_TEMPLATES.length >= 7, `registry holds ${BRAND_TEMPLATES.length}`);
+  assert.ok(BRAND_TEMPLATES.filter((entry) => entry.kind === 'login').length >= 3, 'three sign-in pages');
+  for (const template of BRAND_TEMPLATES) {
+    const page = pageFromFingerprint(template.fingerprint);
+    const rebuilt = fingerprintPage(page);
+    assert.deepEqual(rebuilt.names.slice().sort(), template.fingerprint.names.slice().sort(), `${template.id}: names`);
+
+    const login = loginFormFingerprint(page);
+    const copy = matchTemplate(rebuilt, [template], 'brand-verification.example', login);
+    assert.ok(copy, `${template.id}: a copy of it matched nothing`);
+    assert.equal(copy?.match, 'same-template', `${template.id}: ${copy?.comparison.score}`);
+    assert.equal(copy?.comparison.score, 100, `${template.id} scored ${copy?.comparison.score}`);
+
+    const owned = matchTemplate(rebuilt, [template], template.officialDomains[0], login);
+    assert.equal(owned, null, `${template.id}: the brand's own domain was called a copy`);
+
+    const subdomain = matchTemplate(rebuilt, [template], `www.${template.officialDomains[0]}`, login);
+    assert.equal(subdomain, null, `${template.id}: a subdomain of the brand was called a copy`);
+  }
+});
+
+test('every sign-in template asks for a secret, so a match on one is a high finding', () => {
+  for (const template of BRAND_TEMPLATES.filter((entry) => entry.kind === 'login')) {
+    const page = pageFromFingerprint(template.fingerprint);
+    const finding = matchTemplate(fingerprintPage(page), [template], 'brand-verification.example');
+    assert.ok(finding, template.id);
+    assert.equal(classify(finding!.comparison), 'same-template', template.id);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// The clone a sign-in template exists for, measured the way a clone ships.
+//
+// The first version of this work fingerprinted whole pages, and it failed the
+// only case that matters: a real login clone carries the two or three fields a
+// person fills, while the brand's page carries those plus a site search, a
+// cookie banner and the CMS's hidden anti-bot fields. Every clone scored below
+// the threshold. The templates are now the sign-in form alone, hidden inputs
+// are dropped, and these tests hold that: a clone with the same field names, on
+// a page full of furniture, is named; the same clone on the brand's own domain
+// is not.
+// ---------------------------------------------------------------------------
+
+/** A clone: the brand's own fields, on a page that also has a search form. */
+function clonePage(template: KnownTemplate): string {
+  const fields = template.fingerprint.types
+    .map((type, i) => `<input type="${type}"${template.fingerprint.names[i] ? ` name="${template.fingerprint.names[i]}"` : ''}>`)
+    .join('');
+  return `<!doctype html><html><head><title>Connexion securisee</title></head><body>
+    <header><form action="/recherche"><input type="search" name="q"><button type="submit">Chercher</button></form></header>
+    <main>
+      <h1>Espace client</h1>
+      <form method="post" action="${template.fingerprint.actions[0]}">
+        ${fields}
+        <input type="hidden" name="csrf_token" value="x">
+        <input type="hidden" name="form_build_id" value="y">
+        <button type="submit">Se connecter</button>
+      </form>
+    </main>
+    <footer><form action="/newsletter"><input type="email" name="mail"><button type="submit">OK</button></form></footer>
+  </body></html>`;
+}
+
+test('a sign-in clone on a foreign domain is named, on the brand domain it is not', () => {
+  const logins = BRAND_TEMPLATES.filter((template) => template.kind === 'login');
+  assert.ok(logins.length >= 3, `sign-in templates: ${logins.length}`);
+  for (const template of logins) {
+    const html = clonePage(template);
+    const finding = matchTemplate(fingerprintPage(html), [template], 'secure-verification.example', loginFormFingerprint(html));
+    assert.ok(finding, `${template.id}: the clone matched nothing`);
+    assert.equal(finding?.match, 'same-template', `${template.id}: ${finding?.comparison.score}`);
+    assert.ok((finding?.comparison.score ?? 0) >= SAME_TEMPLATE_SCORE, `${template.id} scored ${finding?.comparison.score}`);
+
+    const owned = matchTemplate(fingerprintPage(html), [template], template.officialDomains[0], loginFormFingerprint(html));
+    assert.equal(owned, null, `${template.id}: the brand's own domain was called a copy`);
+  }
+});
+
+test('the hidden anti-bot fields do not decide whether a clone is found', () => {
+  const template = BRAND_TEMPLATES.find((entry) => entry.id === 'creditagricole-login')!;
+  const plain = `<!doctype html><html><head><title>Connexion</title></head><body>
+    <form method="post" action="/fr/user/login"><input type="text" name="name"><input type="password" name="pass"><button type="submit">Se connecter</button></form></body></html>`;
+  const withTokens = `<!doctype html><html><head><title>Connexion</title></head><body>
+    <form method="post" action="/fr/user/login">
+      <input type="hidden" name="form_build_id" value="abc">
+      <input type="text" name="name"><input type="password" name="pass">
+      <input type="hidden" name="captcha_token" value="def">
+      <input type="hidden" name="csrf" value="ghi">
+      <button type="submit">Se connecter</button>
+    </form></body></html>`;
+  for (const html of [plain, withTokens]) {
+    const finding = matchTemplate(fingerprintPage(html), [template], 'verify-account.example', loginFormFingerprint(html));
+    assert.ok(finding, 'the clone matched nothing');
+    assert.equal(finding?.comparison.score, 100);
+  }
+});
+
+test('a whole-page fingerprint would have missed the clone, which is why the form is read on its own', () => {
+  const template = BRAND_TEMPLATES.find((entry) => entry.id === 'creditagricole-login')!;
+  const html = clonePage(template);
+  // The old contract: the whole page against the template. This is the number
+  // that made the first version of this work useless on real sign-in pages.
+  const wholePage = compareFingerprints(template.fingerprint, fingerprintPage(html));
+  assert.ok(wholePage.score < SAME_TEMPLATE_SCORE, `whole page scored ${wholePage.score}`);
+  // The form on its own finds it.
+  const formOnly = compareFingerprints(template.fingerprint, loginFormFingerprint(html)!);
+  assert.equal(formOnly.score, 100);
 });

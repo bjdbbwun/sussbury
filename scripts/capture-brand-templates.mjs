@@ -35,6 +35,23 @@ const PAGES = [
 // them is identical to an HTML capture.
 const RENDERED = [
   {
+    id: 'creditagricole-login',
+    brand: 'Crédit Agricole du Maroc',
+    domains: ['creditagricole.ma'],
+    url: 'https://www.creditagricole.ma/fr/user/login',
+    kind: 'login',
+    // The login form alone: the page's search form, its cookie banner and the
+    // CMS's hidden anti-bot fields are not what a clone copies.
+    fingerprint: {
+      forms: 1,
+      actions: ['/fr/user/login'],
+      types: ['text', 'password'],
+      names: ['name', 'pass'],
+      buttons: ['submit'],
+      titleWords: 11,
+    },
+  },
+  {
     id: 'creditdumaroc-login',
     brand: 'Crédit du Maroc',
     domains: ['creditdumaroc.ma', 'mycdm.ma'],

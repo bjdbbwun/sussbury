@@ -21,7 +21,7 @@ import { GOVERNMENT_BRANDS, isGovernmentBrand } from "./src/lib/government-brand
 import { isVerifiedBrandDomain } from "./src/lib/verified-brand-domains.js";
 import { detectProofAsk } from "./src/lib/proof-asks.js";
 import { detectWalletAddresses, detectWalletDemand, firstWalletAddress } from "./src/lib/wallet.js";
-import { fingerprintPage, matchTemplate } from "./src/lib/page-fingerprint.js";
+import { fingerprintPage, loginFormFingerprint, matchTemplate } from "./src/lib/page-fingerprint.js";
 import { BRAND_TEMPLATES } from "./src/lib/brand-templates.js";
 
 export type SignalSeverity = "proof" | "high" | "medium" | "low" | "info";
@@ -1726,7 +1726,15 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // form is what makes the copy worth building, so a match that also asks for a
   // password or a card is a high finding, and one that does not is a medium.
   if (page.html && !ownedBrand) {
-    const finding = matchTemplate(fingerprintPage(page.html), BRAND_TEMPLATES, host);
+    // The sign-in templates are compared against the page's login form alone: a
+    // clone copies the form, and the search box and cookie banner around it are
+    // the brand's own furniture.
+    const finding = matchTemplate(
+      fingerprintPage(page.html),
+      BRAND_TEMPLATES,
+      host,
+      loginFormFingerprint(page.html),
+    );
     if (finding?.match === "same-template") {
       signals.push({
         code: "PAGE_TEMPLATE_MATCH",

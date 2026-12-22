@@ -152,6 +152,53 @@ export function fingerprintPage(html: string): PageFingerprint {
   };
 }
 
+/**
+ * The one form a person is asked to fill.
+ *
+ * A login page is not only a login form: it carries a site search, a newsletter,
+ * a cookie banner and the CMS's own hidden anti-bot fields. A clone copies the
+ * form, not the page. Fingerprinting the whole page therefore compares a
+ * three-field clone against a twenty-field original and finds nothing, which is
+ * what happened when this was measured on the real pages: every login clone
+ * scored below the threshold.
+ *
+ * So the login form is read on its own: the first form that asks for a password,
+ * else the form with the most fields a person can see, and only the fields a
+ * person can see. Hidden inputs are dropped: they are what a copy does not
+ * reproduce, and keeping them is what stopped a copy from matching.
+ */
+export function loginFormFingerprint(html: string): PageFingerprint | null {
+  const body = html ?? '';
+  const forms = [...body.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/gi)];
+  if (forms.length === 0) return null;
+
+  let best: { tag: string; inner: string; weight: number } | null = null;
+  for (const match of forms) {
+    const open = match[0].match(/^<form\b[^>]*>/i)?.[0] ?? '';
+    const inner = match[1] ?? '';
+    const visible = (inner.match(INPUT) ?? []).filter((tag) => inputType(tag) !== 'hidden');
+    const asksPassword = visible.some((tag) => inputType(tag) === 'password');
+    const weight = (asksPassword ? 1000 : 0) + visible.length;
+    if (!best || weight > best.weight) best = { tag: open, inner, weight };
+  }
+  if (!best) return null;
+
+  const visible = (best.inner.match(INPUT) ?? []).filter((tag) => inputType(tag) !== 'hidden');
+  if (visible.length < 2) return null;
+
+  return {
+    forms: 1,
+    actions: [formTarget(best.tag)],
+    types: visible.map(inputType),
+    names: visible.map(fieldName).filter(Boolean),
+    buttons: [
+      ...(best.inner.match(BUTTON) ?? []).map((tag) => (ATTR(tag, 'type') || 'submit').toLowerCase()),
+      ...visible.filter((tag) => ['submit', 'image'].includes(inputType(tag))).map((tag) => inputType(tag)),
+    ],
+    titleWords: titleWordCount(body),
+  };
+}
+
 /** How much of the same composition two token lists share, in any order. */
 export function multisetOverlap(a: string[], b: string[]): number {
   if (a.length === 0 && b.length === 0) return 0;
@@ -228,6 +275,12 @@ export function matchTemplate(
   candidate: PageFingerprint,
   templates: KnownTemplate[],
   host: string,
+  /**
+   * The page's login form on its own, from `loginFormFingerprint`. A sign-in
+   * template is compared against this rather than against the whole page: the
+   * clone copies the form, and the page around it is the brand's own furniture.
+   */
+  loginCandidate?: PageFingerprint | null,
 ): TemplateFinding | null {
   const hostname = stripInvisible(host).toLowerCase().replace(/^www\./, '');
   let best: TemplateFinding | null = null;
@@ -236,7 +289,8 @@ export function matchTemplate(
       (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
     );
     if (owns) continue;
-    const comparison = compareFingerprints(template.fingerprint, candidate);
+    const against = template.kind === 'login' && loginCandidate ? loginCandidate : candidate;
+    const comparison = compareFingerprints(template.fingerprint, against);
     const match = classify(comparison);
     if (match === 'none') continue;
     if (!best || comparison.score > best.comparison.score) best = { template, comparison, match };
