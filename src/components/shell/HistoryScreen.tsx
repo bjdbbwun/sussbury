@@ -121,6 +121,20 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
           <ul>
             {shown.map((row, index) => {
               const Icon = KIND_ICON[row.kind] ?? MessageSquare;
+              // One type per row. The server stores the type word itself as the
+              // preview for a message or a picture (the content is not kept), so
+              // printing it next to the chip said "message message". The chip is
+              // the one place the type is said.
+              const kindText =
+                row.kind === 'url'
+                  ? copy.history.kindUrl
+                  : row.kind === 'wallet'
+                    ? copy.history.kindWallet
+                    : row.kind === 'image'
+                      ? copy.history.kindImage
+                      : copy.history.kindMessage;
+              const previewText = (row.preview || '').trim();
+              const showPreview = previewText.length > 0 && previewText !== kindText;
               return (
                 <li
                   key={row.id}
@@ -134,9 +148,11 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                     <Icon size={15} strokeWidth={1.8} color="var(--nb-muted)" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-[13px] leading-relaxed" dir="auto">
-                      {row.preview || '—'}
-                    </p>
+                    {showPreview ? (
+                      <p className="line-clamp-2 text-[13px] leading-relaxed" dir="auto">
+                        {previewText}
+                      </p>
+                    ) : null}
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <VerdictChip tone={row.tone} label={row.label} />
                       {/* What was checked, as the server recorded it. The row
@@ -146,13 +162,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                         className="rounded-full px-2 py-[2px] text-[10.5px]"
                         style={{ background: 'var(--nb-panel)', color: 'var(--nb-muted)', border: '1px solid var(--nb-border)' }}
                       >
-                        {row.kind === 'url'
-                          ? copy.history.kindUrl
-                          : row.kind === 'wallet'
-                            ? copy.history.kindWallet
-                            : row.kind === 'image'
-                              ? copy.history.kindImage
-                              : copy.history.kindMessage}
+                        {kindText}
                       </span>
                       <span className="text-[11px] tabular-nums" style={{ color: 'var(--nb-faint)' }}>
                         {row.time}
