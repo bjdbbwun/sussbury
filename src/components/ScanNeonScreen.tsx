@@ -341,6 +341,7 @@ export function ScanNeonScreen({
         verdict={answer ? answer.tone : null}
         verdictWord={answer?.label}
         preview={answer?.preview}
+        copyValue={answer?.content ?? ''}
         meta={answer?.meta}
         reasons={answer?.reasons}
         headline={answer?.headline ?? ''}

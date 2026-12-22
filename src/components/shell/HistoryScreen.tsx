@@ -1,12 +1,13 @@
 // History: one clean list. The filter is a row of chips that count the rows
 // they would show, so a chip never promises a row that is not there.
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Download, Image as ImageIcon, Link2, MessageSquare, Trash2, Wallet } from 'lucide-react';
 import { type Language } from '../../i18n';
 import { Button, Dialog } from '../../ui';
 import { Card, VerdictChip } from './AppFrame';
 import { shellCopy, isKindWord, withCount, type Tone } from './copy';
+import { copyText, copyWords } from '../../lib/copy-text';
 
 export interface HistoryItem {
   id: string;
@@ -34,6 +35,27 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
   const copy = shellCopy(language);
   const [filter, setFilter] = useState<Filter>('all');
   const [confirm, setConfirm] = useState(false);
+  // A long press on a row copies the value it was checked on, which is how a
+  // person sends that number to someone who can help.
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyLabels = copyWords(language);
+  const pressTimer = useRef<number | null>(null);
+  const startPress = (row: HistoryItem) => {
+    const value = (row.preview || '').trim();
+    if (!value) return;
+    pressTimer.current = window.setTimeout(async () => {
+      if (await copyText(value)) {
+        setCopiedId(row.id);
+        window.setTimeout(() => setCopiedId(null), 1600);
+      }
+    }, 550);
+  };
+  const endPress = () => {
+    if (pressTimer.current) {
+      window.clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+  };
 
   const counts = {
     all: rows.length,
@@ -152,7 +174,17 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                         {previewText}
                       </p>
                     ) : null}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <div
+                      className="mt-1.5 flex flex-wrap items-center gap-2"
+                      onPointerDown={() => startPress(row)}
+                      onPointerUp={endPress}
+                      onPointerLeave={endPress}
+                      onPointerCancel={endPress}
+                      onContextMenu={(event) => {
+                        event.preventDefault();
+                        void startPress(row);
+                      }}
+                    >
                       <VerdictChip tone={row.tone} label={row.label} />
                       {/* What was checked, as the server recorded it. The row
                           used to carry only an icon, so a picture and a
@@ -165,6 +197,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                       </span>
                       <span className="text-[11px] tabular-nums" style={{ color: 'var(--nb-faint)' }}>
                         {row.time}
+                      </span>
+                      <span role="status" aria-live="polite" className="text-[11px]" style={{ color: 'var(--nb-accent)' }}>
+                        {copiedId === row.id ? copyLabels.copied : ''}
                       </span>
                     </div>
                   </div>

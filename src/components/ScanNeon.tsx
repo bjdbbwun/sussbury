@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Copy, Share2 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { NavIcon } from './HomeNeon';
 import { DANGER_TEXT } from '../lib/neon-colors';
@@ -7,6 +7,8 @@ import { verdictWord as wordForVerdict } from '../lib/verdict-words';
 import { EXPLANATION_LABELS, type EvidenceItem, type ExplainLanguage } from '../lib/verdict-explanation';
 import { resolveLanguage } from '../lib/reasons';
 import { nextStepsFor } from '../lib/next-steps';
+import { copyText, copyWords, shareLineFor } from '../lib/copy-text';
+import { renderVerdictCard, shareOrSaveCard } from '../lib/verdict-card-image';
 
 /* ---------------------------------------------------------------------------
    The scan screen: the field with the globe, the result card with its own
@@ -251,6 +253,8 @@ export interface ScanNeonProps {
   verdictWord?: string;
   riskWord?: string;
   preview?: string;
+  /** The whole value that was checked, so a long message can be copied entire. */
+  copyValue?: string;
   meta?: string[];
   /** The other findings, one sentence each, after the headline. */
   reasons?: string[];
@@ -294,7 +298,7 @@ export interface ScanNeonProps {
   bare?: boolean;
 }
 
-export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, senderValue = '', onSenderChange, senderLabel = '', senderHint = '', onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
+export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', preview = '', copyValue = '', meta = [], reasons = [], headline = '', evidence = [], notes = [], findingCount = 0, riskLevel = null, score = null, lastCheck, theme = 'dark', wide = false, className = '', fieldValue = '', onFieldChange, senderValue = '', onSenderChange, senderLabel = '', senderHint = '', onFieldSubmit, onPick, busy = false, onNav, onBack, footer, bare = false }: ScanNeonProps) {
   const P = theme === 'light' ? LIGHT : DARK;
   const labels = LABELS[language] ?? LABELS.English;
   // The labels are keyed by language code; the app passes the language name.
@@ -304,6 +308,42 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
   const steps = verdict ? nextStepsFor(verdict, resolveLanguage(language)) : [];
   const [mode, setMode] = useState<'link' | 'message'>('link');
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [shareState, setShareState] = useState<'idle' | 'working' | 'failed'>('idle');
+  const copyLabels = copyWords(resolveLanguage(language));
+  const valueToCopy = (copyValue || preview || '').trim();
+  // The verdict as a clean picture: no tabs, no phone chrome, and nothing about
+  // the person. The value that was checked is the thing to warn about.
+  const doShare = async () => {
+    if (!verdict) return;
+    setShareState('working');
+    const tone = verdict === 'dangerous' || verdict === 'safe' || verdict === 'unknown' ? verdict : 'suspicious';
+    const blob = await renderVerdictCard({
+      verdictWord: verdictWord || '',
+      tone,
+      headline,
+      value: valueToCopy,
+      score,
+      kindWord: meta[0] ?? '',
+      shareLine: shareLineFor(tone, resolveLanguage(language)),
+      date: new Date().toLocaleDateString('en-GB'),
+      appName: copyLabels.appName,
+      language: resolveLanguage(language),
+    });
+    if (!blob) {
+      setShareState('failed');
+      return;
+    }
+    const result = await shareOrSaveCard(blob, `sussbury-${tone}.png`, shareLineFor(tone, resolveLanguage(language)));
+    setShareState(result === 'failed' ? 'failed' : 'idle');
+  };
+
+  const doCopy = async (text: string) => {
+    const ok = await copyText(text);
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
   const [showAllReasons, setShowAllReasons] = useState(true);
   const fieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
@@ -509,18 +549,73 @@ export function ScanNeon({ language, verdict, verdictWord = '', riskWord = '', p
           </svg>
         </div>
         {preview && (
-          <p
-            dir="auto"
-            className={`relative mt-3 ${/[\u0600-\u06FF]/.test(preview) ? (wide ? 'text-[15px] leading-[1.8]' : 'text-[13.5px] leading-[1.75]') : (wide ? 'text-[14px] leading-[1.65]' : 'text-[13.5px] leading-[1.6]')}`}
-            style={{
-              color: P.text,
-              wordBreak: 'break-word',
-              textAlign: 'start',
-              fontFamily: /[\u0600-\u06FF]/.test(preview) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
-            }}
-          >
-            {preview}
-          </p>
+          <div className="relative mt-3">
+            <p
+              dir="auto"
+              onContextMenu={(event) => {
+                // A long press on the value copies it, the way a phone copies
+                // text everywhere else.
+                event.preventDefault();
+                void doCopy(valueToCopy);
+              }}
+              className={`${/[\u0600-\u06FF]/.test(preview) ? (wide ? 'text-[15px] leading-[1.8]' : 'text-[13.5px] leading-[1.75]') : (wide ? 'text-[14px] leading-[1.65]' : 'text-[13.5px] leading-[1.6]')}`}
+              style={{
+                color: P.text,
+                wordBreak: 'break-word',
+                textAlign: 'start',
+                fontFamily: /[\u0600-\u06FF]/.test(preview) ? 'inherit' : 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              }}
+            >
+              {preview}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void doCopy(valueToCopy)}
+                aria-label={copyLabels.copy}
+                className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[11px]"
+                style={{ background: P.chip, border: `1px solid ${P.chipLine}`, color: P.muted }}
+              >
+                <Copy size={11} aria-hidden="true" />
+                {copyLabels.copy}
+              </button>
+              {valueToCopy.length > preview.length + 8 ? (
+                <button
+                  type="button"
+                  onClick={() => void doCopy(valueToCopy)}
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[11px]"
+                  style={{ background: P.chip, border: `1px solid ${P.chipLine}`, color: P.muted }}
+                >
+                  {copyLabels.copyFull}
+                </button>
+              ) : null}
+              {verdict ? (
+                <button
+                  type="button"
+                  onClick={() => void doShare()}
+                  disabled={shareState === 'working'}
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[11px]"
+                  style={{ background: P.chip, border: `1px solid ${P.chipLine}`, color: P.muted }}
+                >
+                  <Share2 size={11} aria-hidden="true" />
+                  {shareState === 'working' ? copyLabels.sharing : copyLabels.share}
+                </button>
+              ) : null}
+              <span
+                role="status"
+                aria-live="polite"
+                className="text-[11px]"
+                style={{ color: GOLD, opacity: copied ? 1 : 0, transition: 'opacity 160ms ease' }}
+              >
+                {copied ? copyLabels.copied : ''}
+              </span>
+              {shareState === 'failed' ? (
+                <span role="alert" className="text-[11px]" style={{ color: '#E4637C' }}>
+                  {copyLabels.shareFailed}
+                </span>
+              ) : null}
+            </div>
+          </div>
         )}
       </div>
 
