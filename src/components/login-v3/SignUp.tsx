@@ -148,7 +148,7 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
                 type="submit"
                 disabled={busy}
                 className="flex h-[50px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold"
-                style={{ background: CTA, color: '#0A0F18', opacity: busy ? 0.75 : 1, boxShadow: '0 20px 44px -24px rgba(126,196,255,0.9)' }}
+                style={{ background: CTA, color: '#04140D', opacity: busy ? 0.75 : 1, boxShadow: '0 20px 44px -24px rgba(61,220,151,0.55)' }}
               >
                 {busy ? '…' : c.submitCreate}
               </button>

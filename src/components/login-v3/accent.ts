@@ -1,12 +1,12 @@
 // The accent the sign-in screen is drawn in.
 //
-// One accent, light blue: gold read as a cliché, and the three alternatives
-// that were tried (platinum, violet, copper) are gone with the ?accent= switch
-// that showed them. The layout, the fields, the halo and the rings are one
-// drawing; only these few values carry the colour.
+// One accent, the app's green: the main action looks the same on every screen,
+// so a person does not learn two colours for the same act. The layout, the
+// fields, the halo and the rings are one drawing; only these few values carry
+// the colour.
 //
-// Green, amber and crimson are reserved for the verdict (safe, suspicious,
-// dangerous) and never appear here.
+// Blue stays for the mark and for what cannot be pressed. Amber and crimson
+// stay for the verdict and never appear here.
 
 export interface Accent {
   /** The light end: links, the shield's stroke. */
@@ -22,9 +22,9 @@ export interface Accent {
 }
 
 export const ACCENT: Accent = {
-  light: '#CFE9FF',
-  cta: 'linear-gradient(135deg, #BFE4FF 0%, #6FB6F7 48%, #2F6FBF 100%)',
-  inkOnCta: '#061422',
-  rgb: '126,196,255',
-  shield: '#EAF6FF',
+  light: '#C6F7E2',
+  cta: 'linear-gradient(135deg, #7BF0C4 0%, #3DDC97 48%, #17A473 100%)',
+  inkOnCta: '#04140D',
+  rgb: '61,220,151',
+  shield: '#CFE9FF',
 };

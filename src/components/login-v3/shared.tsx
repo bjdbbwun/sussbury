@@ -19,8 +19,12 @@ export const MUTED = '#8A98AC';
 export const FAINT = '#5C6A7E';
 export const GOLD = '#8FD0FF';
 export const GOLD_LIGHT = '#BFE0FF';
-export const CTA = 'linear-gradient(135deg, #CFE9FF 0%, #8FD0FF 46%, #4E86B8 100%)';
-export const CODE: Record<Language, string> = { Arabic: 'AR', English: 'EN', French: 'FR', German: 'DE', Spanish: 'ES', Dutch: 'NL' };
+// The main action, in the app's green: the same act wears the same colour on
+// every screen, and the blue stays for the mark and for what cannot be pressed.
+export const CTA = 'linear-gradient(135deg, #7BF0C4 0%, #3DDC97 46%, #17A473 100%)';
+// The chip says the language in its own name: «AR» is two Latin letters in a
+// screen that has none.
+export const CODE: Record<Language, string> = { Arabic: 'العربية', English: 'English', French: 'Français', German: 'Deutsch', Spanish: 'Español', Dutch: 'Nederlands' };
 
 /** The app's own shield, the one the check screen draws. */
 export function ShieldGlyph({ size = 34, colour = GOLD_LIGHT, width = 1.6, fill = 'none' }: { size?: number; colour?: string; width?: number; fill?: string }) {
