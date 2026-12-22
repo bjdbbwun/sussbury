@@ -11,6 +11,7 @@ import { isVerifiedDomain } from '../lib/verdict-card';
 import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
 import { ScanScreen } from './ScanScreen';
+import { ResultScreen } from './ResultScreen';
 import { ResultFeedback } from './ResultFeedback';
 
 /* ---------------------------------------------------------------------------
@@ -361,6 +362,36 @@ export function ScanNeonScreen({
           }).catch(() => undefined);
         }}
         onPick={onPicture}
+      />
+    );
+  }
+
+  if (answer) {
+    return (
+      <ResultScreen
+        language={language}
+        tone={answer.tone}
+        label={answer.label}
+        line={answer.line}
+        headline={answer.headline}
+        reasons={answer.reasons}
+        notes={answer.notes}
+        meta={answer.meta}
+        preview={answer.content || answer.preview}
+        onBack={onBack}
+        onAgain={() => {
+          setAnswer(null);
+          setField('');
+          setError(null);
+        }}
+        onShare={() => {
+          const text = [answer.label, answer.line].filter(Boolean).join(' - ');
+          if (navigator.share) {
+            void navigator.share({ title: answer.label, text }).catch(() => undefined);
+            return;
+          }
+          void navigator.clipboard?.writeText?.(text).catch(() => undefined);
+        }}
       />
     );
   }
