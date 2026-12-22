@@ -22,6 +22,7 @@
 // combined sentence, and the evidence rows.
 // ---------------------------------------------------------------------------
 
+import { stripInvisible } from './host-skeleton';
 import { renderReasons, resolveLanguage, sourceLabel, type ScanSignal } from './reasons.js';
 
 export type ExplainLanguage = 'en' | 'ar' | 'fr' | 'es' | 'de' | 'nl';
@@ -434,7 +435,11 @@ export function ageText(days: number, language: string): string {
 
 /** The first web address in a pasted text, as a bare host. */
 export function hostInText(text: string): string | null {
-  const match = text.match(/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,})(?::\d+)?(?:[/?#]|\b)/i);
+  // An invisible character inside a name is how a link hides what it is: the
+  // card must read the same name the engine judged, not the fragments a raw
+  // regex finds around the character.
+  const cleaned = stripInvisible(text);
+  const match = cleaned.match(/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,})(?::\d+)?(?:[/?#]|\b)/i);
   if (!match) return null;
   const host = match[1].replace(/^https?:\/\//i, '').replace(/^www\./i, '').toLowerCase();
   // A file name with an extension ("photo.jpg") is not a host: the last label

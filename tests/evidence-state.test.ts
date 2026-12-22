@@ -98,3 +98,18 @@ test('a page selling the domain is recognised as a sale, not as phishing', () =>
   assert.equal(isDomainForSalePage('تسجيل الدخول | البريد بنك', 'أدخل رقم حسابك وكلمة المرور'), false);
   assert.equal(isDomainForSalePage('', ''), false);
 });
+
+test('the card reads the name the engine judged, not the fragments around an invisible character', () => {
+  // attijari-secu[ZWSP]re.com: the card used to print "re.com" as the domain,
+  // which is a different site and not the one the person pasted.
+  const explanation = explainVerdict({
+    verdict: 'suspicious',
+    signals: [{ code: 'BRAND_IMPERSONATION', severity: 'medium', params: { brand: 'Attijariwafa Bank' } }],
+    kind: 'url',
+    content: 'attijari-secu\u200Bre.com',
+    language: 'Arabic',
+  });
+  const domains = (explanation.evidence ?? []).filter((item) => item.kind === 'domain').map((item) => item.value);
+  assert.equal(domains.includes('re.com'), false, 'the card still shows re.com');
+  assert.ok(domains.some((value) => value.includes('attijari-secure.com')), `domains were ${domains.join(', ')}`);
+});
