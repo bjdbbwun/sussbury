@@ -263,6 +263,53 @@ export async function shrinkPicture(file: Blob, maxSide = TARGET_SIDE, quality =
  * A QR first: it is unambiguous and instant, and a screenshot of a message
  * almost never carries one. Otherwise the text, which the message path reads.
  */
+/** The sizes the ladder tries, largest first. */
+export const SHRINK_LADDER = [TARGET_SIDE, 1200, 900, 700] as const;
+const LAST_GOOD_KEY = 'sussbury_picture_side';
+
+/** The size that worked last time on this device, when one did. */
+function rememberedSide(): number {
+  try {
+    const saved = Number(localStorage.getItem(LAST_GOOD_KEY));
+    if (SHRINK_LADDER.includes(saved as (typeof SHRINK_LADDER)[number])) return saved;
+  } catch {
+    /* storage blocked: start from the top of the ladder */
+  }
+  return TARGET_SIDE;
+}
+
+function rememberSide(side: number): void {
+  try {
+    localStorage.setItem(LAST_GOOD_KEY, String(side));
+  } catch {
+    /* storage blocked: the ladder still works, it just starts at 1600 again */
+  }
+}
+
+/**
+ * The picture at the first size on the ladder that fits, or null.
+ *
+ * Starting from the size that worked last time means a phone that needed 900
+ * pixels yesterday does not pay for 1600 today. Stepping down only on failure
+ * means a normal screenshot is never made blurrier than it has to be.
+ */
+export async function shrinkToFit(file: Blob): Promise<Blob | null> {
+  const start = rememberedSide();
+  const order = [start, ...SHRINK_LADDER.filter((side) => side < start)];
+  for (const side of order) {
+    const candidate = await shrinkPicture(file, side, side <= 900 ? 0.72 : 0.82).catch(() => null);
+    if (!candidate) continue;
+    if (candidate.size <= MAX_UPLOAD_BYTES) {
+      rememberSide(side);
+      return candidate;
+    }
+  }
+  // Every size failed: the last attempt is still the smallest we could make, and
+  // if even that is too large the caller says so in words about the picture.
+  const smallest = await shrinkPicture(file, SHRINK_LADDER[SHRINK_LADDER.length - 1], 0.6).catch(() => null);
+  return smallest && smallest.size <= MAX_UPLOAD_BYTES ? smallest : smallest;
+}
+
 export async function readImage(
   file: Blob,
   authorization: string,
@@ -274,14 +321,13 @@ export async function readImage(
   // One decode for both readers, and on the small copy: a QR scan on a full
   // phone screenshot is millions of pixels for a code that a quarter of the size
   // finds just as well, and the bytes that travel are the ones that were read.
-  let prepared = await shrinkPicture(file).catch(() => null);
+  // The picture is brought down as far as it has to be, not to one fixed size:
+  // a screenshot needs 1600 pixels and a photo of a letter can need 700, so the
+  // ladder tries the size that worked last time first and steps down only when
+  // it has to. A big picture is our problem to shrink, not the person's to fix.
+  let prepared = await shrinkToFit(file);
   if (!prepared) return { kind: 'empty', reason: 'format' };
-  if (prepared.size > MAX_UPLOAD_BYTES) {
-    // One more try, smaller and rougher: a photo that would not come down far
-    // enough the first time still has letters in it at a thousand pixels.
-    prepared = (await shrinkPicture(file, 1000, 0.7).catch(() => null)) ?? prepared;
-    if (prepared.size > MAX_UPLOAD_BYTES) return { kind: 'empty', reason: 'too-big' };
-  }
+  if (prepared.size > MAX_UPLOAD_BYTES) return { kind: 'empty', reason: 'too-big' };
   const url = await readQr(prepared).catch(() => null);
   if (url) return { kind: 'qr', url };
   // A reader that could not run is not an unclear picture, and the two say

@@ -70,3 +70,14 @@ test('the verdict screen offers copy and share, and the history row copies on a 
   assert.match(history, /window\.setTimeout\(async \(\) => \{/);
   assert.match(history, /copyText\(value\)/);
 });
+
+test('the picture ladder steps down, remembers what worked, and blames nobody', async () => {
+  const source = readFileSync(fileURLToPath(new URL('../src/lib/image-read.ts', import.meta.url)), 'utf8');
+  assert.match(source, /export const SHRINK_LADDER = \[TARGET_SIDE, 1200, 900, 700\]/);
+  assert.match(source, /localStorage\.setItem\(LAST_GOOD_KEY/);
+  assert.match(source, /const order = \[start, \.\.\.SHRINK_LADDER\.filter\(\(side\) => side < start\)\]/);
+  // The only sentence that mentions the picture being too large is the one where
+  // our own shrinking failed, and it asks for a smaller picture, not a retry.
+  const copy = readFileSync(fileURLToPath(new URL('../src/i18n/check.ts', import.meta.url)), 'utf8');
+  assert.match(copy, /imageTooBig": "لم نتمكن من تصغير هذه الصورة بما يكفي/);
+});
