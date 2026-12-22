@@ -14,6 +14,7 @@ export interface ShellCopy {
   nav: { home: string; check: string; family: string; history: string; settings: string };
   reports?: { title: string };
   academy?: { title: string };
+  notifications?: { title: string };
   home: {
     title: string;
     week: string;
@@ -104,6 +105,7 @@ const AR: ShellCopy = {
   back: 'رجوع',
   nav: { home: 'الرئيسية', check: 'افحص', history: 'السجل', family: 'العائلة', settings: 'الإعدادات' },
   reports: { title: 'التقارير' },
+  notifications: { title: 'الإشعارات' },
   academy: { title: 'الأكاديمية' },
   home: {
     title: 'سسبري',
@@ -195,6 +197,7 @@ const EN: ShellCopy = {
   back: 'Back',
   nav: { home: 'Home', check: 'Check', family: 'Family', history: 'History', settings: 'Settings' },
   reports: { title: 'Reports' },
+  notifications: { title: 'Notifications' },
   academy: { title: 'Academy' },
   home: {
     title: 'Sussbury',
@@ -286,6 +289,7 @@ const FR: ShellCopy = {
   back: 'Retour',
   nav: { home: 'Accueil', check: 'Vérifier', family: 'Famille', history: 'Historique', settings: 'Réglages' },
   reports: { title: 'Rapports' },
+  notifications: { title: 'Notifications' },
   academy: { title: 'Académie' },
   home: {
     title: 'Sussbury',
@@ -377,6 +381,7 @@ const DE: ShellCopy = {
   back: 'Zurück',
   nav: { home: 'Start', check: 'Prüfen', family: 'Familie', history: 'Verlauf', settings: 'Einstellungen' },
   reports: { title: 'Berichte' },
+  notifications: { title: 'Mitteilungen' },
   academy: { title: 'Akademie' },
   home: {
     title: 'Sussbury',
@@ -468,6 +473,7 @@ const ES: ShellCopy = {
   back: 'Atrás',
   nav: { home: 'Inicio', check: 'Revisar', family: 'Familia', history: 'Historial', settings: 'Ajustes' },
   reports: { title: 'Informes' },
+  notifications: { title: 'Avisos' },
   academy: { title: 'Academia' },
   home: {
     title: 'Sussbury',
@@ -559,6 +565,7 @@ const NL: ShellCopy = {
   back: 'Terug',
   nav: { home: 'Start', check: 'Controleren', family: 'Gezin', history: 'Geschiedenis', settings: 'Instellingen' },
   reports: { title: 'Rapporten' },
+  notifications: { title: 'Meldingen' },
   academy: { title: 'Academie' },
   home: {
     title: 'Sussbury',

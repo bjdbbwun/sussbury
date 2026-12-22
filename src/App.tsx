@@ -9,6 +9,7 @@ import { AppFrame } from './components/shell/AppFrame';
 import { HomeScreen } from './components/shell/HomeScreen';
 import { ReportsScreen } from './components/ReportsScreen';
 import { AcademyScreen } from './components/AcademyScreen';
+import { NotificationsScreen } from './components/NotificationsScreen';
 import { HistoryScreen } from './components/shell/HistoryScreen';
 import { FamilyCenterScreen } from './components/FamilyCenterScreen';
 import { SettingsScreen } from './components/shell/SettingsScreen';
@@ -169,7 +170,11 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabId>('scanner');
   // Reports and the academy are places you go to from the home grid, not tabs.
-  const [extraScreen, setExtraScreen] = useState<'reports' | 'academy' | null>(null);
+  // A push lands on /notifications?alert=<id>: that alert opens by itself.
+  const [alertId, setAlertId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('alert'));
+  const [extraScreen, setExtraScreen] = useState<'reports' | 'academy' | 'notifications' | null>(
+    () => (new URLSearchParams(window.location.search).get('alert') ? 'notifications' : null),
+  );
   // The tab this person was on before the check screen, so its back control can
   // undo exactly one move. The check screen is a tab, not a route, so the
   // browser's history has no entry to go back to.
@@ -479,13 +484,32 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     return (
       <AppFrame
       language={language}
-      title={extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : shellTitle()}
+      title={extraScreen === 'notifications' ? (shellCopy(language).notifications?.title ?? '') : extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : shellTitle()}
       active={active}
       onNav={goTab}
-      onBack={extraScreen ? () => setExtraScreen(null) : activeTab === 'scan' ? goBackFromScan : undefined}
+      onBack={extraScreen ? () => { setExtraScreen(null); setAlertId(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); } : activeTab === 'scan' ? goBackFromScan : undefined}
+      action={
+        <button
+          type="button"
+          onClick={() => setExtraScreen('notifications')}
+          aria-label={shellCopy(language).nav.home}
+          className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]"
+          style={{ background: 'var(--surface)', border: '1px solid var(--nb-border)', color: 'var(--nb-text)' }}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+            <path d="M10.3 20a2 2 0 0 0 3.4 0" />
+          </svg>
+          {unreadAlerts > 0 ? (
+            <span aria-hidden className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full" style={{ background: '#FF7A6B' }} />
+          ) : null}
+        </button>
+      }
       backLabel={shellCopy(language).back}
     >
-        {extraScreen === 'reports' ? (
+        {extraScreen === 'notifications' ? (
+          <NotificationsScreen language={language} userId={user?.id ?? ''} openAlertId={alertId} />
+        ) : extraScreen === 'reports' ? (
           <ReportsScreen language={language} history={history} words={words} />
         ) : extraScreen === 'academy' ? (
           <AcademyScreen language={language} />

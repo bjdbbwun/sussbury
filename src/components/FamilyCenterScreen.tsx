@@ -34,6 +34,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     noMembers: 'لا يوجد أفراد في حلقتك بعد.',
     noMembersSub: 'الدائرة تنبهك حين يعود فحص على حساب أحد أفراد عائلتك خطيرًا، وتتيح له طلب النجدة بضغطة واحدة. تدعو فردًا برقم هاتفه، ويقبل الدعوة من تطبيقه.',
     invite: 'دعوة فرد جديد',
+    guardian: 'الوصي هو الشخص الذي يسجّل مسؤولًا عنك، وهو من يتلقى التنبيهات.',
     pending: 'دعوات في انتظار القبول',
     pendingSub: 'الدعوة صالحة سبعة أيام. أعطِ الفرد الرمز لقبولها.',
     phone: 'رقم الهاتف',
@@ -45,10 +46,9 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelChecks: 'الفحص فقط',
     levelAlerts: 'الفحص والتنبيهات',
     levelLocation: 'الفحص والموقع في الطوارئ',
-    levelHint: 'الوصي هو الشخص الذي يسجّل مسؤولًا عنك، والمستوى يحدد ما يصله. لا يُستخدم الموقع إلا عند الضغط على «أبلغ العائلة»، ويُمسح بعد 24 ساعة.',
+    levelHint: 'المستوى يحدد ما يصل إلى الوصي. لا يُستخدم الموقع إلا عند الضغط على «أبلغ العائلة».',
     sos: 'أبلغ العائلة',
-    sosHint: 'يرسل تنبيهًا فوريًا إلى الوصي، ومعه موقعك حين يكون متاحًا.',
-    sosData: 'يُرسل موقعك مرة واحدة، ويُحذف بعد 24 ساعة.',
+    sosHint: 'يُرسل تنبيهًا فوريًا إلى الوصي ومعه موقعك، ويُمسح الموقع بعد 24 ساعة.',
     sosSending: 'جارٍ الإبلاغ…',
     sosSent: 'وصل التنبيه إلى الوصي.',
     sosNoLocation: 'وصل التنبيه دون موقع (لم يكن الموقع متاحًا).',
@@ -70,6 +70,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     noMembers: 'There is nobody in your circle yet.',
     noMembersSub: 'The circle tells you when a check on a family member’s account comes back dangerous, and lets them call for help in one press. Invite someone by phone number; they accept from their own app.',
     invite: 'Invite someone',
+    guardian: 'Your guardian is the person registered as responsible for you, and the one who receives the alerts.',
     pending: 'Invitations waiting to be accepted',
     pendingSub: 'An invitation lasts 7 days. Give the person the code so they can accept.',
     phone: 'Phone number',
@@ -81,10 +82,9 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelChecks: 'Checks only',
     levelAlerts: 'Checks + alerts',
     levelLocation: 'Checks + location in an emergency',
-    levelHint: 'The level decides what reaches your guardian - the person registered as responsible for you. Location is used only when you press “Tell the family”, and is cleared after 24 hours.',
+    levelHint: 'The level decides what reaches your guardian. Location is used only when you press “Tell the family”.',
     sos: 'Tell the family',
-    sosHint: 'Sends an alert to your guardian straight away, with your location when it is available.',
-    sosData: 'Your location is sent once and deleted after 24 hours.',
+    sosHint: 'Sends your guardian an alert straight away with your location, and the location is cleared after 24 hours.',
     sosSending: 'Sending…',
     sosSent: 'Your guardian has the alert.',
     sosNoLocation: 'The alert went without a location (none was available).',
@@ -342,9 +342,12 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
           </div>
         </section>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="w-full rounded-[20px] py-3 text-[15px] font-bold" style={{ background: C.green, color: '#0E1211' }}>
-          {t.invite}
-        </button>
+        <>
+          <button type="button" onClick={() => setAdding(true)} className="w-full rounded-[20px] py-3 text-[15px] font-bold" style={{ background: C.green, color: '#0E1211' }}>
+            {t.invite}
+          </button>
+          <p className="text-[11.5px] leading-[1.7]" style={{ color: C.ink3 }}>{t.guardian}</p>
+        </>
       )}
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
@@ -375,7 +378,6 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
           {busy ? t.sosSending : t.sos}
         </button>
         <p className="mt-2 text-[11.5px] leading-[1.7]" style={{ color: C.ink2 }}>{t.sosHint}</p>
-        <p className="mt-1 text-[11.5px] leading-[1.7]" style={{ color: C.ink3 }}>{t.sosData}</p>
       </section>
 
       {note ? <p className="text-[12.5px]" style={{ color: C.green }}>{note}</p> : null}
