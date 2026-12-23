@@ -113,7 +113,7 @@ export function SettingsCenterScreen({
   return (
     <div className="space-y-4 pb-6" style={{ color: C.ink }}>
       <section className="flex items-center gap-3 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[17px] font-bold" style={{ background: 'rgba(61,220,151,0.14)', color: '#3DDC97' }}>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[17px] font-semibold" style={{ background: 'rgba(61,220,151,0.14)', color: '#3DDC97' }}>
           {(profile?.full_name ?? email ?? '?').slice(0, 1)}
         </span>
         <span className="min-w-0">
@@ -151,7 +151,7 @@ export function SettingsCenterScreen({
 
       {exporting ? (
         <section className="space-y-2 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-          <button type="button" onClick={onReports} className="w-full rounded-[12px] py-2.5 text-[14px] font-bold" style={{ background: '#3DDC97', color: '#0E1211' }}>
+          <button type="button" onClick={onReports} className="w-full rounded-[12px] py-2.5 text-[14px] font-semibold" style={{ background: '#3DDC97', color: '#0E1211' }}>
             {t.reports}
           </button>
           <button type="button" onClick={onExport} className="w-full rounded-[12px] py-2.5 text-[13.5px]" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
@@ -162,7 +162,7 @@ export function SettingsCenterScreen({
 
       {changing ? (
         <section className="space-y-2 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-          <p className="text-[13px] font-bold">{t.security}</p>
+          <p className="text-[13px] font-semibold">{t.security}</p>
           <input
             type="password"
             value={draft}
@@ -179,7 +179,7 @@ export function SettingsCenterScreen({
                 setNote(ok ? t.saved : t.failed);
                 if (ok) setDraft('');
               }}
-              className="flex-1 rounded-[12px] py-2.5 text-[14px] font-bold"
+              className="flex-1 rounded-[12px] py-2.5 text-[14px] font-semibold"
               style={{ background: '#3DDC97', color: '#0E1211' }}
             >
               {t.save}

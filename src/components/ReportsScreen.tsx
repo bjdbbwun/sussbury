@@ -193,7 +193,7 @@ export function ReportsScreen({ language, history, words }: ReportsScreenProps) 
       </section>) : null}
 
       <section className="rounded-[20px] p-4" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>
-        <p className="text-[13px] font-bold">{t.tipTitle}</p>
+        <p className="text-[13px] font-semibold">{t.tipTitle}</p>
         <p className="mt-1.5 text-[13px] leading-[1.75]" style={{ color: 'var(--nb-muted)' }}>{t.tip}</p>
       </section>
     </div>

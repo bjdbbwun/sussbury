@@ -86,7 +86,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
         background:
           'radial-gradient(72% 44% at 50% -6%, rgba(126,196,255,0.14) 0%, rgba(126,196,255,0) 70%), linear-gradient(180deg, #070D18 0%, #0C1626 58%, #070D18 100%)',
         color: '#F8FAFC',
-        fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif",
+        fontFamily: "-apple-system, 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans', system-ui, Roboto, Tahoma, sans-serif",
       }}
     >
       <div className="mx-auto w-full max-w-[720px] px-5 pb-10 pt-4">

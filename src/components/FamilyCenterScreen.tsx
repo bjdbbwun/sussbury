@@ -271,7 +271,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
         {members.length > 0 ? (
-          <p className="text-[13px] font-bold">{members.length} {t.circle}</p>
+          <p className="text-[13px] font-semibold">{members.length} {t.circle}</p>
         ) : null}
         {members.length === 0 ? (
           <div>
@@ -282,7 +282,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
           <ul className="mt-3 space-y-2">
             {members.map((member) => (
               <li key={member.id} className="flex items-center gap-3 rounded-[14px] px-3 py-2.5" style={{ background: 'rgba(255,255,255,0.03)' }}>
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-bold" style={{ background: 'rgba(61,220,151,0.14)', color: C.green }}>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-semibold" style={{ background: 'rgba(61,220,151,0.14)', color: C.green }}>
                   {(member.full_name ?? '?').slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -300,7 +300,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
 
       {invites.length > 0 ? (
         <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-          <p className="text-[13px] font-bold">{t.pending}</p>
+          <p className="text-[13px] font-semibold">{t.pending}</p>
           <p className="mt-1 text-[11.5px]" style={{ color: C.ink3 }}>{t.pendingSub}</p>
           <ul className="mt-2 space-y-1.5">
             {invites.map((invite) => (
@@ -333,7 +333,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
             style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.line}`, color: C.ink }}
           />
           <div className="flex gap-2">
-            <button type="button" onClick={() => void invite()} disabled={busy} className="flex-1 rounded-[12px] py-2.5 text-[14px] font-bold" style={{ background: C.green, color: '#0E1211' }}>
+            <button type="button" onClick={() => void invite()} disabled={busy} className="flex-1 rounded-[12px] py-2.5 text-[14px] font-semibold" style={{ background: C.green, color: '#0E1211' }}>
               {busy ? t.saving : t.send}
             </button>
             <button type="button" onClick={() => setAdding(false)} className="rounded-[12px] px-4 py-2.5 text-[14px]" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
@@ -343,7 +343,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
         </section>
       ) : (
         <>
-          <button type="button" onClick={() => setAdding(true)} className="w-full rounded-[20px] py-3 text-[15px] font-bold" style={{ background: C.green, color: '#0E1211' }}>
+          <button type="button" onClick={() => setAdding(true)} className="w-full rounded-[20px] py-3 text-[15px] font-semibold" style={{ background: C.green, color: '#0E1211' }}>
             {t.invite}
           </button>
           <p className="text-[11.5px] leading-[1.7]" style={{ color: C.ink3 }}>{t.guardian}</p>
@@ -351,7 +351,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
       )}
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <p className="text-[13px] font-bold">{t.myLevel}</p>
+        <p className="text-[13px] font-semibold">{t.myLevel}</p>
         <div className="mt-2 space-y-1.5">
           {LEVELS.map((option) => (
             <button
@@ -374,7 +374,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
       </section>
 
       <section className="rounded-[20px] p-4" style={{ background: 'rgba(255,122,107,0.10)', border: '1px solid rgba(255,122,107,0.28)' }}>
-        <button type="button" onClick={() => void sos()} disabled={busy} className="w-full rounded-[14px] py-3 text-[16px] font-extrabold" style={{ background: C.danger, color: '#1A0E0C' }}>
+        <button type="button" onClick={() => void sos()} disabled={busy} className="w-full rounded-[14px] py-3 text-[16px] font-semibold" style={{ background: C.danger, color: '#1A0E0C' }}>
           {busy ? t.sosSending : t.sos}
         </button>
         <p className="mt-2 text-[11.5px] leading-[1.7]" style={{ color: C.ink2 }}>{t.sosHint}</p>

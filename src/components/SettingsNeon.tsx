@@ -178,7 +178,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
     <section
       dir={language === 'Arabic' ? 'rtl' : 'ltr'}
       className={`flex w-full flex-col ${className}`}
-      style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+      style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: '-apple-system, "Segoe UI", "Noto Sans Arabic", "Noto Sans", system-ui, Roboto, Tahoma, sans-serif' }}
     >
       <div className="relative flex-1 overflow-y-auto px-3.5 pb-24 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]">
         <div className="relative flex items-center justify-between">

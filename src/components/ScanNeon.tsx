@@ -443,7 +443,7 @@ export function ScanNeon({ language, verdict, verified = false, verdictWord = ''
                 onClick={onFieldSubmit}
                 disabled={busy}
                 className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
-                style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GOLD_BRIGHT}, ${GOLD_DEEP})`, color: '#0A1526', fontWeight: 700 }}
+                style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GOLD_BRIGHT}, ${GOLD_DEEP})`, color: '#0A1526', fontWeight: 600 }}
               >
                 {busy ? '…' : labels.scan}
               </button>
@@ -467,7 +467,7 @@ export function ScanNeon({ language, verdict, verified = false, verdictWord = ''
               onClick={onFieldSubmit}
               disabled={busy}
               className="inline-flex h-8 items-center justify-center px-3 text-[13px] disabled:opacity-60"
-              style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GOLD_BRIGHT}, ${GOLD_DEEP})`, color: '#0A1526', fontWeight: 700 }}
+              style={{ borderRadius: 10, background: `linear-gradient(180deg, ${GOLD_BRIGHT}, ${GOLD_DEEP})`, color: '#0A1526', fontWeight: 600 }}
             >
               {busy ? '…' : labels.scan}
             </button>
@@ -787,7 +787,7 @@ export function ScanNeon({ language, verdict, verified = false, verdictWord = ''
                 borderRadius: 14,
                 background: `linear-gradient(180deg, ${GOLD_BRIGHT} 0%, ${GOLD} 55%, ${GOLD_DEEP} 100%)`,
                 color: '#0A1526',
-                fontWeight: 700,
+                fontWeight: 600,
                 boxShadow: '0 0 26px -8px rgba(126,196,255,0.55), inset 0 1px 0 rgba(255,255,255,0.45)',
               }}
             >
@@ -888,7 +888,7 @@ export function ScanNeon({ language, verdict, verified = false, verdictWord = ''
         color: P.text,
         height: bare ? undefined : '100%',
         minHeight: bare ? undefined : wide ? undefined : 844,
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        fontFamily: '-apple-system, "Segoe UI", "Noto Sans Arabic", "Noto Sans", system-ui, Roboto, Tahoma, sans-serif',
       }}
     >
       {wide && !bare && sideRail}

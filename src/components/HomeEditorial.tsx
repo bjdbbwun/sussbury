@@ -168,7 +168,7 @@ export function HomeEditorial({ numbers, days, copy, language, actions, classNam
                   {figure.label}
                 </dt>
                 <dd
-                  className="mt-2 text-[38px] font-semibold leading-none tabular-nums"
+                  className="mt-2 text-[30px] font-semibold leading-none tabular-nums"
                   style={{ color: figure.colour }}
                 >
                   {figure.value}

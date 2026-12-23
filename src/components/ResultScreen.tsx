@@ -168,7 +168,7 @@ export function ResultScreen({
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
         </button>
-        <span className="text-[17px] font-bold">{t.title}</span>
+        <span className="text-[17px] font-semibold">{t.title}</span>
         {onShare ? (
           <button
             type="button"
@@ -197,7 +197,7 @@ export function ResultScreen({
           </svg>
         </div>
 
-        <p className="mt-4 text-center text-[40px] font-extrabold leading-[1.3]" style={{ color: skin.ink }}>{label}</p>
+        <p className="mt-4 text-center text-[32px] font-semibold leading-[1.3]" style={{ color: skin.ink }}>{label}</p>
         {line ? <p className="mt-2 text-center text-[16px] leading-[1.75]" style={{ color: C.ink2 }}>{line}</p> : null}
         {preview ? (
           <p className="mt-3 max-w-full text-center text-[13px] leading-[1.6]" style={{ color: C.ink3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }} dir="ltr">{preview}</p>
@@ -206,7 +206,7 @@ export function ResultScreen({
 
       {reasons.length > 0 ? (
         <section className="mt-6 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-          <h2 className="mb-3 text-[15px] font-bold" style={{ color: C.ink }}>{t.reasons}</h2>
+          <h2 className="mb-3 text-[15px] font-semibold" style={{ color: C.ink }}>{t.reasons}</h2>
           <ul className="space-y-2">
             {reasons.slice(0, 5).map((reason, index) => (
               <li key={index} className="flex items-start gap-2 text-[14px] leading-[1.7]" style={{ color: C.ink2 }}>
@@ -220,7 +220,7 @@ export function ResultScreen({
 
       {steps.length > 0 ? (
         <section className="mt-3 rounded-[20px] p-4" style={{ background: skin.soft, border: `1px solid ${skin.border}` }}>
-          <h2 className="mb-2 text-[15px] font-bold" style={{ color: skin.ink }}>{t.actions}</h2>
+          <h2 className="mb-2 text-[15px] font-semibold" style={{ color: skin.ink }}>{t.actions}</h2>
           <ul className="space-y-2">
             {steps.slice(0, 5).map((note, index) => (
               <li key={index} className="text-[14px] leading-[1.7]" style={{ color: C.ink2 }}>{note}</li>
@@ -241,7 +241,7 @@ export function ResultScreen({
         <button
           type="button"
           onClick={onToggleSaved}
-          className="mt-6 w-full rounded-[20px] py-3.5 text-[17px] font-extrabold"
+          className="mt-6 w-full rounded-[20px] py-3.5 text-[17px] font-semibold"
           style={{ background: saved ? skin.soft : C.green, border: saved ? `1px solid ${skin.border}` : 'none', color: saved ? skin.ink : C.bg }}
         >
           {saved ? t.saved : t.save}
@@ -251,7 +251,7 @@ export function ResultScreen({
       <button
         type="button"
         onClick={onAgain}
-        className="mt-3 w-full rounded-[20px] py-3.5 text-[16px] font-bold"
+        className="mt-3 w-full rounded-[20px] py-3.5 text-[16px] font-semibold"
         style={{ background: 'transparent', border: `1px solid ${C.line}`, color: C.ink }}
       >
         {t.again}

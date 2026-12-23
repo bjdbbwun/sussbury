@@ -124,7 +124,7 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
     <div
       dir={rtl ? 'rtl' : 'ltr'}
       className="relative min-h-[100dvh] w-full overflow-hidden"
-      style={{ background: 'radial-gradient(52% 38% at 50% 16%, rgba(61,220,151,0.13) 0%, rgba(61,220,151,0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)', color: INK, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif" }}
+      style={{ background: 'radial-gradient(52% 38% at 50% 16%, rgba(61,220,151,0.13) 0%, rgba(61,220,151,0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)', color: INK, fontFamily: "-apple-system, 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans', system-ui, Roboto, Tahoma, sans-serif" }}
     >
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-5 pb-4 pt-3 lg:max-w-[1060px] lg:px-8 lg:py-9">
         <header className="flex items-center justify-between">

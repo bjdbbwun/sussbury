@@ -34,7 +34,7 @@ export function AboutScreen({ language }: { language: string }) {
     <div className="space-y-4 pb-6" style={{ color: C.ink }}>
       <section className="flex flex-col items-center rounded-[20px] p-6" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
         <img src="/brand/v2/mark-light.png" alt="" className="h-16 w-auto select-none" />
-        <p className="mt-3 text-[18px] font-bold">Sussbury</p>
+        <p className="mt-3 text-[18px] font-semibold">Sussbury</p>
         <p className="mt-1 text-[12.5px]" style={{ color: C.ink2 }}>{t.line}</p>
         <p className="mt-3 text-[12px]" style={{ color: C.ink3 }}>{t.version} 1.1.6</p>
       </section>

@@ -149,7 +149,7 @@ export function NotificationsScreen({ language, userId, openAlertId = null }: No
         </section>
 
         <section className="rounded-[20px] p-4" style={{ background: 'rgba(255,122,107,0.10)', border: '1px solid rgba(255,122,107,0.28)' }}>
-          <p className="text-[13px] font-bold" style={{ color: C.danger }}>{t.todo}</p>
+          <p className="text-[13px] font-semibold" style={{ color: C.danger }}>{t.todo}</p>
           <p className="mt-1 text-[13px] leading-[1.75]" style={{ color: C.ink2 }}>
             {(open.verdict ?? '').toLowerCase() === 'dangerous'
               ? 'لا تفتح الرابط، ولا تعطِ أي معلومة، ولا ترسل مالًا.'

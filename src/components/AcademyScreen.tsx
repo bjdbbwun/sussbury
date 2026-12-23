@@ -76,7 +76,7 @@ export function AcademyScreen({ language }: { language: string }) {
       </header>
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <h2 className="text-[14px] font-bold">{t.readTitle}</h2>
+        <h2 className="text-[14px] font-semibold">{t.readTitle}</h2>
         <ul className="mt-3 space-y-3">
           {t.read.map((item) => (
             <li key={item.word}>
@@ -91,7 +91,7 @@ export function AcademyScreen({ language }: { language: string }) {
       </section>
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <h2 className="text-[14px] font-bold">{t.neverTitle}</h2>
+        <h2 className="text-[14px] font-semibold">{t.neverTitle}</h2>
         <ul className="mt-2 space-y-1.5">
           {t.never.map((item) => (
             <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.7]" style={{ color: C.ink2 }}>
@@ -103,7 +103,7 @@ export function AcademyScreen({ language }: { language: string }) {
       </section>
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <h2 className="text-[14px] font-bold">{t.doubtTitle}</h2>
+        <h2 className="text-[14px] font-semibold">{t.doubtTitle}</h2>
         <ol className="mt-2 space-y-1.5">
           {t.doubt.map((item, index) => (
             <li key={index} className="flex items-start gap-2 text-[13px] leading-[1.7]" style={{ color: C.ink2 }}>
