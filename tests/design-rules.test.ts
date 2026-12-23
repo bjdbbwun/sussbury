@@ -1,0 +1,190 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// DESIGN_RULES.md, enforced. Each test here is one rule Yassin set, written so
+// a breach fails `npm test` and never reaches a deployment. When a rule looks
+// inconvenient, the rule wins and the code changes.
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+const SKIP = new Set(['node_modules', 'dist', '.git', '.vercel', 'coverage']);
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    if (SKIP.has(entry)) continue;
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) walk(path, out);
+    else out.push(path);
+  }
+  return out;
+}
+
+const sourceFiles = walk(join(ROOT, 'src'));
+const codeFiles = sourceFiles.filter((f) => /\.(ts|tsx|css)$/.test(f) && !f.endsWith('.d.ts'));
+const publicFiles = walk(join(ROOT, 'public'));
+
+/** A readable `path:line` for a failure message. */
+function where(path: string, index: number): string {
+  const line = readFileSync(path, 'utf8').slice(0, index).split('\n').length;
+  return `${path.slice(ROOT.length)}:${line}`;
+}
+
+// ---------------------------------------------------------------------------
+// 1. The device's own font, and nothing downloaded.
+// ---------------------------------------------------------------------------
+test('no downloaded font anywhere: no @font-face, no font files', () => {
+  const offenders: string[] = [];
+  for (const file of codeFiles) {
+    const text = readFileSync(file, 'utf8');
+    const at = text.indexOf('@font-face');
+    if (at !== -1) offenders.push(where(file, at));
+  }
+  const fontExt = new Set(['.woff', '.woff2', '.ttf', '.otf', '.eot']);
+  for (const file of [...sourceFiles, ...publicFiles]) {
+    if (fontExt.has(extname(file).toLowerCase())) offenders.push(file.slice(ROOT.length));
+  }
+  assert.deepEqual(offenders, [], 'the app uses the font the device already has: no webfont');
+});
+
+test('the font stack is the system stack, never a named webfont first', () => {
+  // Families that only exist if someone ships or installs them.
+  const WEBFONTS = ['Plus Jakarta Sans', 'IBM Plex', 'Inter', 'Poppins', 'Cairo', 'Tajawal', 'Rubik', 'Roboto Slab', 'Montserrat'];
+  const offenders: string[] = [];
+  for (const file of codeFiles) {
+    const text = readFileSync(file, 'utf8');
+    for (const family of WEBFONTS) {
+      // Exact family names only: «'International'» is a word, not the font.
+      const at = Math.max(text.indexOf(`'${family}'`), text.indexOf(`'${family},`), text.indexOf(`"${family}"`));
+      if (at !== -1) offenders.push(`${where(file, at)} names ${family}`);
+    }
+  }
+  assert.deepEqual(offenders, [], 'the stack starts with the system face');
+});
+
+test('both type tokens are the same system stack', () => {
+  const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+  const sans = /--font-sans:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+  const arabic = /--font-arabic:\s*([^;]+);/.exec(tokens)?.[1] ?? '';
+  for (const [name, value] of [['--font-sans', sans], ['--font-arabic', arabic]] as const) {
+    assert.ok(value.includes('system-ui') || value.includes('-apple-system'), `${name} is a system stack`);
+    assert.ok(!value.includes("'Inter'"), `${name} does not name Inter`);
+  }
+  assert.equal(sans.trim(), arabic.trim(), 'Latin and Arabic use one stack');
+});
+
+// ---------------------------------------------------------------------------
+// 2. No heavy type: 600 is the ceiling.
+// ---------------------------------------------------------------------------
+test('no font-weight above 600 in the client', () => {
+  const offenders: string[] = [];
+  for (const file of codeFiles) {
+    const text = readFileSync(file, 'utf8');
+    const patterns: [RegExp, string][] = [
+      [/font-extrabold/g, 'font-extrabold (800)'],
+      [/font-black/g, 'font-black (900)'],
+      [/\bfont-bold\b/g, 'font-bold (700)'],
+      [/fontWeight:\s*['"]?(700|800|900)\b/g, 'fontWeight above 600'],
+      [/font-weight:\s*(700|800|900)\b/g, 'font-weight above 600'],
+    ];
+    for (const [pattern, label] of patterns) {
+      let match: RegExpExecArray | null;
+      while ((match = pattern.exec(text)) !== null) offenders.push(`${where(file, match.index)}: ${label}`);
+    }
+  }
+  assert.deepEqual(offenders, [], '600 is the heaviest weight in the app');
+});
+
+// ---------------------------------------------------------------------------
+// 3. The logo is green in both themes.
+// ---------------------------------------------------------------------------
+test('the brand mark is #3DDC97 and the accent token is too', () => {
+  const green = /#3ddc97/i;
+  const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+  assert.ok(green.test(tokens), 'tokens.css carries the green');
+  for (const name of ['wordmark-dark.svg', 'wordmark-light.svg']) {
+    const svg = readFileSync(join(ROOT, 'public/brand', name), 'utf8');
+    assert.ok(green.test(svg), `${name} is drawn in the green`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 4. Arabic copy speaks Arabic. A Latin-only value in an Arabic table is the
+//    English fallback leaking into a screen, which is how «Check your email»
+//    once landed on an Arabic page.
+// ---------------------------------------------------------------------------
+const LATIN_OK = new Set([
+  // Proper nouns and product names that are written in Latin in Arabic text.
+  'sussbury', 'google', 'google play', 'whatsapp', 'app store', 'play store',
+  'iphone', 'ios', 'android', 'sms', 'pdf', 'csv', 'rib', 'iban', 'cin', 'otp',
+  'ussd', 'pin', 'email', 'e-mail', 'link', 'ok', 'vpn', 'url', 'id', 'ai',
+  'sos', 'api', 'qr', 'otp sms', 'mfa', '2fa', 'iphone', 'icloud', 'icloud.com',
+  'sussbury.app', 'sussbury.vercel.app', 'app', 'web', 'https',
+]);
+
+/** The body of an `Arabic: { ... }` object, brace-matched and quote-aware. */
+function arabicBlocks(text: string): string[] {
+  const blocks: string[] = [];
+  const re = /Arabic:\s*\{/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text)) !== null) {
+    let depth = 0;
+    let quote: string | null = null;
+    for (let i = match.index + match[0].length - 1; i < text.length; i++) {
+      const ch = text[i];
+      if (quote) {
+        if (ch === '\\') i++;
+        else if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+      else if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          blocks.push(text.slice(match.index, i + 1));
+          break;
+        }
+      }
+    }
+  }
+  return blocks;
+}
+
+/** The copy itself: a literal used as an object value or a ternary branch. A
+ *  literal that is a key or a call argument (`wordFor('dangerous', 'Arabic')`)
+ *  is code, not copy, and is left alone. */
+function literals(block: string): string[] {
+  const found: string[] = [];
+  const pattern = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(block)) !== null) {
+    const before = block.slice(0, match.index).trimEnd();
+    if (!before.endsWith(':')) continue;
+    found.push(match[0].slice(1, -1));
+  }
+  return found;
+}
+
+test('no Latin-only copy inside an Arabic table', () => {
+  const offenders: string[] = [];
+  for (const file of codeFiles) {
+    const text = readFileSync(file, 'utf8');
+    for (const block of arabicBlocks(text)) {
+      for (const value of literals(block)) {
+        const trimmed = value.trim();
+        if (!/[A-Za-z]/.test(trimmed)) continue;
+        if (/[\u0600-\u06FF]/.test(trimmed)) continue; // mixed text is fine
+        const key = trimmed.toLowerCase();
+        if (LATIN_OK.has(key)) continue;
+        if (/^[\d\s.,:%+\-–—/()#*]+$/.test(trimmed)) continue; // figures and symbols
+        if (/^(https?:)?\/\//.test(trimmed) || /^[\w.+-]+@[\w.-]+$/.test(trimmed)) continue; // a URL or an address
+        if (/^[A-Z0-9_]{1,4}$/.test(trimmed)) continue; // RIB, CSV, PDF, OK
+        offenders.push(`${file.slice(ROOT.length)}: «${trimmed}»`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'Arabic copy says it in Arabic; a Latin value is the English fallback leaking');
+});
