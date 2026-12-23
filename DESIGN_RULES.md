@@ -26,6 +26,19 @@ preference: fix the code, not the rule.
 | 14 | Terms and privacy stay «قيد الإعداد» until Yassin supplies the text. Nobody writes legal copy for him. | 22–23 Dec 2026, repeated with every deploy. |
 | 15 | Screenshots are evidence: real app output, one file per screen, 390×844, Arabic, never a collage, and never a screen that is not finished. | Standing rule from the December 2026 reviews. |
 
+## Deploy
+
+- The gate that stops a push from deploying is the Vercel project setting
+  `commandForIgnoringBuildStep`, not a file in this repo:
+  `if git log -1 --pretty=%B | grep -q "\[deploy\]"; then exit 1; else exit 0; fi`.
+  A push builds only when the commit message asks for it. The build log of a
+  skipped deployment says so in one line: «The deployment was canceled because
+  the Ignored Build Step command returned exit code 0.»
+- An API deployment needs the gate cleared for the few seconds the request takes,
+  and restored straight after. Anyone who clears it must put it back, because a
+  push that lands while it is cleared builds and ships.
+- Nothing is deployed to production without Yassin asking for it in that turn.
+
 ## Before you push
 
 - `npm test` must be green. The design tests fail the build on purpose.
