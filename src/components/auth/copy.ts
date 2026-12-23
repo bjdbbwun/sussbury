@@ -55,6 +55,9 @@ export interface AuthCopy {
   resetSent: string;
   close: string;
   language: string;
+  verifyTitle: string;
+  verifySent: string;
+  verifyHint: string;
 }
 
 export const AUTH: Record<Language, AuthCopy> = {
@@ -105,6 +108,9 @@ export const AUTH: Record<Language, AuthCopy> = {
     resetSent: 'أُرسل الرابط. تحقق من بريدك.',
     close: 'إغلاق',
     language: 'اللغة',
+    verifyTitle: 'تحقّق من بريدك',
+    verifySent: 'أرسلنا رابط تأكيد إلى',
+    verifyHint: "لم تجد الرسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها، ثم سجّل الدخول بعد التأكيد.",
   },
   English: {
     headline: 'Protection before you trust',
@@ -153,6 +159,9 @@ export const AUTH: Record<Language, AuthCopy> = {
     resetSent: 'Link sent. Check your email.',
     close: 'Close',
     language: 'Language',
+    verifyTitle: 'Check your email',
+    verifySent: 'We sent a confirmation link to',
+    verifyHint: "Don't see it? Check the spam folder, then sign in once you've confirmed.",
   },
   French: {
     headline: 'La protection avant la confiance',
@@ -201,6 +210,9 @@ export const AUTH: Record<Language, AuthCopy> = {
     resetSent: 'Lien envoyé. Vérifiez votre e-mail.',
     close: 'Fermer',
     language: 'Langue',
+    verifyTitle: 'Vérifiez votre e-mail',
+    verifySent: 'Nous avons envoyé un lien de confirmation à',
+    verifyHint: "Rien reçu ? Regardez dans les spams, puis connectez-vous après confirmation.",
   },
   German: {
     headline: 'Schutz, bevor du vertraust',
@@ -249,6 +261,9 @@ export const AUTH: Record<Language, AuthCopy> = {
     resetSent: 'Link gesendet. Prüfe deine E-Mail.',
     close: 'Schließen',
     language: 'Sprache',
+    verifyTitle: 'Prüfe deine E-Mail',
+    verifySent: 'Wir haben einen Bestätigungslink geschickt an',
+    verifyHint: "Nichts erhalten? Schau im Spam-Ordner nach und melde dich danach an.",
   },
   Spanish: {
     headline: 'Protección antes de confiar',
@@ -297,6 +312,9 @@ export const AUTH: Record<Language, AuthCopy> = {
     resetSent: 'Enlace enviado. Revisa tu correo.',
     close: 'Cerrar',
     language: 'Idioma',
+    verifyTitle: 'Revisa tu correo',
+    verifySent: 'Enviamos un enlace de confirmación a',
+    verifyHint: "¿No la ves? Revisa el spam y luego inicia sesión.",
   },
   Dutch: {
     headline: 'Bescherming voordat je vertrouwt',
@@ -345,5 +363,8 @@ export const AUTH: Record<Language, AuthCopy> = {
     resetSent: 'Link verstuurd. Controleer je e-mail.',
     close: 'Sluiten',
     language: 'Taal',
+    verifyTitle: 'Controleer je e-mail',
+    verifySent: 'We stuurden een bevestigingslink naar',
+    verifyHint: "Niets ontvangen? Kijk in je spam en log daarna in.",
   },
 };

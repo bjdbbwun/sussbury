@@ -149,16 +149,12 @@ export function SignUp({ language, onSuccess, onLanguageChange, accent = ACCENT 
                 className="mt-4 rounded-[14px] px-4 py-4 text-[13px] leading-relaxed"
                 style={{ color: INK, background: 'rgba(61,220,151,0.07)', border: '1px solid rgba(61,220,151,0.28)' }}
               >
-                <div className="text-[14.5px] font-semibold">
-                  {{ ar: 'تحقق من بريدك', en: 'Check your email', fr: 'Vérifiez votre e-mail', es: 'Revisa tu correo', de: 'Prüfe deine E-Mail', nl: 'Controleer je e-mail' }[language] ?? 'Check your email'}
-                </div>
+                <div className="text-[14.5px] font-semibold">{c.verifyTitle}</div>
                 <p className="mt-1.5" style={{ color: MUTED }}>
-                  {{ ar: 'أرسلنا رابط تأكيد إلى', en: 'We sent a confirmation link to', fr: 'Nous avons envoyé un lien de confirmation à', es: 'Enviamos un enlace de confirmación a', de: 'Wir haben einen Bestätigungslink geschickt an', nl: 'We stuurden een bevestigingslink naar' }[language] ?? 'We sent a confirmation link to'}{' '}
+                  {c.verifySent}{' '}
                   <span dir="ltr" className="font-semibold" style={{ color: INK }}>{sentTo}</span>
                 </p>
-                <p className="mt-2 text-[11.5px]" style={{ color: FAINT }}>
-                  {{ ar: 'لم تجد الرسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها، ثم سجّل الدخول بعد التأكيد.', en: "Don't see it? Check the spam folder, then sign in once you've confirmed.", fr: 'Rien reçu ? Regardez dans les spams, puis connectez-vous après confirmation.', es: '¿No la ves? Revisa el spam y luego inicia sesión.', de: 'Nichts erhalten? Schau im Spam-Ordner nach und melde dich danach an.', nl: 'Niets ontvangen? Kijk in je spam en log daarna in.' }[language] ?? "Don't see it? Check the spam folder, then sign in once you've confirmed."}
-                </p>
+                <p className="mt-2 text-[11.5px]" style={{ color: FAINT }}>{c.verifyHint}</p>
                 <Link to="/" className="mt-3 inline-block text-[12px] font-semibold" style={{ color: GOLD_LIGHT }}>{c.signInLink}</Link>
               </div>
             ) : (
