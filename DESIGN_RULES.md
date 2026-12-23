@@ -13,6 +13,7 @@ preference: fix the code, not the rule.
 | 2 | No `font-weight` above 600 anywhere. 400/500/600 only. | 23 Dec 2026: «بلا `font-weight: 800`… عادي (400/500/600 كحد أقصى)». |
 | 3 | No oversized headings. A number may be the largest thing on a screen, but a heading stays quiet: 30px is the ceiling. | 23 Dec 2026: «ومتكبرش الخط بزاف» / «بلا أحجام ضخمة فالعناوين». |
 | 4 | The logo and its halo are green, `#3DDC97`, in both themes. | 23 Dec 2026 09:22: «لوغو خليه خضر». |
+| 4a | The letter inside the mark is green, not navy: `#0E7A52` in the light theme (a white background needs the darker green to stay readable) and `#3DDC97` in the dark one. The shield keeps its shape. | 23 Dec 2026 12:19: «ديك S الكبيرة اللي فلوغو خليها خضراء». |
 | 4b | The green mark is on every door into the app: sign-in, sign-up, forgot-password and reset, top-right. The auth pages sit on their own dark gradient, so they carry the light-cut mark; the theme-aware pages pick the cut that stays visible. | 23 Dec 2026 10:50: «متنساش اللوغو فواجهة تسجيل الدخول». |
 | 5 | Dark is the default theme when the device has no stored choice, and a default is never written to storage as if the person had chosen it. | 23 Dec 2026 09:15: «دير الداكن هو الافتراضي دابا». |
 | 6 | Arabic is Modern Standard Arabic (فصحى) in every user-facing string. No Darija, anywhere, including error copy and the engine's messages. | 19 Dec 2026: «حيد الداريجة من التطبيق… خلي غير العربية». 22 Dec: «متعاودش تهدر على داريجة حيت لغيناها من النظام كامل». |

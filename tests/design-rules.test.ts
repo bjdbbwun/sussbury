@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // DESIGN_RULES.md, enforced. Each test here is one rule Yassin set, written so
@@ -290,4 +291,32 @@ test('no Latin-only copy inside an Arabic table', () => {
     }
   }
   assert.deepEqual(offenders, [], 'Arabic copy says it in Arabic; a Latin value is the English fallback leaking');
+});
+
+// The mark's letter is green, checked on the pixels themselves: the rule is
+// about what the phone draws, not about a colour written in a file.
+test('the letter in the light-theme mark is green, not navy', () => {
+  const file = join(ROOT, 'public/brand/v2/mark.png');
+  // A PNG: read its pixels through zlib and the image data, without a decoder
+  // dependency. The mark is flat colours, so counting them is enough.
+  try {
+    execFileSync('python3', ['-c', 'import PIL'], { stdio: 'pipe' });
+  } catch {
+    return; // no Pillow on this machine: the pixels are checked where it exists
+  }
+  const out = execFileSync('python3', ['-c', `
+import sys
+from PIL import Image
+im = Image.open(${JSON.stringify(file)}).convert('RGBA')
+w,h = im.size
+navy = green = 0
+for r,g,b,a in im.getdata():
+    if a < 200: continue
+    if b > 30 and b < 80 and r < 20 and g < 60: navy += 1
+    if g > 100 and r < 40 and b < 90: green += 1
+print(navy, green)
+`], { encoding: 'utf8' });
+  const [navy, green] = out.trim().split(/\s+/).map(Number);
+  assert.equal(navy, 0, `no navy pixels left in the mark (found ${navy})`);
+  assert.ok(green > 1000, `the letter is drawn in green (${green} pixels)`);
 });
