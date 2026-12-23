@@ -16,7 +16,7 @@ import { getDomain, parse as parseHost } from "tldts";
 import { hostSkeleton, stripInvisible, textSkeleton } from "./src/lib/host-skeleton.js";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { moroccanBrandInHost, moroccanBrandInTitle, officialMoroccanBrand } from "./moroccan-brands.js";
+import { moroccanBrandInHost, moroccanBrandInTitle, officialMoroccanBrand, trustWordInHost } from "./moroccan-brands.js";
 import { GOVERNMENT_BRANDS, isGovernmentBrand } from "./src/lib/government-brands.js";
 import { isVerifiedBrandDomain } from "./src/lib/verified-brand-domains.js";
 import { detectProofAsk } from "./src/lib/proof-asks.js";
@@ -1391,8 +1391,16 @@ export function decideVerdict(
   // the resemblance makes it a lead, and the page has to show something before
   // the card calls it phishing. A page that does show it reaches dangerous on the
   // score the brand and the content signals add up to.
+  // A brand's name next to a word that asks for trust (secure, login, verify,
+  // paiement) is the shape of every fake sign-in page, and it is readable from
+  // the address alone: no DNS answer, no certificate and no page are needed to
+  // know what the name is for.
+  const brandWithTrustWord = signals.some(
+    (signal) => signal.code === "BRAND_IMPERSONATION" && Boolean(signal.params?.trust),
+  );
   const externalEvidence =
     confirmedHit ||
+    brandWithTrustWord ||
     // Only the confident version of a destination hit carries a verdict to
     // dangerous; a brand we know only through DNS stays a lead, the same way a
     // DNS-verified blocklist entry does.
@@ -1680,11 +1688,15 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // The Moroccan list, on the host itself: a page with no title still has a
   // domain name, and attijariwafabank.cn is copying a bank whatever it serves.
   const moroccanHostBrand = moroccanBrandInHost(host);
+  // A brand name beside a word that asks for trust is not a resemblance to
+  // weigh against other clues: the address was built to be believed. That is
+  // the whole of the evidence, and it survives a domain that never resolves.
+  const trustWord = trustWordInHost(host);
   if (moroccanHostBrand && moroccanHostBrand.name !== brand) {
     signals.push({
       code: "BRAND_IMPERSONATION",
-      severity: moroccanHostBrand.confidence === "dns-only" ? "medium" : "high",
-      params: { brand: moroccanHostBrand.name },
+      severity: trustWord || moroccanHostBrand.confidence !== "dns-only" ? "high" : "medium",
+      params: { brand: moroccanHostBrand.name, ...(trustWord ? { trust: trustWord } : {}) },
     });
   }
 

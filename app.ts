@@ -71,6 +71,7 @@ import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/lear
 import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
+import { nameOnlyImpersonation } from "./moroccan-brands.js";
 import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { loadBrandTemplates, type TemplateStore } from "./src/lib/brand-template-store.js";
@@ -1497,6 +1498,72 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const isLiteralAddress = /^[0-9.]+$/.test(hostname) || hostname.includes(":");
       const dnsAnswer = isLiteralAddress ? "resolves" : await lookupDns(hostname);
       console.error("[Sussbury Host Guard] refused", hostname, "|", message, "| dns:", dnsAnswer);
+      // A name that does not resolve used to leave as «unknown»: nothing was
+      // fetched, so nothing was known. That is wrong for the one case that
+      // matters most. A domain registered for a phishing SMS is often served
+      // nothing at all, and its name already says what it is: a Moroccan
+      // brand's name next to a word that asks for trust. The address is the
+      // evidence; the missing page is not a reason to soften it.
+      const namedImpersonation = nameOnlyImpersonation(hostname);
+      if (namedImpersonation) {
+        const namedSignals: Signal[] = [
+          { code: "BRAND_IMPERSONATION", severity: "high", params: { brand: namedImpersonation.brand, trust: namedImpersonation.trust } },
+          { code: "DNS_NO_RECORD", severity: "info" },
+        ];
+        const processedAt = new Date().toISOString();
+        const namedSummary = `BRAND_IMPERSONATION ${JSON.stringify({ brand: namedImpersonation.brand, trust: namedImpersonation.trust })}; DNS_NO_RECORD`;
+        let namedScanId = "";
+        try {
+          const { data } = await supabase
+            .from("scan_history")
+            .insert({
+              user_id: user?.id ?? null,
+              source: scanSource,
+              content_type: recordedContentType("url", fromPicture),
+              content_preview: sanitizePreview("url", scanUrl),
+              verdict: "dangerous",
+              threat_type: "phishing",
+              risk_level: "high",
+              explanation: namedSummary,
+              language_detected: validatedLanguage,
+              risk_score: 88,
+              confidence_score: null,
+              processing_status: "completed",
+              processed_at: processedAt,
+              processing_error: null,
+            })
+            .select("id")
+            .single();
+          namedScanId = data?.id ?? "";
+        } catch (namedErr: any) {
+          console.error("[Sussbury Scan Record Failed]:", namedErr?.message || namedErr);
+        }
+        return res.json({
+          success: true,
+          scan: {
+            id: namedScanId,
+            contentType: recordedContentType("url", fromPicture),
+            verdict: "dangerous",
+            threatType: "phishing",
+            riskLevel: "high",
+            riskScore: 88,
+            familyNotified: false,
+            explanation: namedSummary,
+            processingStatus: "completed",
+            processedAt,
+            createdAt: processedAt,
+          },
+          evidence: {
+            signals: namedSignals,
+            sourcesChecked: [],
+            sourcesFailed: [],
+            domainAge: { status: "unknown", domain: registrableDomain(hostname) },
+            redirects: [],
+          },
+          incidentId: null,
+          notificationId: null,
+        });
+      }
       if (message.includes("HOST_NOT_RESOLVING") || dnsAnswer === "no-record") {
         // A name that does not resolve is a fact about the address, not a
         // failure of the check. It used to leave as a 400, so the link box and

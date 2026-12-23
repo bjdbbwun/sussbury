@@ -82,5 +82,138 @@
       "source": "https://www.almaghribtoday.net/243/161921-",
       "source_date": "2018-08-28"
     }
-  ]
+  ],
+  "domain_cases": {
+    "note": "Addresses judged from the name alone: no DNS answer, no certificate, no page. Every fake below copies a Moroccan brand and adds a word that asks for trust. Every clean row is a real business shape that must stay untouched: a trust word with no brand, a brand with no trust word, and the brands' own domains.",
+    "captured_at": "2026-12-23",
+    "dangerous": [
+      {
+        "id": "MA-DOM-01",
+        "host": "attijariwafa-bank.secure-login.ma",
+        "brand": "Attijariwafa Bank",
+        "trust": "secure",
+        "note": "the live miss of 23 Dec 2026: no DNS record, verdict was unknown"
+      },
+      {
+        "id": "MA-DOM-02",
+        "host": "cihbank-verification.com",
+        "brand": "CIH Bank",
+        "trust": "verification"
+      },
+      {
+        "id": "MA-DOM-03",
+        "host": "bmce-paiement-securise.net",
+        "brand": "Bank of Africa",
+        "trust": "paiement"
+      },
+      {
+        "id": "MA-DOM-04",
+        "host": "banque-populaire.confirm-account.ma",
+        "brand": "Banque Centrale Populaire",
+        "trust": "confirm"
+      },
+      {
+        "id": "MA-DOM-05",
+        "host": "baridbank.login-verify.top",
+        "brand": "Al Barid Bank",
+        "trust": "login"
+      },
+      {
+        "id": "MA-DOM-06",
+        "host": "inwi-espace-client.support",
+        "brand": "inwi",
+        "trust": "espace"
+      },
+      {
+        "id": "MA-DOM-07",
+        "host": "maroc-telecom.secure-payment.click",
+        "brand": "Maroc Telecom",
+        "trust": "secure"
+      },
+      {
+        "id": "MA-DOM-08",
+        "host": "credit-agricole-maroc.compte-securite.xyz",
+        "brand": "Crédit Agricole du Maroc",
+        "trust": "compte"
+      },
+      {
+        "id": "MA-DOM-09",
+        "host": "wafacash-auth.verify-user.site",
+        "brand": "Wafacash",
+        "trust": "auth"
+      }
+    ],
+    "clean": [
+      {
+        "id": "MA-CLEAN-01",
+        "host": "secure-login.ma",
+        "note": "a trust word and no brand: a business, not a crime"
+      },
+      {
+        "id": "MA-CLEAN-02",
+        "host": "verify-account.com",
+        "note": "trust words only, no Moroccan brand"
+      },
+      {
+        "id": "MA-CLEAN-03",
+        "host": "attijariwafabank.com",
+        "note": "the brand's own domain"
+      },
+      {
+        "id": "MA-CLEAN-04",
+        "host": "www.attijariwafabank.ma",
+        "note": "the brand's own domain, www"
+      },
+      {
+        "id": "MA-CLEAN-05",
+        "host": "attijariwafa.com",
+        "note": "the brand's own domain"
+      },
+      {
+        "id": "MA-CLEAN-06",
+        "host": "groupebcp.com",
+        "note": "the brand's own group site"
+      },
+      {
+        "id": "MA-CLEAN-07",
+        "host": "inwi.ma",
+        "note": "the brand's own domain"
+      },
+      {
+        "id": "MA-CLEAN-08",
+        "host": "cihbank.ma",
+        "note": "the brand's own domain"
+      },
+      {
+        "id": "MA-CLEAN-09",
+        "host": "iam.ma",
+        "note": "the brand own domain (Maroc Telecom)"
+      },
+      {
+        "id": "MA-CLEAN-10",
+        "host": "login.gov.ma",
+        "note": "a trust word on a government name"
+      },
+      {
+        "id": "MA-CLEAN-11",
+        "host": "mabanque.ma",
+        "note": "a bank-ish word with no brand"
+      },
+      {
+        "id": "MA-CLEAN-12",
+        "host": "secure-payment.ma",
+        "note": "a payment processor, no brand"
+      },
+      {
+        "id": "MA-CLEAN-13",
+        "host": "atlas-secure.ma",
+        "note": "a security company that happens to start like a brand"
+      },
+      {
+        "id": "MA-CLEAN-14",
+        "host": "wafabank.ma",
+        "note": "the brand's own legacy domain"
+      }
+    ]
+  }
 }
