@@ -42,8 +42,8 @@ export function DirectionB({ language, onSuccess, onLanguageChange, accent = ACC
           style={{
             color: INK,
             background: 'rgba(255,255,255,0.022)',
-            border: `1px solid ${invalid ? 'rgba(224,90,107,0.72)' : hot ? 'rgba(126,196,255,0.72)' : 'rgba(255,255,255,0.13)'}`,
-            boxShadow: invalid ? '0 0 0 3px rgba(224,90,107,0.12)' : hot ? '0 0 0 3px rgba(126,196,255,0.14)' : 'none',
+            border: `1px solid ${invalid ? 'rgba(224,90,107,0.72)' : hot ? 'rgba(61,220,151,0.72)' : 'rgba(255,255,255,0.13)'}`,
+            boxShadow: invalid ? '0 0 0 3px rgba(224,90,107,0.12)' : hot ? '0 0 0 3px rgba(61,220,151,0.14)' : 'none',
             transition: 'border-color 180ms ease, box-shadow 180ms ease',
           }}
         />
@@ -55,7 +55,7 @@ export function DirectionB({ language, onSuccess, onLanguageChange, accent = ACC
     <div
       dir={rtl ? 'rtl' : 'ltr'}
       className="relative min-h-[100dvh] w-full overflow-hidden"
-      style={{ background: 'radial-gradient(52% 38% at 50% 16%, rgba(126,196,255,0.13) 0%, rgba(126,196,255,0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)', color: INK, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif" }}
+      style={{ background: 'radial-gradient(52% 38% at 50% 16%, rgba(61,220,151,0.13) 0%, rgba(61,220,151,0) 70%), linear-gradient(180deg, #05090F 0%, #070C15 55%, #0A1420 100%)', color: INK, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif" }}
     >
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-5 pb-4 pt-3 lg:max-w-[1060px] lg:px-8 lg:py-9">
         <header className="flex items-center justify-between">

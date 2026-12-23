@@ -17,8 +17,8 @@ import { authErrorKind } from '../../lib/auth-error';
 export const INK = '#F4F7FB';
 export const MUTED = '#8A98AC';
 export const FAINT = '#5C6A7E';
-export const GOLD = '#8FD0FF';
-export const GOLD_LIGHT = '#BFE0FF';
+export const GOLD = '#3DDC97';
+export const GOLD_LIGHT = '#7BF0C4';
 // The main action, in the app's green: the same act wears the same colour on
 // every screen, and the blue stays for the mark and for what cannot be pressed.
 export const CTA = 'linear-gradient(135deg, #7BF0C4 0%, #3DDC97 46%, #17A473 100%)';
@@ -60,12 +60,12 @@ export function ShieldHalo({ size }: { size: number }) {
         .vh-core { animation: vh-breathe 5s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .vh-r1, .vh-r2, .vh-r3, .vh-core { animation: none; } }
       `}</style>
-      <span aria-hidden="true" className="absolute rounded-full" style={{ inset: '-14%', background: 'radial-gradient(closest-side, rgba(126,196,255,0.26), rgba(126,196,255,0.07) 58%, rgba(126,196,255,0) 80%)' }} />
-      <span aria-hidden="true" className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(126,196,255,0.22)' }} />
-      <span aria-hidden="true" className="vh-r1 absolute inset-[8%] rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0deg 288deg, rgba(207,233,255,0.98) 338deg, #CFE9FF 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
-      <span aria-hidden="true" className="vh-r2 absolute inset-[22%] rounded-full" style={{ border: '1px solid rgba(126,196,255,0.34)' }} />
+      <span aria-hidden="true" className="absolute rounded-full" style={{ inset: '-14%', background: 'radial-gradient(closest-side, rgba(61,220,151,0.26), rgba(61,220,151,0.07) 58%, rgba(61,220,151,0) 80%)' }} />
+      <span aria-hidden="true" className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(61,220,151,0.22)' }} />
+      <span aria-hidden="true" className="vh-r1 absolute inset-[8%] rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0deg 288deg, rgba(123,240,196,0.98) 338deg, #7BF0C4 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
+      <span aria-hidden="true" className="vh-r2 absolute inset-[22%] rounded-full" style={{ border: '1px solid rgba(61,220,151,0.34)' }} />
       <span aria-hidden="true" className="vh-r3 absolute inset-[24%] rounded-full" style={{ background: 'conic-gradient(from 120deg, transparent 0deg 312deg, rgba(255,255,255,1) 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
-      <span className="vh-core relative flex items-center justify-center rounded-full" style={{ width: '52%', height: '52%', background: 'radial-gradient(circle at 50% 32%, rgba(207,233,255,0.34), rgba(126,196,255,0.10) 70%)', border: '1px solid rgba(207,233,255,0.62)', boxShadow: '0 0 68px -8px rgba(126,196,255,0.85), inset 0 1px 0 rgba(255,245,205,0.25)' }}>
+      <span className="vh-core relative flex items-center justify-center rounded-full" style={{ width: '52%', height: '52%', background: 'radial-gradient(circle at 50% 32%, rgba(123,240,196,0.34), rgba(61,220,151,0.10) 70%)', border: '1px solid rgba(123,240,196,0.62)', boxShadow: '0 0 68px -8px rgba(61,220,151,0.85), inset 0 1px 0 rgba(255,245,205,0.25)' }}>
         <ShieldGlyph size={size * 0.28} colour="#FFFFFF" width={1.6} />
       </span>
     </div>
@@ -142,14 +142,14 @@ export function LangPill({ language, onLanguageChange, tone = 'glass' }: { langu
         aria-expanded={open}
         aria-label="language"
         className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[12px]"
-        style={tone === 'glass' ? { background: 'rgba(10,15,24,0.72)', border: '1px solid rgba(126,196,255,0.20)', color: INK, backdropFilter: 'blur(10px)' } : { color: MUTED }}
+        style={tone === 'glass' ? { background: 'rgba(10,15,24,0.72)', border: '1px solid rgba(61,220,151,0.20)', color: INK, backdropFilter: 'blur(10px)' } : { color: MUTED }}
       >
         <Globe size={13} color={GOLD_LIGHT} aria-hidden="true" />
         {CODE[language]}
         <ChevronDown size={13} color={MUTED} aria-hidden="true" />
       </button>
       {open ? (
-        <ul className="absolute end-0 z-40 mt-2 w-[184px] overflow-hidden rounded-[14px] p-1" style={{ background: 'rgba(8,12,20,0.98)', border: '1px solid rgba(126,196,255,0.18)', boxShadow: '0 24px 50px -24px rgba(0,0,0,0.95)' }}>
+        <ul className="absolute end-0 z-40 mt-2 w-[184px] overflow-hidden rounded-[14px] p-1" style={{ background: 'rgba(8,12,20,0.98)', border: '1px solid rgba(61,220,151,0.18)', boxShadow: '0 24px 50px -24px rgba(0,0,0,0.95)' }}>
           {LANGUAGES.map((entry) => {
             const on = entry.id === language;
             return (
@@ -158,7 +158,7 @@ export function LangPill({ language, onLanguageChange, tone = 'glass' }: { langu
                   type="button"
                   onClick={() => { onLanguageChange?.(entry.id); setOpen(false); }}
                   className="flex w-full items-center justify-between rounded-[10px] px-2.5 py-2 text-[13px]"
-                  style={{ background: on ? 'rgba(126,196,255,0.14)' : 'transparent', color: on ? GOLD_LIGHT : INK }}
+                  style={{ background: on ? 'rgba(61,220,151,0.14)' : 'transparent', color: on ? GOLD_LIGHT : INK }}
                 >
                   {entry.label}
                   {on ? <Check size={13} color={GOLD_LIGHT} strokeWidth={2.6} aria-hidden="true" /> : null}
