@@ -105,7 +105,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
           className="mt-6 rounded-[24px] p-6"
           style={{
             background: 'linear-gradient(180deg, rgba(16,27,45,0.94) 0%, rgba(16,27,45,0.78) 100%)',
-            border: '1px solid rgba(126,196,255,0.18)',
+            border: '1px solid rgba(123,240,196,0.18)',
             boxShadow: '0 30px 70px -40px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.07)',
           }}
         >
@@ -113,12 +113,12 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
             className="inline-flex h-11 w-11 items-center justify-center rounded-full"
             style={{ background: 'rgba(126,196,255,0.10)', border: '1px solid rgba(126,196,255,0.22)' }}
           >
-            <FileText size={18} color="#7EC4FF" aria-hidden="true" />
+            <FileText size={18} color="#7BF0C4" aria-hidden="true" />
           </span>
           <h1 className="mt-4 text-[22px] font-semibold" style={{ letterSpacing: 0 }}>
             {title}
           </h1>
-          <p className="mt-1.5 text-[13px] font-medium" style={{ color: '#7EC4FF' }}>
+          <p className="mt-1.5 text-[13px] font-medium" style={{ color: '#7BF0C4' }}>
             {c.pending}
           </p>
           <p className="mt-3 text-[13px] leading-relaxed" style={{ color: '#8FA3B8' }}>
@@ -128,7 +128,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
           <Link
             to={otherKind === 'terms' ? '/terms' : '/privacy'}
             className="mt-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px]"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(126,196,255,0.18)', color: '#7EC4FF' }}
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(123,240,196,0.18)', color: '#7BF0C4' }}
           >
             {otherKind === 'terms' ? c.terms : c.privacy}
           </Link>
@@ -144,7 +144,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
               style={{
                 background: entry.id === language ? 'rgba(126,196,255,0.14)' : 'transparent',
                 border: `1px solid ${entry.id === language ? 'rgba(126,196,255,0.4)' : 'transparent'}`,
-                color: entry.id === language ? '#7EC4FF' : '#8FA3B8',
+                color: entry.id === language ? '#7BF0C4' : '#8FA3B8',
               }}
             >
               {entry.label}

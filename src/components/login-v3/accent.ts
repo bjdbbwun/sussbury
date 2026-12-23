@@ -5,8 +5,8 @@
 // fields, the halo and the rings are one drawing; only these few values carry
 // the colour.
 //
-// Blue stays for the mark and for what cannot be pressed. Amber and crimson
-// stay for the verdict and never appear here.
+// There is no blue here: the mark and the action are the same green. Amber and
+// crimson stay for the verdict and never appear here.
 
 export interface Accent {
   /** The light end: links, the shield's stroke. */
@@ -26,5 +26,5 @@ export const ACCENT: Accent = {
   cta: 'linear-gradient(135deg, #7BF0C4 0%, #3DDC97 48%, #17A473 100%)',
   inkOnCta: '#04140D',
   rgb: '61,220,151',
-  shield: '#CFE9FF',
+  shield: '#C6F7E2',
 };

@@ -49,7 +49,7 @@ const PANEL = '#0F1E33';
 const BORDER = '#1E3554';
 const TEXT = '#F2F6FC';
 const MUTED = '#93A6C0';
-const GOLD = '#7EC4FF';
+const GOLD = '#7BF0C4';
 
 function isArabic(text: string): boolean {
   return /[\u0600-\u06FF]/.test(text);

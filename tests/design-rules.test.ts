@@ -143,6 +143,77 @@ test('every sign-in, sign-up and reset screen draws the brand mark', () => {
 });
 
 // ---------------------------------------------------------------------------
+// 3c. There is no blue in the palette. Green is the action colour in both
+//     themes, and the light theme's green is dark enough to carry a white label.
+// ---------------------------------------------------------------------------
+const BLUES = ['#2E6FA8', '#1C4E7A', '#BFE0FF', '#6FA8D6', '#5C93C4', '#CFE9FF', '#7EC4FF'];
+
+function hueOf(hex: string): { h: number; s: number } {
+  const n = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return { h: 0, s: 0 };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h: number;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: ((h * 60) % 360 + 360) % 360, s };
+}
+
+test('no blue in the palette: every accent token is the green', () => {
+  const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+  const offenders: string[] = [];
+  for (const match of tokens.matchAll(/(--[a-z-]*accent[a-z-]*):\s*([^;]+);/g)) {
+    const [, name, value] = match;
+    for (const hex of value.matchAll(/#([0-9a-fA-F]{6})/g)) {
+      const { h, s } = hueOf(hex[0]);
+      // Green runs roughly 90–175°; a near-grey is allowed; a blue is not.
+      if (s > 0.12 && !(h >= 90 && h <= 175)) offenders.push(`${name}: ${hex[0]} (hue ${Math.round(h)})`);
+    }
+    const rgb = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(value);
+    if (rgb) {
+      const hex = '#' + [rgb[1], rgb[2], rgb[3]].map((v) => Number(v).toString(16).padStart(2, '0')).join('');
+      const { h, s } = hueOf(hex);
+      if (s > 0.12 && !(h >= 90 && h <= 175)) offenders.push(`${name}: ${hex} (hue ${Math.round(h)})`);
+    }
+  }
+  assert.deepEqual(offenders, [], 'an accent is the green, in both themes');
+
+  // The blues that were in the build once stay out of it.
+  for (const file of codeFiles) {
+    const text = readFileSync(file, 'utf8');
+    for (const blue of BLUES) {
+      if (text.toLowerCase().includes(blue.toLowerCase())) {
+        offenders.push(`${file.slice(ROOT.length)} carries ${blue}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'no blue anywhere in the client');
+});
+
+test('the light action carries a white label at 4.5:1 or better', () => {
+  const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+  const root = tokens.slice(0, tokens.indexOf('.dark'));
+  const accent = /--accent:\s*#([0-9a-fA-F]{6})/.exec(root)?.[1];
+  const onAccent = /--on-accent:\s*#([0-9a-fA-F]{6})/.exec(root)?.[1];
+  assert.ok(accent && onAccent, 'the light theme declares both');
+  const lum = (hex: string) => {
+    const [r, g, b] = [0, 2, 4].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [lum(accent), lum(onAccent)].sort((a, b) => b - a);
+  const ratio = (hi + 0.05) / (lo + 0.05);
+  assert.ok(ratio >= 4.5, `#${onAccent} on #${accent} measures ${ratio.toFixed(2)}:1, needs 4.5:1`);
+});
+
+// ---------------------------------------------------------------------------
 // 4. Arabic copy speaks Arabic. A Latin-only value in an Arabic table is the
 //    English fallback leaking into a screen, which is how «Check your email»
 //    once landed on an Arabic page.
