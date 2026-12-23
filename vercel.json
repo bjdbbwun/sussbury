@@ -65,6 +65,14 @@
       "schedule": "17 6 * * *"
     },
     {
+      "path": "/api/v1/internal/ingest/tweetfeed_domains",
+      "schedule": "13 4 * * *"
+    },
+    {
+      "path": "/api/v1/internal/ingest/tweetfeed_urls",
+      "schedule": "33 4 * * *"
+    },
+    {
       "path": "/api/v1/internal/radar",
       "schedule": "20 3 * * *"
     }

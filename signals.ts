@@ -1346,8 +1346,46 @@ export const DNS_ONLY_FEED = "destroylist";
  * it raises a verdict to suspicious and no further, which is the same treatment
  * destroylist's DNS-verified file gets. A feed that starts confirming each page
  * itself moves to the full weight instead of being assumed into it.
+ *
+ * TweetFeed is the same case with a different origin: it collects indicators
+ * that people post on Twitter/X, and its own documentation calls the lists
+ * "high-signal-but-unvetted". Nobody confirmed the page, so a hit there is a
+ * lead too.
  */
-export const LEAD_ONLY_FEEDS = new Set([DNS_ONLY_FEED, "phishing_database"]);
+export const LEAD_ONLY_FEEDS = new Set([
+  DNS_ONLY_FEED,
+  "phishing_database",
+  "tweetfeed_domains",
+  "tweetfeed_urls",
+]);
+
+/**
+ * A live lead: an answer from a list we query during the scan rather than one
+ * we store. Same weight as a lead-only feed, and it never reaches dangerous on
+ * its own, because a list entry is still a list entry.
+ */
+export const LIVE_LEAD_SIGNAL = "LISTED_LEAD";
+
+export interface LeadEvidence {
+  /** The threat_sources name the lead came from, so the card can name it. */
+  source: string;
+  /** listed: the list names it. clean: the list answered and did not. */
+  status: "listed" | "clean" | "unavailable";
+}
+
+/**
+ * The signals a live lead turns into.
+ *
+ * A check that answered "clean" or could not be made contributes nothing at
+ * all: an API that is down, busy or simply does not know the name is not
+ * evidence about the name, and turning it into a signal would let a third party
+ * change a verdict by being unavailable.
+ */
+export function leadSignals(leads: LeadEvidence[] | undefined): Signal[] {
+  return (leads ?? [])
+    .filter((lead) => lead.status === "listed")
+    .map((lead) => ({ code: LIVE_LEAD_SIGNAL, severity: "medium" as const, params: { source: lead.source } }));
+}
 
 export function blocklistHitSeverity(source: string | null | undefined): SignalSeverity {
   return LEAD_ONLY_FEEDS.has(String(source ?? "").trim().toLowerCase()) ? "medium" : "high";
@@ -1380,8 +1418,11 @@ export function decideVerdict(
   const confirmedHit = blocklistHits.some((signal) => signal.severity === "high");
   // A candidate listing is a lead, like a DNS-only listing: it says the name is
   // on a list of lookalikes, which is not the same as a page that was caught.
-  const candidateHit = signals.some((signal) => signal.code === "LISTED_CANDIDATE");
-  const leadOnlyHit = (blocklistHits.length > 0 && !confirmedHit) || candidateHit;
+  // A live lead is the same thing from a list we asked during the scan.
+  const leadListing = signals.some(
+    (signal) => signal.code === "LISTED_CANDIDATE" || signal.code === LIVE_LEAD_SIGNAL,
+  );
+  const leadOnlyHit = (blocklistHits.length > 0 && !confirmedHit) || leadListing;
   // A link that lands on a copy of a brand is the same evidence as a host that
   // is one: the destination is where the person ends up, and the wrapper's name
   // says nothing about it.
@@ -1447,6 +1488,12 @@ export interface AnalyzeOptions {
   domainAgeDays: number | null;
   /** What Sussbury's own threat table said about this host, if it was asked. */
   threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string; evidence?: "confirmed" | "candidate" };
+  /**
+   * Live list answers for this host, one per list that was asked. A listing is
+   * a lead and raises the verdict to suspicious; a clean answer, or a list that
+   * could not be reached, changes nothing.
+   */
+  leads?: LeadEvidence[];
   /** DNS-over-HTTPS answer for the host, when one was made. */
   dns?: "resolves" | "no-record" | "unknown";
   /**
@@ -1629,6 +1676,16 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     }
     if (sourcesChecked.length === 0) sourcesFailed.push("threat-table");
   }
+
+  // 1a. Live lists -------------------------------------------------------
+  // A list we ask during the scan rather than store. Its hit is a lead, so it
+  // is recorded as a named signal and weighed like one; an answer of "clean"
+  // or a list that did not answer contributes nothing at all, which is why a
+  // busy API can never turn a clean result into "could not verify".
+  for (const lead of options.leads ?? []) {
+    if (lead.status !== "unavailable") sourcesChecked.push(lead.source);
+  }
+  signals.push(...leadSignals(options.leads));
 
   // 1b. DNS ---------------------------------------------------------------
   // A name that does not resolve cannot be opened at all, which is worth

@@ -72,20 +72,21 @@ import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
 import { nameOnlyImpersonation } from "./moroccan-brands.js";
-import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
+import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type LeadEvidence, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { loadBrandTemplates, type TemplateStore } from "./src/lib/brand-template-store.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import { runRadar } from "./radar-run.js";
+import { pullThreatSource } from "./threat-pull.js";
+import { createDestroyLeadCheck, DESTROY_CHECK_SOURCE } from "./destroy-lead.js";
 import { CONTACT_PER_HOUR, checkContactMessage } from "./src/lib/contact-message.js";
 import {
   chooseThreatHit,
   isCommerciallyUsable,
   LICENSED_COMMERCIAL_USE,
   parseDohAnswer,
-  parseFeed,
   sourcesWithFeeds,
   staleSources,
   type ThreatLookup,
@@ -200,10 +201,19 @@ const domainAgeCache = new Map<string, { value: DomainAgeLookup; expiresAt: numb
 // path, and a table that is too old is reported as stale rather than trusted.
 // The feeds we currently run, cached briefly: a lookup must not consult a
 // source that has been switched off, and a scan should not pay a query for it.
-let enabledCache: { names: string[]; fetchable: string[]; expiresAt: number } | null = null;
+let enabledCache: {
+  names: string[];
+  fetchable: string[];
+  firstSeen: Record<string, string | null>;
+  expiresAt: number;
+} | null = null;
 const ENABLED_TTL_MS = 5 * 60 * 1000;
 
-async function enabledSourceNames(): Promise<{ names: string[]; fetchable: string[] }> {
+async function enabledSourceNames(): Promise<{
+  names: string[];
+  fetchable: string[];
+  firstSeen: Record<string, string | null>;
+}> {
   if (enabledCache && enabledCache.expiresAt > Date.now()) return enabledCache;
   try {
     const supabase = getSupabaseAdmin();
@@ -211,23 +221,37 @@ async function enabledSourceNames(): Promise<{ names: string[]; fetchable: strin
     // commercial use is never read, however its enabled flag is set. The query
     // and the filter below say the same thing on purpose, so a row with a null
     // commercial_use cannot slip through either one.
-    const { data, error } = await supabase
-      .from("threat_sources")
-      .select("name, url, commercial_use")
-      .eq("enabled", true)
-      .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
+    const readSources = () =>
+      supabase
+        .from("threat_sources")
+        .select("name, url, commercial_use, created_at")
+        .eq("enabled", true)
+        .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
+    let { data, error }: { data: any[] | null; error: { message?: string } | null } = await readSources();
+    if (error && /created_at/i.test(error.message)) {
+      // A database that has not had the column yet is not a reason to answer
+      // every scan "could not verify": the source list is the part that matters.
+      ({ data, error } = await supabase
+        .from("threat_sources")
+        .select("name, url, commercial_use")
+        .eq("enabled", true)
+        .in("commercial_use", [...LICENSED_COMMERCIAL_USE]));
+    }
     if (error) throw new Error(error.message);
     const rows = (data ?? []).filter((row: any) => isCommerciallyUsable(row.commercial_use));
     enabledCache = {
       names: rows.map((row: any) => String(row.name)),
       // Only a source with a feed can report, so only those are asked to.
       fetchable: sourcesWithFeeds(rows as any[]),
+      // When each source was added, so a feed that has not had its first turn
+      // yet is not mistaken for one that has stopped reporting.
+      firstSeen: Object.fromEntries(rows.map((row: any) => [String(row.name), row.created_at ?? null])),
       expiresAt: Date.now() + ENABLED_TTL_MS,
     };
     return enabledCache;
   } catch (error: any) {
     console.error("[Sussbury Enabled Sources Error]:", error?.message || error);
-    return enabledCache ?? { names: [], fetchable: [] };
+    return enabledCache ?? { names: [], fetchable: [], firstSeen: {} };
   }
 }
 
@@ -238,7 +262,7 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
     // switched off for its licence kept answering lookups from the rows it had
     // already written, which is exactly the thing switching it off is meant to
     // stop.
-    const { names: enabled, fetchable } = await enabledSourceNames();
+    const { names: enabled, fetchable, firstSeen } = await enabledSourceNames();
     if (enabled.length === 0) return { status: "unavailable" };
 
     // Every source we run has to have reported inside the window, not just the
@@ -256,7 +280,7 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
     for (const row of runs ?? []) {
       if (!(row.source in latest)) latest[row.source] = row.finished_at ?? null;
     }
-    if (staleSources(fetchable, latest).length > 0) return { status: "stale" };
+    if (staleSources(fetchable, latest, Date.now(), firstSeen).length > 0) return { status: "stale" };
 
     const keys = threatLookupKeys(url, host);
     const parents = parentDomainKeys(host);
@@ -272,6 +296,29 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
   } catch (error: any) {
     console.error("[Sussbury Threat Table Error]:", error?.message || error);
     return { status: "unavailable" };
+  }
+}
+
+// The Destroy API asked during the scan: one more list that may have seen the
+// name, consulted live so a domain listed this morning is not missed until the
+// nightly pull lands.
+//
+// It sits behind the same gate as the table: the source row must be enabled and
+// its terms must permit commercial use, so switching it off is a row, not a
+// deploy. And it is only ever a lead: a hit raises the verdict to suspicious,
+// a clean answer or an API that could not answer adds nothing.
+const destroyLeadCheck = createDestroyLeadCheck();
+
+async function lookupDestroyLead(host: string): Promise<LeadEvidence> {
+  try {
+    const { names } = await enabledSourceNames();
+    if (!names.includes(DESTROY_CHECK_SOURCE)) return { source: DESTROY_CHECK_SOURCE, status: "unavailable" };
+    const lead = await destroyLeadCheck.check(host);
+    return { source: DESTROY_CHECK_SOURCE, status: lead.status };
+  } catch (error: any) {
+    // A check that could not be made is not a check that failed the link.
+    console.warn("[Sussbury Destroy Lead Error]:", error?.message || error);
+    return { source: DESTROY_CHECK_SOURCE, status: "unavailable" };
   }
 }
 
@@ -1242,16 +1289,18 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         try {
           const linkUrl = report.link;
           const linkHost = new URL(linkUrl).hostname.replace(/^www\./, "");
-          const [linkAge, linkTable, linkDns] = await Promise.all([
+          const [linkAge, linkTable, linkDns, linkLead] = await Promise.all([
             lookupDomainAge(linkHost),
             lookupThreatTable(linkUrl, linkHost),
             lookupDns(linkHost),
+            lookupDestroyLead(linkHost),
           ]);
           linkReport = await analyzeUrlSignals(linkUrl, {
             domainAgeDays:
               linkAge.status === "known" && typeof linkAge.ageDays === "number" ? linkAge.ageDays : null,
             threatTable: linkTable,
             dns: linkDns,
+            leads: [linkLead],
             destination: async (destinationHost: string) => {
               const [age, table] = await Promise.all([
                 lookupDomainAge(destinationHost),
@@ -1681,10 +1730,11 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
 
     // Signals: each one is measured, or reported as unavailable. None is guessed.
-    const [domainAge, threatTable, dns] = await Promise.all([
+    const [domainAge, threatTable, dns, destroyLead] = await Promise.all([
       lookupDomainAge(hostname),
       lookupThreatTable(scanUrl, hostname),
       lookupDns(hostname),
+      lookupDestroyLead(hostname),
     ]);
     let report: SignalReport;
     try {
@@ -1705,6 +1755,11 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           domainAge.status === "known" && typeof domainAge.ageDays === "number" ? domainAge.ageDays : null,
         threatTable,
         dns,
+        // The live lead for the host itself. The destination a link lands on is
+        // asked the same question through the table above, but not through the
+        // live check: one extra request per scan is the budget, and the host a
+        // person was shown is the one they can see.
+        leads: [destroyLead],
         // A link that leaves the host is judged where it lands, too.
         destination: async (destinationHost: string) => {
           const [age, table] = await Promise.all([
@@ -1892,11 +1947,20 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (cleanupError: any) {
       console.error("[Sussbury Rate Window Cleanup]:", cleanupError?.message || cleanupError);
     }
-    const { data: sources, error: sourcesError } = await supabase
-      .from("threat_sources")
-      .select("name,url,kind,commercial_use,fallback_url")
-      .eq("enabled", true)
-      .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
+    const readIngestSources = (columns: string) =>
+      supabase
+        .from("threat_sources")
+        .select(columns)
+        .eq("enabled", true)
+        .in("commercial_use", [...LICENSED_COMMERCIAL_USE]);
+    // The validators are what a conditional request needs. A database that has
+    // not had the migration adding them still pulls every feed, it just cannot
+    // answer 304: refusing to pull at all would be a worse trade.
+    let { data: sources, error: sourcesError }: { data: any[] | null; error: { message?: string } | null } =
+      await readIngestSources("name,url,kind,commercial_use,fallback_url,etag,last_modified");
+    if (sourcesError && /etag|last_modified/i.test(sourcesError.message)) {
+      ({ data: sources, error: sourcesError } = await readIngestSources("name,url,kind,commercial_use,fallback_url"));
+    }
     if (sourcesError) {
       return res.status(500).json({ success: false, message: "Could not read threat sources.", error: sourcesError.message });
     }
@@ -1904,117 +1968,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // Each source is pulled on its own, so one slow feed cannot eat another's
     // budget: the cron calls this endpoint once per source (see vercel.json),
     // and a call with no ?source= still pulls everything for a manual run.
-    const pullSource = async (
-      source: { name: string; url: string; kind: string; fallback_url?: string | null },
-      budgetMs = 45000,
-    ) => {
-      const startedAt = new Date().toISOString();
-      const { data: run } = await supabase
-        .from("threat_feed_runs")
-        .insert({ source: source.name, started_at: startedAt })
-        .select("id")
-        .single();
-
-      const raiseAlert = async (message: string) => {
-        // A source we switched off on purpose is not a failure. An alert about
-        // one would be a false alarm, and false alarms teach people to ignore
-        // the banner.
-        if ((source as any).enabled === false) return;
-        try {
-          await supabase.from("feed_alerts").insert({ source: source.name, message });
-        } catch (alertError: any) {
-          console.error("[Sussbury Feed Alert Failed]:", alertError?.message || alertError);
-        }
-      };
-
-      try {
-        // The primary url first, and the fallback only if it refuses. For
-        // destroylist the primary is the raw GitHub host, because the CDN copy
-        // was measured twelve hours and 137 domains behind, which defeats the
-        // reason for taking the feed; the CDN is the fallback because it is the
-        // host the project recommends against a 429, and one request a day is
-        // not the load that causes one. Which host answered goes on the run.
-        const candidates = [source.url, source.fallback_url]
-          .map((candidate) => String(candidate ?? "").trim())
-          .filter((candidate, index, all) => /^https?:\/\//i.test(candidate) && all.indexOf(candidate) === index);
-        let body: string | null = null;
-        let servedFrom: string | null = null;
-        const attempts: string[] = [];
-        for (const candidate of candidates) {
-          try {
-            const response = await fetch(candidate, {
-              headers: { "User-Agent": "Mozilla/5.0 (compatible; sussbury-ingest/1.0; +https://sussbury.vercel.app)" },
-              signal: AbortSignal.timeout(Math.max(5000, Math.min(45000, budgetMs))),
-            });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            body = await response.text();
-            servedFrom = candidate;
-            break;
-          } catch (error: any) {
-            attempts.push(`${new URL(candidate).host}: ${error?.message || error}`);
-          }
-        }
-        if (body === null) throw new Error(attempts.join("; ") || "no url to fetch");
-        const entries = parseFeed(source.kind as any, body);
-        if (entries.length === 0) throw new Error("Feed returned no usable entries");
-
-        // Batched, because one statement over two hundred thousand rows hits
-        // the database's own statement timeout, and a round trip per thousand
-        // rows put the whole job past the function's budget. 25000 per call is
-        // the middle that fits both.
-        let written = 0;
-        const batchDeadline = Date.now() + budgetMs;
-        // A batch the database refuses because it ran past its own statement
-        // timeout is a batch that was too big, not a feed that failed: the same
-        // rows go in as two smaller statements. Measured 20 Dec 2026: the
-        // 129k-domain list died whole on one 25k statement, and the same rows
-        // land in a few seconds each when the statement is smaller.
-        const writeBatch = async (batch: typeof entries): Promise<number> => {
-          const { data: batchWritten, error } = await supabase.rpc("ingest_threat_entries", {
-            p_source: source.name,
-            p_kind: source.kind,
-            p_entries: batch,
-          });
-          if (!error) return typeof batchWritten === "number" ? batchWritten : batch.length;
-          const timedOut = /statement timeout|canceling statement/i.test(error.message);
-          if (timedOut && batch.length > 500) {
-            const half = Math.ceil(batch.length / 2);
-            console.warn(`[Sussbury Ingest] ${source.name}: a ${batch.length}-row statement timed out; splitting it.`);
-            return (await writeBatch(batch.slice(0, half))) + (await writeBatch(batch.slice(half)));
-          }
-          throw new Error(error.message);
-        };
-        for (let i = 0; i < entries.length; i += 25000) {
-          // Writing is the slow half. A feed that parses in a second can still
-          // need minutes to land, and a run cut off here must say so rather than
-          // leave a half-written source that looks fresh.
-          if (batchDeadline - Date.now() < 5000) {
-            throw new Error(`time budget exhausted after ${written} of ${entries.length} entries`);
-          }
-          written += await writeBatch(entries.slice(i, i + 25000));
-        }
-
-        await supabase
-          .from("threat_feed_runs")
-          .update({
-            finished_at: new Date().toISOString(),
-            ok: true,
-            fetched: entries.length,
-            written,
-            served_from: servedFrom,
-          })
-          .eq("id", run?.id);
-        return { source: source.name, ok: true, fetched: entries.length, written, servedFrom };
-      } catch (error: any) {
-        const message = String(error?.message || error).slice(0, 500);
-        await supabase
-          .from("threat_feed_runs")
-          .update({ finished_at: new Date().toISOString(), ok: false, error: message })
-          .eq("id", run?.id);
-        await raiseAlert(message);
-        return { source: source.name, ok: false, error: message };
-      }
-    };
+    //
+    // The pull itself lives in threat-pull.ts: the conditional request, the
+    // 304 and the flood guard are the parts that used to be untestable, and
+    // they are the parts a feed's own documentation asks us to get right.
+    const pullSource = (source: any, budgetMs = 45000) =>
+      pullThreatSource({ supabase, source, budgetMs });
 
     const recordSkippedSource = async (name: string, message: string) => {
       const at = new Date().toISOString();
