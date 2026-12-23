@@ -57,6 +57,7 @@ supabase_migration_learning_feedback.sql
 supabase_migration_money_reports.sql
 supabase_migration_owner_dashboard.sql
 supabase_migration_public_reports.sql
+supabase_migration_radar.sql
 supabase_migration_scan_source.sql
 supabase_migration_schema_gaps.sql
 supabase_migration_security_hardening.sql
@@ -158,6 +159,98 @@ app's own bundle when it is not set. The two accounts a run creates are
 `sussbury.test` addresses, and they are deleted before it exits. Without the
 service key the account rows print SKIP rather than PASS. The exit code is 1
 when any check failed.
+
+## The daily radar job
+
+The scam radar is fed by a GitHub Actions workflow, not by a deploy:
+`.github/workflows/radar-daily.yml` runs `scripts/radar/collect.mjs` once a day,
+reads public Moroccan sources, and writes what is new to `radar_candidates` in
+Supabase. The app can then show the radar growing without anything being
+rebuilt, and the workflow never touches `main`.
+
+### What it reads
+
+`scripts/radar/sources.mjs` is the list, and every entry is a page anyone can
+open in a browser: no login, no private group, no fake account, no key.
+
+| kind | sources |
+| --- | --- |
+| news | Hespress (main feed plus its النصب and الاحتيال tag feeds), Aujourd'hui le Maroc, TelQuel, LesEco, Fes News (Arabic and English), Mamlakapress |
+| regulator | AMMC press releases, two pages deep, where the "mise en garde" releases are; DGSSI |
+| bank | Al Barid Bank newsroom, Crédit du Maroc fraud-awareness page |
+| telegram | `t.me/s/nsaben7`, the public web preview of one Moroccan channel |
+
+Seven Moroccan outlets were tried and left out because they refuse a plain
+fetch (403): medias24, barlamane, yabiladi, moroccoworldnews, snrtnews, 2m.ma,
+attijariwafabank.com. CIH Bank times out, le360 has no working feed, and DGSSI
+answers curl but not this runtime's fetch, so it is marked optional: it is still
+tried and still reported, but it cannot turn a healthy run red on its own.
+
+### What it keeps
+
+`scripts/radar/extract.mjs` decides. An item becomes a candidate when it is
+about a scam (a strong word like نصب / arnaque / phishing, or a weak one like
+تحذير only when the headline carries a link, an account or a message beside it),
+when it is Moroccan or names Morocco, when it is under 45 days old, and when it
+is more than a court report with no technique in it. Each candidate carries the
+source's own title, one short excerpt, the technique type, the warning signs,
+the steps to take, the source link and its date.
+
+Two things are stripped before storage: contact details and links. One of the
+Telegram channels republishes the phone numbers and handles of people it
+accuses, and Sussbury's promise is that it does not carry that. A candidate says
+what the technique is, never who is accused.
+
+Nothing here publishes. A row arrives with `status = 'candidate'` and stays
+there until a person approves it; the schema refuses `approved` without a
+`reviewed_at`, so nothing can reach the app through a default value.
+
+### What it needs
+
+Two repository secrets, in Settings → Secrets and variables → Actions:
+
+| secret | value |
+| --- | --- |
+| `SUPABASE_URL` | the project URL, the same value as the Vercel variable |
+| `SUPABASE_SERVICE_ROLE_KEY` | the service-role key, the same one the API uses |
+
+Nothing secret is in the repository. The collector reads both from the
+environment, never prints them, and never puts them in a URL it logs.
+
+### When it runs, and what a failure looks like
+
+`20 3 * * *` UTC: 04:20 in Morocco (UTC+1), 03:20 during Ramadan (UTC+0). A
+schedule only fires from the default branch, so the workflow has to be on
+`main` before the first run; until then it can be started by hand.
+
+A run fails (red X, and GitHub emails the person who last changed the file)
+when fewer than three required sources answer, when nothing at all could be
+read, or when Supabase refuses a write. A quiet day with no new candidates is
+`ok`. Every run also writes `radar-run.json`: one line per source with its
+status, how many items it gave, what it skipped and why, plus a `radar_runs`
+row in Supabase. The log is committed to a branch of its own, `radar-runs`, and
+uploaded as a workflow artifact, so a failure leaves a record you can read
+without re-running anything.
+
+The `radar-runs` branch is never merged into `main`, and committing to it is
+deliberate: a run log on `main` would trigger a production deploy every day.
+
+### Running it by hand
+
+```bash
+# read the sources and print the candidates; no database, no secrets
+node scripts/radar/collect.mjs --dry-run
+
+# one source only, verbose
+node scripts/radar/collect.mjs --dry-run --only ammc --verbose
+
+# for real, against Supabase
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/radar/collect.mjs
+```
+
+Or from GitHub: Actions → "Scam radar — daily collection" → Run workflow, with
+`dry_run` ticked to see what it would have written.
+
 
 ## Known dead weight
 
