@@ -18,7 +18,16 @@ import { readCachedJudgement, takeBudget, writeCachedJudgement, type AiStore } f
 
 export const DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 export const DEFAULT_DAILY_CAP = 500;
-export const DEFAULT_USER_DAILY_CAP = 20;
+// 20 a day per person was below a normal family's use: a parent checking the
+// messages that arrived that morning hit the ceiling before lunch. Cloudflare's
+// free allocation is 10,000 neurons a day, this model costs 9,091 neurons per
+// million input tokens and 27,273 per million output, and the calls measured so
+// far average 6.0 neurons each (max 6.48). The global cap of 500 calls is what
+// keeps the day inside that allocation: 500 x 6.5 is about 3,250 neurons, a
+// third of it, and even the worst case (a full 300-token answer on a long
+// message, about 17 neurons) stays under 10,000. Raising the per-person number
+// therefore adds no cost; the global cap is the guard.
+export const DEFAULT_USER_DAILY_CAP = 50;
 
 export interface JudgeInput {
   text: string;

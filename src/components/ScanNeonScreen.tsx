@@ -13,6 +13,7 @@ import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
 import { ScanScreen } from './ScanScreen';
 import { ResultScreen } from './ResultScreen';
+import { unknownReasonLine } from '../lib/unknown-reason';
 import { ResultFeedback } from './ResultFeedback';
 
 /* ---------------------------------------------------------------------------
@@ -39,6 +40,8 @@ interface Answer {
   notes?: string[];
   /** The other findings, after the headline. */
   reasons: string[];
+  /** Why there is no verdict, when the server recorded the day's budget ran out. */
+  reasonLine?: string | null;
   findingCount?: number;
   preview: string;
   meta: string[];
@@ -235,10 +238,14 @@ export function ScanNeonScreen({
       const proofLine = isVerifiedDomain(signals)
         ? renderReasons(signals.filter((signal: { code?: string }) => signal?.code === 'VERIFIED_DOMAIN'), language, 1)[0] ?? null
         : null;
+      // The reason the verdict is missing, from the codes the server stored.
+      const storedExplanation = typeof payload?.scan?.explanation === 'string' ? payload.scan.explanation : '';
+      const noVerdictReason = tone === 'unknown' ? unknownReasonLine(storedExplanation, language) : null;
       setAnswer({
         tone,
         label: meta.label,
         line: meta.line,
+        reasonLine: noVerdictReason,
         headline: explanation?.headline ?? proofLine ?? null,
         evidence: explanation?.evidence ?? [],
         notes: explanation?.notes ?? [],
@@ -423,6 +430,7 @@ export function ScanNeonScreen({
         tone={answer.tone}
         label={answer.label}
         line={answer.line}
+        reasonLine={answer.reasonLine ?? null}
         headline={answer.headline}
         reasons={answer.reasons}
         notes={answer.notes}

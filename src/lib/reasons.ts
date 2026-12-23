@@ -115,7 +115,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_READ: 'The rules did not recognise this message, so a language model read it as well.',
     AI_UNDECIDED: 'The model could not decide either, so this message stays unconfirmed.',
     AI_UNAVAILABLE: 'The deeper read did not run, so this message stays unconfirmed.',
-    AI_DAILY_CAP: "Today's deeper reads are used up, so this message stays unconfirmed. Try again tomorrow.",
+    AI_DAILY_CAP: "The automated verification set aside for today has run out, so this check stayed without a verdict. Check it again tomorrow for a full verdict.",
   },
   ar: {
     LISTED_BLOCKLIST: 'هذا العنوان مدرج في قائمة عامة للنطاقات الضارة المعروفة (⁨{source}⁩).',
@@ -211,7 +211,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_READ: 'القواعد لم تتعرف على هذه الرسالة، لذلك قرأها نموذج لغوي أيضاً.',
     AI_UNDECIDED: 'لم يستطع النموذج أن يحسم الأمر أيضاً، لذلك بقيت الرسالة غير مؤكدة.',
     AI_UNAVAILABLE: 'لم يتم الفحص الإضافي، لذلك بقيت الرسالة غير مؤكدة.',
-    AI_DAILY_CAP: 'انتهت الفحوصات الإضافية لهذا اليوم، لذلك بقيت الرسالة غير مؤكدة. أعد المحاولة غداً.',
+    AI_DAILY_CAP: 'انتهى التحقق الآلي المخصص لهذا اليوم، فبقي هذا الفحص بلا حكم. أعد الفحص غداً ليأخذ حكمه الكامل.',
   },
   fr: {
     CONTENT_BRAND_TITLE: "Le titre de la page mentionne {brand}. Le site ne lui appartient pas.",
@@ -307,7 +307,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_READ: "Les règles n'ont pas reconnu ce message, un modèle de langage l'a donc lu aussi.",
     AI_UNDECIDED: "Le modèle n'a pas pu trancher non plus, ce message reste donc non confirmé.",
     AI_UNAVAILABLE: "La lecture approfondie n'a pas eu lieu, ce message reste donc non confirmé.",
-    AI_DAILY_CAP: "Les lectures approfondies du jour sont épuisées, ce message reste donc non confirmé. Réessayez demain.",
+    AI_DAILY_CAP: "La vérification automatique prévue pour aujourd'hui est épuisée : ce contrôle reste donc sans verdict. Refaites-le demain pour un verdict complet.",
   },
   es: {
     CONTENT_BRAND_TITLE: 'El título de la página dice {brand}. El sitio no pertenece a esa marca.',
@@ -403,7 +403,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_READ: 'Las reglas no reconocieron este mensaje, así que también lo leyó un modelo de lenguaje.',
     AI_UNDECIDED: 'El modelo tampoco pudo decidir, así que el mensaje queda sin confirmar.',
     AI_UNAVAILABLE: 'La lectura más profunda no se hizo, así que el mensaje queda sin confirmar.',
-    AI_DAILY_CAP: 'Las lecturas profundas de hoy se han agotado, así que el mensaje queda sin confirmar. Inténtalo mañana.',
+    AI_DAILY_CAP: 'La verificación automática de hoy se ha agotado, así que esta comprobación quedó sin veredicto. Vuelve a hacerla mañana para un veredicto completo.',
   },
   de: {
     CONTENT_BRAND_TITLE: 'Der Seitentitel nennt {brand}. Die Seite gehört nicht zu dieser Marke.',
@@ -499,7 +499,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_READ: 'Die Regeln haben diese Nachricht nicht erkannt, deshalb hat sie auch ein Sprachmodell gelesen.',
     AI_UNDECIDED: 'Auch das Modell konnte sich nicht entscheiden, die Nachricht bleibt also unbestätigt.',
     AI_UNAVAILABLE: 'Die genauere Prüfung lief nicht, die Nachricht bleibt also unbestätigt.',
-    AI_DAILY_CAP: 'Die genaueren Prüfungen für heute sind aufgebraucht, die Nachricht bleibt also unbestätigt. Versuchen Sie es morgen wieder.',
+    AI_DAILY_CAP: 'Die automatische Prüfung für heute ist aufgebraucht, deshalb bleibt diese Kontrolle ohne Urteil. Prüfe sie morgen erneut für ein vollständiges Urteil.',
   },
   nl: {
     CONTENT_BRAND_TITLE: 'De paginatitel zegt {brand}. De site hoort niet bij dat merk.',
@@ -595,7 +595,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_READ: 'De regels herkenden dit bericht niet, dus heeft ook een taalmodel het gelezen.',
     AI_UNDECIDED: 'Het model kon ook geen besluit nemen, dus blijft dit bericht onbevestigd.',
     AI_UNAVAILABLE: 'De diepere controle is niet uitgevoerd, dus blijft dit bericht onbevestigd.',
-    AI_DAILY_CAP: 'De diepere controles van vandaag zijn op, dus blijft dit bericht onbevestigd. Probeer het morgen opnieuw.',
+    AI_DAILY_CAP: 'De automatische controle van vandaag is op, dus deze controle bleef zonder oordeel. Controleer het morgen opnieuw voor een volledig oordeel.',
   },
 };
 

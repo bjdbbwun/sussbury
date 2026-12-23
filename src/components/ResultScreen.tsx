@@ -132,6 +132,8 @@ export interface ResultScreenProps {
   tone: Tone | string | null;
   label: string;
   line?: string;
+  /** Why the check has no verdict, when the server recorded a reason for it. */
+  reasonLine?: string | null;
   headline?: string;
   reasons?: string[];
   notes?: string[];
@@ -147,7 +149,7 @@ export interface ResultScreenProps {
 }
 
 export function ResultScreen({
-  language, kind = 'url', tone, label, line, headline, reasons = [], notes = [], meta = [], preview,
+  language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview,
   onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
@@ -199,6 +201,14 @@ export function ResultScreen({
 
         <p className="mt-4 text-center text-[32px] font-semibold leading-[1.3]" style={{ color: skin.ink }}>{label}</p>
         {line ? <p className="mt-2 text-center text-[16px] leading-[1.75]" style={{ color: C.ink2 }}>{line}</p> : null}
+        {reasonLine ? (
+          <p
+            className="mt-3 max-w-full rounded-[14px] px-3.5 py-2.5 text-center text-[13px] leading-[1.75]"
+            style={{ background: C.surface, border: `1px solid ${C.line}`, color: C.ink2 }}
+          >
+            {reasonLine}
+          </p>
+        ) : null}
         {preview ? (
           <p className="mt-3 max-w-full text-center text-[13px] leading-[1.6]" style={{ color: C.ink3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }} dir="ltr">{preview}</p>
         ) : null}
