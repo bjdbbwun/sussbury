@@ -75,9 +75,11 @@ export function loadTheme(): 'light' | 'dark' {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    /* storage blocked: light is the default */
+    /* storage blocked: dark is the default */
   }
-  return 'light';
+  // Dark is the design people are meant to meet first: the light theme is the
+  // one that reads as the old app. A person who chose before keeps their choice.
+  return 'dark';
 }
 
 export function saveTheme(theme: 'light' | 'dark'): void {
