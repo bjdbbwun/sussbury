@@ -894,7 +894,12 @@ function bareLink(body: string): string | null {
 export function checkMessage(
   text: string,
   language: string | null | undefined = 'en',
-  options: { sender?: string } = {},
+  /**
+   * `structure: false` runs the lexicon alone. It exists so the shape layer can
+   * be measured against the same engine on the same messages, before and after;
+   * production never passes it.
+   */
+  options: { sender?: string; structure?: boolean } = {},
 ): MessageReport {
   const lang = normalizeMessageLanguage(language);
   // What the message says is what a person can see in it. A soft hyphen or a
@@ -1027,7 +1032,9 @@ export function checkMessage(
   // away), and returns a finding only where two slots agree. A message written
   // in a register the lexicon no longer covers still has the frame, and the
   // frame is what the person is being pushed through.
-  const shape = readStructure({ body: matchBody, codes: found, link });
+  const shape = options.structure === false
+    ? { slots: [], signals: [] }
+    : readStructure({ body: matchBody, codes: found, link });
   for (const finding of shape.signals) {
     const existing = found.get(finding.code);
     if (!existing || WEIGHT[finding.severity] > WEIGHT[existing]) found.set(finding.code, finding.severity);
@@ -1117,7 +1124,9 @@ export function checkMessage(
     accountThreatWithClock ||
     has('SHAPE_AUTHORITY_ASK') ||
     has('SHAPE_DEADLINE_MONEY') ||
-    has('SHAPE_SELLER_AWAY') ||
+    // Only when the shape layer itself judged it high. A medium seller-away is a
+    // shop selling on WhatsApp, and it must not read as dangerous.
+    found.get('SHAPE_SELLER_AWAY') === 'high' ||
     score >= 65
     ? 'dangerous'
     : !hasMediumOrWorse && score < 25

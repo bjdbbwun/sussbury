@@ -80,7 +80,7 @@ const DEADLINE =
 
 /** The seller cannot be met, or the goods are somewhere else. */
 const GOODS_UNSEEN =
-  /(خارج (?:المغرب|البلاد|المدينة|إسبانيا)|في الخارج|لست في المغرب|أنا خارج|en el extranjero|no estoy en el pa[ií]s|estoy fuera|vivo en el extranjero|قبل أن (?:ترى|تعاين|تزور)|قبل المعاينة|قبل الزيارة|antes de ver|sin ver (?:el|la))/i;
+  /(خارج (?:المغرب|البلاد|المدينة|إسبانيا)|في الخارج|لست في المغرب|أنا خارج|en el extranjero|no estoy en el pa[ií]s|estoy fuera|vivo en el extranjero|قبل المعاينة|قبل الزيارة|قبل (?:أن )?(?:ترى|تزور|تعاين)\s+(?:المنتج|السلعة|الشقة|الدار|السيارة|الطلب)|antes de ver (?:el|la|los)|sin ver (?:el|la))/i;
 
 /** A question that only a stranger taking over an account would ask. */
 const IDENTITY_CLAIM = /(هل هذا رقمك|هل أنت|هل هذه|من معي|¿es usted|¿eres tú|¿qui[eé]n eres)/i;
@@ -146,8 +146,33 @@ export function readStructure(input: StructureInput): StructureReading {
   }
 
   // A deposit wanted for something the seller keeps out of reach.
+  //
+  // Measured, and wrong the first time: a Moroccan shop advertising wholesale
+  // jewellery and perfume on WhatsApp - a minimum order, a link, a phone number -
+  // read as a seller who is away, and the card said "dangerous" about an
+  // ordinary business. Every small seller here writes like that.
+  //
+  // So the slot on its own is a medium finding at most: it says the goods are
+  // being sold before they can be seen, which is worth a second look and is not
+  // a scam. It becomes high only next to something a real seller cannot produce
+  // - an ask for a code, for credentials, or a claimed bank or institution -
+  // because that is the combination no shop needs in order to sell.
   if (has('goods_unseen') && (has('amount') || has('rail') || has('ask_money'))) {
-    signals.push({ code: 'SHAPE_SELLER_AWAY', severity: 'high' });
+    // A real seller can be abroad and can sell on WhatsApp. A seller who is
+    // abroad AND wants the money through a transfer counter before the goods are
+    // seen cannot be checked by anyone, which is why that pair counts as the
+    // marker: it is the rental-deposit frame, and it stays high.
+    const abroad = /(خارج (?:المغرب|البلاد|المدينة)|في الخارج|لست في المغرب|أنا خارج|en el extranjero|no estoy en el pa[ií]s|estoy fuera)/i.test(body);
+    const bankTransfer = /(تحويل بنكي|تحويل مصرفي|حساب بنكي|virement|transferencia bancaria|bank transfer)/i.test(body);
+    const impossible =
+      has('ask_code') || has('ask_credentials') || has('authority') || ((has('rail') || bankTransfer) && abroad);
+    // The unseen goods are the first slot; a second has to stand beside them.
+    const independent = 1 + [has('amount'), has('rail'), has('ask_money'), has('deadline'), has('secrecy'), has('link')]
+      .filter(Boolean).length;
+    signals.push({
+      code: 'SHAPE_SELLER_AWAY',
+      severity: impossible && independent >= 2 ? 'high' : 'medium',
+    });
   }
 
   // Money routed to a counter channel at a number, rather than to a person the
