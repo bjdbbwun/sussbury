@@ -210,6 +210,26 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   ar: [
+    // The Arabic misses: a VIP investment group, a fee for a job abroad.
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /(مجموعتنا|مجموعة)[^.!?]{0,15}vip/i,
+        /(ضاعف|مضاعفة|أرباح مضمونة|رأس المال)[^.!?]{0,45}(انضم|ابدأ|سجّل|استثمر|هذا الشهر)/i,
+        /(مرخّص|مرخص)[^.!?]{0,25}(الجهة الرقابية|هيئة)[^.!?]{0,30}(ابدأ|انضم)/i,
+      ],
+    },
+    {
+      code: 'MSG_JOB_BAIT',
+      severity: 'medium',
+      patterns: [
+        // A job with a salary is an advertisement. The bait is the fee, or the
+        // promise that needs no qualification at all.
+        /(توظيف|عمل|وظيفة)[^.!?]{0,45}(بدون شهادة|بدون خبرة|الأماكن محدودة)/i,
+        /(ادفع|أدِّ|سدد)[^.!?]{0,25}(رسوم|مصاريف)[^.!?]{0,20}(الملف|التأشيرة|السفر)/i,
+      ],
+    },
     // Arabic misses, from the eight public Moroccan messages and the corpus: a
     // prize that asks you to send a word to a short number, an account that will
     // be closed, a withdrawal that is waiting for you.
@@ -389,6 +409,42 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   fr: [
+    // The sentences the nineteen public Moroccan messages use and the lexicon
+    // did not carry: a transaction nobody made, a transfer to contest, a job that
+    // asks for a fee, a fine to pay, a courier asking to read the code aloud.
+    {
+      code: 'MSG_ACCOUNT_SECURITY_ASK',
+      severity: 'medium',
+      patterns: [
+        /(transaction|op[eé]ration|paiement|virement|connexion|tentative)[^.!?]{0,30}(suspecte?|inhabituel|non reconnu|non autoris[eé])/i,
+        /(cliquez ici pour (?:le )?contester|contester (?:ce |le )?virement|s[eé]curisez votre compte)/i,
+      ],
+    },
+    {
+      code: 'MSG_OTP_ASK',
+      severity: 'high',
+      patterns: [
+        /(lis[- ]le[- ]moi|dis[- ]moi le code|lisez[- ]moi le code)/i,
+        /(je (?:t'ai|vous ai) envoy[eé] un code|code)[^.!?]{0,25}(valider|confirmer|pour que je valide)/i,
+      ],
+    },
+    {
+      code: 'MSG_JOB_BAIT',
+      severity: 'medium',
+      patterns: [
+        /(recrutement|recrute|nous recrutons|offre d'emploi)[^.!?]{0,45}(sans dipl[oô]me|sans exp[eé]rience|places limit[eé]es)/i,
+        /(frais de dossier|versez \d+ ?(?:mad|dh)|payez \d+ ?(?:mad|dh))/i,
+        /(concours garanti|place r[eé]serv[eé]e|nous vous r[eé]servons une place)/i,
+      ],
+    },
+    {
+      code: 'MSG_PAYMENT_ASK',
+      severity: 'medium',
+      patterns: [
+        /(amende|avis d'ex[eé]cution|infraction)[^.!?]{0,30}(payer|r[eé]gler|paiement)/i,
+        /(paie[- ]moi|payez|r[eé]glez)[^.!?]{0,35}(rembourser|remboursement|frais de r[eé]exp[eé]dition)/i,
+      ],
+    },
     // The French half of the same corpus: 14% caught, and every miss was one of
     // these sentences. "Votre compte sera bloqué" is the whole genre.
     {
