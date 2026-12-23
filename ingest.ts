@@ -275,13 +275,24 @@ export function sourcesWithFeeds<T extends { name?: unknown; url?: unknown }>(ro
  * fresh while the biggest one failed every day, and a scan then trusted a table
  * that was missing the feed it was relying on. A source with no successful run
  * at all counts as stale, which is what a feed added minutes ago is.
+ *
+ * A feed that has just been added has not had its first turn yet: the cron runs
+ * once a day, so a row created this morning would make the whole table stale
+ * until tomorrow and every scan would answer "could not verify" in the
+ * meantime. Its own creation time is the reference until it reports, and the
+ * window is the same one, so a feed that never reports does go stale.
  */
 export function staleSources(
   enabled: string[],
   latestOkBySource: Record<string, string | null | undefined>,
   now = Date.now(),
+  firstSeenBySource: Record<string, string | null | undefined> = {},
 ): string[] {
-  return enabled.filter((name) => isThreatTableStale(latestOkBySource[name] ?? null, now));
+  return enabled.filter((name) => {
+    const last = latestOkBySource[name] ?? null;
+    const reference = last ?? firstSeenBySource[name] ?? null;
+    return isThreatTableStale(reference, now);
+  });
 }
 
 /** A table older than this is not trusted, and the scanner says so. */

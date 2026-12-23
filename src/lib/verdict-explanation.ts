@@ -79,8 +79,10 @@ const RANK: Record<string, number> = {
 
   // On a list of known bad addresses.
   LISTED_BLOCKLIST: 88,
-  // On a list of lookalike names: a lead, so it ranks below a finding.
+  // On a list of lookalike names, or a list that names it as suspicious: a
+  // lead either way, so both rank below a finding.
   LISTED_CANDIDATE: 40,
+  LISTED_LEAD: 40,
   PAGE_DOMAIN_FOR_SALE: 30,
 
   // Naming a brand it does not belong to.
@@ -525,6 +527,7 @@ function evidenceFrom(signals: ScanSignal[], host: string | null, language: stri
         break;
       case 'LISTED_BLOCKLIST':
       case 'LISTED_CANDIDATE':
+      case 'LISTED_LEAD':
         if (params.source) add('list', listName(String(params.source), language));
         break;
       case 'CONTENT_WALLET_DEPOSIT':
