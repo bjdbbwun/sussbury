@@ -38,6 +38,9 @@ preference: fix the code, not the rule.
   and restored straight after. Anyone who clears it must put it back, because a
   push that lands while it is cleared builds and ships.
 - Nothing is deployed to production without Yassin asking for it in that turn.
+- An empty commit with `[deploy]` is not enough: Vercel creates no deployment
+  for a commit whose tree is unchanged, so a deploy request needs a real change
+  in the same commit (23 Dec 2026, learned the hard way).
 
 ## Before you push
 
