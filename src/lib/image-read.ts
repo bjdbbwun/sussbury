@@ -46,7 +46,7 @@ export const MAX_UPLOAD_BYTES = 3_400_000;
 export const TARGET_SIDE = 1200;
 
 /** A failure the screen can name, carried out of the reader. */
-class ReadError extends Error {
+export class ReadError extends Error {
   reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server' | 'network';
   constructor(reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server' | 'network', message: string) {
     super(message);
@@ -315,6 +315,32 @@ export async function shrinkToFit(file: Blob): Promise<Blob | null> {
   return smallest && smallest.size <= MAX_UPLOAD_BYTES ? smallest : smallest;
 }
 
+/**
+ * One picture, at most two sends.
+ *
+ * A reading that fails on the server is worth a second try, but a second send of
+ * the same bytes on a weak link is exactly what the person cannot afford: the
+ * retry shrinks the picture first, so the second upload is smaller than the
+ * first, and it happens once. A failure that never reached the server (the link
+ * dropped, the request was aborted) is not retried at all, because the upload is
+ * what failed and sending it again would only spend the same bytes twice.
+ */
+export async function readWithOneRetry(
+  prepared: Blob,
+  send: (blob: Blob) => Promise<ServerReading>,
+  shrink: (blob: Blob) => Promise<Blob | null>,
+): Promise<ServerReading> {
+  try {
+    return await send(prepared);
+  } catch (first) {
+    const retriable = first instanceof ReadError && first.reason === 'server';
+    if (!retriable) throw first;
+    const smaller = await shrink(prepared).catch(() => null);
+    if (!smaller || smaller.size >= prepared.size) throw first;
+    return await send(smaller);
+  }
+}
+
 export async function readImage(
   file: Blob,
   authorization: string,
@@ -343,20 +369,11 @@ export async function readImage(
   // first. A picture that is already small enough is left exactly as it is.
   let reading: ServerReading;
   try {
-    try {
-      reading = await readTextFromServer(prepared, authorization);
-    } catch (first) {
-      // One more try, with a smaller picture, before the person is told
-      // anything. A cold reader and a slow link both get a second chance, and
-      // the second upload costs a fraction of the first.
-      // A server failure is the one worth retrying: the picture itself was
-      // accepted, the reading is what failed.
-      const retriable = first instanceof ReadError && first.reason === 'server';
-      if (!retriable) throw first;
-      const smaller = await shrinkPicture(prepared, 1100, 0.7).catch(() => null);
-      if (!smaller || smaller.size >= prepared.size) throw first;
-      reading = await readTextFromServer(smaller, authorization);
-    }
+    reading = await readWithOneRetry(
+      prepared,
+      (blob) => readTextFromServer(blob, authorization),
+      (blob) => shrinkPicture(blob, 1100, 0.7),
+    );
   } catch (error) {
     const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     console.error('[Sussbury Reader]:', detail);

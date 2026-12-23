@@ -63,3 +63,19 @@ test('a reading that finishes first keeps its own answer', async () => {
 test('a reading that throws is not turned into a timeout', async () => {
   await assert.rejects(withDeadline(Promise.reject(new Error('engine died')), 500, () => 'late'), /engine died/);
 });
+
+// The real case, not only the dead one: a phone on a slow link sends a large
+// picture in small pieces. 400 KB at 76 KB/s takes about five seconds, and the
+// guard must let it through: it measures silence, not the total time.
+test('a big picture arriving slowly is accepted, not refused', async () => {
+  const req = fakeRequest();
+  const promise = readBody(req as never, 300);
+  const chunk = Buffer.alloc(20_000, 7);
+  for (let i = 0; i < 20; i++) {
+    req.emit('data', chunk);
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  req.emit('end');
+  const body = await promise;
+  assert.equal(body.length, 400_000, 'every byte of the slow upload arrived');
+});

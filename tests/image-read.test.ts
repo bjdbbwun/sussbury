@@ -89,3 +89,57 @@ test('the server reader reads an Arabic screenshot', async () => {
 test('the reader is closed at the end of the run', async () => {
   await closeOcrWorkers();
 });
+
+// One retry, and only when it costs the person less than the first send.
+test('a server failure retries once, with the smaller picture', async () => {
+  const { readWithOneRetry, ReadError } = await import('../src/lib/image-read.ts');
+  const sent: number[] = [];
+  const big = new Blob([new Uint8Array(400_000)], { type: 'image/jpeg' });
+  const small = new Blob([new Uint8Array(120_000)], { type: 'image/jpeg' });
+  const reading = await readWithOneRetry(
+    big,
+    async (blob) => {
+      sent.push(blob.size);
+      if (sent.length === 1) throw new ReadError('server', 'the reader failed');
+      return { text: 'رسالة', usable: true };
+    },
+    async () => small,
+  );
+  assert.equal(reading.text, 'رسالة');
+  assert.deepEqual(sent, [400_000, 120_000], 'the second send is the smaller picture');
+});
+
+test('a failure that never reached the server is not sent again', async () => {
+  const { readWithOneRetry } = await import('../src/lib/image-read.ts');
+  let attempts = 0;
+  const big = new Blob([new Uint8Array(400_000)], { type: 'image/jpeg' });
+  await assert.rejects(
+    readWithOneRetry(
+      big,
+      async () => {
+        attempts += 1;
+        throw new TypeError('Failed to fetch');
+      },
+      async () => new Blob([new Uint8Array(1)], { type: 'image/jpeg' }),
+    ),
+    /Failed to fetch/,
+  );
+  assert.equal(attempts, 1, 'the bytes are not sent twice on a dead link');
+});
+
+test('a picture that cannot be shrunk is not retried either', async () => {
+  const { readWithOneRetry, ReadError } = await import('../src/lib/image-read.ts');
+  let attempts = 0;
+  const big = new Blob([new Uint8Array(400_000)], { type: 'image/jpeg' });
+  await assert.rejects(
+    readWithOneRetry(
+      big,
+      async () => {
+        attempts += 1;
+        throw new ReadError('server', 'the reader failed');
+      },
+      async () => null,
+    ),
+  );
+  assert.equal(attempts, 1);
+});

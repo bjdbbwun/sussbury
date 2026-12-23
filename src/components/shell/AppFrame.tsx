@@ -55,9 +55,12 @@ export function AppFrame({
         </aside>
 
         <div className="flex min-h-[100dvh] min-w-0 flex-1 flex-col">
+          {/* Solid, not a fade: a sticky header with a transparent bottom edge let
+              the screen underneath show through, and on the scan screen a line of
+              the hero was half visible under the title (23 Dec 2026). */}
           <header
             className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 pb-3 pt-4 lg:px-8 lg:pt-6"
-            style={{ background: 'linear-gradient(180deg, var(--nb-bg) 70%, transparent)' }}
+            style={{ background: 'var(--nb-bg)' }}
           >
             <div className="flex min-w-0 items-center gap-2.5">
               {onBack ? (
