@@ -162,11 +162,17 @@ when any check failed.
 
 ## The daily radar job
 
-The scam radar is fed by a GitHub Actions workflow, not by a deploy:
-`.github/workflows/radar-daily.yml` runs `scripts/radar/collect.mjs` once a day,
-reads public Moroccan sources, and writes what is new to `radar_candidates` in
-Supabase. The app can then show the radar growing without anything being
-rebuilt, and the workflow never touches `main`.
+The scam radar runs on the app's own daily clock, next to the feed jobs: a
+Vercel cron calls `/api/v1/internal/radar` at 03:20 UTC, `radar-run.ts` reads
+the public Moroccan sources through the collector in `scripts/radar/`, and
+writes what is new to `radar_candidates` in Supabase as unreviewed rows. The
+radar grows without a deploy, and nothing reaches the app until a person
+approves it.
+
+It used to be a GitHub Actions workflow with its own secrets and a log branch.
+It is not any more: the server already runs on a schedule and already holds the
+service key in its environment, so a second pipeline only added two more places
+for a secret to be missing.
 
 ### What it reads
 
@@ -207,49 +213,47 @@ there until a person approves it; the schema refuses `approved` without a
 
 ### What it needs
 
-Two repository secrets, in Settings → Secrets and variables → Actions:
-
-| secret | value |
-| --- | --- |
-| `SUPABASE_URL` | the project URL, the same value as the Vercel variable |
-| `SUPABASE_SERVICE_ROLE_KEY` | the service-role key, the same one the API uses |
-
-Nothing secret is in the repository. The collector reads both from the
-environment, never prints them, and never puts them in a URL it logs.
+Nothing new. It reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the
+same Vercel environment the API already uses, and it is called with the same
+`CRON_SECRET` (or `INGEST_SECRET`) bearer the feed jobs use. The key is never
+printed and never put in a URL that is logged.
 
 ### When it runs, and what a failure looks like
 
-`20 3 * * *` UTC: 04:20 in Morocco (UTC+1), 03:20 during Ramadan (UTC+0). A
-schedule only fires from the default branch, so the workflow has to be on
-`main` before the first run; until then it can be started by hand.
+`20 3 * * *` UTC: 04:20 in Morocco (UTC+1), 03:20 during Ramadan (UTC+0), in
+`vercel.json` beside the feed crons.
 
-A run fails (red X, and GitHub emails the person who last changed the file)
-when fewer than three required sources answer, when nothing at all could be
-read, or when Supabase refuses a write. A quiet day with no new candidates is
-`ok`. Every run also writes `radar-run.json`: one line per source with its
-status, how many items it gave, what it skipped and why, plus a `radar_runs`
-row in Supabase. The log is committed to a branch of its own, `radar-runs`, and
-uploaded as a workflow artifact, so a failure leaves a record you can read
-without re-running anything.
+The function has sixty seconds, so the sources are read six at a time with a
+fifteen-second budget each and a forty-five-second wall clock for the whole
+run. A source that hangs is a line in the log, not a hung run: it is reported
+as failed and the rest carry on. Nothing about the radar can stop the feed
+jobs, which run in their own invocations.
 
-The `radar-runs` branch is never merged into `main`, and committing to it is
-deliberate: a run log on `main` would trigger a production deploy every day.
+The run is `ok` when the sources answered and the database took what was found,
+`partial` when a required source did not answer but the rest did, and `failed`
+when nothing answered, when nothing at all could be read, or when Supabase
+refused a write. A quiet day with no new candidates is `ok`. Every run writes a
+`radar_runs` row (sources answered, items read, candidates found, inserted) and
+the handler answers with the same numbers, so the owner dashboard and the cron
+log tell one story.
 
 ### Running it by hand
 
 ```bash
-# read the sources and print the candidates; no database, no secrets
+# the collector alone, no database: reads the sources and prints the candidates
 node scripts/radar/collect.mjs --dry-run
 
 # one source only, verbose
 node scripts/radar/collect.mjs --dry-run --only ammc --verbose
 
-# for real, against Supabase
-SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/radar/collect.mjs
-```
+# the same run the cron makes, through the server: every source, nothing written
+curl -s "http://localhost:3000/api/v1/internal/radar?dry_run=1" \
+  -H "Authorization: Bearer $CRON_SECRET" | jq '.radar.totals'
 
-Or from GitHub: Actions → "Scam radar — daily collection" → Run workflow, with
-`dry_run` ticked to see what it would have written.
+# two sources, for real
+curl -s "http://localhost:3000/api/v1/internal/radar?sources=hespress_nsb,cdm" \
+  -H "Authorization: Bearer $CRON_SECRET" | jq '.radar'
+```
 
 
 ## Known dead weight

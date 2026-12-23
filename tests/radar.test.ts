@@ -336,3 +336,90 @@ test('migration: the rules the collector relies on are in the SQL', () => {
     assert.ok(sql.includes(`'${type}'`), `${type} missing from the migration`);
   }
 });
+
+// ---------------------------------------------------------------------------
+// The same radar, run from the app's cron instead of a CI runner.
+//
+// A sixty-second function has one rule the CLI never had: a source that hangs
+// is a gap in the log, not a hung run. And a run that fails must not take the
+// daily feed jobs down with it, which is why every source sits in its own
+// try/catch and the run reports rather than throws.
+// ---------------------------------------------------------------------------
+
+import { runRadar } from '../radar-run.ts';
+
+const page = (title: string) => `<rss><channel><item>
+  <title>${title}</title><link>https://example.ma/a</link>
+  <description>رسالة مزيفة تطلب رمز التحقق من البنك. لا تعطي أحدا الرمز.</description>
+</item></channel></rss>`;
+
+test('radar: a source that refuses is a reported gap, and the others still run', async () => {
+  const fake = asFetch(async (url) => {
+    if (String(url).includes('ammc')) return new Response('down', { status: 503 });
+    return new Response(page('تحذير من رسالة نصبية تطلب رمز البنك'), { status: 200 });
+  });
+  const run = await runRadar({
+    only: ['hespress_nsb', 'ammc'],
+    dryRun: true,
+    fetchImpl: fake,
+    sourceBudgetMs: 2_000,
+    deadlineMs: 5_000,
+  });
+  const byId = Object.fromEntries(run.sources.map((row) => [row.id, row]));
+  assert.equal(byId.hespress_nsb.ok, true);
+  assert.equal(byId.ammc.ok, false, 'the refused source is reported, not hidden');
+  assert.match(String(byId.ammc.error), /503/);
+  assert.equal(run.status, 'partial', 'one required source down is partial, not failed');
+  assert.ok(run.totals.candidates >= 1);
+});
+
+test('radar: a dry run writes nothing, and a run with no database does too', async () => {
+  const calls: string[] = [];
+  const fake = asFetch(async (url, init) => {
+    calls.push(`${init?.method ?? 'GET'} ${url}`);
+    return new Response(page('تحذير من رسالة نصبية تطلب رمز البنك'), { status: 200 });
+  });
+  const run = await runRadar({ only: ['hespress_nsb'], fetchImpl: fake, sourceBudgetMs: 2_000, deadlineMs: 5_000 });
+  assert.equal(run.dry_run, true, 'no supabase url means no write');
+  assert.equal(run.totals.inserted, 0);
+  assert.equal(calls.some((call) => call.includes('/rest/v1/')), false, 'nothing was posted');
+});
+
+test('radar: the database takes the candidates and the run row records the numbers', async () => {
+  const posted: { url: string; body: any }[] = [];
+  const fake = asFetch(async (url, init) => {
+    if (String(url).includes('/rest/v1/radar_candidates')) {
+      const body = JSON.parse(String(init?.body ?? '[]'));
+      posted.push({ url: String(url), body });
+      return new Response(JSON.stringify(body.map((row: any, index: number) => ({ id: index + 1, ...row }))), { status: 201 });
+    }
+    if (String(url).includes('/rest/v1/radar_runs')) {
+      posted.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
+      return new Response('', { status: 201 });
+    }
+    return new Response(page('تحذير من رسالة نصبية تطلب رمز البنك'), { status: 200 });
+  });
+  const run = await runRadar({
+    only: ['hespress_nsb'],
+    supabaseUrl: 'https://db.example',
+    supabaseKey: 'service-key',
+    fetchImpl: fake,
+    sourceBudgetMs: 2_000,
+    deadlineMs: 5_000,
+  });
+  assert.equal(run.dry_run, false);
+  assert.ok(run.totals.inserted >= 1);
+  const candidates = posted.find((call) => call.url.includes('radar_candidates'));
+  assert.ok(candidates, 'the candidates were posted');
+  assert.equal(candidates?.body.every((row: any) => row.status === 'candidate'), true, 'nothing is published by the collector');
+  const runRow = posted.find((call) => call.url.includes('radar_runs'));
+  assert.equal(runRow?.body.status, run.status);
+  assert.equal(runRow?.body.inserted, run.totals.inserted);
+});
+
+test('radar: a run that reads nothing is failed, so a silent radar is never green', async () => {
+  const fake = asFetch(async () => new Response('<rss><channel></channel></rss>', { status: 200 }));
+  const run = await runRadar({ only: ['hespress_nsb'], dryRun: true, fetchImpl: fake, sourceBudgetMs: 2_000, deadlineMs: 5_000 });
+  assert.equal(run.status, 'failed');
+  assert.match(run.reasons.join(' '), /no items were read/);
+});

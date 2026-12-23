@@ -39,7 +39,10 @@ function importGraph(entry: string): { files: string[]; extensionless: string[];
     for (const match of source.matchAll(/from\s+['"](\.[^'"]*)['"]/g)) {
       const specifier = match[1];
       const target = resolveModule(specifier, file);
-      if (!/\.(js|ts|tsx|json)$/.test(specifier)) extensionless.push(`${file} -> ${specifier}`);
+      // .mjs and .cjs are files with an extension like any other: the radar
+      // collector is plain ES modules, and the serverless build keeps the
+      // specifier as written, which resolves because the file is there.
+      if (!/\.(js|mjs|cjs|ts|tsx|json)$/.test(specifier)) extensionless.push(`${file} -> ${specifier}`);
       if (target) queue.push(target);
       else missing.push(`${file} -> ${specifier}`);
     }

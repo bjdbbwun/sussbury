@@ -63,6 +63,10 @@
     {
       "path": "/api/v1/internal/ingest/phishing_database",
       "schedule": "17 6 * * *"
+    },
+    {
+      "path": "/api/v1/internal/radar",
+      "schedule": "20 3 * * *"
     }
   ],
   "headers": [

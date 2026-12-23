@@ -78,6 +78,7 @@ import { loadBrandTemplates, type TemplateStore } from "./src/lib/brand-template
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
+import { runRadar } from "./radar-run.js";
 import { CONTACT_PER_HOUR, checkContactMessage } from "./src/lib/contact-message.js";
 import {
   chooseThreatHit,
@@ -2066,6 +2067,42 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
   app.all("/api/v1/internal/ingest", ingestHandler);
   app.all("/api/v1/internal/ingest/:source", ingestHandler);
+
+  // The scam radar, on the same clock as the feed jobs.
+  //
+  // It reads public Moroccan sources once a day and writes what is new to
+  // `radar_candidates` as unreviewed rows. Nothing here publishes: a candidate
+  // waits for a person. It runs in its own handler with its own try/catch so a
+  // source that hangs, or a database that refuses a write, is a row in the run
+  // log and never a failed feed pull.
+  app.all("/api/v1/internal/radar", async (req, res) => {
+    const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
+    const presented = String(req.headers.authorization ?? "");
+    if (!(Boolean(secret) && secretsMatch(presented, `Bearer ${secret}`))) {
+      return res.status(401).json({ success: false, message: "Not authorized." });
+    }
+    try {
+      const only = String(req.query.sources ?? "").split(",").map((id) => id.trim()).filter(Boolean);
+      const limit = Number(req.query.limit ?? 0) || 0;
+      const dryRun = String(req.query.dry_run ?? "") === "1";
+      const radar = await runRadar({
+        supabaseUrl: process.env.SUPABASE_URL?.trim(),
+        supabaseKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
+        only,
+        limit,
+        dryRun,
+        deadlineMs: 45_000,
+        sourceBudgetMs: 15_000,
+        concurrency: 6,
+      });
+      return res.status(radar.status === "failed" ? 500 : 200).json({ success: radar.status !== "failed", radar });
+    } catch (error: any) {
+      // runRadar does not throw; this is the belt to that braces, so the cron
+      // reply is always JSON with a reason in it.
+      console.error("[Sussbury Radar]:", error?.message || error);
+      return res.status(500).json({ success: false, message: "The radar run could not finish.", error: error?.message || String(error) });
+    }
+  });
 
   // Domain registration age (RDAP). Returns status "unknown" rather than a
   // guess when the registry cannot be reached.
