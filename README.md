@@ -25,7 +25,7 @@ Intended domain: **sussbury.com** (this project does not own it yet).
 - The app has five tabs: Overview (what was checked this week, then the check
   itself), History, Family, Settings, and Owner for an allowlisted account.
   Everything a user sees is either measured or clearly labelled as a simulation.
-- 268 automated tests (`npm test`), and the Vercel build runs them before it
+- 566 automated tests (`npm test`), and the Vercel build runs them before it
   builds: `npm run lint && npm test && npm run build:client`.
 
 ## Quick start
