@@ -16,6 +16,7 @@ import { parse as parseHost } from 'tldts';
 import { extractUrl } from './share.js';
 import { stripInvisible } from './host-skeleton.js';
 import { readStructure } from './message-structure.js';
+import { readIntent } from './message-intent.js';
 import { detectProofAsk } from './proof-asks.js';
 import { parseMoroccanNumbers, type MoroccanNumberKind } from './moroccan-numbers.js';
 import { OFFICIAL_SENDERS, findOfficialSender, senderMismatch } from './official-senders.js';
@@ -38,6 +39,7 @@ export interface MessageSignal {
 export type MessageSignalCode =
   | 'MSG_CREDENTIAL_ASK'
   | 'MSG_PAYMENT_ASK'
+  | 'MSG_IMPOSSIBLE_ASK'
   | 'MSG_ACCOUNT_THREAT'
   | 'MSG_ACCOUNT_SECURITY_ASK'
   | 'MSG_PRIZE'
@@ -211,6 +213,26 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   ar: [
+    // The Arabic misses: a VIP investment group, a fee for a job abroad.
+    {
+      code: 'MSG_INVESTMENT',
+      severity: 'medium',
+      patterns: [
+        /(مجموعتنا|مجموعة)[^.!?]{0,15}vip/i,
+        /(ضاعف|مضاعفة|أرباح مضمونة|رأس المال)[^.!?]{0,45}(انضم|ابدأ|سجّل|استثمر|هذا الشهر)/i,
+        /(مرخّص|مرخص)[^.!?]{0,25}(الجهة الرقابية|هيئة)[^.!?]{0,30}(ابدأ|انضم)/i,
+      ],
+    },
+    {
+      code: 'MSG_JOB_BAIT',
+      severity: 'medium',
+      patterns: [
+        // A job with a salary is an advertisement. The bait is the fee, or the
+        // promise that needs no qualification at all.
+        /(توظيف|عمل|وظيفة)[^.!?]{0,45}(بدون شهادة|بدون خبرة|الأماكن محدودة)/i,
+        /(ادفع|أدِّ|سدد)[^.!?]{0,25}(رسوم|مصاريف)[^.!?]{0,20}(الملف|التأشيرة|السفر)/i,
+      ],
+    },
     // Arabic misses, from the eight public Moroccan messages and the corpus: a
     // prize that asks you to send a word to a short number, an account that will
     // be closed, a withdrawal that is waiting for you.
@@ -381,6 +403,42 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
   ],
 
   fr: [
+    // The sentences the nineteen public Moroccan messages use and the lexicon
+    // did not carry: a transaction nobody made, a transfer to contest, a job that
+    // asks for a fee, a fine to pay, a courier asking to read the code aloud.
+    {
+      code: 'MSG_ACCOUNT_SECURITY_ASK',
+      severity: 'medium',
+      patterns: [
+        /(transaction|op[eé]ration|paiement|virement|connexion|tentative)[^.!?]{0,30}(suspecte?|inhabituel|non reconnu|non autoris[eé])/i,
+        /(cliquez ici pour (?:le )?contester|contester (?:ce |le )?virement|s[eé]curisez votre compte)/i,
+      ],
+    },
+    {
+      code: 'MSG_OTP_ASK',
+      severity: 'high',
+      patterns: [
+        /(lis[- ]le[- ]moi|dis[- ]moi le code|lisez[- ]moi le code)/i,
+        /(je (?:t'ai|vous ai) envoy[eé] un code|code)[^.!?]{0,25}(valider|confirmer|pour que je valide)/i,
+      ],
+    },
+    {
+      code: 'MSG_JOB_BAIT',
+      severity: 'medium',
+      patterns: [
+        /(recrutement|recrute|nous recrutons|offre d'emploi)[^.!?]{0,45}(sans dipl[oô]me|sans exp[eé]rience|places limit[eé]es)/i,
+        /(frais de dossier|versez \d+ ?(?:mad|dh)|payez \d+ ?(?:mad|dh))/i,
+        /(concours garanti|place r[eé]serv[eé]e|nous vous r[eé]servons une place)/i,
+      ],
+    },
+    {
+      code: 'MSG_PAYMENT_ASK',
+      severity: 'medium',
+      patterns: [
+        /(amende|avis d'ex[eé]cution|infraction)[^.!?]{0,30}(payer|r[eé]gler|paiement)/i,
+        /(paie[- ]moi|payez|r[eé]glez)[^.!?]{0,35}(rembourser|remboursement|frais de r[eé]exp[eé]dition)/i,
+      ],
+    },
     // The French half of the same corpus: 14% caught, and every miss was one of
     // these sentences. "Votre compte sera bloqué" is the whole genre.
     {
@@ -534,6 +592,55 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   es: [
+    // Measured again on the Spanish corpus after the first round of patterns:
+    // still the weakest language. What the misses had in common was the passive
+    // frame Spanish uses for everything - "ha sido bloqueada", "no ha podido ser
+    // entregado", "ha realizado un pago" - plus the institution's own vocabulary:
+    // Correos, DGT, Hacienda, the health card, the phone bill.
+    {
+      code: 'MSG_ACCOUNT_THREAT',
+      severity: 'medium',
+      patterns: [
+        /ha (?:sido|sido\s+)?(bloquead|suspendid|desactivad|cancelad|anulad)[ao]/i,
+        /(ha realizado|se ha realizado|hemos detectado)[^.!?]{0,40}(pago|cargo|compra|transferencia|movimiento)/i,
+        /(si no (?:ha sido|reconoce|es) usted|si no lo ha realizado)/i,
+        /(su (?:l[ií]nea|servicio|tarjeta|cuenta))[^.!?]{0,35}(ser[aá] (?:suspendid|cancelad|bloquead)|quedar[aá] suspendid)/i,
+      ],
+    },
+    {
+      code: 'MSG_ACCOUNT_SECURITY_ASK',
+      severity: 'medium',
+      patterns: [
+        /(acceda|acceder|entre|entrar|inicie sesi[oó]n)[^.!?]{0,30}(banca|su cuenta|su perfil|enlace|sitio)/i,
+        /(verifique|verificar|confirme|confirmar)[^.!?]{0,30}(su identidad|sus datos|su cuenta|la operaci[oó]n)/i,
+        /(actualice|actualizar)[^.!?]{0,30}(sus datos|su informaci[oó]n|su tarjeta sanitaria)/i,
+      ],
+    },
+    {
+      code: 'MSG_PARCEL_NOTICE',
+      severity: 'medium',
+      patterns: [
+        /(no ha podido ser entregad|pendiente de (?:pago|entrega)|abone|abonar)[^.!?]{0,40}(tasa|tasas|importe|paquete|env[ií]o)/i,
+        /(su (?:paquete|env[ií]o|pedido))[^.!?]{0,45}(aduanas|retenid|bloquead|pendiente|impago)/i,
+      ],
+    },
+    {
+      code: 'MSG_PAYMENT_ASK',
+      severity: 'medium',
+      patterns: [
+        /(multa|sanci[oó]n|expediente)[^.!?]{0,40}(pague|abone|pag[oa]r|importe)/i,
+        /(hacienda|agencia tributaria)[^.!?]{0,45}(reembolso|declaraci[oó]n|pago|deuda)/i,
+        /(factura|recibo)[^.!?]{0,35}(pendiente|impagad|vencid)/i,
+      ],
+    },
+    {
+      code: 'MSG_CREDENTIAL_ASK',
+      severity: 'high',
+      patterns: [
+        /(c[oó]digo|clave|pin)[^.!?]{0,25}(que (?:ha|has) recibido|de (?:su|tu) (?:banco|tarjeta)|sms)/i,
+        /(n[uú]mero de (?:su |tu )?tarjeta|datos de (?:su |tu )?tarjeta)[^.!?]{0,30}(confirme|verifique|introduzca)/i,
+      ],
+    },
     // Measured on the Spanish half of a public smishing corpus, where the engine
     // caught 12% and 4% of the bank texts. The wording is the same in Spanish as
     // in the other languages: an account that will stop working, a card that
@@ -1241,7 +1348,6 @@ export function checkMessage(
   // A profit plus a fee to release it is the platform shape the regulator warned
   // about. The money leaves through the withdrawal, not through the "gains".
   const investmentBait = has('MSG_INVESTMENT') && (Boolean(link) || has('MSG_PAYMENT_ASK'));
-
   // A hint is not an accusation. A message that only mentions a bank, or only
   // says money was sent, is an ordinary message: it stays safe, with the hints
   // kept as the reason it was read that way. Suspicion starts at a medium
@@ -1249,6 +1355,16 @@ export function checkMessage(
   const hasMediumOrWorse = signals.some(
     (signal) => signal.severity === 'medium' || signal.severity === 'high' || signal.severity === 'proof',
   );
+  // Two questions, in this order: what is being asked for, and whether the party
+  // the message claims to be could ask for it. An impossible pair is a finding on
+  // its own, with no urgent word and no keyword needed.
+  const intent = readIntent(matchBody, link, lang);
+  if (intent.impossible && intent.ask && intent.claimantName) {
+    const existing = found.get('MSG_IMPOSSIBLE_ASK');
+    if (!existing || WEIGHT.high > WEIGHT[existing]) found.set('MSG_IMPOSSIBLE_ASK', 'high');
+    signals.push({ code: 'MSG_IMPOSSIBLE_ASK', severity: 'high', params: { ask: intent.ask, claimant: intent.claimantName } });
+  }
+
   // A link on its own is what every advertisement carries. A link that arrives
   // with a threat about the account, a parcel held for a fee, or a request to
   // confirm who you are is the shape of a phishing text in all six languages,
@@ -1275,6 +1391,8 @@ export function checkMessage(
     compensationBait ||
     prizeWithContact ||
     investmentBait ||
+    // The two-step finding: the ask is one the claimed party never makes.
+    intent.impossible ||
     accountThreatWithClock ||
     // A link next to an ask for a code or a card number is the phishing frame
     // itself, whatever wording surrounds it: every language in the corpus sends
