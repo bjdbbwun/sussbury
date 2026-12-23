@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { LANGUAGES, isRtl, type Language } from '../../i18n';
 import supabase from '../../lib/supabase';
@@ -178,7 +179,14 @@ export function LegalFooter({ c, rtl, compact = false }: { c: AuthCopy; rtl: boo
       <p className="mx-auto max-w-[62ch] text-[10.5px] leading-relaxed" style={{ color: FAINT }}>
         {c.privacyNote}
       </p>
-      {rtl ? null : null}
+      {/* The footer of the front door carries the three pages a person looks for
+          before signing up: both documents, and the way to write to the operator.
+          Each one is a real page; a link to nowhere is worse than no link. */}
+      <nav className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <Link to="/privacy" className="text-[11px]" style={{ color: MUTED }}>{c.privacy}</Link>
+        <Link to="/terms" className="text-[11px]" style={{ color: MUTED }}>{c.terms}</Link>
+        <Link to="/contact" className="text-[11px]" style={{ color: MUTED }}>{c.contact}</Link>
+      </nav>
     </footer>
   );
 }

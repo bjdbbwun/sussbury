@@ -40,6 +40,8 @@ export interface AuthCopy {
   and: string;
   privacy: string;
   privacyNote: string;
+  /** The three doors in the footer: the two documents and the contact page. */
+  contact: string;
   errFill: string;
   errName: string;
   errMismatchPass: string;
@@ -93,6 +95,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     and: 'و',
     privacy: 'الخصوصية',
     privacyNote: 'يُسجَّل الفحص في سجلك بنتيجته ووقته، ولا يُحفظ نص رسالتك.',
+    contact: 'تواصل معنا',
     errFill: 'املأ البريد وكلمة المرور.',
     errName: 'اكتب اسمك الكامل.',
     errMismatchPass: 'كلمتا المرور غير متطابقتين.',
@@ -144,6 +147,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     and: 'and',
     privacy: 'Privacy',
     privacyNote: 'Each check is kept in your history with its result and time. The text of your message is not kept.',
+    contact: 'Contact us',
     errFill: 'Fill in the email and the password.',
     errName: 'Enter your full name.',
     errMismatchPass: 'The two passwords do not match.',
@@ -195,6 +199,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     and: 'et la',
     privacy: 'confidentialité',
     privacyNote: 'Chaque vérification reste dans votre historique avec son résultat et son heure. Le texte de votre message n’est pas conservé.',
+    contact: 'Nous écrire',
     errFill: 'Remplissez l’e-mail et le mot de passe.',
     errName: 'Entrez votre nom complet.',
     errMismatchPass: 'Les deux mots de passe ne correspondent pas.',
@@ -246,6 +251,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     and: 'und die',
     privacy: 'Datenschutzhinweise',
     privacyNote: 'Jede Prüfung bleibt mit Ergebnis und Uhrzeit im Verlauf. Der Text deiner Nachricht wird nicht gespeichert.',
+    contact: 'Schreib uns',
     errFill: 'E-Mail und Passwort ausfüllen.',
     errName: 'Gib deinen vollständigen Namen ein.',
     errMismatchPass: 'Die beiden Passwörter stimmen nicht überein.',
@@ -297,6 +303,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     and: 'y la',
     privacy: 'privacidad',
     privacyNote: 'Cada verificación queda en tu historial con su resultado y su hora. El texto de tu mensaje no se guarda.',
+    contact: 'Escríbenos',
     errFill: 'Rellena el correo y la contraseña.',
     errName: 'Escribe tu nombre completo.',
     errMismatchPass: 'Las dos contraseñas no coinciden.',
@@ -348,6 +355,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     and: 'en het',
     privacy: 'privacybeleid',
     privacyNote: 'Elke controle blijft met uitslag en tijd in je geschiedenis. De tekst van je bericht wordt niet bewaard.',
+    contact: 'Schrijf ons',
     errFill: 'Vul het e-mailadres en het wachtwoord in.',
     errName: 'Vul je volledige naam in.',
     errMismatchPass: 'De twee wachtwoorden zijn niet gelijk.',

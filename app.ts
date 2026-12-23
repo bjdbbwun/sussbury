@@ -64,7 +64,7 @@ import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
 import { notifyFamily } from "./family-alert.js";
 import { deleteAccountData } from "./account-delete.js";
-import { createRateLimiter as createSharedRateLimiter } from "./rate-limit.js";
+import { createRateLimiter as createSharedRateLimiter, clientIp } from "./rate-limit.js";
 import { buildPushDeliverer, publicKey, pushPayloadFor } from "./push.js";
 import { sendSms, smsConfigured, smsTextFor } from "./sms.js";
 import { buildLearningRow, deleteLearningRows, toJsonLine } from "./src/lib/learning.js";
@@ -2300,43 +2300,60 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   // while nothing arrives is worse than no form. The row is the delivery - the
   // owner reads it in the dashboard - and the screen says it arrived, which is
   // true.
+  //
+  // The page it is written from is public: a person reads the terms before
+  // making an account, and has to be able to write from there. So no token at
+  // all is a signed-out visitor - who has no address on file and is asked for
+  // one - while a token that is present and invalid is still refused, because a
+  // stale session should re-authenticate rather than post as nobody.
   app.post("/api/v1/contact", async (req, res) => {
-    const user = await authenticateUser(req, res);
-    if (!user) return;
+    let user: any = null;
+    if (req.headers.authorization) {
+      user = await authenticateUser(req, res);
+      if (!user) return;
+    }
 
-    const check = checkContactMessage({ subject: req.body?.subject, body: req.body?.body });
+    const check = checkContactMessage({
+      subject: req.body?.subject,
+      body: req.body?.body,
+      email: req.body?.email,
+      requireEmail: !user,
+    });
     if (!check.ok) {
       const message =
         check.reason === 'empty_subject'
           ? "A subject is required."
           : check.reason === 'empty_body'
             ? "A message is required."
-            : "That message is longer than the form accepts.";
+            : check.reason === 'email_required' || check.reason === 'invalid_email'
+              ? "An email address a reply can reach is required."
+              : "That message is longer than the form accepts.";
       return res.status(400).json({ success: false, code: check.reason, message });
     }
 
-    // One account, a few messages an hour: the table is the operator's inbox,
-    // not a scratch pad.
-    if (user.id) {
-      try {
-        const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
-        const { data } = await getSupabaseAdmin().rpc("rate_limit_hit", {
-          p_bucket: `contact:${user.id}`,
-          p_window_start: windowStart,
-        });
-        if (typeof data === "number" && data > CONTACT_PER_HOUR) {
-          return res.status(429).json({ success: false, code: "too_many", message: "That is a lot of messages in one hour. Try again later." });
-        }
-      } catch (limitError: any) {
-        console.error("[Sussbury Contact Limit]:", limitError?.message || limitError);
+    // One account - or one address, for a visitor who has no account - files a
+    // few messages an hour: the table is the operator's inbox, not a scratch
+    // pad. A signed-out sender has no id to count, so the window is keyed by the
+    // address the edge saw, never by anything the caller wrote in a header.
+    const bucket = user ? `contact:${user.id}` : `contact-ip:${clientIp(req)}`;
+    try {
+      const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+      const { data } = await getSupabaseAdmin().rpc("rate_limit_hit", {
+        p_bucket: bucket,
+        p_window_start: windowStart,
+      });
+      if (typeof data === "number" && data > CONTACT_PER_HOUR) {
+        return res.status(429).json({ success: false, code: "too_many", message: "That is a lot of messages in one hour. Try again later." });
       }
+    } catch (limitError: any) {
+      console.error("[Sussbury Contact Limit]:", limitError?.message || limitError);
     }
 
     try {
       const supabase = getSupabaseAdmin();
       const { error } = await supabase.from("contact_messages").insert({
-        user_id: user.id ?? null,
-        from_email: user.email ? String(user.email) : null,
+        user_id: user?.id ?? null,
+        from_email: user?.email ? String(user.email) : check.email ?? null,
         subject: check.subject,
         body: check.body,
       });

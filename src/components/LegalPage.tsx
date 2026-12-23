@@ -20,6 +20,7 @@ const COPY: Record<Language, {
   body: string;
   back: string;
   other: string;
+  contact: string;
 }> = {
   Arabic: {
     terms: 'شروط الاستخدام',
@@ -28,6 +29,7 @@ const COPY: Record<Language, {
     body: 'هذا المستند قيد الإعداد ولم يُنشر بعد. التطبيق اليوم يجمع الحد الأدنى اللازم لتشغيل الحساب والفحص. وسيُنشر النص الكامل قبل أن تُفتح الخدمة للعموم.',
     back: 'العودة',
     other: 'المستند الآخر',
+    contact: 'تواصل معنا',
   },
   English: {
     terms: 'Terms of use',
@@ -36,6 +38,7 @@ const COPY: Record<Language, {
     body: 'This document is being prepared and has not been published yet. The app currently collects only the minimum needed to run the account and the check. The full text will be published before the service opens to the public.',
     back: 'Back',
     other: 'The other document',
+    contact: 'Contact us',
   },
   French: {
     terms: 'Conditions d’utilisation',
@@ -44,6 +47,7 @@ const COPY: Record<Language, {
     body: 'Ce document est en préparation et n’a pas encore été publié. L’application ne collecte aujourd’hui que le minimum nécessaire au fonctionnement du compte et du contrôle. Le texte complet sera publié avant l’ouverture du service au public.',
     back: 'Retour',
     other: 'L’autre document',
+    contact: 'Nous écrire',
   },
   German: {
     terms: 'Nutzungsbedingungen',
@@ -52,6 +56,7 @@ const COPY: Record<Language, {
     body: 'Dieses Dokument wird vorbereitet und ist noch nicht veröffentlicht. Die App erhebt derzeit nur das Minimum, das für den Betrieb des Kontos und der Prüfung nötig ist. Der vollständige Text wird veröffentlicht, bevor der Dienst für die Öffentlichkeit öffnet.',
     back: 'Zurück',
     other: 'Das andere Dokument',
+    contact: 'Schreib uns',
   },
   Spanish: {
     terms: 'Términos de uso',
@@ -60,6 +65,7 @@ const COPY: Record<Language, {
     body: 'Este documento está en preparación y todavía no se ha publicado. La aplicación recoge por ahora solo lo mínimo necesario para el funcionamiento de la cuenta y de la comprobación. El texto completo se publicará antes de que el servicio se abra al público.',
     back: 'Volver',
     other: 'El otro documento',
+    contact: 'Escríbenos',
   },
   Dutch: {
     terms: 'Gebruiksvoorwaarden',
@@ -68,6 +74,7 @@ const COPY: Record<Language, {
     body: 'Dit document wordt nog opgesteld en is niet gepubliceerd. De app verzamelt op dit moment alleen het minimum dat nodig is om het account en de controle te laten werken. De volledige tekst wordt gepubliceerd voordat de dienst voor het publiek opengaat.',
     back: 'Terug',
     other: 'Het andere document',
+    contact: 'Schrijf ons',
   },
 };
 
@@ -125,13 +132,24 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
             {c.body}
           </p>
 
-          <Link
-            to={otherKind === 'terms' ? '/terms' : '/privacy'}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px]"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(123,240,196,0.18)', color: '#7BF0C4' }}
-          >
-            {otherKind === 'terms' ? c.terms : c.privacy}
-          </Link>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link
+              to={otherKind === 'terms' ? '/terms' : '/privacy'}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px]"
+              style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(123,240,196,0.18)', color: '#7BF0C4' }}
+            >
+              {otherKind === 'terms' ? c.terms : c.privacy}
+            </Link>
+            {/* Both documents point at the contact page; the pointer is here so a
+                reader does not have to find it themselves. */}
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px]"
+              style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(123,240,196,0.18)', color: '#7BF0C4' }}
+            >
+              {c.contact}
+            </Link>
+          </div>
         </main>
 
         <div className="mt-5 flex flex-wrap justify-center gap-1.5">

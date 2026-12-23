@@ -1,95 +1,129 @@
 // The one place a person can reach the operator.
 //
-// The settings screen and the legal pages both point at "the contact page in
-// the app". Until now there was nothing behind that sentence. This is a real
-// form with a real destination: the message is stored and the owner reads it.
+// The settings screen, the about screen and the legal pages all point at the
+// contact page in the app. This is the form behind it, and it works signed in
+// and signed out: a person who has not made an account yet still has to be able
+// to ask a question, report a wrong verdict, or ask for their data.
 //
 // It does not say "email sent". The deployment has no mail provider, so the
 // screen says the message arrived - which is exactly what happened - and the
 // button cannot promise more than the row it writes.
 
 import { useState } from 'react';
-import { getAuthHeaders } from '../lib/api';
-import { CONTACT_BODY_MAX, CONTACT_SUBJECT_MAX } from '../lib/contact-message';
+import {
+  CONTACT_BODY_MAX,
+  CONTACT_EMAIL_MAX,
+  CONTACT_SUBJECT_MAX,
+  checkContactMessage,
+} from '../lib/contact-message';
+import { sendContactMessage } from '../lib/contact-send';
 
 type Lang = 'en' | 'ar' | 'fr' | 'es' | 'de' | 'nl';
 
 const COPY: Record<Lang, {
-  title: string;
   lead: string;
   subject: string;
   body: string;
+  email: string;
+  emailHint: string;
   send: string;
   sending: string;
   sent: string;
   failed: string;
   required: string;
+  invalidEmail: string;
+  tooMany: string;
+  refused: string;
 }> = {
   en: {
-    title: 'Write to us',
     lead: 'A question, a wrong verdict, something that does not work. Your message reaches the person who runs the app.',
     subject: 'Subject',
     body: 'Your message',
+    email: 'Your email',
+    emailHint: 'So the reply can reach you.',
     send: 'Send',
     sending: 'Sending…',
     sent: 'Your message arrived. Thank you.',
     failed: 'The message did not go through. Try again in a moment.',
     required: 'Write a subject and a message first.',
+    invalidEmail: 'Write an email address a reply can reach.',
+    tooMany: 'That is a lot of messages in one hour. Try again later.',
+    refused: 'The message was not accepted. Check the subject and the message.',
   },
   ar: {
-    title: 'راسلنا',
     lead: 'سؤال، أو حكم خاطئ، أو شيء لا يعمل. رسالتك تصل إلى من يشغّل التطبيق.',
     subject: 'الموضوع',
     body: 'رسالتك',
+    email: 'بريدك الإلكتروني',
+    emailHint: 'حتى يصل الرد إليك.',
     send: 'أرسل',
     sending: 'جارٍ الإرسال…',
     sent: 'وصلتنا رسالتك. شكرًا لك.',
     failed: 'لم تصل الرسالة. أعد المحاولة بعد قليل.',
     required: 'اكتب الموضوع والرسالة أولًا.',
+    invalidEmail: 'اكتب بريدًا إلكترونيًا يمكن أن يصل إليه الرد.',
+    tooMany: 'هذه رسائل كثيرة في ساعة واحدة. أعد المحاولة لاحقًا.',
+    refused: 'لم تُقبل الرسالة. تحقّق من الموضوع والرسالة.',
   },
   fr: {
-    title: 'Écrivez-nous',
     lead: 'Une question, un verdict erroné, quelque chose qui ne marche pas. Votre message arrive à la personne qui gère l’application.',
     subject: 'Objet',
     body: 'Votre message',
+    email: 'Votre adresse e-mail',
+    emailHint: 'Pour que la réponse vous parvienne.',
     send: 'Envoyer',
     sending: 'Envoi…',
     sent: 'Votre message est arrivé. Merci.',
     failed: 'Le message n’est pas parti. Réessayez dans un instant.',
     required: 'Écrivez d’abord un objet et un message.',
+    invalidEmail: 'Écrivez une adresse e-mail où une réponse peut arriver.',
+    tooMany: 'Cela fait beaucoup de messages en une heure. Réessayez plus tard.',
+    refused: 'Le message n’a pas été accepté. Vérifiez l’objet et le message.',
   },
   es: {
-    title: 'Escríbenos',
     lead: 'Una pregunta, un veredicto equivocado o algo que no funciona. Tu mensaje llega a quien mantiene la aplicación.',
     subject: 'Asunto',
     body: 'Tu mensaje',
+    email: 'Tu correo electrónico',
+    emailHint: 'Para que la respuesta te llegue.',
     send: 'Enviar',
     sending: 'Enviando…',
     sent: 'Tu mensaje ha llegado. Gracias.',
     failed: 'El mensaje no se envió. Inténtalo de nuevo en un momento.',
     required: 'Escribe primero un asunto y un mensaje.',
+    invalidEmail: 'Escribe un correo al que pueda llegar una respuesta.',
+    tooMany: 'Son muchos mensajes en una hora. Inténtalo más tarde.',
+    refused: 'El mensaje no se aceptó. Revisa el asunto y el mensaje.',
   },
   de: {
-    title: 'Schreib uns',
     lead: 'Eine Frage, ein falsches Urteil oder etwas, das nicht funktioniert. Deine Nachricht erreicht die Person, die die App betreibt.',
     subject: 'Betreff',
     body: 'Deine Nachricht',
+    email: 'Deine E-Mail-Adresse',
+    emailHint: 'Damit die Antwort dich erreicht.',
     send: 'Senden',
     sending: 'Wird gesendet…',
     sent: 'Deine Nachricht ist angekommen. Danke.',
     failed: 'Die Nachricht ging nicht durch. Versuch es gleich noch einmal.',
     required: 'Schreib zuerst einen Betreff und eine Nachricht.',
+    invalidEmail: 'Schreib eine E-Mail-Adresse, die eine Antwort erreicht.',
+    tooMany: 'Das sind viele Nachrichten in einer Stunde. Versuch es später.',
+    refused: 'Die Nachricht wurde nicht angenommen. Prüf Betreff und Nachricht.',
   },
   nl: {
-    title: 'Schrijf ons',
     lead: 'Een vraag, een verkeerd oordeel of iets dat niet werkt. Je bericht komt bij degene die de app beheert.',
     subject: 'Onderwerp',
     body: 'Je bericht',
+    email: 'Je e-mailadres',
+    emailHint: 'Zodat het antwoord je bereikt.',
     send: 'Versturen',
     sending: 'Versturen…',
     sent: 'Je bericht is aangekomen. Dank je.',
     failed: 'Het bericht ging niet door. Probeer het zo opnieuw.',
     required: 'Schrijf eerst een onderwerp en een bericht.',
+    invalidEmail: 'Schrijf een e-mailadres waar een antwoord kan aankomen.',
+    tooMany: 'Dat zijn veel berichten in een uur. Probeer het later.',
+    refused: 'Het bericht is niet aangenomen. Controleer onderwerp en bericht.',
   },
 };
 
@@ -102,43 +136,46 @@ const LANG: Record<string, Lang> = {
   Dutch: 'nl',
 };
 
-export function ContactForm({ language, onSent }: { language: string; onSent?: () => void }) {
+export function ContactForm({
+  language,
+  signedIn = true,
+  onSent,
+}: {
+  language: string;
+  /** A sender with no account has no address on file, so the form asks for one. */
+  signedIn?: boolean;
+  onSent?: () => void;
+}) {
   const t = COPY[LANG[language] ?? 'en'];
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [error, setError] = useState('');
 
   const submit = async () => {
     if (state === 'sending') return;
-    if (!subject.trim() || !body.trim()) {
-      setError(t.required);
+    const check = checkContactMessage({ subject, body, email, requireEmail: !signedIn });
+    if (!check.ok) {
+      setError(check.reason === 'invalid_email' || check.reason === 'email_required' ? t.invalidEmail : t.required);
       return;
     }
     setError('');
     setState('sending');
-    try {
-      const headers = await getAuthHeaders();
-      if (!headers.Authorization) {
-        setState('failed');
-        return;
-      }
-      const response = await fetch('/api/v1/contact', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ subject, body }),
-      });
-      if (!response.ok) {
-        setState('failed');
-        return;
-      }
+    const result = await sendContactMessage({
+      subject: check.subject ?? '',
+      body: check.body ?? '',
+      email: check.email,
+    });
+    if (result === 'sent') {
       setState('sent');
       setSubject('');
       setBody('');
       onSent?.();
-    } catch {
-      setState('failed');
+      return;
     }
+    setState('failed');
+    setError(result === 'too_many' ? t.tooMany : result === 'refused' ? t.refused : t.failed);
   };
 
   if (state === 'sent') {
@@ -152,6 +189,21 @@ export function ContactForm({ language, onSent }: { language: string; onSent?: (
   return (
     <div className="space-y-3 text-start">
       <p className="text-[13px] leading-relaxed text-muted">{t.lead}</p>
+      {signedIn ? null : (
+        <label className="block">
+          <span className="mb-1 block text-[12.5px] font-medium text-ink">{t.email}</span>
+          <input
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={email}
+            maxLength={CONTACT_EMAIL_MAX}
+            onChange={(event) => setEmail(event.target.value)}
+            className="w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none focus:border-ink/40"
+          />
+          <span className="mt-1 block text-[11.5px] text-muted">{t.emailHint}</span>
+        </label>
+      )}
       <label className="block">
         <span className="mb-1 block text-[12.5px] font-medium text-ink">{t.subject}</span>
         <input
@@ -173,20 +225,15 @@ export function ContactForm({ language, onSent }: { language: string; onSent?: (
         />
       </label>
       {error ? (
-        <p role="alert" className="text-[12.5px] text-danger">
+        <p role="alert" className="text-[12.5px] text-danger-ink">
           {error}
-        </p>
-      ) : null}
-      {state === 'failed' ? (
-        <p role="alert" className="text-[12.5px] text-danger">
-          {t.failed}
         </p>
       ) : null}
       <button
         type="button"
         onClick={() => void submit()}
         disabled={state === 'sending'}
-        className="w-full rounded-[12px] bg-ink px-4 py-3 text-[15px] font-semibold text-white disabled:opacity-60"
+        className="w-full rounded-[12px] bg-accent px-4 py-3 text-[15px] font-semibold text-on-accent disabled:opacity-60"
       >
         {state === 'sending' ? t.sending : t.send}
       </button>

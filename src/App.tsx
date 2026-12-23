@@ -23,6 +23,7 @@ import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
 import { NotificationSystem } from './components/NotificationSystem';
 import { LoginV3 } from './components/login-v3';
+import { ContactPage } from './components/ContactPage';
 import { LegalPage } from './components/LegalPage';
 import { ContactForm } from './components/ContactForm';
 import { ResetPasswordPage } from './components/ResetPasswordPage';
@@ -879,6 +880,19 @@ export default function App() {
               they answer whether or not anyone is signed in. */}
           <Route path="/terms" element={<LegalPage kind="terms" language={language} onLanguage={setLanguage} />} />
           <Route path="/privacy" element={<LegalPage kind="privacy" language={language} onLanguage={setLanguage} />} />
+          {/* The page both documents point at. Public for the same reason they
+              are: a person who has not signed up yet is exactly who needs it. */}
+          <Route
+            path="/contact"
+            element={
+              <ContactPage
+                language={language}
+                onLanguage={setLanguage}
+                signedIn={Boolean(user)}
+                dark={theme === 'dark'}
+              />
+            }
+          />
           <Route
             path="/"
             element={
