@@ -293,30 +293,34 @@ test('no Latin-only copy inside an Arabic table', () => {
   assert.deepEqual(offenders, [], 'Arabic copy says it in Arabic; a Latin value is the English fallback leaking');
 });
 
-// The mark's letter is green, checked on the pixels themselves: the rule is
-// about what the phone draws, not about a colour written in a file.
-test('the letter in the light-theme mark is green, not navy', () => {
-  const file = join(ROOT, 'public/brand/v2/mark.png');
-  // A PNG: read its pixels through zlib and the image data, without a decoder
-  // dependency. The mark is flat colours, so counting them is enough.
+// The mark is green in both themes, checked on the pixels themselves: the rule
+// is about what the phone draws, not about a colour written in a file.
+test('the mark is green in both themes, with no dark or white letter', () => {
   try {
     execFileSync('python3', ['-c', 'import PIL'], { stdio: 'pipe' });
   } catch {
     return; // no Pillow on this machine: the pixels are checked where it exists
   }
-  const out = execFileSync('python3', ['-c', `
-import sys
+  const count = (file: string) => {
+    const out = execFileSync('python3', ['-c', `
+import json
 from PIL import Image
-im = Image.open(${JSON.stringify(file)}).convert('RGBA')
-w,h = im.size
-navy = green = 0
+im = Image.open(${JSON.stringify(join(ROOT, 'public/brand/v2'))} + '/' + ${JSON.stringify(file)}).convert('RGBA')
+navy = white = green = 0
 for r,g,b,a in im.getdata():
     if a < 200: continue
     if b > 30 and b < 80 and r < 20 and g < 60: navy += 1
-    if g > 100 and r < 40 and b < 90: green += 1
-print(navy, green)
+    if r > 200 and g > 200 and b > 200: white += 1
+    if g > 100 and g - r > 40 and g - b > 20: green += 1
+print(json.dumps({'navy': navy, 'white': white, 'green': green}))
 `], { encoding: 'utf8' });
-  const [navy, green] = out.trim().split(/\s+/).map(Number);
-  assert.equal(navy, 0, `no navy pixels left in the mark (found ${navy})`);
-  assert.ok(green > 1000, `the letter is drawn in green (${green} pixels)`);
+    return JSON.parse(out) as { navy: number; white: number; green: number };
+  };
+  const light = count('mark.png');
+  assert.equal(light.navy, 0, `no navy letter in the light mark (found ${light.navy})`);
+  assert.ok(light.green > 1000, `the light mark is green (${light.green} pixels)`);
+
+  const dark = count('mark-light.png');
+  assert.equal(dark.white, 0, `no white letter in the dark mark (found ${dark.white})`);
+  assert.ok(dark.green > 1000, `the dark mark is green (${dark.green} pixels)`);
 });
