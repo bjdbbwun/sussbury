@@ -273,12 +273,13 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     let cancelled = false;
     (async () => {
       try {
-        const { count, error } = await supabase
-          .from('family_alerts')
-          .select('id', { count: 'exact', head: true })
-          .eq('guardian_id', user.id)
-          .eq('is_read', false);
-        if (!cancelled && !error) setUnreadAlerts(count ?? 0);
+        // The count comes from the server with the list: the table is closed to
+        // the browser, so counting it here answered permission denied and the
+        // badge read zero however many alerts were waiting.
+        const response = await fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() });
+        if (!response.ok) return;
+        const body = (await response.json()) as { unread?: { guardian?: number } };
+        if (!cancelled) setUnreadAlerts(body.unread?.guardian ?? 0);
       } catch {
         /* an unread count that cannot be read stays out of the screen */
       }
@@ -292,7 +293,13 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   // after a check lands, never on a timer.
   const touchLastSeen = useCallback(async () => {
     if (!user?.id) return;
-    await (supabase as any).from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', user.id);
+    // Through the server: an update to profiles from the browser is refused,
+    // so this line used to write nothing and the circle never saw "online".
+    try {
+      await fetch('/api/v1/family/seen', { method: 'POST', headers: await getAuthHeaders() });
+    } catch {
+      /* a heartbeat that fails is not a failed check */
+    }
   }, [user?.id]);
 
   const fetchHistory = useCallback(async () => {

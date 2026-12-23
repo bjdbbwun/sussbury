@@ -56,3 +56,31 @@ test('the screen asks the server instead of writing the table itself', () => {
   assert.match(screen, /fetch\('\/api\/v1\/family\/link'/);
   assert.match(screen, /fetch\('\/api\/v1\/sos'/);
 });
+
+test('marking an alert read goes through the server, not the table', () => {
+  assert.ok(app.includes('/api/v1/family/alerts/read'), 'the read route is missing');
+  assert.match(app, /app\.post\("\/api\/v1\/family\/alerts\/read", async \(req, res\) => \{\s*const user = await authenticateUser/);
+  // The row a person may touch is the row about them or the row about someone
+  // they guard, and that filter is built from the token.
+  assert.match(app, /const mine = `senior_id\.eq\.\$\{user\.id\},guardian_id\.eq\.\$\{user\.id\}`/);
+  assert.match(app, /code: "not_found"/);
+});
+
+test('no screen reads or writes family_alerts any more', () => {
+  // Only the realtime channel still names the table, because a change stream is
+  // an event and not a row: it carries what the server wrote, not a query.
+  const files = ['../src/components/NotificationSystem.tsx', '../src/components/NotificationsScreen.tsx', '../src/components/FamilyShield.tsx', '../src/App.tsx'];
+  for (const file of files) {
+    const source = readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8');
+    assert.equal(/from\(['"]family_alerts['"]\)/.test(source), false, `${file} still queries family_alerts`);
+  }
+});
+
+test('the heartbeat is written by the server, because the browser cannot write it', () => {
+  // Measured 23 Dec 2026 with a real account: PATCH profiles { last_seen }
+  // answers 403 from the browser, so the circle's "online now" never moved.
+  assert.ok(app.includes('/api/v1/family/seen'));
+  assert.match(app, /app\.post\("\/api\/v1\/family\/seen", async \(req, res\) => \{\s*const user = await authenticateUser/);
+  assert.match(app, /\.update\(\{ last_seen: new Date\(\)\.toISOString\(\) \}\)\s*\.eq\("id", user\.id\)/);
+  assert.equal(/from\('profiles'\)\.update\(\{ last_seen/.test(screen), false);
+});

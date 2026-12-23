@@ -2405,7 +2405,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         ((seniors ?? []) as { id: string; full_name: string | null }[]).map(async (row) => {
           const { data: alerts } = await supabase
             .from("family_alerts")
-            .select("id, alert_type, verdict, risk_level, is_read, created_at, location_at")
+            .select("id, alert_type, message, verdict, risk_level, is_read, created_at, location_at, location_lat, location_lng")
             .eq("senior_id", row.id)
             .order("created_at", { ascending: false })
             .limit(10);
@@ -2431,21 +2431,99 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         guardian = guardianRow ? { id: (guardianRow as any).id, name: (guardianRow as any).full_name } : null;
         const { data: alerts } = await supabase
           .from("family_alerts")
-          .select("id, alert_type, verdict, risk_level, is_read, created_at, location_at")
+          .select("id, alert_type, message, verdict, risk_level, is_read, created_at, location_at, location_lat, location_lng")
           .eq("senior_id", user.id)
           .order("created_at", { ascending: false })
           .limit(10);
         myAlerts = alerts ?? [];
       }
 
+      // The badge on the tab reads this instead of counting the rows itself:
+      // one request, one answer, and the same number on both platforms.
+      const unreadInCircle = circle.reduce(
+        (total, row) => total + row.alerts.filter((alert: any) => alert.is_read === false).length,
+        0,
+      );
+      const unreadMine = (myAlerts as any[]).filter((alert) => alert.is_read === false).length;
+
       return res.json({
         success: true,
         circle,
+        unread: { guardian: unreadInCircle, senior: unreadMine },
         me: { guardianId, guardianName: guardian?.name ?? null, shareLevel: (me as any)?.share_level ?? null, alerts: myAlerts },
       });
     } catch (error: any) {
       console.error("[Sussbury Family Alerts]:", error?.message || error);
       return res.status(503).json({ success: false, code: "family_failed", message: "The family list could not be read." });
+    }
+  });
+
+  // Marking an alert read.
+  //
+  // The screen used to update the row itself, and an update is the same grant
+  // problem as an insert: the table is closed to the browser, so "mark as read"
+  // answered permission denied and the badge never cleared. The row a person
+  // may touch is the row about them or the row about someone they guard, and
+  // that is the filter here, taken from the token.
+  app.post("/api/v1/family/alerts/read", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const id = String(req.body?.id ?? "").trim();
+    const all = req.body?.all === true;
+    if (!id && !all) {
+      return res.status(400).json({ success: false, code: "missing_target", message: "Send an alert id, or all." });
+    }
+    if (id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      return res.status(400).json({ success: false, code: "bad_alert", message: "That is not an alert id." });
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const mine = `senior_id.eq.${user.id},guardian_id.eq.${user.id}`;
+      if (all) {
+        const { data, error } = await supabase
+          .from("family_alerts")
+          .update({ is_read: true })
+          .eq("is_read", false)
+          .or(mine)
+          .select("id");
+        if (error) throw new Error(error.message);
+        return res.json({ success: true, all: true, marked: (data ?? []).length });
+      }
+      const { data, error } = await supabase
+        .from("family_alerts")
+        .update({ is_read: true })
+        .eq("id", id)
+        .or(mine)
+        .select("id");
+      if (error) throw new Error(error.message);
+      if (!data || data.length === 0) {
+        return res.status(404).json({ success: false, code: "not_found", message: "That alert is not yours to mark." });
+      }
+      return res.json({ success: true, id });
+    } catch (error: any) {
+      console.error("[Sussbury Family Read]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "family_failed", message: "The alert could not be marked." });
+    }
+  });
+
+  // "Last seen" is written here because the browser cannot write it: an update
+  // to profiles is refused (403, measured 23 Dec 2026), so the circle's "online
+  // now" never moved. The row is the caller's own, taken from the token.
+  app.post("/api/v1/family/seen", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    try {
+      const { error } = await getSupabaseAdmin()
+        .from("profiles")
+        .update({ last_seen: new Date().toISOString() })
+        .eq("id", user.id);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sussbury Family Seen]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "family_failed", message: "The heartbeat did not land." });
     }
   });
 

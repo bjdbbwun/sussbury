@@ -3,6 +3,7 @@ import { BellOff, BellRing } from 'lucide-react';
 import { Button, Card } from '../ui';
 import { copyFor, type Language } from '../i18n';
 import supabase from '../lib/supabase';
+import { getAuthHeaders } from '../lib/api';
 import { currentSubscription, disableAlerts, enableAlerts, pushSupport, type EnableResult } from '../lib/push-client';
 
 /**
@@ -35,11 +36,17 @@ export function AlertDevice({ language }: { language: Language }) {
       // guardian on its own profile. Only one of the two was counted, so a
       // guardian who added people from the family screen never saw this switch,
       // and the alert had no device to reach.
-      const [linked, contacts] = await Promise.all([
-        supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('guardian_id', user.id),
+      // The linked people come from the server list, the same one the family
+      // screen reads, so this switch and that screen cannot disagree about
+      // whether there is a circle.
+      const [circle, contacts] = await Promise.all([
+        fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((body) => (body?.circle ?? []).length)
+          .catch(() => 0),
         supabase.from('trusted_contacts').select('id', { count: 'exact', head: true }).eq('owner_id', user.id),
       ]);
-      if (!cancelled) setHasCircle((linked.count ?? 0) > 0 || (contacts.count ?? 0) > 0);
+      if (!cancelled) setHasCircle(circle > 0 || (contacts.count ?? 0) > 0);
       const subscription = await currentSubscription();
       if (!cancelled) setOn(Boolean(subscription));
     })();

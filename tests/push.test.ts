@@ -160,5 +160,8 @@ test('the family screen offers the device switch to anyone with a circle, howeve
   // had no device to reach.
   const source = readFileSync(new URL('../src/components/AlertDevice.tsx', import.meta.url), 'utf8');
   assert.match(source, /from\('trusted_contacts'\)[\s\S]{0,120}eq\('owner_id', user\.id\)/);
-  assert.match(source, /\(linked\.count \?\? 0\) > 0 \|\| \(contacts\.count \?\? 0\) > 0/);
+  // The linked half is the server's own list now, so this switch and the family
+  // screen read one answer instead of two queries that could disagree.
+  assert.match(source, /fetch\('\/api\/v1\/family\/alerts'/);
+  assert.match(source, /circle > 0 \|\| \(contacts\.count \?\? 0\) > 0/);
 });

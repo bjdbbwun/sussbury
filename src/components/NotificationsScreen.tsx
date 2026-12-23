@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import supabase from '../lib/supabase';
+import { getAuthHeaders } from '../lib/api';
 
 const C = {
   surface: '#202423',
@@ -79,14 +80,17 @@ export function NotificationsScreen({ language, userId, openAlertId = null }: No
   const [filter, setFilter] = useState<'all' | 'alerts' | 'family'>('all');
   const [openId, setOpenId] = useState<string | null>(openAlertId);
 
+  // Read from the server: the table is closed to the browser, so a direct
+  // select here would come back empty with a permission error nobody sees.
   const load = useCallback(async () => {
-    const { data } = await (supabase as any)
-      .from('family_alerts')
-      .select('id, alert_type, message, verdict, risk_level, is_read, created_at, location_lat, location_lng, location_at')
-      .eq('senior_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(50);
-    setRows((data ?? []) as AlertRow[]);
+    try {
+      const response = await fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() });
+      if (!response.ok) return;
+      const body = (await response.json()) as { me?: { alerts?: AlertRow[] } };
+      setRows((body.me?.alerts ?? []) as AlertRow[]);
+    } catch {
+      // Nothing is shown rather than something invented.
+    }
   }, [userId]);
 
   useEffect(() => {
@@ -98,8 +102,15 @@ export function NotificationsScreen({ language, userId, openAlertId = null }: No
     setOpenId(openAlertId);
     // Reading an alert marks it read; the bell's dot counts the unread ones.
     void (async () => {
-      await (supabase as any).from('family_alerts').update({ is_read: true }).eq('id', openAlertId).eq('senior_id', userId);
-      void load();
+      try {
+        await fetch('/api/v1/family/alerts/read', {
+          method: 'POST',
+          headers: await getAuthHeaders(),
+          body: JSON.stringify({ id: openAlertId }),
+        });
+      } finally {
+        void load();
+      }
     })();
   }, [openAlertId, userId, load]);
 
