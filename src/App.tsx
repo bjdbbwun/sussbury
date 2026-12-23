@@ -840,11 +840,16 @@ export default function App() {
   // Theme and language are the person's, so they are written down and read back
   // on the next visit. The class and the direction go on the document so the
   // page behind the app takes the same tokens.
+  // The first run paints the theme the person should meet but does not write it
+  // down: a default that saves itself becomes a choice nobody made, and it would
+  // pin this device to today's default for good.
+  const themeChosen = useRef(false);
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.classList.toggle('light', theme === 'light');
-    saveTheme(theme);
+    if (themeChosen.current) saveTheme(theme);
+    else themeChosen.current = true;
   }, [theme]);
 
   useEffect(() => {
