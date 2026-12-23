@@ -92,7 +92,10 @@ begin
         v_caller, v_phone,
         nullif(trim(coalesce(p_relationship, '')), ''),
         v_level,
-        upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6))
+        -- Eight characters, the length production mints and the one the
+        -- security review raised the six-character codes to. A re-run of this
+        -- file must not put the shorter code back.
+        upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8))
     )
     returning * into v_invite;
 
