@@ -137,6 +137,28 @@ Redis counter with `@upstash/ratelimit` wrapped around the same middleware, or a
 row in Supabase incremented per request. Until one of those is in place, treat
 the limits as a speed bump.
 
+### Verifying a deploy
+
+`scripts/verify-post-deploy.mjs` checks the things that were green before a
+deploy and must stay green after it: the service-worker version
+(`sussbury-shell-v2`), the cache header on `/` (`no-cache`), the doors that must
+stay shut (`/api/v1/sos` and `/api/v1/owner/dashboard` without a token, and the
+owner dashboard as a normal account), the client bundle, `#0E7A52` in the CSS,
+the green mark, and the family path end to end: invite, accept, a check, an SOS,
+and the guardian seeing both the alert and the check.
+
+No key lives in the repo. The two it needs come from the environment:
+
+    SUSSBURY_URL=https://sussbury.vercel.app \
+    SUPABASE_SERVICE_ROLE_KEY=... \
+    node scripts/verify-post-deploy.mjs
+
+`SUPABASE_URL` defaults to this project, and `SUPABASE_ANON_KEY` is read from the
+app's own bundle when it is not set. The two accounts a run creates are
+`sussbury.test` addresses, and they are deleted before it exits. Without the
+service key the account rows print SKIP rather than PASS. The exit code is 1
+when any check failed.
+
 ## Known dead weight
 
 - `family_members` exists in the schema and is **not used** by the app: the
