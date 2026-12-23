@@ -49,7 +49,7 @@ const SHORT = /(?<![\d+])\d{3,5}(?![\d])/g;
 // The words that turn a bare number into a number to call. Deliberately the
 // verbs and the nouns, not every preposition: "على" appears in half the
 // sentences in Darija and would make every four-digit number a phone number.
-const CALL_CUE = /(اتصل|اتصلوا|عيّط|عيط|كلم|هاتف|رقم|appel|appelez|contactez|contact|composez|call|phone|tél|tel|numéro|numero)/i;
+const CALL_CUE = /(اتصل|اتصلوا|كلم|هاتف|رقم|appel|appelez|contactez|contact|composez|call|phone|tél|tel|numéro|numero)/i;
 
 // A number right after a code word is a code, not a number to call.
 const CODE_BEFORE = /(رمز|كود|code|pin)\s*[:：]?\s*$/i;

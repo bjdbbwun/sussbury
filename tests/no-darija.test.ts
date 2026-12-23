@@ -12,6 +12,14 @@ import { fileURLToPath } from 'node:url';
 // sentence was trying to say. Fix the sentence, not the list.
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+/**
+ * Files whose Arabic is matched against a message, not shown to a person.
+ *
+ * The register change left this map empty on purpose: the rules read Modern
+ * Standard Arabic and Spanish now, so no rule file needs a dialect to recognise
+ * anything. A file that needs one again has to say why here.
+ */
+const EXEMPT: Record<string, string> = {};
 
 const BANNED = [
   'ماشي', 'هادشي', 'هادي', 'هادو', 'دابا', 'ديال', 'دياول', 'شنو',

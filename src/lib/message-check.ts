@@ -15,12 +15,12 @@
 import { parse as parseHost } from 'tldts';
 import { extractUrl } from './share.js';
 import { stripInvisible } from './host-skeleton.js';
+import { readStructure } from './message-structure.js';
 import { detectProofAsk } from './proof-asks.js';
 import { parseMoroccanNumbers, type MoroccanNumberKind } from './moroccan-numbers.js';
 import { OFFICIAL_SENDERS, findOfficialSender, senderMismatch } from './official-senders.js';
 import { isVerifiedBrandDomain } from './verified-brand-domains.js';
 import { numberVariants } from './ocr-digits.js';
-import { detectPayoutReceipt, detectPrivateHandoff, detectProfitPromise } from './message-promises.js';
 
 export type MessageLanguage = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
 
@@ -60,9 +60,10 @@ export type MessageSignalCode =
   | 'MSG_IMPERSONATION'
   | 'MSG_SHORTENER'
   | 'MSG_LINK'
-  | 'MSG_PROFIT_PROMISE'
-  | 'MSG_PAYOUT_RECEIPT'
-  | 'MSG_PRIVATE_HANDOFF'
+  | 'SHAPE_AUTHORITY_ASK'
+  | 'SHAPE_DEADLINE_MONEY'
+  | 'SHAPE_SELLER_AWAY'
+  | 'SHAPE_RAIL_TO_NUMBER'
   | 'MSG_NOTHING_FOUND';
 
 export type PhoneFindingCode = 'PHONE_OFFICIAL_CHANNEL' | 'PHONE_NOT_IN_REGISTRY';
@@ -267,58 +268,53 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       ],
     },
     {
-      // A delivery notice. On its own it is what every courier writes, so it is
-      // a hint here: what makes it a smish is the fee or the link, and those are
-      // counted by the decision below. Without this rule an Arabic parcel smish
-      // was read as an ordinary message, because the delivery rules only
-      // existed in English and French.
+      // إشعار توصيل. وحده هو ما تكتبه كل شركة توصيل، فدرجته تلميح: الذي
+      // يجعله رسالة نصب هو الرسم أو الرابط، والاثنان يعدان في القرار أسفله.
+      // اللغة هنا فصحى فقط: الكلمات العامية خرجت من النظام، وما يعوضها هو
+      // بنية الرسالة (الرسم، الرابط، المهلة) لا كلمة أخرى.
       code: 'MSG_PARCEL_NOTICE',
       severity: 'low',
       patterns: [
-        /(كولي|كوليس|بارسل|بارسيل|طرد|شحنة|شحنه|باكية|باكي)[^.!؟]{0,40}(توقف|موقوف|محبوس|معلق|محتجز|فالمستودع|فالمخزن|فمكتب|الجمارك|الديوانة|التخليص|ما وصلش|ما توصلش|غادي يرجع|يرجع للراسل|تعذر التوصيل|ما قدرناش نوصلو)/,
-        /(شركة (التوصيل|الشحن|النقل)|مكتب البريد|البريد المغربي|أمانة|ارامكس|ARAMEX|GLS|DHL)[^.!؟]{0,30}(طرد|كولي|شحنة|توصيل|تتبع)/i,
-        /(رقم التتبع|تتبع (الطرد|الشحنة|الكولي)|أكد العنوان|تأكيد العنوان|أعد التوصيل|إعادة التوصيل|جدولة التوصيل)/,
+        /(طرد|شحنة|إرسالية)[^.!؟]{0,40}(توقف|موقوف|معلق|محتجز|في المستودع|في المخزن|في مكتب|الجمارك|الديوانة|التخليص|لم يصل|لم يتم التسليم|سيتم إرجاعه|يرجع إلى المرسل|تعذر التوصيل|لم نتمكن من التسليم)/,
+        /(شركة (التوصيل|الشحن|النقل)|مكتب البريد|البريد المغربي|أمانة|أرامكس|ARAMEX|GLS|DHL)[^.!؟]{0,30}(طرد|شحنة|توصيل|تتبع)/i,
+        /(رقم التتبع|تتبع (الطرد|الشحنة)|تأكيد العنوان|إعادة التوصيل|جدولة التوصيل)/,
       ],
     },
     {
-      // A code that arrived by SMS, wanted by the person writing. A bank never
-      // asks for one, in fusha or in darija, so this is the ask itself and not
-      // a hint towards one.
+      // رمز وصل في رسالة، ويطلبه كاتب الرسالة. لا بنك يطلب رمزاً أرسله هو،
+      // فصيغة الطلب نفسها هي الإشارة، لا تلميح إليها.
       code: 'MSG_OTP_ASK',
       severity: 'high',
       patterns: [
-        /(صيفط|صيفطي|سيفط|بعث|ابعث|أرسل|ارسل|عطينا|قول لينا|شارك|دير لينا|مد لينا)[^.!؟]{0,30}(الرمز|رمز|الكود|كود)/,
-        // The softer ask, in darija: "tell me the code". It only counts when the
-        // code is the one that just arrived, so asking a cousin for the wi-fi
-        // code stays an ordinary message.
-        /(عطيني|عطيوني|قولي|خبرني|وريني)[^.!؟]{0,25}(الرمز|رمز|الكود|كود)[^.!؟]{0,30}(اللي وصلك|وصلك|جاتك|جاك|توصل|ف\s*SMS|SMS)/i,
-        /(الرمز|رمز|الكود|كود)[^.!؟]{0,25}(اللي وصلك|وصلك|جاتك|جاك|توصل|ف\s*SMS|SMS)/,
+        /(أرسل|ارسل|بعث|ابعث|أرسلوا|شارك|أعطني|أعطوني|زودني|قدم لي|أخبرني|أرني)[^.!؟]{0,30}(الرمز|رمز|الكود|كود)/,
+        // الطلب الأخف: الرمز نفسه هو موضوع الجملة، لا فعل أمر قبله. ويشترط
+        // أن يكون الرمز هو الذي وصل للتو، فسؤال قريب عن رمز الشبكة يبقى
+        // رسالة عادية.
+        /(الرمز|رمز|الكود|كود)[^.!؟]{0,25}(الذي وصلك|وصل إليك|أرسل إليك|تلقيته|في رسالة|SMS)/i,
         /(SMS|sms)[^.!؟]{0,25}(الرمز|رمز|الكود|كود)/,
       ],
     },
     {
-      // "Do not tell anyone." Alone it is a friend asking for a secret; next to
-      // a code or a payment it is the sentence that keeps the victim quiet.
+      // «لا تخبر أحداً». وحدها طلب سر بين صديقين، وبجوار رمز أو مبلغ هي
+      // الجملة التي تُبقي الضحية صامتة.
       code: 'MSG_SECRECY',
       severity: 'low',
       patterns: [
-        /(ما|لا|مات|مت)\s*(تقول|تخبر|تقوليش|تخبري|تگول|تقولها)[^.!؟]{0,25}(حد|لحد|لشي حد|لأي حد|لأي شخص|لواحد)/,
+        /(لا|ولا)\s*(تخبر|تقل|تقول|تشارك|تطلع)[^.!؟]{0,25}(أحداً|أحدا|أي شخص|أي أحد)/,
         /(بينك وبين|سر|سري)[^.!؟]{0,20}(الرمز|الكود|رقم البطاقة)/,
-        /(ماتقولش|ما تقولهاش|لا تخبر أحدا|لا تخبر أحداً)/,
-        // The same sentence in the spelling it arrives in: "وما تقولش لوالدين".
-        /(ما|مات|لا)\s*(تقولش|تخبرش|تقولهاش|تخبرهاش|تقولها)[^.!؟]{0,25}(حد|لوالدين|لوالدي|لأمك|لأبوك|لبابا|لماما|لخوتك|للعائلة|لشي حد|لأي حد)/,
-        /(ما|مات)\s*(تقول|تخبر)[^.!؟]{0,15}(لوالدين|لوالدي|لأمك|لأبوك|لبابا|لماما)/,
+        /(لا تخبر أحداً|لا تخبر أحدا|لا تشارك هذا|احتفظ به لنفسك)/,
+        /(لا|ولا)\s*(تخبر|تقل)[^.!؟]{0,20}(والديك|أمك|أباك|العائلة|أهلك)/,
       ],
     },
     {
-      // A job offered over the phone, with a daily figure and a foreign number
-      // to write to. The work does not exist; the number is the product.
+      // عرض عمل عن بعد، بأجر مكتوب، ورقم أو رابط للتواصل. العمل غير موجود،
+      // والتواصل هو المنتج.
       code: 'MSG_JOB_BAIT',
       severity: 'medium',
       patterns: [
-        /(العمل|الخدمة|الشغل|شغل|عمل|خدمة)[^.!؟]{0,25}(عن بعد|من الدار|من التيليفون|من الهاتف|اونلاين|أونلاين)/,
-        /(الربح|الدخل|المكسب|الأجر|ربح|دخل)[^.!؟]{0,30}(بين|من)?\s*\d+/,
-        /(ربح|دخل|أرباح)[^.!؟]{0,20}(يومي|فاليوم|في اليوم|بالنهار)/,
+        /(العمل|الوظيفة|الخدمة)[^.!؟]{0,25}(عن بعد|من المنزل|من الهاتف|عبر الإنترنت|أونلاين|أون لاين)/,
+        /(الربح|الدخل|المكسب|الأجر|الراتب)[^.!؟]{0,30}\d+/,
+        /(ربح|دخل|أرباح|راتب)[^.!؟]{0,20}(يومي|يومياً|أسبوعي|أسبوعياً|شهري|شهرياً)/,
       ],
     },
     {
@@ -333,25 +329,25 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       code: 'MSG_PAYMENT_ASK',
       severity: 'high',
       patterns: [
-        /(أرسل|ارسل|حوّل|حول|ادفع|دفع|سدّد|سدد|خلّص|خلص|صيفط|بعث|أدّ|ادّ|أدّى|أدى|ادّى)[^.!؟]{0,30}(مبلغ|درهم|دولار|يورو|مال|بطاقة|بيتكوين|عملة|رسوم|عمولة)/,
-        // «أدِّ مبلغ …» is the imperative of أَدَّى, and after the marks are
-        // stripped it is the bare «أد»: the space keeps it away from «أدخل».
+        /(أرسل|ارسل|حوّل|حول|ادفع|دفع|سدّد|سدد|أدّ|ادّ|أدّى|أدى|أدّوا|حوّلوا)[^.!؟]{0,30}(مبلغ|درهم|دولار|يورو|مال|بطاقة|بيتكوين|عملة|رسوم|عمولة)/,
+        // «أدِّ مبلغ …» هو أمر أَدَّى، وبعد حذف العلامات يصير «أد» مجرداً:
+        // المسافة تفصله عن «أدخل».
         /(^|\s)(أد|اد)\s+[^.!؟]{0,12}(مبلغ|درهم|دولار|يورو|رسوم|عمولة|دينار)/,
-        /(خاصني|خاصتني|بغيت|محتاج)[^.!؟]{0,20}(درهم|فلوس|مال|مبلغ|يورو|دولار|ألف|الف)/,
-        /(صيفطهم|صيفطها|صيفط لي|أرسلهم|حولهم)[^.!؟]{0,25}(رقم|حساب|بطاقة)/,
-        /(رسوم|مصاريف)[^.!؟]{0,20}(توصيل|تخليص|جمارك|تحويل)/,
-        // The counter channels a stranger uses instead of a bank account, in the
-        // spelling they arrive in: "صيفط ليا 500 درهم كاش بلوس".
+        /(أحتاج|أطلب|من فضلك|يرجى)[^.!؟]{0,20}(درهم|مال|مبلغ|يورو|دولار)/,
+        /(أرسل|حوّل|ادفع)[^.!؟]{0,25}(رقم|حساب|بطاقة)/,
+        /(رسوم|مصاريف)[^.!?]{0,20}(توصيل|تخليص|تخزين|جمارك|تحويل|معالجة)/,
+        // قنوات الدفع التي يستعملها الغريب بدل حساب بنكي. أسماء تجارية، لا
+        // كلمات عامية، فتبقى كما هي.
         /(كاش ?بلوس|cash ?plus|ويسترن يونيون|western union|وفاكاش|wafacash)[^.!؟]{0,25}(\d{3,}|درهم|مبلغ)/i,
-        /(صيفط|سيفط|بعث|أرسل|ارسل|خلص|خلّص|دفع)[^.!؟]{0,25}(كاش ?بلوس|cash ?plus|ويسترن يونيون|western union|وفاكاش|wafacash)/i,
+        /(أرسل|حوّل|ادفع|سدّد)[^.!؟]{0,25}(كاش ?بلوس|cash ?plus|ويسترن يونيون|western union|وفاكاش|wafacash)/i,
       ],
     },
     {
-      // "Secure your account" is a request, not a threat to close it.
+      // «أمّن حسابك» طلب، لا تهديد بإغلاقه.
       code: 'MSG_ACCOUNT_SECURITY_ASK',
       severity: 'medium',
       patterns: [
-        /(أمّن|امن|أمن|سيكوريزي|تأكد من|تحقق من)[^.!؟]{0,20}(حسابك|حساب|بطاقتك|هويتك)/,
+        /(أمّن|امن|أمن|تأكد من|تحقق من)[^.!؟]{0,20}(حسابك|حساب|بطاقتك|هويتك)/,
         /(عملية|معاملة|تحويل)[^.!؟]{0,20}(مشبوهة|مشبوه|غير معتادة|غريبة)/,
       ],
     },
@@ -359,11 +355,8 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       code: 'MSG_ACCOUNT_THREAT',
       severity: 'medium',
       patterns: [
-        /(سيتم|تم|سوف)[^.!؟]{0,25}(إغلاق|ايقاف|إيقاف|تجميد|تعليق)[^.!؟]{0,20}(حساب|بطاقة)/,
-        /(حسابك|بطاقتك)[^.!؟]{0,25}(مغلق|موقوف|مجمد|محظور)/,
-        // The same threat written the way it arrives: "the account will be shut".
-        /(الحساب|حسابك|بطاقتك|الكارط)[^.!؟]{0,25}(غادي يتسد|غادي يتقفل|غادي يتوقف|غيتسد|يتقفل)/,
-        /(غادي يتسد|غادي يتقفل|غادي يتوقف)[^.!؟]{0,20}(الحساب|حسابك|البطاقة|الكارط)/,
+        /(سيتم|تم|سوف|سي)\s*(إغلاق|ايقاف|إيقاف|تجميد|تعليق|حجب)[^.!؟]{0,20}(حساب|بطاقة)/,
+        /(حسابك|بطاقتك)[^.!؟]{0,25}(مغلق|موقوف|مجمد|محظور|سيغلق|سيتوقف)/,
       ],
     },
     {
@@ -372,9 +365,8 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       patterns: [
         /(فزت|ربحت|تم اختيارك|تهانينا)/,
         /(جائزة|جائزتك|هدية|قسيمة)[^.!؟]{0,25}(استلم|احصل|اسحب|اضغط)/,
-        // The promo SMS shape: a coupon, a winner or a prize, with a link or an
-        // amount next to it. Measured on the evaluation set: 4 scam rows, 0
-        // legitimate messages.
+        // شكل رسالة الترويج: قسيمة، أو فائز، أو جائزة، وبجوارها رابط أو مبلغ.
+        // قيست على مجموعة التقييم: أربعة صفوف نصب، ولا رسالة سليمة.
         /(قسيمة|قسائم|كوبون|فائز|فائزين|جوائز|جائزة)[^.!؟]{0,40}(https?:|www\.|\d{2,})/,
         /(فائزين|جوائز|هدية|قسيمة)[^.!؟]{0,30}(سيارة|سياره|نقدية|نقدیه|يومية|يومیه)/,
       ],
@@ -383,11 +375,11 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
       code: 'MSG_URGENCY',
       severity: 'low',
       patterns: [
-        /(عاجل|فورا|فوراً|خلال \d+ ساعة|آخر فرصة|ينتهي اليوم|تحذير أخير)/,
-        /(بزربة|بزربه|دغيا|فالحين|قبل اليوم|دابا دابا|ضروري اليوم)/,
+        /(عاجل|فورا|فوراً|خلال \d+ ساعة|آخر فرصة|ينتهي اليوم|تحذير أخير|في أقرب وقت|قبل نهاية اليوم|آخر أجل)/,
       ],
     },
   ],
+
   fr: [
     // The French half of the same corpus: 14% caught, and every miss was one of
     // these sentences. "Votre compte sera bloqué" is the whole genre.
@@ -869,11 +861,11 @@ const WEIGHT: Record<MessageSeverity, number> = { proof: 100, high: 40, medium: 
  */
 const ASKS_PERSONAL_INFO = /(?:أكد|تأكيد|تحديث|حدّث|حدث|تحقق من|مراجعة)\S{0,3}\s+(?:ال)?(?:معلومات|معلوماتك|بياناتك|بيانات|المعطيات|معطياتك)|confirm(?:ez|er|a)?\s+(?:your\s+|vos\s+)?(?:personal\s+)?(?:information|details|infos|données)|vérifi(?:ez|er)\s+vos\s+(?:informations|données)|actualiza\s+tus\s+datos|bestätige\s+deine\s+daten|bevestig\s+je\s+gegevens/i;
 
-const ASKS_TO_CALL = /(?:عيط|عيّط|اتصل|اتصلي|كلمني|call|appelez|appele|llama|llame|ruf\s+an|bel\s+op)[^.!?\n]{0,60}(?:\d{6,}|رقم|number|numéro|numero|téléphone|telephone)/i;
+const ASKS_TO_CALL = /(?:اتصل|اتصلي|تواصل|هاتف|call|appelez|appele|llama|llame|ruf\s+an|bel\s+op)[^.!?\n]{0,60}(?:\d{6,}|رقم|number|numéro|numero|téléphone|telephone)/i;
 
 export function normalizeMessageLanguage(input: string | null | undefined): MessageLanguage {
   const value = (input ?? '').trim().toLowerCase();
-  if (value.startsWith('ar') || value === 'arabic' || value === 'darija') return 'ar';
+  if (value.startsWith('ar') || value === 'arabic') return 'ar';
   if (value.startsWith('fr') || value === 'french') return 'fr';
   if (value.startsWith('es') || value === 'spanish') return 'es';
   if (value.startsWith('de') || value === 'german') return 'de';
@@ -893,7 +885,7 @@ function hostOf(link: string | null): string | null {
 // The words that make a number the subject of the message: the message is
 // pretending to be an institution, so the number it gives is worth a sentence.
 const INSTITUTION_CLAIM =
-  /(بنك|بنكي|حساب|حسابك|رصيد|بطاقة|بطاقتك|كارط|تسديد|سدد|خلص|خلّص|دفع|أداء|تحويل|شركة|مؤسسة|اتصالات|تأمين|ضمان|جمارك|ضرائب|بريد|كوليس|طرد|شحنة|توصيل|compte|banque|carte|paiement|impôt|douane|assurance|livraison|colis|bank|account|payment)/i;
+  /(بنك|بنكي|حساب|حسابك|رصيد|بطاقة|بطاقتك|تسديد|سدد|دفع|أداء|تحويل|شركة|مؤسسة|اتصالات|تأمين|ضمان|جمارك|ضرائب|بريد|طرد|شحنة|توصيل|compte|banque|carte|paiement|impôt|douane|assurance|livraison|colis|bank|account|payment)/i;
 
 // Saying you paid a bill is not claiming to be the company you paid. This is the
 // narrower test: the message says it IS the institution, in the first person, or
@@ -983,15 +975,15 @@ function findPhoneFinding(text: string, lang: MessageLanguage): PhoneFinding | n
 // half is an ordinary sentence; together they are the reason the goods stay out
 // of reach.
 const SELLER_AWAY =
-  /(خارج (المغرب|البلاد|المدينة)|برا المغرب|ماشي فالمغرب|ما كنش فالمغرب|انا خارج المغرب|je suis (à l['’]?étranger|pas sur place)|j['’]habite à l['’]étranger|i['’]?m (abroad|out of (the )?country|not in town)|i am (abroad|out of (the )?country|not in town))/i;
+  /(خارج (المغرب|البلاد|المدينة)|لست في المغرب|أنا خارج المغرب|je suis (à l['’]?étranger|pas sur place)|j['’]habite à l['’]étranger|i['’]?m (abroad|out of (the )?country|not in town)|i am (abroad|out of (the )?country|not in town))/i;
 const GOODS_HELD =
-  /((الكيسان|المفاتيح|السلعة|المنتج|الشقة|الدار)[^.!؟]{0,30}(عند (صاحبي|صاحبتي|جاري|واحد|الشركة)|فالمستودع|عندو)|(clés|bien|appartement|marchandise)[^.!?]{0,30}(chez (mon|un|une) (ami|amie|voisin|voisine)|en dépôt|au dépôt)|(keys|goods|item|flat|apartment)[^.!?]{0,30}(with (my|a) (friend|neighbour|neighbor)|in storage|at (my|a) friend))/i;
+  /((المفاتيح|السلعة|المنتج|الشقة|المنزل)[^.!؟]{0,30}(عند (صديقي|صديقتي|جارتي|جاري|الشركة)|في المستودع|في المخزن)|(clés|bien|appartement|marchandise)[^.!?]{0,30}(chez (mon|un|une) (ami|amie|voisin|voisine)|en dépôt|au dépôt)|(keys|goods|item|flat|apartment)[^.!?]{0,30}(with (my|a) (friend|neighbour|neighbor)|in storage|at (my|a) friend))/i;
 // A deposit is not only "ضمان" and "عربون". In the messages that reach people it
 // is "الحجز" (the booking), and it is written as an instruction: pay first, see
 // the goods after. The English and French halves carry the same shapes, plus the
 // counter channels a seller who is really away never asks for.
 const DEPOSIT_WORD =
-  /(ضمان|عربون|تسبيق|شهر ضمان|الحجز|حجز|حجز الموعد|تسبيق الحجز|خلّص قبل|خلص قبل|تخلص قبل|صيفط قبل|سيفط قبل|تصيفط قبل|قبل ما تشوف|قبل ما تعاين|قبل ما تزور|caution|acompte|dépôt de garantie|arrhes|frais de (réservation|dossier)|deposit|down payment|advance payment|booking fee|reservation fee|western union|ويسترن يونيون|كاش ?بلوس|cash ?plus|moneygram)/i;
+  /(ضمان|عربون|تسبيق|شهر ضمان|الحجز|حجز|حجز الموعد|تسبيق الحجز|ادفع قبل|أرسل قبل|حوّل قبل|قبل أن ترى|قبل المعاينة|قبل الزيارة|caution|acompte|dépôt de garantie|arrhes|frais de (réservation|dossier)|deposit|down payment|advance payment|booking fee|reservation fee|western union|ويسترن يونيون|كاش ?بلوس|cash ?plus|moneygram)/i;
 
 // A number from outside the country: the contact a fake job offer wants you to
 // write to. A country code is written with a plus, and the rest of the number is
@@ -1039,7 +1031,12 @@ function bareLink(body: string): string | null {
 export function checkMessage(
   text: string,
   language: string | null | undefined = 'en',
-  options: { sender?: string } = {},
+  /**
+   * `structure: false` runs the lexicon alone. It exists so the shape layer can
+   * be measured against the same engine on the same messages, before and after;
+   * production never passes it.
+   */
+  options: { sender?: string; structure?: boolean } = {},
 ): MessageReport {
   const lang = normalizeMessageLanguage(language);
   // What the message says is what a person can see in it. A soft hyphen or a
@@ -1095,13 +1092,6 @@ export function checkMessage(
   const proofAsk = detectProofAsk(body);
   if (proofAsk) found.set(proofAsk.code as MessageSignalCode, 'proof');
 
-  // Three Darija shapes the lexicon cannot write as one pattern, because each is
-  // a conjunction: a receipt's fields, a sum in and a bigger one out, and a way
-  // to make money that ends in "write to me privately". They are measured on the
-  // same normalised body, so Arabic-Indic digits read the same as Latin ones.
-  if (detectPayoutReceipt(matchBody)) found.set('MSG_PAYOUT_RECEIPT', 'high');
-  if (detectProfitPromise(matchBody)) found.set('MSG_PROFIT_PROMISE', 'medium');
-  if (detectPrivateHandoff(matchBody)) found.set('MSG_PRIVATE_HANDOFF', 'low');
 
   // Saying "I am from the bank's accounts desk" is not a scam on its own: people
   // forward bank notices to each other. It is the frame the other signals sit
@@ -1174,6 +1164,19 @@ export function checkMessage(
   // enough to move a verdict on its own.
   if (mismatch) found.set('MSG_SENDER_MISMATCH', mismatch.severity === 'info' ? 'low' : mismatch.severity);
 
+  // The shape layer. It reads the codes above as slots, adds the slots that need
+  // no words (an amount, a payment rail, a number, a deadline, a seller who is
+  // away), and returns a finding only where two slots agree. A message written
+  // in a register the lexicon no longer covers still has the frame, and the
+  // frame is what the person is being pushed through.
+  const shape = options.structure === false
+    ? { slots: [], signals: [] }
+    : readStructure({ body: matchBody, codes: found, link });
+  for (const finding of shape.signals) {
+    const existing = found.get(finding.code);
+    if (!existing || WEIGHT[finding.severity] > WEIGHT[existing]) found.set(finding.code, finding.severity);
+  }
+
   const signals: MessageSignal[] = [...found.entries()].map(([code, severity]) => ({ code, severity }));
   if (mismatch) {
     const entry = signals.find((signal) => signal.code === 'MSG_SENDER_MISMATCH');
@@ -1238,14 +1241,6 @@ export function checkMessage(
   // A profit plus a fee to release it is the platform shape the regulator warned
   // about. The money leaves through the withdrawal, not through the "gains".
   const investmentBait = has('MSG_INVESTMENT') && (Boolean(link) || has('MSG_PAYMENT_ASK'));
-  // A payout receipt is the template itself: a name, a figure, a payment rail
-  // and a reference. There is no ordinary message that carries all four.
-  const payoutReceipt = has('MSG_PAYOUT_RECEIPT');
-  // A promised return, and a funnel into private messages where nothing can be
-  // checked afterwards. The promise alone is already a finding; the pair is how
-  // it is actually sold.
-  const profitPromise = has('MSG_PROFIT_PROMISE');
-  const promiseFunnel = profitPromise && has('MSG_PRIVATE_HANDOFF');
 
   // A hint is not an accusation. A message that only mentions a bank, or only
   // says money was sent, is an ordinary message: it stays safe, with the hints
@@ -1280,14 +1275,16 @@ export function checkMessage(
     compensationBait ||
     prizeWithContact ||
     investmentBait ||
-    payoutReceipt ||
-    profitPromise ||
-    promiseFunnel ||
     accountThreatWithClock ||
     // A link next to an ask for a code or a card number is the phishing frame
     // itself, whatever wording surrounds it: every language in the corpus sends
     // it that way, and no ordinary message asks for a card number.
     (has('MSG_LINK') && (has('MSG_OTP_ASK') || has('MSG_CREDENTIAL_ASK'))) ||
+    has('SHAPE_AUTHORITY_ASK') ||
+    has('SHAPE_DEADLINE_MONEY') ||
+    // Only when the shape layer itself judged it high. A medium seller-away is a
+    // shop selling on WhatsApp, and it must not read as dangerous.
+    found.get('SHAPE_SELLER_AWAY') === 'high' ||
     score >= 65
     ? 'dangerous'
     : !hasMediumOrWorse && score < 25 && !linkWithAsk
