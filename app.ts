@@ -388,6 +388,51 @@ function parseRdapAge(domain: string, payload: any): DomainAgeLookup {
   return result;
 }
 
+const RDAP_MAX_BYTES = 512 * 1024;
+const RDAP_MAX_REDIRECTS = 3;
+
+/**
+ * One RDAP GET that cannot be walked onto an internal address.
+ *
+ * The registry's answer is data, but where it points is not: a 302 from a
+ * registry (or from rdap.org) to http://169.254.169.254/ was followed by fetch
+ * with redirect:"follow", past the guard the page scanner applies on every hop.
+ * Redirects are followed by hand here, each hop is checked against the address
+ * it resolves to, and the body is capped before it is parsed.
+ */
+async function fetchRdap(url: string, signal: AbortSignal): Promise<Response> {
+  let current = url;
+  for (let hop = 0; hop <= RDAP_MAX_REDIRECTS; hop++) {
+    const parsed = new URL(current);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      throw new Error("RDAP hop is not an http(s) address");
+    }
+    // Resolves the name and refuses anything that is not a public address,
+    // including a registry that answers with 127.0.0.1 or 169.254.169.254.
+    await assertPublicHost(parsed.hostname);
+    const response = await fetch(current, {
+      headers: { Accept: "application/rdap+json, application/json" },
+      signal,
+      redirect: "manual",
+    });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location) throw new Error(`RDAP redirected without a location (HTTP ${response.status})`);
+      current = new URL(location, current).toString();
+      continue;
+    }
+    return response;
+  }
+  throw new Error("RDAP redirected too many times");
+}
+
+/** The RDAP body, read once and refused if it is not a size a record can be. */
+async function readRdapJson(response: Response): Promise<any> {
+  const body = await response.text();
+  if (body.length > RDAP_MAX_BYTES) throw new Error("RDAP answer is larger than expected");
+  return JSON.parse(body);
+}
+
 async function lookupDomainAge(host: string): Promise<DomainAgeLookup> {
   // RDAP answers about a registrable domain, not about a host. Asking a registry
   // about paypal-secure-login.verify-account.info is a 400 by design; the
@@ -407,26 +452,18 @@ async function lookupDomainAge(host: string): Promise<DomainAgeLookup> {
       throw new Error(`No RDAP service is registered for .${tld}`);
     }
 
-    const response = await fetch(`${baseUrl}domain/${encodeURIComponent(domain)}`, {
-      headers: { Accept: "application/rdap+json, application/json" },
-      signal: controller.signal,
-      redirect: "follow",
-    });
+    const response = await fetchRdap(`${baseUrl}domain/${encodeURIComponent(domain)}`, controller.signal);
 
     if (!response.ok) {
       // A registry that does not answer, or answers 400 for a shape it does not
       // accept, is not the end: rdap.org is a public front door that resolves the
       // registry itself. One retry, then the answer is honestly unknown.
-      const fallback = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
-        headers: { Accept: "application/rdap+json, application/json" },
-        signal: controller.signal,
-        redirect: "follow",
-      });
+      const fallback = await fetchRdap(`https://rdap.org/domain/${encodeURIComponent(domain)}`, controller.signal);
       if (!fallback.ok) throw new Error(`RDAP responded with HTTP ${response.status}`);
-      return parseRdapAge(domain, await fallback.json());
+      return parseRdapAge(domain, await readRdapJson(fallback));
     }
 
-    return parseRdapAge(domain, await response.json());
+    return parseRdapAge(domain, await readRdapJson(response));
   } catch (error: any) {
     // RDAP has nothing for this TLD (no service is registered for .ma, for
     // one), so ask the registry's WHOIS before giving up. It returns the real
