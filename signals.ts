@@ -21,7 +21,7 @@ import { GOVERNMENT_BRANDS, isGovernmentBrand } from "./src/lib/government-brand
 import { isVerifiedBrandDomain } from "./src/lib/verified-brand-domains.js";
 import { detectProofAsk } from "./src/lib/proof-asks.js";
 import { detectWalletAddresses, detectWalletDemand, firstWalletAddress } from "./src/lib/wallet.js";
-import { fingerprintPage, loginFormFingerprint, matchTemplate } from "./src/lib/page-fingerprint.js";
+import { fingerprintPage, loginFormFingerprint, matchTemplate, type KnownTemplate } from "./src/lib/page-fingerprint.js";
 import { BRAND_TEMPLATES } from "./src/lib/brand-templates.js";
 
 export type SignalSeverity = "proof" | "high" | "medium" | "low" | "info";
@@ -1430,6 +1430,12 @@ export interface AnalyzeOptions {
    * The same two lookups for a host a redirect landed on. A short link is only
    * as good as its destination, so the destination is asked the same question.
    */
+  /**
+   * The brand templates to compare against. The caller loads them from the
+   * database and falls back to the code constant; the default keeps this
+   * function usable on its own.
+   */
+  templates?: KnownTemplate[];
   destination?: (host: string) => Promise<{
     domainAgeDays: number | null;
     threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string; evidence?: "confirmed" | "candidate" };
@@ -1731,7 +1737,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     // the brand's own furniture.
     const finding = matchTemplate(
       fingerprintPage(page.html),
-      BRAND_TEMPLATES,
+      options.templates ?? BRAND_TEMPLATES,
       host,
       loginFormFingerprint(page.html),
     );
