@@ -59,6 +59,55 @@ function getSupabaseAdmin(): SupabaseClient {
   return supabaseAdminClient;
 }
 
+/**
+ * A client that acts as the signed-in person, not as the service role.
+ *
+ * The family functions in the database decide who may do what from auth.uid():
+ * raise_sos reads the guardian off the caller's own profile, link_senior_to_me
+ * refuses a self-link and refuses to take a senior from another guardian, and
+ * accept_family_invite binds the code to the address on the invite. Called with
+ * the service key, auth.uid() is null and every one of them refuses - which is
+ * why the SOS button answered 503. The service key still never leaves the
+ * server: the token is the one the caller already sent, and the browser is
+ * never handed a key of its own.
+ */
+function userScopedClient(accessToken: string): SupabaseClient {
+  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY ?? "").trim();
+  if (!supabaseUrl || !anonKey) {
+    throw new Error("Supabase anon configuration is missing. Add VITE_SUPABASE_ANON_KEY to the server environment.");
+  }
+  return createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+  });
+}
+
+/** The bearer the caller sent, already checked by authenticateUser. */
+function bearerToken(req: any): string {
+  const parts = String(req.headers.authorization ?? "").split(" ");
+  return parts.length === 2 ? parts[1] : "";
+}
+
+/**
+ * The database says what went wrong in English prose; the app needs a code.
+ *
+ * The two sides of a link fail in ways a person can act on - a code that is
+ * used, an account that is already watched by someone else, a senior trying to
+ * link themselves - and each one gets its own code so the screen can say the
+ * true sentence instead of one sentence for everything.
+ */
+function familyErrorCode(message: string): { code: string; status: number } {
+  const text = message.toLowerCase();
+  if (text.includes("not authenticated") || text.includes("sign in first")) return { code: "not_authenticated", status: 401 };
+  if (text.includes("cannot link yourself")) return { code: "self_link", status: 409 };
+  if (text.includes("already linked to another guardian")) return { code: "already_linked", status: 409 };
+  if (text.includes("only guardians")) return { code: "not_a_guardian", status: 403 };
+  if (text.includes("not a senior")) return { code: "not_a_senior", status: 422 };
+  if (text.includes("profile not found")) return { code: "not_found", status: 404 };
+  if (text.includes("invite")) return { code: "invalid_invite", status: 422 };
+  return { code: "family_failed", status: 503 };
+}
+
 import { checkMessage } from "./src/lib/message-check.js";
 import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
@@ -2181,7 +2230,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   // the push have to be one act. The screen used to insert the row itself, so
   // an SOS reached the guardian only if the guardian opened the app - which is
   // the one moment they are not looking.
-  app.post("/api/v1/sos", async (req, res) => {
+  const sosHandler = async (req: any, res: any) => {
     const user = await authenticateUser(req, res);
     if (!user) return;
 
@@ -2211,7 +2260,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const supabase = getSupabaseAdmin();
       // The write is an RPC: the row, the circle and the caller's identity are
       // decided inside the database, not by anything the browser sent.
-      const { data, error } = await supabase.rpc("raise_sos", {
+      // raise_sos reads the guardian from auth.uid(), so it is called as the
+      // person and not as the service role: with the service key auth.uid() is
+      // null and the function refuses, which is why this button answered 503.
+      const { data, error } = await userScopedClient(bearerToken(req)).rpc("raise_sos", {
         p_lat: hasLocation ? lat : null,
         p_lng: hasLocation ? lng : null,
         p_accuracy: hasLocation && Number.isFinite(accuracy) ? accuracy : null,
@@ -2268,6 +2320,132 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (error: any) {
       console.error("[Sussbury SOS]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The SOS could not be sent. Try again." });
+    }
+  };
+
+  app.post("/api/v1/sos", sosHandler);
+  // The same act, under the family path the web and the Android app both use,
+  // so there is one place a family write can come from.
+  app.post("/api/v1/family/sos", sosHandler);
+
+  // ---------------------------------------------------------------------
+  // The family circle, on the server.
+  //
+  // profiles.guardian_id is what every family feature reads: the alert a
+  // dangerous scan raises, the SOS, the list a guardian sees. Nothing in the
+  // browser could write it, so no circle could ever be made. These routes are
+  // that write, and they are the only way in: the person is identified by the
+  // token they sent, never by the body, and the database's own rules - no
+  // self-link, no taking a senior from another guardian, an invite bound to
+  // its address - still decide what is allowed.
+  // ---------------------------------------------------------------------
+  app.post("/api/v1/family/link", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const code = String(req.body?.code ?? "").trim();
+    const seniorId = String(req.body?.seniorId ?? "").trim();
+    if (!code && !seniorId) {
+      return res.status(400).json({ success: false, code: "missing_target", message: "Send an invite code or the account to watch." });
+    }
+    if (code && seniorId) {
+      return res.status(400).json({ success: false, code: "two_targets", message: "Send an invite code or an account, not both." });
+    }
+
+    try {
+      const asUser = userScopedClient(bearerToken(req));
+
+      // A code is the senior accepting a guardian's invite: the invite carries
+      // the address or the phone it was written for, so a code that leaks into
+      // the wrong hands is not enough to attach an account.
+      if (code) {
+        const { data, error } = await asUser.rpc("accept_family_invite", { p_token: code });
+        if (error) throw error;
+        const row = (Array.isArray(data) ? data[0] : data) as { guardian_id?: string; guardian_name?: string } | null;
+        return res.json({
+          success: true,
+          linked: { seniorId: user.id, guardianId: row?.guardian_id ?? null, guardianName: row?.guardian_name ?? null },
+        });
+      }
+
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(seniorId)) {
+        return res.status(400).json({ success: false, code: "bad_account", message: "That is not an account id." });
+      }
+      // Said here as well as in the database, because this one is the person's
+      // own mistake and deserves the sentence, not a failed check.
+      if (seniorId === user.id) {
+        return res.status(409).json({ success: false, code: "self_link", message: "An account cannot watch itself." });
+      }
+      const { error } = await asUser.rpc("link_senior_to_me", { p_senior_id: seniorId });
+      if (error) throw error;
+      return res.json({ success: true, linked: { seniorId, guardianId: user.id } });
+    } catch (error: any) {
+      const mapped = familyErrorCode(String(error?.message ?? error));
+      console.error("[Sussbury Family Link]:", error?.message || error);
+      return res.status(mapped.status).json({ success: false, code: mapped.code, message: mapped.code === "invalid_invite" ? "This invite is not usable." : String(error?.message ?? "The link did not go through.") });
+    }
+  });
+
+  // Everything this account may see, read from one place so the web and the
+  // Android app cannot tell two stories: the people it watches with their
+  // latest alerts, and the guardian watching it.
+  app.get("/api/v1/family/alerts", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: seniors, error: seniorsError } = await supabase
+        .from("profiles")
+        .select("id, full_name")
+        .eq("guardian_id", user.id);
+      if (seniorsError) throw new Error(seniorsError.message);
+
+      const circle = await Promise.all(
+        ((seniors ?? []) as { id: string; full_name: string | null }[]).map(async (row) => {
+          const { data: alerts } = await supabase
+            .from("family_alerts")
+            .select("id, alert_type, verdict, risk_level, is_read, created_at, location_at")
+            .eq("senior_id", row.id)
+            .order("created_at", { ascending: false })
+            .limit(10);
+          return { id: row.id, name: row.full_name, alerts: alerts ?? [] };
+        }),
+      );
+
+      const { data: me } = await supabase
+        .from("profiles")
+        .select("guardian_id, share_level")
+        .eq("id", user.id)
+        .maybeSingle();
+      const guardianId = (me as { guardian_id?: string | null } | null)?.guardian_id ?? null;
+
+      let guardian: { id: string; name: string | null } | null = null;
+      let myAlerts: unknown[] = [];
+      if (guardianId) {
+        const { data: guardianRow } = await supabase
+          .from("profiles")
+          .select("id, full_name")
+          .eq("id", guardianId)
+          .maybeSingle();
+        guardian = guardianRow ? { id: (guardianRow as any).id, name: (guardianRow as any).full_name } : null;
+        const { data: alerts } = await supabase
+          .from("family_alerts")
+          .select("id, alert_type, verdict, risk_level, is_read, created_at, location_at")
+          .eq("senior_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(10);
+        myAlerts = alerts ?? [];
+      }
+
+      return res.json({
+        success: true,
+        circle,
+        me: { guardianId, guardianName: guardian?.name ?? null, shareLevel: (me as any)?.share_level ?? null, alerts: myAlerts },
+      });
+    } catch (error: any) {
+      console.error("[Sussbury Family Alerts]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "family_failed", message: "The family list could not be read." });
     }
   });
 

@@ -96,10 +96,16 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
     if (acceptState === 'working') return;
     setAcceptState('working');
     try {
-      const { data, error } = await (supabase as any).rpc('accept_family_invite', { p_token: acceptCode.trim() });
-      if (error) throw error;
-      const row = Array.isArray(data) ? data[0] : data;
-      setAcceptName(String(row?.guardian_name ?? ''));
+      // Through the server, like every other family write: one place decides
+      // what a family write may do, and the browser never holds a key.
+      const response = await fetch('/api/v1/family/link', {
+        method: 'POST',
+        headers: await getAuthHeaders(),
+        body: JSON.stringify({ code: acceptCode.trim() }),
+      });
+      if (!response.ok) throw new Error('link failed');
+      const body = (await response.json()) as { linked?: { guardianName?: string | null } };
+      setAcceptName(String(body?.linked?.guardianName ?? ''));
       setAcceptState('done');
     } catch {
       setAcceptState('failed');
@@ -123,46 +129,40 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
   }, []);
 
   // The alerts recorded for the people this account guards, and nothing else.
+  // Read from the server so the web and the Android app see the same list from
+  // the same place, and so the browser never needs a table grant to show it.
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      const { data: list, error } = await supabase
-        .from('profiles')
-        .select('id, full_name')
-        .eq('guardian_id', user.id);
-      if (error || !list || list.length === 0 || cancelled) return;
-
-      const withAlerts: Senior[] = await Promise.all(
-        (list as any[]).map(async (row) => {
-          const { data: alerts } = await supabase
-            .from('family_alerts')
-            .select('id, alert_type, verdict, risk_level, created_at, location_at')
-            .eq('senior_id', row.id)
-            .order('created_at', { ascending: false })
-            .limit(10);
-          return {
-            id: row.id,
-            name: row.full_name || c.watching,
-            alerts: ((alerts ?? []) as any[]).map((a) => ({
-              id: a.id,
-              title: a.alert_type === 'sos_manual' ? c.sosAlert : c.threatAlert,
-              // The verdict, said in words. The row no longer carries the
-              // address, and the guardian never needed it to help.
-              desc: a.alert_type === 'sos_manual'
-                ? c.sosAlert
-                : verdictWord(a.verdict ?? 'unknown', language),
-              isSos: a.alert_type === 'sos_manual',
-              time: formatWhen(a.created_at, language),
-            })),
-          };
-        }),
-      );
-      if (!cancelled) setSeniors(withAlerts);
+      try {
+        const response = await fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() });
+        if (!response.ok) return;
+        const body = (await response.json()) as {
+          circle?: { id: string; name: string | null; alerts: any[] }[];
+        };
+        if (cancelled) return;
+        const withAlerts: Senior[] = (body.circle ?? []).map((row) => ({
+          id: row.id,
+          name: row.name || c.watching,
+          alerts: (row.alerts ?? []).map((a) => ({
+            id: a.id,
+            title: a.alert_type === 'sos_manual' ? c.sosAlert : c.threatAlert,
+            // The verdict, said in words. The row no longer carries the
+            // address, and the guardian never needed it to help.
+            desc: a.alert_type === 'sos_manual'
+              ? c.sosAlert
+              : verdictWord(a.verdict ?? 'unknown', language),
+            isSos: a.alert_type === 'sos_manual',
+            time: formatWhen(a.created_at, language),
+          })),
+        }));
+        setSeniors(withAlerts);
+      } catch {
+        // A list that cannot be read stays empty rather than showing a guess.
+      }
     })();
     return () => { cancelled = true; };
-  }, [c.watching]);
+  }, [c.watching, language]);
 
   const addContact = async (e: React.FormEvent) => {
     e.preventDefault();

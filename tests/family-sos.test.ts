@@ -19,11 +19,18 @@ const migration = readFileSync(
 );
 
 test('the SOS is written and pushed in one act, on the server', () => {
-  assert.match(app, /app\.post\("\/api\/v1\/sos",[\s\S]{0,300}?authenticateUser/);
+  // One handler, two paths: the older /sos the app shipped with and the family
+  // path, so a family write has one place to come from.
+  assert.match(app, /const sosHandler = async \(req: any, res: any\) => \{[\s\S]{0,120}?authenticateUser/);
+  assert.match(app, /app\.post\("\/api\/v1\/sos", sosHandler\)/);
+  assert.match(app, /app\.post\("\/api\/v1\/family\/sos", sosHandler\)/);
   assert.match(app, /rpc\("raise_sos"/);
   assert.match(app, /kind: "sos"/);
   // The browser cannot name the guardian, the senior or the alert type.
   assert.equal(/raise_sos[\s\S]{0,200}?guardian_id/.test(app), false);
+  // raise_sos reads the guardian from auth.uid(): called with the service key
+  // it refuses, which is what left the button answering 503.
+  assert.match(app, /userScopedClient\(bearerToken\(req\)\)\.rpc\("raise_sos"/);
 });
 
 test('a repeated press is one SOS, not a stream of them', () => {
