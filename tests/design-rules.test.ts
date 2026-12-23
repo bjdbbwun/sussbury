@@ -111,6 +111,38 @@ test('the brand mark is #3DDC97 and the accent token is too', () => {
 });
 
 // ---------------------------------------------------------------------------
+// 3b. The green mark is on every door into the app.
+// ---------------------------------------------------------------------------
+test('every sign-in, sign-up and reset screen draws the brand mark', () => {
+  // Each screen either renders the shared Wordmark or its own <img> of the
+  // mark. The point is that nobody builds a new auth screen and forgets it.
+  const screens: [string, RegExp][] = [
+    ['src/components/login-v3/DirectionB.tsx', /<Wordmark\b/],
+    ['src/components/login-v3/SignUp.tsx', /<Wordmark\b/],
+    ['src/components/ResetPasswordPage.tsx', /\/brand\/v2\/mark/],
+    ['src/components/ForgotPasswordPage.tsx', /\/brand\/v2\/mark/],
+  ];
+  const missing: string[] = [];
+  for (const [file, pattern] of screens) {
+    const text = readFileSync(join(ROOT, file), 'utf8');
+    if (!pattern.test(text)) missing.push(file);
+  }
+  assert.deepEqual(missing, [], 'a screen with no brand mark is a screen Yassin will notice');
+
+  // The sign-in and sign-up pages sit on their own dark gradient in both
+  // themes, so the mark there is the light-cut one, never the dark one.
+  const shared = readFileSync(join(ROOT, 'src/components/login-v3/shared.tsx'), 'utf8');
+  assert.ok(shared.includes('/brand/v2/mark-light.png'), 'the auth mark is the light-cut green mark');
+
+  // The theme-aware pages pick the cut that stays visible: light mark on the
+  // dark theme, dark mark on the light one.
+  for (const file of ['src/components/ResetPasswordPage.tsx', 'src/components/ForgotPasswordPage.tsx']) {
+    const text = readFileSync(join(ROOT, file), 'utf8');
+    assert.ok(text.includes('mark-light.png') && /brand\/v2\/mark\.png/.test(text), `${file} picks the mark per theme`);
+  }
+});
+
+// ---------------------------------------------------------------------------
 // 4. Arabic copy speaks Arabic. A Latin-only value in an Arabic table is the
 //    English fallback leaking into a screen, which is how «Check your email»
 //    once landed on an Arabic page.
