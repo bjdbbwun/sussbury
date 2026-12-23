@@ -1,0 +1,86 @@
+{
+  "captured_at": "2026-12-23",
+  "note": "Public Moroccan scam messages, quoted verbatim by the page named on each row. Nothing here is a private message: every row is a quote published by a news site, a bank, or a public scam-report page.",
+  "items": [
+    {
+      "id": "MA-PUB-01",
+      "lang": "fr",
+      "theme": "bank",
+      "brand": "CIH",
+      "kind": "sms",
+      "text": "CIH Bank : Une transaction suspecte de 3 500 MAD a été détectée sur votre compte. Si ce n'est pas vous, sécurisez votre compte immédiatement : cih-securite.com/verify",
+      "source": "https://digiscam.com/fr/blog/arnaque-faux-sms-banque",
+      "source_date": "2026-06-03"
+    },
+    {
+      "id": "MA-PUB-02",
+      "lang": "fr",
+      "theme": "bank",
+      "brand": "CIH",
+      "kind": "sms",
+      "text": "CIH Bank : Tentative de connexion suspecte sur votre compte. Si ce n'est pas vous, sécurisez immédiatement : cih-securite.ma/auth",
+      "source": "https://digiscam.com/fr/blog/arnaque-faux-sms-banque",
+      "source_date": "2026-06-03"
+    },
+    {
+      "id": "MA-PUB-03",
+      "lang": "fr",
+      "theme": "bank",
+      "brand": "BMCE",
+      "kind": "sms",
+      "text": "BMCE : Votre carte bancaire sera désactivée. Validez votre identité sous 24h pour éviter le blocage : bmce-validation.com",
+      "source": "https://digiscam.com/fr/blog/arnaque-faux-sms-banque",
+      "source_date": "2026-06-03"
+    },
+    {
+      "id": "MA-PUB-04",
+      "lang": "fr",
+      "theme": "bank",
+      "brand": "Attijariwafa",
+      "kind": "sms",
+      "text": "Attijariwafa : Un virement de 4 500 DH a été initié depuis votre compte. Cliquez ici pour le contester : attijari-paiement.online",
+      "source": "https://digiscam.com/fr/blog/arnaque-faux-sms-banque",
+      "source_date": "2026-06-03"
+    },
+    {
+      "id": "MA-PUB-05",
+      "lang": "fr",
+      "theme": "bank",
+      "brand": "Banque Populaire",
+      "kind": "sms",
+      "text": "Banque Populaire : Échec d'authentification. Réactivez votre compte en 24h : bp-confirm-fr.com",
+      "source": "https://digiscam.com/fr/blog/arnaque-faux-sms-banque",
+      "source_date": "2026-06-03"
+    },
+    {
+      "id": "MA-PUB-06",
+      "lang": "fr",
+      "theme": "bank",
+      "brand": "CIH",
+      "kind": "sms",
+      "text": "Votre compte CIH Bank a été bloqué. Veuillez mettre à jour vos informations dans les prochaines 10 heures",
+      "source": "https://excera.live/scams/MA-003",
+      "source_date": "2023-03-21"
+    },
+    {
+      "id": "MA-PUB-07",
+      "lang": "ar",
+      "theme": "prize",
+      "brand": "operator",
+      "kind": "sms",
+      "text": "بسرعة، شارك في المسابقة الكبرى للسنة، أرسل كلمة Jeu عبر Sms إلى الرقم 2011 واربح سيارة رباعية الدفع من النوع الرفيع (سعر الرسالة 24 درهما)",
+      "source": "https://www.maghress.com/almassae/5762",
+      "source_date": "unknown"
+    },
+    {
+      "id": "MA-PUB-08",
+      "lang": "ar",
+      "theme": "bank",
+      "brand": "Bank Al-Maghrib",
+      "kind": "sms-fragment",
+      "text": "من اشتغلوا من 1990 إلى 2018 إلى سحب مبلغ 15537,00 درهم من بنك المغرب",
+      "source": "https://www.almaghribtoday.net/243/161921-",
+      "source_date": "2018-08-28"
+    }
+  ]
+}
