@@ -85,12 +85,14 @@ export function HomeScreen({ language, words, week, lastCheck, recent, alerts, o
 
           <div className="mt-4 flex items-end gap-6">
             <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[38px] font-semibold leading-none tabular-nums">{week.checks}</span>
+              {/* One text run, so the number and its word cannot be reordered or
+                  split: «70 فحصاً», never «فحصاً 70» on a line of its own. */}
+              <p className="whitespace-nowrap" dir="rtl">
+                <span className="text-[38px] font-semibold leading-none tabular-nums">{week.checks}</span>{' '}
                 <span className="text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
                   {countLabel(week.checks, language, 'checks')}
                 </span>
-              </div>
+              </p>
             </div>
             <div className="pb-0.5">
               <p className="text-[11px]" style={{ color: 'var(--nb-faint)' }}>

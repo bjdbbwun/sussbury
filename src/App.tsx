@@ -467,7 +467,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               suspicious: weekStatus.suspicious,
               dangerous: weekStatus.dangerous,
             }}
-            lastCheck={newest ? clock(newest.timestamp) : ''}
+            lastCheck={newest ? clock(newest.timestamp, language) : ''}
             recent={recentRows}
             alerts={unreadAlerts}
             onCheck={() => setActiveTab('scan')}
