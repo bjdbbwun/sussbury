@@ -105,7 +105,9 @@ test('a dangerous link tells the guardian, once, with the facts', async () => {
   assert.match(row.message, /dangerous/);
   assert.match(row.message, /risk high/);
   assert.match(row.message, /2026-12-20 14:21 UTC/);
-  assert.match(row.message, /https:\/\/cnss-taawid-verify\.com\/claim/);
+  // The address stays with the person who checked it. A guardian does not need
+  // it to help, and a link in a family list is a link someone taps.
+  assert.equal(row.message.includes('https://'), false);
   // The facts a screen reads to write the sentence in the guardian's language.
   assert.equal(row.content_type, 'url');
   assert.equal(row.verdict, 'dangerous');
@@ -177,7 +179,7 @@ test('a picture is named as a picture, and carries no link of its own', async ()
   assert.equal(store.inserted[0].message.includes('https://'), false);
 });
 
-test('a message scan carries its link and never its body', () => {
+test('a message scan carries neither its body nor its link', () => {
   const body = 'Salam, votre compte sera bloqué, envoyez le code 482913 et la carte 4539148803436467.';
   const line = familyAlertMessage({
     ...base,
@@ -185,7 +187,8 @@ test('a message scan carries its link and never its body', () => {
     link: 'https://cnss-taawid-verify.com/claim',
   });
   assert.match(line, /^Message checked/);
-  assert.match(line, /https:\/\/cnss-taawid-verify\.com\/claim/);
+  // Neither the text nor the address: the alert is the verdict and the time.
+  assert.equal(line.includes('https://'), false);
   for (const fragment of ['Salam', '482913', '4539148803436467', 'compte sera bloqué']) {
     assert.equal(line.includes(fragment), false, `alert leaked: ${fragment}`);
   }

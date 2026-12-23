@@ -12,7 +12,8 @@ import { shellCopy } from './copy';
 
 export type TabIndex = 0 | 1 | 2 | 3 | 4;
 
-const ICONS = [Home, ShieldCheck, Users, Clock, Settings];
+// Same order as the labels below: home, check, history, family, settings.
+const ICONS = [Home, ShieldCheck, Clock, Users, Settings];
 
 export function AppFrame({
   language,
@@ -35,7 +36,8 @@ export function AppFrame({
   children: ReactNode;
 }) {
   const copy = shellCopy(language);
-  const labels = [copy.nav.home, copy.nav.check, copy.nav.family, copy.nav.history, copy.nav.settings];
+  // The rail reads right to left: home, check, then the history, then the circle.
+  const labels = [copy.nav.home, copy.nav.check, copy.nav.history, copy.nav.family, copy.nav.settings];
 
   return (
     <div dir={isRtl(language) ? 'rtl' : 'ltr'} className="min-h-[100dvh]" style={{ background: 'var(--nb-bg)', color: 'var(--nb-text)' }}>
@@ -80,7 +82,7 @@ export function AppFrame({
             {action}
           </header>
 
-          <main className="min-w-0 flex-1 px-4 pb-28 lg:px-8 lg:pb-12">{children}</main>
+          <main className="min-w-0 flex-1 px-4 pb-32 lg:px-8 lg:pb-12">{children}</main>
 
           <nav
             className="fixed inset-x-0 bottom-0 z-30 lg:hidden"

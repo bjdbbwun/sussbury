@@ -90,3 +90,13 @@ test('the Arabic pass alone is enough when it read Arabic letters', () => {
   const shrink = readFileSync(fileURLToPath(new URL('../src/lib/image-read.ts', import.meta.url)), 'utf8');
   assert.ok(shrink.includes('export const TARGET_SIDE = 1200;'), 'pictures still start at 1600');
 });
+
+test('the reader keeps its worker instead of paying for startup on every picture', () => {
+  const source = readFileSync(fileURLToPath(new URL('../src/lib/ocr-server.ts', import.meta.url)), 'utf8');
+  assert.ok(source.includes('const workers = new Map'), 'the workers are not cached');
+  assert.ok(source.includes('WORKER_TTL_MS'), 'the cache has no lifetime');
+  // A successful read must not terminate the worker it just used.
+  const readWith = source.slice(source.indexOf('async function readWith'), source.indexOf('export async function readImageText'));
+  assert.equal(readWith.includes('finally'), false, 'readWith still terminates in a finally block');
+  assert.ok(readWith.includes('workers.delete(model)'), 'a failed worker is never dropped');
+});

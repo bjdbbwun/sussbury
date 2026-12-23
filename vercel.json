@@ -37,6 +37,10 @@
   ],
   "crons": [
     {
+      "path": "/api/v1/internal/purge-sos-locations",
+      "schedule": "20 4 * * *"
+    },
+    {
       "path": "/api/v1/internal/ingest/cert_polska",
       "schedule": "47 3 * * *"
     },
@@ -55,6 +59,10 @@
     {
       "path": "/api/v1/internal/ingest/phishtank",
       "schedule": "47 4 * * *"
+    },
+    {
+      "path": "/api/v1/internal/ingest/phishing_database",
+      "schedule": "17 6 * * *"
     }
   ],
   "headers": [

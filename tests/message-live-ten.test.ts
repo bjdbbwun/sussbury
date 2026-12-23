@@ -248,14 +248,21 @@ test('the brand reason talks about the domain, and the job reason about a figure
 // One word per verdict, in every language. The card and the history both read
 // this table, so a suspicious check cannot read «خطر» on one and «لم نتأكد» on
 // the other, and a green result cannot promise «سالم».
-test('the four verdict words are distinct, and safe does not claim safety', () => {
+test('the verdict words are distinct, and only a proven domain is green', () => {
   for (const [language, words] of Object.entries(VERDICT_WORDS)) {
     const values = Object.values(words);
-    assert.equal(new Set(values).size, 4, `${language} repeats a word: ${values.join(' / ')}`);
+    assert.equal(new Set(values).size, 5, `${language} repeats a word: ${values.join(' / ')}`);
     assert.notEqual(words.suspicious, words.dangerous, `${language}: suspicious borrows the word for danger`);
+    assert.notEqual(words.safe, words.verified, `${language}: a quiet scan wears the green word`);
+    // A quiet scan is the grey word, whatever the caller asks for.
     assert.equal(verdictWord('safe', language), words.safe);
+    // The green word is only reachable with the proof.
+    assert.equal(verdictWord('safe', language, true), words.verified);
+    assert.equal(verdictWord('suspicious', language, true), words.suspicious);
   }
-  assert.notEqual(VERDICT_WORDS.Arabic.safe, 'سالم', 'the green result still says «سالم»');
+  assert.notEqual(VERDICT_WORDS.Arabic.safe, 'سالم', 'the quiet result still says «سالم»');
+  assert.equal(VERDICT_WORDS.Arabic.safe, 'لم نجد دليلًا');
+  assert.equal(VERDICT_WORDS.Arabic.verified, 'موثق');
   assert.equal(VERDICT_WORDS.Arabic.suspicious, 'مشبوه');
   assert.equal(VERDICT_WORDS.Arabic.dangerous, 'خطر');
 });

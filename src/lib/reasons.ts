@@ -76,7 +76,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_LINK: 'The message contains a link.',
     PHONE_OFFICIAL_CHANNEL: 'The number {number} in the message is {purpose} for {institution}. That does not prove the message came from them, so call the number you already know.',
     PHONE_NOT_IN_REGISTRY: 'We hold no registry entry for the number {number} in this message.',
-    DNS_NO_RECORD: 'The domain name does not resolve, so nothing could be opened.',
+    DNS_NO_RECORD: 'This domain is not registered right now, so its content cannot be checked. A site that is gone is not proof that it was never a scam.',
     DOMAIN_AGE_NEW: 'The domain was registered {days} days ago.',
     DOMAIN_AGE_YOUNG: 'The domain was registered {days} days ago, which is recent.',
     DOMAIN_AGE_UNKNOWN: 'The registry did not return a registration date.',
@@ -109,6 +109,9 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_PAYOUT_RECEIPT: 'It is a payout receipt: a recipient, an amount, a payment rail and a reference, in the template these earning apps post.',
     MSG_PRIVATE_HANDOFF: 'It offers a way to make money and moves you into private messages to continue, where nothing can be checked.',
     MSG_ADVANCED_FEE: 'It offers a prize or a payout and wants a payment before it releases it, which is the advance-fee shape.',
+    AI_ESTIMATE: 'A language model estimates: {sentence}',
+    VERIFIED_DOMAIN: 'The domain is proven to belong to {brand}.',
+    VERIFIED_DOMAIN_LISTED: 'A blocklist names this domain, but the domain is proven to belong to {brand}. That is a list error, and it is flagged for review.',
     AI_READ: 'The rules did not recognise this message, so a language model read it as well.',
     AI_UNDECIDED: 'The model could not decide either, so this message stays unconfirmed.',
     AI_UNAVAILABLE: 'The deeper read did not run, so this message stays unconfirmed.',
@@ -135,7 +138,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     HTTPS_DOWNGRADE: 'عند فتحه، انتقل الاتصال من مشفر إلى غير مشفر في الموقع نفسه.',
     HTTPS_DOWNGRADE_OFFSITE: 'عند فتحه، انتقل الاتصال من مشفر إلى غير مشفر في ⁨{host}⁩.',
     OWNED_DOMAIN_NOT_READ: 'هذا نطاق تابع للعلامة نفسها. تعذر قراءة الصفحة اليوم، والملكية هي الدليل.',
-    CERT_AGE_NEW: 'شهادة الأمان لهذا الموقع صدرت منذ ⁨{days}⁩ أيام (⁨{issuer}⁩).',
+    CERT_AGE_NEW: 'شهادة الأمان لهذا الموقع صدرت {daysAgo} (⁨{issuer}⁩).',
     REDIRECT_THROUGH_SHORTENER: 'عند فتحه مرّ عبر مختصر روابط (⁨{host}⁩)، وهذا يخفي وجهته.',
     REDIRECT_TO_FREE_HOST: 'يحوّل إلى موقع على استضافة مجانية (⁨{host}⁩).',
     HOSTING_DISPOSABLE: 'خوادم الأسماء للنطاق تابعة لمزود مجاني أو مؤقت (⁨{nameserver}⁩).',
@@ -169,9 +172,9 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_LINK: 'الرسالة تحتوي على رابط.',
     PHONE_OFFICIAL_CHANNEL: 'الرقم ⁨{number}⁩ مكتوب في الرسالة، وهو {purpose} لدى {institution}. لكن هذا لا يثبت أن الرسالة منهم، اتصل بالرقم الذي تعرفه.',
     PHONE_NOT_IN_REGISTRY: 'الرقم ⁨{number}⁩ المذكور في الرسالة غير موجود في سجلنا.',
-    DNS_NO_RECORD: 'اسم النطاق لا يُحلَّل، لذلك تعذر فتح الموقع.',
-    DOMAIN_AGE_NEW: 'النطاق مسجل منذ ⁨{days}⁩ أيام.',
-    DOMAIN_AGE_YOUNG: 'النطاق مسجل منذ ⁨{days}⁩ أيام، وهذا قريب.',
+    DNS_NO_RECORD: 'هذا النطاق غير مسجَّل حاليًا، ولا يمكن فحص محتواه. غياب الموقع لا يعني أنه لم يكن احتيالًا.',
+    DOMAIN_AGE_NEW: 'النطاق مسجل {daysAgo}.',
+    DOMAIN_AGE_YOUNG: 'النطاق مسجل {daysAgo}، وهذا قريب.',
     DOMAIN_AGE_UNKNOWN: 'السجل لم يُرجع تاريخ التسجيل.',
     BRAND_IMPERSONATION: 'النطاق يقلد ⁨{brand}⁩ وليس تابعاً لها.',
     DESTINATION_BRAND: 'الرابط يؤدي إلى ⁨{host}⁩، وهو نطاق يقلد ⁨{brand}⁩.',
@@ -194,7 +197,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     WRAPPED_LINK_UNREACHABLE: 'هذا الرابط يمر عبر ⁨{wrapper}⁩ إلى ⁨{destination}⁩، وتعذر فتح الوجهة.',
     FEED_HIT_NOT_CHECKED: 'هذا العنوان مدرج في قائمة عامة للنطاقات الضارة، وتعذر فتح الصفحة حيث كانت محفوظة، لذلك لم تُفحص.',
     FEED_ERROR_BRAND_OWNED: 'قائمة عامة أشارت إلى هذا العنوان، لكنه تابع لـ⁨{brand}⁩، لذلك يُعامَل الإدراج كخطأ في القائمة لا كدليل.',
-    NO_SIGNALS: 'لم يجد أي فحص مشكلة.',
+    NO_SIGNALS: 'لم يجد الفحص أي مشكلة.',
     URL_INVALID: 'هذا ليس عنوان ويب صحيحاً.',
     MSG_COMPENSATION: 'تعرض عليك تعويضاً من صندوق لا يراسل الناس، وتطلب منك أن تتحرك: رابطاً أو اتصالاً أو معلوماتك البنكية.',
     MSG_INVESTMENT: 'تُظهر ربحاً وتطلب رسوماً للإفراج عنه، وهكذا تأخذ هذه المنصات المال.',
@@ -202,6 +205,9 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_PAYOUT_RECEIPT: 'الرسالة إثبات سحب: اسم مستفيد ومبلغ ووسيلة دفع ورقم معاملة، بالقالب الذي تنشره تطبيقات الربح.',
     MSG_PRIVATE_HANDOFF: 'الرسالة تعرض طريقة للربح وتنقلك إلى الرسائل الخاصة للمتابعة، حيث لا يمكن التحقق من شيء.',
     MSG_ADVANCED_FEE: 'تعرض جائزة أو مبلغاً وتطلب دفعاً قبل أن تسلّمه، وهذا شكل الدفع المسبق.',
+    AI_ESTIMATE: 'تقدير من نموذج لغوي: {sentence}',
+    VERIFIED_DOMAIN: 'النطاق مُثبَت أنه يخص {brand}.',
+    VERIFIED_DOMAIN_LISTED: 'لائحة حجب تذكر هذا النطاق، لكن النطاق مُثبَت أنه يخص {brand}. هذا خطأ في اللائحة، وقد سُجّل للمراجعة.',
     AI_READ: 'القواعد لم تتعرف على هذه الرسالة، لذلك قرأها نموذج لغوي أيضاً.',
     AI_UNDECIDED: 'لم يستطع النموذج أن يحسم الأمر أيضاً، لذلك بقيت الرسالة غير مؤكدة.',
     AI_UNAVAILABLE: 'لم يتم الفحص الإضافي، لذلك بقيت الرسالة غير مؤكدة.',
@@ -259,7 +265,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     LISTED_BLOCKLIST: 'Cette adresse figure sur une liste publique de domaines malveillants connus ({source}).',
     LISTED_CANDIDATE: 'Ce nom figure sur une liste de domaines ressemblants, pas sur une liste de sites pris en train d’hameçonner. La ressemblance est un indice, pas une preuve.',
     PAGE_DOMAIN_FOR_SALE: 'Le domaine est mis en vente, et rien ne montre qu’il ait servi à hameçonner.',
-    DNS_NO_RECORD: "Le nom de domaine ne se résout pas, donc rien n'a pu être ouvert.",
+    DNS_NO_RECORD: 'Ce domaine n\'est pas enregistré actuellement, donc son contenu ne peut pas être vérifié. Un site disparu ne prouve pas qu\'il n\'a jamais été une arnaque.',
     DOMAIN_AGE_NEW: 'Le domaine a été enregistré il y a {days} jours.',
     DOMAIN_AGE_YOUNG: 'Le domaine a été enregistré il y a {days} jours, ce qui est récent.',
     DOMAIN_AGE_UNKNOWN: 'Le registre n\'a pas renvoyé de date d\'enregistrement.',
@@ -295,6 +301,9 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_PRIVATE_HANDOFF: "Il propose un moyen de gagner de l'argent et vous fait passer en messages privés, où rien ne peut être vérifié.",
     MSG_ADVANCED_FEE: "Il annonce un prix ou une somme et demande un paiement avant de le remettre : c'est la forme de l'acompte exigé d'avance.",
     MSG_NOTHING_FOUND: 'Nous n’avons rien trouvé de suspect, ce qui ne veut pas dire que c’est sûr.',
+    AI_ESTIMATE: 'Estimation d’un modèle de langage : {sentence}',
+    VERIFIED_DOMAIN: 'Le domaine est prouvé comme appartenant à {brand}.',
+    VERIFIED_DOMAIN_LISTED: 'Une liste de blocage cite ce domaine, mais il est prouvé qu’il appartient à {brand}. C’est une erreur de liste, signalée pour vérification.',
     AI_READ: "Les règles n'ont pas reconnu ce message, un modèle de langage l'a donc lu aussi.",
     AI_UNDECIDED: "Le modèle n'a pas pu trancher non plus, ce message reste donc non confirmé.",
     AI_UNAVAILABLE: "La lecture approfondie n'a pas eu lieu, ce message reste donc non confirmé.",
@@ -334,7 +343,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     LISTED_BLOCKLIST: 'Esta dirección está en una lista pública de dominios maliciosos conocidos ({source}).',
     LISTED_CANDIDATE: 'Este nombre está en una lista de dominios parecidos, no en una lista de sitios vistos pescando datos. El parecido es una pista, no una prueba.',
     PAGE_DOMAIN_FOR_SALE: 'El dominio está en venta, y no encontramos prueba de que se haya usado para estafar.',
-    DNS_NO_RECORD: 'El nombre de dominio no resuelve, así que no se pudo abrir nada.',
+    DNS_NO_RECORD: 'Este dominio no está registrado ahora mismo, así que su contenido no se puede comprobar. Que un sitio desaparezca no prueba que nunca fuera una estafa.',
     DOMAIN_AGE_NEW: 'El dominio se registró hace {days} días.',
     DOMAIN_AGE_YOUNG: 'El dominio se registró hace {days} días, lo cual es reciente.',
     DOMAIN_AGE_UNKNOWN: 'El registro no devolvió una fecha de registro.',
@@ -388,6 +397,9 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_IMPERSONATION: 'El mensaje dice ser de una empresa o de un servicio.',
     MSG_SHORTENER: 'El enlace del mensaje está acortado, así que no puedes ver adónde lleva.',
     MSG_LINK: 'El mensaje contiene un enlace.',
+    AI_ESTIMATE: 'Estimación de un modelo de lenguaje: {sentence}',
+    VERIFIED_DOMAIN: 'Está probado que el dominio pertenece a {brand}.',
+    VERIFIED_DOMAIN_LISTED: 'Una lista de bloqueo cita este dominio, pero está probado que pertenece a {brand}. Es un error de la lista, y queda marcado para revisión.',
     AI_READ: 'Las reglas no reconocieron este mensaje, así que también lo leyó un modelo de lenguaje.',
     AI_UNDECIDED: 'El modelo tampoco pudo decidir, así que el mensaje queda sin confirmar.',
     AI_UNAVAILABLE: 'La lectura más profunda no se hizo, así que el mensaje queda sin confirmar.',
@@ -427,7 +439,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     LISTED_BLOCKLIST: 'Diese Adresse steht auf einer öffentlichen Liste bekannter bösartiger Domains ({source}).',
     LISTED_CANDIDATE: 'Dieser Name steht auf einer Liste ähnlicher Domains, nicht auf einer Liste von Seiten, die beim Phishing beobachtet wurden. Die Ähnlichkeit ist ein Hinweis, kein Beweis.',
     PAGE_DOMAIN_FOR_SALE: 'Die Domain steht zum Verkauf, und Hinweise auf eine Phishing-Nutzung haben wir nicht gefunden.',
-    DNS_NO_RECORD: 'Der Domainname löst nicht auf, es konnte nichts geöffnet werden.',
+    DNS_NO_RECORD: 'Diese Domain ist derzeit nicht registriert, deshalb lässt sich ihr Inhalt nicht prüfen. Eine verschwundene Seite beweist nicht, dass sie nie ein Betrug war.',
     DOMAIN_AGE_NEW: 'Die Domain wurde vor {days} Tagen registriert.',
     DOMAIN_AGE_YOUNG: 'Die Domain wurde vor {days} Tagen registriert, das ist neu.',
     DOMAIN_AGE_UNKNOWN: 'Die Registry hat kein Registrierungsdatum zurückgegeben.',
@@ -481,6 +493,9 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_IMPERSONATION: 'Die Nachricht gibt sich als Unternehmen oder Dienst aus.',
     MSG_SHORTENER: 'Der Link in der Nachricht ist gekürzt, du siehst also nicht, wohin er führt.',
     MSG_LINK: 'Die Nachricht enthält einen Link.',
+    AI_ESTIMATE: 'Schätzung eines Sprachmodells: {sentence}',
+    VERIFIED_DOMAIN: 'Die Domain gehört nachweislich zu {brand}.',
+    VERIFIED_DOMAIN_LISTED: 'Eine Sperrliste nennt diese Domain, sie gehört aber nachweislich zu {brand}. Das ist ein Listenfehler, zur Prüfung markiert.',
     AI_READ: 'Die Regeln haben diese Nachricht nicht erkannt, deshalb hat sie auch ein Sprachmodell gelesen.',
     AI_UNDECIDED: 'Auch das Modell konnte sich nicht entscheiden, die Nachricht bleibt also unbestätigt.',
     AI_UNAVAILABLE: 'Die genauere Prüfung lief nicht, die Nachricht bleibt also unbestätigt.',
@@ -520,7 +535,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     LISTED_BLOCKLIST: 'Dit adres staat op een openbare lijst van bekende kwaadaardige domeinen ({source}).',
     LISTED_CANDIDATE: 'Deze naam staat op een lijst met lijkende domeinen, niet op een lijst met sites die zijn betrapt op phishing. De gelijkenis is een aanwijzing, geen bewijs.',
     PAGE_DOMAIN_FOR_SALE: 'Het domein staat te koop, en bewijs dat het voor phishing is gebruikt, hebben we niet gevonden.',
-    DNS_NO_RECORD: 'De domeinnaam lost niet op, er kon niets worden geopend.',
+    DNS_NO_RECORD: 'Dit domein is op dit moment niet geregistreerd, dus de inhoud kan niet worden gecontroleerd. Een verdwenen site bewijst niet dat het nooit een scam was.',
     DOMAIN_AGE_NEW: 'Het domein is {days} dagen geleden geregistreerd.',
     DOMAIN_AGE_YOUNG: 'Het domein is {days} dagen geleden geregistreerd, dat is recent.',
     DOMAIN_AGE_UNKNOWN: 'Het register gaf geen registratiedatum terug.',
@@ -574,6 +589,9 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     MSG_IMPERSONATION: 'Het bericht doet zich voor als een bedrijf of een dienst.',
     MSG_SHORTENER: 'De link in het bericht is verkort, dus je ziet niet waar hij heen gaat.',
     MSG_LINK: 'Het bericht bevat een link.',
+    AI_ESTIMATE: 'Schatting van een taalmodel: {sentence}',
+    VERIFIED_DOMAIN: 'Het domein is aantoonbaar van {brand}.',
+    VERIFIED_DOMAIN_LISTED: 'Een blokkeerlijst noemt dit domein, maar het is aantoonbaar van {brand}. Dat is een fout in de lijst, gemarkeerd voor controle.',
     AI_READ: 'De regels herkenden dit bericht niet, dus heeft ook een taalmodel het gelezen.',
     AI_UNDECIDED: 'Het model kon ook geen besluit nemen, dus blijft dit bericht onbevestigd.',
     AI_UNAVAILABLE: 'De diepere controle is niet uitgevoerd, dus blijft dit bericht onbevestigd.',
@@ -700,7 +718,9 @@ const SOURCE_LABELS: Record<Lang, Record<string, string>> = {
 
 
 /** Every code the tables know, in the order the English table lists them. */
-export const REASON_CODES: string[] = Object.keys(TEMPLATES.en);
+// The estimate marker is a prefix, not a reason: it never stands alone on a
+// card, so it is not part of the list the coverage tests walk.
+export const REASON_CODES: string[] = Object.keys(TEMPLATES.en).filter((code) => code !== 'AI_ESTIMATE');
 
 /** The sentences themselves, for the test that holds all six languages to the same codes. */
 export const REASON_TEMPLATES: Record<Lang, Record<string, string>> = TEMPLATES;
@@ -729,9 +749,24 @@ export function sourceLabel(source: unknown, language: string): string {
 }
 
 /** A signal's params with any source name swapped for its readable label. */
+// Arabic counts days in fours, and «27 أيام» is the machine talking. The
+// number and its unit are one phrase, so the template takes the phrase.
+export function arabicDaysAgo(days: number): string {
+  const n = Math.max(0, Math.round(days));
+  if (n <= 0) return 'منذ أقل من يوم';
+  if (n === 1) return 'منذ يوم واحد';
+  if (n === 2) return 'منذ يومين';
+  if (n <= 10) return `منذ ${n} أيام`;
+  return `منذ ${n} يومًا`;
+}
+
 function readableParams(signal: ScanSignal, language: string): Record<string, string | number> | undefined {
-  if (!signal.params || !('source' in signal.params)) return signal.params;
-  return { ...signal.params, source: sourceLabel(signal.params.source, language) };
+  const params = signal.params;
+  if (!params) return params;
+  const next: Record<string, string | number> = { ...params };
+  if ('source' in next) next.source = sourceLabel(next.source, language);
+  if (resolveLanguage(language) === 'ar' && typeof next.days === 'number') next.daysAgo = arabicDaysAgo(next.days);
+  return next;
 }
 
 export function renderReasons(signals: ScanSignal[] | undefined, language: string, limit?: number): string[] {
@@ -746,9 +781,24 @@ export function renderReasons(signals: ScanSignal[] | undefined, language: strin
     // A sentence missing in this language is better shown in English than
     // dropped: the reason is the argument, and a French message check used to
     // land on a bare verdict.
-    const template = templates[signal.code] ?? TEMPLATES.en[signal.code];
+    // A code that starts with AI_ came from the model, not from a rule. It
+    // carries the rule code it maps to, so the sentence is the same one the
+    // fact would get, and the estimate marker in front of it is what stops the
+    // reader taking a model's reading for a measurement.
+    // AI_READ and its siblings are sentences of their own; AI_MSG_* is a rule
+    // fact the model raised. The first keeps its sentence, the second borrows
+    // the rule's sentence and wears the estimate marker, so a reading is never
+    // shown with the words of a measurement.
+    const own = templates[signal.code] ?? TEMPLATES.en[signal.code];
+    const base = own ? '' : signal.code.slice(3);
+    const mapped = !own && signal.code.startsWith('AI_') ? templates[base] ?? TEMPLATES.en[base] : undefined;
+    const template = own ?? mapped;
     if (!template) continue;
-    const line = fill(template, readableParams(signal, lang));
+    let line = fill(template, readableParams(signal, lang));
+    if (!own) {
+      const marker = templates.AI_ESTIMATE ?? TEMPLATES.en.AI_ESTIMATE;
+      line = fill(marker, { sentence: line });
+    }
     if (seen.has(line)) continue;
     seen.add(line);
     lines.push(line);

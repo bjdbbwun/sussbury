@@ -1,14 +1,18 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copyFor, type Language } from '../i18n';
-import { fileVerdictLine, inputCopy, verdictLine } from '../i18n/check';
+import { fileVerdictLine, inputCopy, messageVerdictLine, verdictLine } from '../i18n/check';
 import { getAuthHeaders } from '../lib/api';
 import { renderReasons } from '../lib/reasons';
 import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
 import { readImage } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
+import supabase from '../lib/supabase';
 import { verdictMeta, type ScanRow } from '../lib/types';
+import { isVerifiedDomain } from '../lib/verdict-card';
 import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
+import { ScanScreen } from './ScanScreen';
+import { ResultScreen } from './ResultScreen';
 import { ResultFeedback } from './ResultFeedback';
 
 /* ---------------------------------------------------------------------------
@@ -47,6 +51,8 @@ interface Answer {
   model?: string;
   /** The rule codes, never the page text. */
   signalCodes?: string[];
+  /** True when the engine proved the domain belongs to the name it carries. */
+  verified?: boolean;
 }
 
 // The word under the preview: what was checked. A wallet address is not a
@@ -83,6 +89,11 @@ function metaKindOf(contentType: unknown, fallback: 'url' | 'message' | 'wallet'
   return fallback;
 }
 
+// The sentence under the verdict names what was checked. A message read as a
+// link told its reader «هذا الرابط» about a text message.
+const lineTable = (kind: 'url' | 'wallet' | 'message' | 'image' | 'file', language: Language) =>
+  kind === 'message' ? messageVerdictLine[language] : verdictLine[language];
+
 export function ScanNeonScreen({
   language,
   history,
@@ -91,6 +102,7 @@ export function ScanNeonScreen({
   onNav,
   onScanned,
   onBack,
+  onHelp,
   bare = false,
 }: {
   language: Language;
@@ -102,6 +114,8 @@ export function ScanNeonScreen({
   onScanned?: () => void;
   /** Leaves the screen: the header's back control, when the screen draws one. */
   onBack?: () => void;
+  /** Opens the help sheet, the same one the settings screen opens. */
+  onHelp?: () => void;
   /** Drawn inside the app frame: no top bar and no rail of its own. */
   bare?: boolean;
 }) {
@@ -115,6 +129,9 @@ export function ScanNeonScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  // The row this result is stored as. Saving is a flag on that row, so the person
+  // can come back to it without searching the whole history.
+  const [savedScan, setSavedScan] = useState<{ id: string; saved: boolean } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const newest = history[0];
@@ -184,8 +201,8 @@ export function ScanNeonScreen({
         setError(cause);
         setAnswer({
           tone: 'unknown',
-          label: verdictMeta('unknown', null, copy, verdictLine[language], kind).label,
-          line: verdictLine[language].unknown,
+          label: verdictMeta('unknown', null, copy, lineTable(kind, language), kind).label,
+          line: lineTable(kind, language).unknown,
           reasons: [],
           preview: value.length > 80 ? `${value.slice(0, 77)}…` : value,
           meta: [word(kind), clock()],
@@ -200,8 +217,8 @@ export function ScanNeonScreen({
       // decided the type itself. The row and the card now say one word.
       const shownKind = metaKindOf(payload?.scan?.contentType, kind);
       const basis = payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules';
-      const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, verdictLine[language], kind, basis);
       const signals = Array.isArray(payload?.evidence?.signals) ? payload.evidence.signals : [];
+      const meta = verdictMeta(tone === 'unknown' ? 'unknown' : (tone as 'safe' | 'suspicious' | 'dangerous'), payload?.scan?.riskLevel ?? null, copy, lineTable(shownKind, language), kind, basis, null, isVerifiedDomain(signals));
       const level = payload?.scan?.riskLevel;
       const riskLevel = level === 'low' || level === 'medium' || level === 'high' || level === 'critical' ? level : null;
       const score = typeof payload?.scan?.riskScore === 'number' ? payload.scan.riskScore : null;
@@ -212,11 +229,17 @@ export function ScanNeonScreen({
       const explanation = found
         ? explainVerdict({ verdict: tone, signals, kind, content: value, language })
         : null;
+      // A green card that says only «موثق» leaves the person guessing what was
+      // proven. The proof is the engine's own sentence about the domain, and it
+      // is the headline when there is nothing else to say.
+      const proofLine = isVerifiedDomain(signals)
+        ? renderReasons(signals.filter((signal: { code?: string }) => signal?.code === 'VERIFIED_DOMAIN'), language, 1)[0] ?? null
+        : null;
       setAnswer({
         tone,
         label: meta.label,
         line: meta.line,
-        headline: explanation?.headline ?? null,
+        headline: explanation?.headline ?? proofLine ?? null,
         evidence: explanation?.evidence ?? [],
         notes: explanation?.notes ?? [],
         reasons: explanation?.supporting ?? [],
@@ -229,6 +252,7 @@ export function ScanNeonScreen({
         kind: isUrl ? 'url' : kind === 'wallet' ? 'wallet' : 'message',
         model: typeof payload?.scan?.aiModel === 'string' ? payload.scan.aiModel : 'rules-only',
         signalCodes: signals.map((signal: { code?: string }) => String(signal?.code ?? '')).filter(Boolean),
+        verified: isVerifiedDomain(signals),
       });
       setField('');
       onScanned?.();
@@ -239,6 +263,46 @@ export function ScanNeonScreen({
     } finally {
       setBusy(false);
     }
+  };
+
+  useEffect(() => {
+    if (!answer) {
+      setSavedScan(null);
+      return;
+    }
+    let alive = true;
+    // The row is written by the server as the check finishes, so it can land a
+    // moment after the answer does. Three tries, then the button simply is not
+    // offered rather than promising a save that has nothing to write to.
+    void (async () => {
+      for (let attempt = 0; attempt < 4 && alive; attempt += 1) {
+        const { data } = await (supabase as any)
+          .from('scan_history')
+          .select('id, saved')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (data) {
+          if (alive) setSavedScan({ id: data.id, saved: Boolean(data.saved) });
+          return;
+        }
+        await new Promise((resolve) => { setTimeout(resolve, 1500); });
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [answer]);
+
+  // Optimistic: the word changes the moment the finger lifts, and goes back if
+  // the write fails.
+  const toggleSaved = async () => {
+    if (!savedScan) return;
+    const next = !savedScan.saved;
+    setSavedScan({ ...savedScan, saved: next });
+    const { data, error } = await (supabase as any).rpc('toggle_saved_scan', { p_scan_id: savedScan.id });
+    if (error) setSavedScan({ ...savedScan, saved: !next });
+    else if (typeof data === 'boolean') setSavedScan({ ...savedScan, saved: data });
   };
 
   const submit = async (raw?: string, fromPicture = false) => {
@@ -330,6 +394,61 @@ export function ScanNeonScreen({
     }
   };
 
+  // The check screen is the dark design now; the result still renders through
+  // the existing card until its own screen is converted.
+  if (!answer) {
+    return (
+      <ScanScreen
+        language={language}
+        value={field}
+        onValue={setField}
+        onSubmit={() => void submit()}
+        busy={busy}
+        error={error}
+        onPaste={() => {
+          void navigator.clipboard?.readText?.().then((text) => {
+            if (text) setField(text);
+          }).catch(() => undefined);
+        }}
+        onPick={onPicture}
+      />
+    );
+  }
+
+  if (answer) {
+    return (
+      <ResultScreen
+        language={language}
+        kind={answer.kind ?? 'message'}
+        tone={answer.tone}
+        label={answer.label}
+        line={answer.line}
+        headline={answer.headline}
+        reasons={answer.reasons}
+        notes={answer.notes}
+        meta={answer.meta}
+        preview={answer.content || answer.preview}
+        onBack={onBack}
+        onAgain={() => {
+          setAnswer(null);
+          setField('');
+          setError(null);
+        }}
+        saved={savedScan?.saved ?? false}
+        canSave={Boolean(savedScan)}
+        onToggleSaved={() => void toggleSaved()}
+        onShare={() => {
+          const text = [answer.label, answer.line].filter(Boolean).join(' - ');
+          if (navigator.share) {
+            void navigator.share({ title: answer.label, text }).catch(() => undefined);
+            return;
+          }
+          void navigator.clipboard?.writeText?.(text).catch(() => undefined);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="w-full">
       <ScanNeon
@@ -340,6 +459,7 @@ export function ScanNeonScreen({
         wide={wide}
         verdict={answer ? answer.tone : null}
         verdictWord={answer?.label}
+        verified={answer?.verified ?? false}
         preview={answer?.preview}
         copyValue={answer?.content ?? ''}
         meta={answer?.meta}

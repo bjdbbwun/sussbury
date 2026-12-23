@@ -42,7 +42,9 @@ test('the notification exists in all six languages and never carries a message',
     const payload = pushPayloadFor(language);
     assert.ok(payload.title.length > 0, language);
     assert.ok(payload.body.length > 0, language);
-    assert.equal(payload.url, '/');
+    // A tap lands on the family screen, where the alert is, never on the first
+    // screen: making someone find the alert again is the opposite of an alert.
+    assert.equal(payload.url, '/family');
     seen.add(payload.body);
   }
   assert.equal(seen.size, 6, 'a language fell back to another');

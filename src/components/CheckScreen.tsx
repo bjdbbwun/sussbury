@@ -17,6 +17,7 @@ import { REPORT_REASONS, formatMoneyTarget, looksLikeMoneyTarget, readMoneyTarge
 import { moneyCopy } from '../lib/money-copy';
 import { formatDay, formatWhen } from '../lib/when';
 import { verdictMeta, type CheckResult, type ScanRow, type ScanSignal, type Verdict } from '../lib/types';
+import { isVerifiedDomain, isVerifiedExplanation } from '../lib/verdict-card';
 import { ResultFeedback } from './ResultFeedback';
 import { verdictFromScan } from '../lib/verdict-card';
 
@@ -614,7 +615,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         ? fileVerdictLine[language]
         : verdictLine[language];
   const meta = result
-    ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url', result.basis ?? 'rules', result.aiStatus ?? null)
+    ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url', result.basis ?? 'rules', result.aiStatus ?? null, isVerifiedDomain(result.signals))
     : null;
   // The taxonomy line is an argument, not decoration: it appears only on a
   // dangerous verdict whose findings name a category. Everywhere else, nothing.
@@ -879,6 +880,14 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           <div className="space-y-4 p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-3">
               <StatusChip tone={meta.tone}>{meta.label}</StatusChip>
+              {/* A finding a model produced is an estimate. The chip says what
+                  was found and this says who found it, so a reading is never
+                  dressed as a measurement. */}
+              {meta.estimate ? (
+                <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">
+                  {meta.estimate}
+                </span>
+              ) : null}
               {/* درجة الخطر is a rule measurement, so it appears only when a rule
                   found something to weigh. A card that found nothing carries no
                   number: a "0" under a green card is a measurement nobody made,
@@ -1006,7 +1015,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         ) : (
           <ul className="divide-y divide-line overflow-hidden rounded-[var(--r-lg)] border border-line bg-surface">
             {history.slice(0, 5).map((row) => {
-              const rowMeta = verdictMeta(row.verdict, row.risk_level, copy, verdictLine[language]);
+              const rowMeta = verdictMeta(row.verdict, row.risk_level, copy, verdictLine[language], 'url', 'rules', null, isVerifiedExplanation(row.explanation));
               return (
                 <li key={row.id} className="flex items-center gap-3 px-3.5 py-3">
                   <StatusChip tone={rowMeta.tone} size="sm">{rowMeta.label}</StatusChip>

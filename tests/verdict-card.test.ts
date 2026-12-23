@@ -6,16 +6,23 @@ import { cardStateFor, verdictFromScan } from '../src/lib/verdict-card.ts';
 // The rule the whole AI layer exists to keep: green with the word safe is a
 // promise that something checked the message. Only a rule may make it.
 
-test('a rule-cleared message is the green word', () => {
+test('a quiet scan is grey and says what it found: no evidence', () => {
   const state = cardStateFor({ verdict: 'safe', basis: 'rules', kind: 'message' });
-  assert.equal(state.label, 'safe');
-  assert.equal(state.green, true);
+  assert.equal(state.label, 'nothingFound');
+  assert.equal(state.green, false);
+  assert.equal(state.tone, 'unknown');
 });
 
-test('a model-only clear keeps the calm treatment and loses the word safe', () => {
+test('a model-only clear is the same grey, never green', () => {
   const state = cardStateFor({ verdict: 'safe', basis: 'model', kind: 'message' });
-  assert.equal(state.label, 'noKnownSign');
-  assert.equal(state.tone, 'safe');
+  assert.equal(state.label, 'nothingFound');
+  assert.equal(state.green, false);
+});
+
+test('the green word belongs to a proven domain and nothing else', () => {
+  assert.equal(cardStateFor({ verdict: 'safe', basis: 'rules', kind: 'url', verified: true }).label, 'verified');
+  assert.equal(cardStateFor({ verdict: 'safe', basis: 'rules', kind: 'url', verified: false }).label, 'nothingFound');
+  assert.equal(cardStateFor({ verdict: 'safe', basis: 'rules', kind: 'url', verified: true }).green, true);
 });
 
 test('an unconfirmed message is never green, whatever the model said', () => {

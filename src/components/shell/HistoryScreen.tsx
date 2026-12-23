@@ -2,7 +2,7 @@
 // they would show, so a chip never promises a row that is not there.
 
 import { useRef, useState } from 'react';
-import { Download, Image as ImageIcon, Link2, MessageSquare, Trash2, Wallet } from 'lucide-react';
+import { Bookmark, Download, Image as ImageIcon, Link2, MessageSquare, Trash2, Wallet } from 'lucide-react';
 import { type Language } from '../../i18n';
 import { Button, Dialog } from '../../ui';
 import { Card, VerdictChip } from './AppFrame';
@@ -12,6 +12,11 @@ import { copyText, copyWords } from '../../lib/copy-text';
 export interface HistoryItem {
   id: string;
   preview: string;
+  /** Why the engine gave this verdict, in one sentence. The message itself is
+      not stored, so this is what tells two message checks apart. */
+  reason?: string;
+  /** Marked by the person to keep. */
+  saved?: boolean;
   tone: Tone;
   label: string;
   time: string;
@@ -29,7 +34,15 @@ export interface HistoryProps {
 }
 
 const KIND_ICON = { url: Link2, message: MessageSquare, wallet: Wallet, image: ImageIcon };
-type Filter = 'all' | 'safe' | 'suspicious' | 'dangerous';
+
+// The icon wears the verdict's colour, the same three tones used everywhere.
+const ROW_SKIN: Record<string, { ink: string; soft: string }> = {
+  dangerous: { ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)' },
+  suspicious: { ink: '#F0B24A', soft: 'rgba(240,178,74,0.12)' },
+  safe: { ink: '#4FDDA0', soft: 'rgba(79,221,160,0.12)' },
+  unknown: { ink: '#AEB7B3', soft: 'rgba(174,183,179,0.10)' },
+};
+type Filter = 'all' | 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 
 export function HistoryScreen({ language, words, rows, onExport, onClear, onCheck }: HistoryProps) {
   const copy = shellCopy(language);
@@ -62,6 +75,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
     safe: rows.filter((row) => row.tone === 'safe').length,
     suspicious: rows.filter((row) => row.tone === 'suspicious').length,
     dangerous: rows.filter((row) => row.tone === 'dangerous').length,
+    unknown: rows.filter((row) => row.tone === 'unknown').length,
   };
   const shown = filter === 'all' ? rows : rows.filter((row) => row.tone === filter);
 
@@ -70,6 +84,8 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
     { id: 'safe', label: words.safe },
     { id: 'suspicious', label: words.suspicious },
     { id: 'dangerous', label: words.dangerous },
+    // Every verdict the list can hold has a chip, so no row is unreachable.
+    { id: 'unknown', label: words.unknown },
   ];
 
   return (
@@ -102,7 +118,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
         </div>
       </div>
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      {/* Every verdict chip is on screen at once: a filter a person has to
+          scroll sideways to find is a filter they never use. */}
+      <div className="flex flex-wrap gap-2">
         {filters.map((item) => {
           const on = filter === item.id;
           return (
@@ -156,6 +174,15 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                       : copy.history.kindMessage;
               const previewText = (row.preview || '').trim();
               const showPreview = previewText.length > 0 && !isKindWord(previewText);
+              // A link row already says its domain, so the type chip would only
+              // repeat it. Other rows keep the chip and get a second line that
+              // tells them apart: the reason for the verdict, or the value.
+              const showKind = row.kind !== 'url';
+              const reasonText = (row.reason || '').trim();
+              // The row leads with what it can say about the content: the value
+              // checked, or the sentence the engine gave when no text is kept.
+              const mainText = showPreview ? previewText : reasonText;
+              const secondLine = showPreview && reasonText ? reasonText : '';
               return (
                 <li
                   key={row.id}
@@ -164,14 +191,21 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                 >
                   <span
                     className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px]"
-                    style={{ background: 'var(--nb-panel)' }}
+                    style={{ background: ROW_SKIN[row.tone]?.soft ?? ROW_SKIN.unknown.soft }}
                   >
-                    <Icon size={15} strokeWidth={1.8} color="var(--nb-muted)" aria-hidden="true" />
+                    <Icon size={15} strokeWidth={1.8} color={ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    {showPreview ? (
-                      <p className="line-clamp-2 text-[13px] leading-relaxed" dir="auto">
-                        {previewText}
+                    {/* Whole sentences, never cut with an ellipsis: a reason a
+                        person cannot finish reading is a reason not shown. */}
+                    {mainText ? (
+                      <p className="text-[13px] leading-relaxed" dir="auto">
+                        {mainText}
+                      </p>
+                    ) : null}
+                    {secondLine ? (
+                      <p className="text-[11.5px] leading-relaxed" dir="auto" style={{ color: 'var(--nb-muted)' }}>
+                        {secondLine}
                       </p>
                     ) : null}
                     <div
@@ -189,12 +223,23 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                       {/* What was checked, as the server recorded it. The row
                           used to carry only an icon, so a picture and a
                           message looked the same in the list. */}
-                      <span
-                        className="rounded-full px-2 py-[2px] text-[10.5px]"
-                        style={{ background: 'var(--nb-panel)', color: 'var(--nb-muted)', border: '1px solid var(--nb-border)' }}
-                      >
-                        {kindText}
-                      </span>
+                      {showKind ? (
+                        <span
+                          className="rounded-full px-2 py-[2px] text-[10.5px]"
+                          style={{ background: 'var(--nb-panel)', color: 'var(--nb-muted)', border: '1px solid var(--nb-border)' }}
+                        >
+                          {kindText}
+                        </span>
+                      ) : null}
+                      {row.saved ? (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[10.5px]"
+                          style={{ background: 'var(--nb-accent-soft)', color: 'var(--nb-accent)' }}
+                        >
+                          <Bookmark size={10} strokeWidth={2} aria-hidden="true" />
+                          {copy.history.savedMark}
+                        </span>
+                      ) : null}
                       <span className="text-[11px] tabular-nums" style={{ color: 'var(--nb-faint)' }}>
                         {row.time}
                       </span>
@@ -214,7 +259,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
         open={confirm}
         onClose={() => setConfirm(false)}
         title={copy.history.clear}
-        description={copy.history.emptyBody}
+        description={copy.history.clearWarn}
         closeLabel={copy.settings.close}
         tone="danger"
         footer={
@@ -222,8 +267,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
             <Button variant="secondary" onClick={() => setConfirm(false)}>
               {copy.family.cancel}
             </Button>
+            {/* Red, not green: this button deletes everything. */}
             <Button
-              variant="primary"
+              variant="danger"
               onClick={() => {
                 setConfirm(false);
                 onClear();

@@ -53,20 +53,89 @@ export function publicKey(env: PushEnv = process.env): string | null {
   return key || null;
 }
 
-/** The notification, in the language the guardian reads the app in. */
-const WORDS: Record<string, { title: string; body: string }> = {
-  ar: { title: 'تنبيه من سُسبري', body: 'فحص أحد أفراد دائرتك شيئاً خطيراً. افتح التطبيق لترى ما كان.' },
-  en: { title: 'Sussbury alert', body: 'Someone in your family circle checked something dangerous. Open the app to see what it was.' },
-  fr: { title: 'Alerte Sussbury', body: "Quelqu'un de votre cercle familial a vérifié quelque chose de dangereux. Ouvrez l'application pour voir quoi." },
-  es: { title: 'Aviso de Sussbury', body: 'Alguien de tu círculo familiar ha comprobado algo peligroso. Abre la app para verlo.' },
-  de: { title: 'Sussbury-Hinweis', body: 'Jemand aus deinem Familienkreis hat etwas Gefährliches geprüft. Öffne die App, um es zu sehen.' },
-  nl: { title: 'Sussbury-melding', body: 'Iemand uit je familiekring heeft iets gevaarlijks gecontroleerd. Open de app om het te zien.' },
+/**
+ * What kind of alert this is. The words differ, and so does what the person
+ * reading them should do.
+ */
+export type PushKind = 'threat' | 'sos';
+
+export interface PushContext {
+  /** The alert row, so a tap lands on that alert and not on the first screen. */
+  alertId?: string | null;
+  kind?: PushKind;
+  /** The name of the person the alert is about, when the server knows it. */
+  name?: string | null;
+}
+
+/**
+ * The notification, in the language the guardian reads the app in.
+ *
+ * Two things it must do, and a third it must not: say what happened, say what
+ * to do about it in one sentence a person can act on while standing up, and
+ * never carry the checked message's text. A push about an alert that does not
+ * say what to do is a push that makes someone open an app to find out how
+ * worried to be.
+ */
+const WORDS: Record<string, {
+  threatTitle: string;
+  threatBody: (name: string) => string;
+  sosTitle: string;
+  sosBody: (name: string) => string;
+}> = {
+  ar: {
+    threatTitle: 'تحذير: فحص خطير',
+    threatBody: (name) => `${name} فحص شيئًا خطيرًا. لا تفتح الرابط، ولا تعطِ أي معلومة، وتكلم معه الآن.`,
+    sosTitle: 'طلب نجدة',
+    sosBody: (name) => `${name} طلب النجدة. اتصل به الآن، وإن لم يجب فاتصل بمن هو معه.`,
+  },
+  en: {
+    threatTitle: 'Warning: a dangerous check',
+    threatBody: (name) => `${name} checked something dangerous. Do not open the link, give no information, and talk to them now.`,
+    sosTitle: 'SOS',
+    sosBody: (name) => `${name} asked for help. Call them now; if there is no answer, call whoever is with them.`,
+  },
+  fr: {
+    threatTitle: 'Alerte : vérification dangereuse',
+    threatBody: (name) => `${name} a vérifié quelque chose de dangereux. N’ouvrez pas le lien, ne donnez aucune information et parlez-lui maintenant.`,
+    sosTitle: 'SOS',
+    sosBody: (name) => `${name} demande de l’aide. Appelez-le maintenant ; sans réponse, appelez la personne qui est avec lui.`,
+  },
+  es: {
+    threatTitle: 'Aviso: comprobación peligrosa',
+    threatBody: (name) => `${name} ha comprobado algo peligroso. No abras el enlace, no des información y habla con esa persona ahora.`,
+    sosTitle: 'SOS',
+    sosBody: (name) => `${name} pide ayuda. Llámale ahora; si no responde, llama a quien esté con él.`,
+  },
+  de: {
+    threatTitle: 'Warnung: gefährliche Prüfung',
+    threatBody: (name) => `${name} hat etwas Gefährliches geprüft. Öffne den Link nicht, gib keine Information und sprich jetzt mit der Person.`,
+    sosTitle: 'SOS',
+    sosBody: (name) => `${name} bittet um Hilfe. Ruf jetzt an; wenn niemand abnimmt, ruf die Person an, die dabei ist.`,
+  },
+  nl: {
+    threatTitle: 'Waarschuwing: gevaarlijke controle',
+    threatBody: (name) => `${name} heeft iets gevaarlijks gecontroleerd. Open de link niet, geef geen informatie en bel nu met die persoon.`,
+    sosTitle: 'SOS',
+    sosBody: (name) => `${name} vraagt om hulp. Bel nu; als er niemand opneemt, bel wie er bij is.`,
+  },
 };
 
-export function pushPayloadFor(language: string | null | undefined): PushPayload {
+export function pushPayloadFor(
+  language: string | null | undefined,
+  context: PushContext = {},
+): PushPayload {
   const code = String(language ?? '').trim().toLowerCase();
   const words = WORDS[code] ?? WORDS.en;
-  return { title: words.title, body: words.body, url: '/' };
+  const name = String(context.name ?? '').trim() || (code === 'ar' ? 'فرد من دائرتك' : 'Someone in your circle');
+  const sos = context.kind === 'sos';
+  // A tap lands on the alert itself. The first screen would make the person
+  // find the alert again in a list, which is the opposite of an alert.
+  const url = context.alertId ? `/family?alert=${encodeURIComponent(context.alertId)}` : '/family';
+  return {
+    title: sos ? words.sosTitle : words.threatTitle,
+    body: sos ? words.sosBody(name) : words.threatBody(name),
+    url,
+  };
 }
 
 export interface PushSendResult {

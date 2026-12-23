@@ -16,7 +16,7 @@ import { getDomain, parse as parseHost } from "tldts";
 import { hostSkeleton, stripInvisible, textSkeleton } from "./src/lib/host-skeleton.js";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { moroccanBrandInHost, moroccanBrandInTitle } from "./moroccan-brands.js";
+import { moroccanBrandInHost, moroccanBrandInTitle, officialMoroccanBrand } from "./moroccan-brands.js";
 import { GOVERNMENT_BRANDS, isGovernmentBrand } from "./src/lib/government-brands.js";
 import { isVerifiedBrandDomain } from "./src/lib/verified-brand-domains.js";
 import { detectProofAsk } from "./src/lib/proof-asks.js";
@@ -54,7 +54,10 @@ const FEED_TTL_MS = 60 * 60 * 1000;
 // then, so the answer is built from that. Two seconds, not three: a faster honest
 // unknown beats a slower one.
 const PAGE_BODY_BUDGET_MS = 2000;
-const PAGE_TIMEOUT_MS = 8000;
+// A page that has not answered in a second and a bit is not going to answer in
+// time to be useful: the person is holding the phone, waiting. The verdict says
+// what could not be checked instead of making them wait for it.
+const PAGE_TIMEOUT_MS = 1200;
 const MAX_PAGE_BYTES = 200_000;
 const MAX_REDIRECTS = 5;
 // Total outbound time for one page walk, redirects included.
@@ -113,7 +116,7 @@ export function detectPasswordField(html: string): boolean {
 // Hosted form services. A small site that sends its contact form to Formspree,
 // Google Forms or a newsletter provider is not exfiltrating anything, and
 // flagging it told a Marrakech hotel that its own site was suspicious.
-const FORM_ENDPOINT_ALLOWLIST = new Set([
+export const FORM_ENDPOINT_ALLOWLIST = new Set([
   "formspree.io", "docs.google.com", "forms.gle", "typeform.com", "jotform.com",
   "mailchimp.com", "list-manage.com", "hubspot.com", "hsforms.com", "hsforms.net",
   "web3forms.com", "getform.io", "usebasin.com", "formsubmit.co", "tally.so",
@@ -396,7 +399,7 @@ export function detectOffsitePayment(html: string): boolean {
 
 // Free hosting: a shop can live here legitimately, so this is only ever
 // context, never a finding on its own.
-const FREE_HOSTS = ["weebly.com", "wixsite.com", "blogspot.com", "wordpress.com", "github.io",
+export const FREE_HOSTS = ["weebly.com", "wixsite.com", "blogspot.com", "wordpress.com", "github.io",
   "netlify.app", "vercel.app", "web.app", "firebaseapp.com", "000webhostapp.com", "glitch.me",
   "sites.google.com", "tumblr.com", "jimdofree.com", "webnode.page",
   "pages.dev", "workers.dev", "r2.dev", "webflow.io", "bubbleapps.io", "carrd.co", "notion.site"];
@@ -1332,8 +1335,20 @@ const SEVERITY_WEIGHT: Record<SignalSeverity, number> = { proof: 100, high: 40, 
  */
 export const DNS_ONLY_FEED = "destroylist";
 
+/**
+ * Feeds whose entry is a lead, not a finding.
+ *
+ * Phishing.Database is a community list whose entries are tested for liveness
+ * by its maintainers, not pages a publisher confirmed one by one, and its own
+ * issue tracker carries a steady stream of false-positive reports. A hit from
+ * it raises a verdict to suspicious and no further, which is the same treatment
+ * destroylist's DNS-verified file gets. A feed that starts confirming each page
+ * itself moves to the full weight instead of being assumed into it.
+ */
+export const LEAD_ONLY_FEEDS = new Set([DNS_ONLY_FEED, "phishing_database"]);
+
 export function blocklistHitSeverity(source: string | null | undefined): SignalSeverity {
-  return String(source ?? "").trim().toLowerCase() === DNS_ONLY_FEED ? "medium" : "high";
+  return LEAD_ONLY_FEEDS.has(String(source ?? "").trim().toLowerCase()) ? "medium" : "high";
 }
 
 /**
@@ -1623,7 +1638,19 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // waits until the page has been opened, because a hit on a shared host
   // (docs.google.com, forms.office.com) is where a phishing page lives under a
   // name we trust, and a hit we overrule is not a blocklist. See step 4d.
-  const ownedBrand = isBrandOwnedHost(host);
+  // Ownership, from the two registries that prove it: the global brand list,
+  // and the Moroccan one, whose entries carry the evidence line that put each
+  // domain there. A brand we have only seen through DNS is not proof enough to
+  // hand out the green word, so a dns-only entry keeps the ordinary path.
+  const moroccanOfficial = officialMoroccanBrand(host);
+  const provenMoroccan = moroccanOfficial && moroccanOfficial.confidence !== "dns-only" ? moroccanOfficial : null;
+  const ownedBrand = isBrandOwnedHost(host) ?? (provenMoroccan ? provenMoroccan.id : null);
+  // Said out loud so the app can use it. The card's green word means one thing
+  // - this domain is proven to belong to the name it carries - and that fact is
+  // measured here, never inferred on the client from a quiet scan.
+  if (ownedBrand) {
+    signals.push({ code: "VERIFIED_DOMAIN", severity: "info", params: { brand: provenMoroccan ? provenMoroccan.name : ownedBrand } });
+  }
   const feedHit = signals.some((signal) => signal.code === "LISTED_BLOCKLIST");
   if (ownedBrand && feedHit) {
     console.error(`[Sussbury Feed Error] blocklist listed ${host}, which belongs to ${ownedBrand}`);
@@ -1830,16 +1857,30 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   const apex = registrableDomain(host);
   const atBrandApex = host === apex || host === `www.${apex}`;
   const pageOpened = page.reached && typeof page.status === "number" && page.status >= 200 && page.status < 300;
-  if (ownedBrand && feedHit && atBrandApex && pageOpened) {
+  if (ownedBrand && feedHit && atBrandApex) {
     const hit = signals.find((signal) => signal.code === "LISTED_BLOCKLIST");
     if (hit) {
       hit.severity = "low";
       hit.params = { ...(hit.params ?? {}), downgraded: "the brand owns this domain" };
     }
+    // The domain is proven to be the brand's own, so a list that names it is
+    // wrong about the name. That is not danger to the person: it is a lead and
+    // a list error, said as one, and the team is told so the entry can be
+    // checked. Calling the bank's own site a scam is the false positive that
+    // costs the most trust, and a list that is wrong about a bank will be wrong
+    // about other names too.
+    signals.push({
+      code: "VERIFIED_DOMAIN_LISTED",
+      severity: "medium",
+      params: { brand: provenMoroccan ? provenMoroccan.name : ownedBrand, source: String(hit?.params?.source ?? "a blocklist") },
+    });
+    console.error(`[Sussbury Feed Error] a blocklist names ${host}, which is proven to belong to ${ownedBrand}`);
   }
   // The feed says this is bad and the page could not be opened where it was
   // stored: we cannot check it, so we say that instead of calling it clean.
-  const feedHitUnchecked = Boolean(ownedBrand) && feedHit && !pageOpened;
+  // The brand's own apex is the one place where a listing does not leave us
+  // unable to check anything: ownership is the evidence, so it is a lead.
+  const feedHitUnchecked = Boolean(ownedBrand) && feedHit && !pageOpened && !atBrandApex;
   if (feedHitUnchecked) {
     signals.push({ code: "FEED_HIT_NOT_CHECKED", severity: "info", params: { host } });
   }
@@ -1969,6 +2010,13 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   if (feedHitUnchecked) {
     verdict = "unknown";
     riskScore = null;
+  }
+  // A domain we proved belongs to the brand, named by a blocklist, is a list
+  // error: the person gets the orange lead, never the red word for the bank's
+  // own site, and the team gets the flag so the entry can be looked at.
+  if (ownedBrand && feedHit && atBrandApex) {
+    verdict = "suspicious";
+    riskScore = Math.max(riskScore ?? 0, 30);
   }
   // A file on a host we know nothing about is never called safe: the file was
   // not read and the host gives us nothing to stand on.

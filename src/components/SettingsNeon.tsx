@@ -53,7 +53,7 @@ const LABELS: Record<string, Labels> = {
     notKeptTitle: 'ما لا يُحفظ', notKeptBody: 'الرسالة نفسها لا تُخزَّن ولا تُسجَّل.',
     help: 'المساعدة', signOut: 'تسجيل الخروج', deleteAccount: 'حذف الحساب',
     learning: 'التعلم', learningTotal: 'مثال محفوظ', learningWrong: 'قالوا إننا أخطأنا', learningEmpty: 'لا يوجد مثال بعد. أجب أسفل نتيجة، وسيظهر أول مثال يصل.',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],
   },
   English: {
     title: 'Settings', account: 'Account', language: 'Language', appearance: 'Appearance',

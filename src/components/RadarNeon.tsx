@@ -61,7 +61,7 @@ const LABELS: Record<string, Labels> = {
     channel: 'كيف يصل', action: 'ما تفعله', source: 'المصدر',
     checkCta: 'هل وصلك رابط مثل هذا؟ افحصه', of: 'من',
     regionMA: 'المغرب', regionGlobal: 'عالمي',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],
   },
   English: {
     title: 'Radar', updated: 'Last updated', what: 'What it is', tell: 'The tell',

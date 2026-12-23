@@ -15,6 +15,8 @@ export interface ScanRow {
   processing_status: string | null;
   risk_score: number | null;
   explanation: string | null;
+  /** Marked by the person to keep. */
+  saved: boolean | null;
   created_at: string;
   timestamp: Date;
   risk: 'Low' | 'Medium' | 'High';
@@ -63,6 +65,8 @@ export interface VerdictMeta {
   line: string;
   next: string;
   tone: ChipTone;
+  /** Set when a model, not a rule, produced the finding: the card says so. */
+  estimate?: string;
 }
 
 /**
@@ -85,6 +89,12 @@ export interface VerdictWords {
   nextUnknown: string;
   /** The calm green card when only a model found nothing, never the word safe. */
   noKnownSign: string;
+  /** The green word: the domain is proven to belong to the name it carries. */
+  verified: string;
+  /** The grey word: the rules read it and found no evidence either way. */
+  nothingFound: string;
+  /** Said next to a finding a model produced, not a rule. */
+  estimate: string;
   /** A message the engine read and found nothing in. */
   nothingSuspicious: string;
   /** A message nobody could confirm. */
@@ -100,33 +110,38 @@ export function verdictMeta(
   kind: 'url' | 'wallet' | 'message' | 'file' = 'url',
   basis: 'rules' | 'model' | null = 'rules',
   aiStatus: 'decided' | 'undecided' | 'unavailable' | 'capped' | 'skipped' | null = null,
+  verified = false,
 ): VerdictMeta {
   // The word is chosen in one place, outside this component, so the rule that a
-  // green card with the word "safe" needs a rule behind it can be tested alone.
-  const state = cardStateFor({ verdict, basis, kind, aiStatus });
+  // green card needs a proven domain behind it can be tested alone.
+  const state = cardStateFor({ verdict, basis, kind, aiStatus, verified });
+  // A finding a model produced is an estimate, and the card says the word next
+  // to it. A sentence that came from a measurement and a sentence that came
+  // from a reading must not look the same on the screen.
+  const estimate = basis === 'model' ? copy.estimate : undefined;
 
-  if (state.label === 'noKnownSign') {
-    return {
-      label: copy.noKnownSign,
-      next: copy.nextSafe,
-      line: line.noKnownSign ?? line.safe,
-      // The calm treatment stays: nothing known is wrong. Only the word changes,
-      // because the evidence behind it is thinner than a rule's.
-      tone: 'safe',
-    };
+  if (state.label === 'verified') {
+    return { label: copy.verified, next: copy.nextSafe, line: line.safe, tone: 'safe', estimate };
+  }
+  if (state.label === 'nothingFound') {
+    // Grey, and it says what was actually established: our search found nothing,
+    // which is not the same claim as the site being clear.
+    return { label: copy.nothingFound, next: copy.nextUnsure, line: '', tone: 'unknown', estimate };
   }
 
   switch (verdict) {
     case 'safe':
-      return { label: copy.safe, next: copy.nextSafe, line: line.safe, tone: 'safe' };
+      // Only a proven domain reaches here, and it left above as «verified».
+      return { label: copy.verified, next: copy.nextSafe, line: line.safe, tone: 'safe', estimate };
     case 'suspicious':
-      return { label: copy.suspicious, next: copy.nextSuspicious, line: '', tone: 'suspicious' };
+      return { label: copy.suspicious, next: copy.nextSuspicious, line: '', tone: 'suspicious', estimate };
     case 'dangerous':
       return {
         label: riskLevel === 'critical' ? copy.critical : copy.highRisk,
         next: kind === 'message' ? copy.nextDangerousMessage : copy.nextDangerous,
         line: line.dangerous,
         tone: 'danger',
+        estimate,
       };
     default:
       if (state.label === 'nothingSuspicious') {

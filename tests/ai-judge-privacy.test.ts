@@ -43,10 +43,20 @@ test('a safe that only the model reached is not a verdict at all', () => {
   assert.equal(card.tone, 'unknown');
 });
 
-test('a safe that a rule cleared keeps the word', () => {
+test('a quiet scan says we found no evidence, and is not green', () => {
+  // The green word is kept for a domain proven to belong to the name it
+  // carries. A scan where the rules found nothing is a fact about our search.
   const card = cardStateFor({ verdict: 'safe', basis: 'rules', kind: 'message' });
-  assert.equal(card.label, 'safe');
+  assert.equal(card.label, 'nothingFound');
+  assert.equal(card.green, false);
+  assert.equal(card.tone, 'unknown');
+});
+
+test('a proven domain is the only thing that earns the green word', () => {
+  const card = cardStateFor({ verdict: 'safe', basis: 'rules', kind: 'url', verified: true });
+  assert.equal(card.label, 'verified');
   assert.equal(card.green, true);
+  assert.equal(card.tone, 'safe');
 });
 
 test('nothing unconfirmed is ever green', () => {

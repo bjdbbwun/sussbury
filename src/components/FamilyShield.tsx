@@ -5,6 +5,8 @@ import { familyCopy } from '../i18n/family';
 import supabase from '../lib/supabase';
 import { ShieldMark } from './ShieldMark';
 import { formatWhen } from '../lib/when';
+import { getAuthHeaders } from '../lib/api';
+import { verdictWord } from '../lib/verdict-words';
 
 // The family screen does three things, and only three: it holds the numbers the
 // person would call in an emergency, it records an SOS when they press it, and
@@ -136,7 +138,7 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
         (list as any[]).map(async (row) => {
           const { data: alerts } = await supabase
             .from('family_alerts')
-            .select('id, alert_type, message, created_at')
+            .select('id, alert_type, verdict, risk_level, created_at, location_at')
             .eq('senior_id', row.id)
             .order('created_at', { ascending: false })
             .limit(10);
@@ -146,7 +148,12 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
             alerts: ((alerts ?? []) as any[]).map((a) => ({
               id: a.id,
               title: a.alert_type === 'sos_manual' ? c.sosAlert : c.threatAlert,
-              desc: a.message || '',
+              // The verdict, said in words. The row no longer carries the
+              // address, and the guardian never needed it to help.
+              desc: a.alert_type === 'sos_manual'
+                ? c.sosAlert
+                : verdictWord(a.verdict ?? 'unknown', language),
+              isSos: a.alert_type === 'sos_manual',
               time: formatWhen(a.created_at, language),
             })),
           };
@@ -186,24 +193,48 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
     setContacts((prev) => prev.filter((row) => row.id !== id));
   };
 
+  // The alert goes through the server, which writes the row and rings the
+  // guardian's devices in one act. The row used to be written here, so the
+  // guardian found it the next time they opened the app - which is the one
+  // moment an SOS cannot wait for.
+  //
+  // The location is asked for with a hard eight second limit: a fix that does
+  // not arrive by then is not worth waiting for, and an SOS without a location
+  // is still an SOS.
+  const locate = async (): Promise<{ lat: number; lng: number; accuracy: number } | null> => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (value: { lat: number; lng: number; accuracy: number } | null) => {
+        if (!settled) { settled = true; resolve(value); }
+      };
+      const timer = setTimeout(() => finish(null), 8000);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          clearTimeout(timer);
+          finish({ lat: position.coords.latitude, lng: position.coords.longitude, accuracy: position.coords.accuracy });
+        },
+        () => { clearTimeout(timer); finish(null); },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
+      );
+    });
+  };
+
   const recordSos = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setSos('failed'); return; }
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('guardian_id, full_name')
-      .eq('id', user.id)
-      .single();
-    const guardianId = (profile as any)?.guardian_id;
-    if (!guardianId) { setSos('failed'); return; }
-    const { error } = await (supabase.from('family_alerts') as any).insert({
-      senior_id: user.id,
-      guardian_id: guardianId,
-      alert_type: 'sos_manual',
-      message: `${(profile as any)?.full_name || 'Sussbury'} pressed SOS.`,
-      is_read: false,
-    });
-    setSos(error ? 'failed' : 'sent');
+    const position = await locate();
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/v1/sos', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(position ?? {}),
+      });
+      setSos(response.ok ? 'sent' : 'failed');
+    } catch {
+      setSos('failed');
+    }
   };
 
   useEffect(() => {

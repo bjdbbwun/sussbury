@@ -1,95 +1,79 @@
-// ---------------------------------------------------------------------------
-// The app's Arabic is Modern Standard Arabic. Darija lives in the chat with
-// its maker, never on a screen.
-//
-// This test reads every file under src/, takes the Arabic text out of it (a
-// string, a template, or JSX text), and fails on a Darija word. It is not a
-// list of the files someone remembered to check: a new file with a Darija
-// label fails the moment it is added, which is the point.
-//
-// Two kinds of file are exempt, and each one says why below: the rule files
-// whose job is to *match* what a scammer typed. Those must contain Darija, or
-// they cannot recognise a Darija scam.
-// ---------------------------------------------------------------------------
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import ts from 'typescript';
-import { darijaInText } from './darija.js';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(process.cwd(), 'src');
+// The app speaks Modern Standard Arabic. Not Moroccan Darija, not a mix.
+//
+// This test reads every string literal in the client and the server, and fails
+// on the words that only exist in Darija. It is deliberately blunt: a banned
+// word inside an Arabic string is a failure, whoever wrote it and whatever the
+// sentence was trying to say. Fix the sentence, not the list.
 
-/** Files whose Arabic is matched against a message, not shown to a person. */
-const EXEMPT: Record<string, string> = {
-  'src/lib/message-check.ts':
-    'The rules themselves: regular expressions for the words a Moroccan scam uses, Darija included. Matching Darija is the job.',
-  'src/lib/message-promises.ts':
-    'The three promise shapes (payout receipt, profit promise, private handoff). Their cues are the phrases people forwarded, written in Darija.',
-  'src/lib/scam-taxonomy.ts':
-    'The scam families and the phrases that identify them. Same reason: the words have to be the ones the scammer typed.',
-};
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-const ARABIC = /[\u0600-\u06FF\u0750-\u077F]/;
+const BANNED = [
+  'ماشي', 'هادشي', 'هادي', 'هادو', 'دابا', 'ديال', 'دياول', 'شنو',
+  'علاش', 'كيفاش', 'بزاف', 'خايب', 'مزيان', 'واخا', 'كنلقاو', 'كيدير',
+  'كتخدم', 'كيخدم', 'كتطلب', 'كتستعمل', 'كتلقى', 'كتستاهل',
+  'تيجي', 'حنا', 'تماك', 'بصح', 'صافي', 'زعما', 'تعطيش',
+  'كتحب', 'بغيت', 'خاصك', 'كيبان', 'كتبان',
+];
 
-function filesUnder(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...filesUnder(full));
-    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full);
+// "هاد" and "إلا" and "غير" and "شي" are only Darija in their Darija sense, so
+// they are checked as whole words with the words around them left alone: the
+// test names the word it found and the line it found it on, and a human reads
+// the line before changing anything.
+// These are Darija only as whole words: «ملي» lives inside «العملية», «يجي»
+// inside «يجيب», and «إلا» and «غير» are ordinary MSA ("except", "not"), so
+// they are not on any list here.
+const BANNED_WORDS = ['هاد', 'شي', 'مشي', 'ملي', 'يجي', 'وحدو', 'فين', 'نتا'];
+
+const ARABIC = /[\u0600-\u06FF]/;
+
+function files(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) {
+      if (entry === 'node_modules' || entry === 'dist' || entry === '.git') continue;
+      files(path, out);
+    } else if (/\.(ts|tsx)$/.test(entry) && !entry.endsWith('.d.ts')) {
+      out.push(path);
+    }
   }
   return out;
 }
 
-interface Found {
-  file: string;
-  line: number;
-  words: string[];
-  text: string;
-}
-
-/** Every Arabic string, template or JSX text in a file. */
-function arabicTexts(file: string, source: string): Array<{ line: number; text: string }> {
-  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
-  const found: Array<{ line: number; text: string }> = [];
-  const push = (node: ts.Node, text: string) => {
-    if (!ARABIC.test(text)) return;
-    const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-    found.push({ line: line + 1, text });
-  };
-  const visit = (node: ts.Node) => {
-    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) push(node, node.text);
-    else if (ts.isTemplateExpression(node)) {
-      push(node, node.head.text);
-      for (const span of node.templateSpans) push(span, span.literal.text);
-    } else if (ts.isJsxText(node)) push(node, node.getText());
-    ts.forEachChild(node, visit);
-  };
-  visit(sf);
+/** Every quoted string in the file, with the line it starts on. */
+function strings(source: string): { text: string; line: number }[] {
+  const found: { text: string; line: number }[] = [];
+  const pattern = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(source)) !== null) {
+    const line = source.slice(0, match.index).split('\n').length;
+    found.push({ text: match[0], line });
+  }
   return found;
 }
 
-test('no Darija in any Arabic the app shows', () => {
-  const hits: Found[] = [];
-  for (const file of filesUnder(ROOT)) {
-    const relative = path.relative(process.cwd(), file).split(path.sep).join('/');
-    if (EXEMPT[relative]) continue;
-    const source = fs.readFileSync(file, 'utf8');
-    if (!ARABIC.test(source)) continue;
-    for (const { line, text } of arabicTexts(file, source)) {
-      const words = darijaInText(text);
-      if (words.length > 0) hits.push({ file: relative, line, words, text: text.replace(/\s+/g, ' ').slice(0, 120) });
+test('no Darija in any Arabic string', () => {
+  const offenders: string[] = [];
+  for (const path of [...files(join(ROOT, 'src')), join(ROOT, 'server.ts')]) {
+    const source = readFileSync(path, 'utf8');
+    for (const { text, line } of strings(source)) {
+      if (!ARABIC.test(text)) continue;
+      for (const word of BANNED) {
+        if (text.includes(word)) {
+          offenders.push(`${path.replace(ROOT, '')}:${line}  «${word}»  ${text.slice(0, 80)}`);
+        }
+      }
+      for (const word of BANNED_WORDS) {
+        if (new RegExp(`(^|[^\\u0600-\\u06FF])${word}([^\\u0600-\\u06FF]|$)`).test(text)) {
+          offenders.push(`${path.replace(ROOT, '')}:${line}  «${word}»  ${text.slice(0, 80)}`);
+        }
+      }
     }
   }
-  const report = hits.map((hit) => `${hit.file}:${hit.line} [${hit.words.join(', ')}] ${hit.text}`).join('\n');
-  assert.equal(hits.length, 0, `Darija found in the app's Arabic:\n${report}`);
-});
-
-test('every exemption names a file that exists', () => {
-  for (const relative of Object.keys(EXEMPT)) {
-    assert.ok(fs.existsSync(path.join(process.cwd(), relative)), `${relative} is exempt but missing; drop the exemption`);
-  }
+  assert.deepEqual(offenders, [], `Darija found in ${offenders.length} string(s):\n${offenders.join('\n')}`);
 });

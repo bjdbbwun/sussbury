@@ -409,7 +409,10 @@ interface CloudflareCallOptions {
  */
 export async function callCloudflare(options: CloudflareCallOptions): Promise<CloudflareCallResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const timeoutMs = options.timeoutMs ?? 4000;
+  // The model is the second opinion, not the check: past a second and a half the
+  // answer arrives after the person has stopped waiting, and an unconfirmed
+  // message is a better answer than a slow one.
+  const timeoutMs = options.timeoutMs ?? 1500;
   const base = options.baseUrl ?? 'https://api.cloudflare.com/client/v4';
   const url = `${base}/accounts/${options.accountId}/ai/v1/chat/completions`;
   const started = Date.now();
@@ -504,7 +507,11 @@ export function signalsForDecision(decision: AiDecision): AiSignal[] {
   const mapped = SIGNAL_BY_REASON[decision.judgement.reasonCode];
   if (mapped && !NEUTRAL_REASONS.includes(decision.judgement.reasonCode)) {
     signals.push({
-      code: mapped,
+      // The finding carries its own prefix. A sentence the rules measured and a
+      // sentence a model estimated are not the same evidence, and the card has
+      // to be able to say which one it is showing: the app reads the AI_ prefix
+      // and says so in words, in the reader's language.
+      code: `AI_${mapped}`,
       severity: decision.verdict === 'dangerous' ? 'high' : 'medium',
     });
   }

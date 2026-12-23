@@ -242,6 +242,22 @@ export function isOfficialDomain(host: string, domains: string[]): boolean {
 }
 
 /**
+ * The brand whose own domain this host is.
+ *
+ * The registry is not a guess: every entry carries the evidence that put its
+ * domains there (a redirect to the brand's primary domain, the brand's own page
+ * warning about imitations, a shared address space). A host on that list is the
+ * brand's own site, which is the only thing that may earn the card's green word.
+ */
+export function officialMoroccanBrand(host: string): MoroccanBrand | null {
+  const hostname = hostSkeleton(host).replace(/\.$/, '');
+  for (const brand of MOROCCAN_BRANDS) {
+    if (isOfficialDomain(hostname, brand.officialDomains)) return brand;
+  }
+  return null;
+}
+
+/**
  * The Moroccan brand named in a page title, on a domain that is not that
  * brand's. Aliases are matched as whole tokens in order, so "banque populaire"
  * matches the phrase and "orange" alone never matches Orange Maroc.

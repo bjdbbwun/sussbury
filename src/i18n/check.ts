@@ -268,12 +268,12 @@ export const messageVerdictLine = {
 } as const;
 
 export const deadDomain = {
-  "English": "That domain does not resolve to any address. A site that has been taken down cannot be checked, and a scam domain disappearing is itself a sign the scam was real.",
-  "Arabic": "هذا النطاق لا يُحلَّل إلى أي عنوان. موقع أُغلق لا يمكن فحصه، واختفاء نطاق احتيالي بحد ذاته علامة على أن الاحتيال كان حقيقياً.",
-  "French": "Ce domaine ne résout vers aucune adresse. Un site retiré ne peut pas être vérifié, et un domaine d'arnaque qui disparaît est en soi un signe que l'arnaque était réelle.",
-  "Spanish": "Ese dominio no resuelve a ninguna dirección. Un sitio retirado no se puede verificar, y que un dominio de estafa desaparezca es en sí mismo una señal de que la estafa era real.",
-  "German": "Diese Domain löst auf keine Adresse auf. Eine gelöschte Seite lässt sich nicht prüfen, und eine verschwundene Betrugsdomain ist selbst ein Zeichen dafür, dass der Betrug echt war.",
-  "Dutch": "Dat domein verwijst naar geen enkel adres. Een verwijderde site kan niet worden gecontroleerd, en een verdwenen scam-domein is op zichzelf een teken dat de scam echt was."
+  "English": "This domain is not registered right now, so its content cannot be checked. A site that is gone is not proof that it was never a scam.",
+  "Arabic": "هذا النطاق غير مسجَّل حاليًا، ولا يمكن فحص محتواه. غياب الموقع لا يعني أنه لم يكن احتيالًا.",
+  "French": "Ce domaine n'est pas enregistré actuellement, donc son contenu ne peut pas être vérifié. Un site disparu ne prouve pas qu'il n'a jamais été une arnaque.",
+  "Spanish": "Este dominio no está registrado ahora mismo, así que su contenido no se puede comprobar. Que un sitio desaparezca no prueba que nunca fuera una estafa.",
+  "German": "Diese Domain ist derzeit nicht registriert, deshalb lässt sich ihr Inhalt nicht prüfen. Eine verschwundene Seite beweist nicht, dass sie nie ein Betrug war.",
+  "Dutch": "Dit domein is op dit moment niet geregistreerd, dus de inhoud kan niet worden gecontroleerd. Een verdwenen site bewijst niet dat het nooit een scam was."
 } as const;
 
 export const parentShare = {

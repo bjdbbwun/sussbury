@@ -12,12 +12,17 @@ export interface ShellCopy {
   /** The back control's accessible name on a screen opened over the tabs. */
   back: string;
   nav: { home: string; check: string; family: string; history: string; settings: string };
+  reports?: { title: string };
+  academy?: { title: string };
+  notifications?: { title: string };
+  about?: { title: string };
   home: {
     title: string;
     week: string;
     lastCheck: string;
     noCheck: string;
     stateEmpty: string;
+    stateLoading?: string;
     stateEmptySub: string;
     stateDanger: string;
     stateDangerSub: string;
@@ -47,6 +52,10 @@ export interface ShellCopy {
     clear: string;
     cleared: string;
     clearFailed: string;
+    /** Said before a clear that cannot be taken back. */
+    clearWarn: string;
+    /** The badge on a row the person marked to keep. */
+    savedMark: string;
   };
   family: {
     title: string;
@@ -99,13 +108,18 @@ export interface ShellCopy {
 
 const AR: ShellCopy = {
   back: 'رجوع',
-  nav: { home: 'الرئيسية', check: 'افحص', family: 'العائلة', history: 'السجل', settings: 'الإعدادات' },
+  nav: { home: 'الرئيسية', check: 'افحص', history: 'السجل', family: 'العائلة', settings: 'الإعدادات' },
+  reports: { title: 'التقارير' },
+  notifications: { title: 'الإشعارات' },
+  about: { title: 'حول التطبيق' },
+  academy: { title: 'الأكاديمية' },
   home: {
     title: 'سسبري',
     week: 'هذا الأسبوع',
     lastCheck: 'آخر فحص',
     noCheck: 'لا فحص بعد',
     stateEmpty: 'جاهز للفحص',
+    stateLoading: 'جارٍ التحميل…',
     stateEmptySub: 'لم يُجرَ أي فحص بعد. أول رسالة تفحصها تظهر هنا.',
     stateDanger: 'ظهر خطر خلال هذا الأسبوع',
     stateDangerSub: 'راجع السجل لتعرف ما وجدناه.',
@@ -135,6 +149,8 @@ const AR: ShellCopy = {
     clear: 'مسح السجل',
     cleared: 'مُسح السجل',
     clearFailed: 'لم يُمسح. أعد المحاولة.',
+    clearWarn: 'لا يمكن التراجع عن هذه العملية. سيُحذف السجل كله.',
+    savedMark: 'محفوظ',
   },
   family: {
     title: 'العائلة',
@@ -188,12 +204,17 @@ const AR: ShellCopy = {
 const EN: ShellCopy = {
   back: 'Back',
   nav: { home: 'Home', check: 'Check', family: 'Family', history: 'History', settings: 'Settings' },
+  reports: { title: 'Reports' },
+  notifications: { title: 'Notifications' },
+  about: { title: 'About' },
+  academy: { title: 'Academy' },
   home: {
     title: 'Sussbury',
     week: 'This week',
     lastCheck: 'Last check',
     noCheck: 'No checks yet',
     stateEmpty: 'Ready to check',
+    stateLoading: 'Loading…',
     stateEmptySub: 'Nothing checked yet. The first message you check shows up here.',
     stateDanger: 'Something dangerous this week',
     stateDangerSub: 'Open the history to see what we found.',
@@ -223,6 +244,8 @@ const EN: ShellCopy = {
     clear: 'Clear history',
     cleared: 'History cleared',
     clearFailed: 'Not cleared. Try again.',
+    clearWarn: 'This cannot be undone. The whole history is deleted.',
+    savedMark: 'Saved',
   },
   family: {
     title: 'Family',
@@ -276,12 +299,17 @@ const EN: ShellCopy = {
 const FR: ShellCopy = {
   back: 'Retour',
   nav: { home: 'Accueil', check: 'Vérifier', family: 'Famille', history: 'Historique', settings: 'Réglages' },
+  reports: { title: 'Rapports' },
+  notifications: { title: 'Notifications' },
+  about: { title: 'À propos' },
+  academy: { title: 'Académie' },
   home: {
     title: 'Sussbury',
     week: 'Cette semaine',
     lastCheck: 'Dernière vérification',
     noCheck: 'Aucune vérification',
     stateEmpty: 'Prêt à vérifier',
+    stateLoading: 'Chargement…',
     stateEmptySub: 'Rien de vérifié pour l’instant. Votre première vérification apparaîtra ici.',
     stateDanger: 'Un danger cette semaine',
     stateDangerSub: 'Ouvrez l’historique pour voir ce que nous avons trouvé.',
@@ -311,6 +339,8 @@ const FR: ShellCopy = {
     clear: 'Effacer l’historique',
     cleared: 'Historique effacé',
     clearFailed: 'Non effacé. Réessayez.',
+    clearWarn: 'Action irréversible. Tout l’historique sera supprimé.',
+    savedMark: 'Enregistré',
   },
   family: {
     title: 'Famille',
@@ -364,12 +394,17 @@ const FR: ShellCopy = {
 const DE: ShellCopy = {
   back: 'Zurück',
   nav: { home: 'Start', check: 'Prüfen', family: 'Familie', history: 'Verlauf', settings: 'Einstellungen' },
+  reports: { title: 'Berichte' },
+  notifications: { title: 'Mitteilungen' },
+  about: { title: 'Über die App' },
+  academy: { title: 'Akademie' },
   home: {
     title: 'Sussbury',
     week: 'Diese Woche',
     lastCheck: 'Letzte Prüfung',
     noCheck: 'Noch keine Prüfung',
     stateEmpty: 'Bereit zum Prüfen',
+    stateLoading: 'Wird geladen…',
     stateEmptySub: 'Noch nichts geprüft. Die erste Prüfung erscheint hier.',
     stateDanger: 'Diese Woche eine Gefahr',
     stateDangerSub: 'Öffne den Verlauf, um zu sehen, was wir gefunden haben.',
@@ -399,6 +434,8 @@ const DE: ShellCopy = {
     clear: 'Verlauf löschen',
     cleared: 'Verlauf gelöscht',
     clearFailed: 'Nicht gelöscht. Nochmal versuchen.',
+    clearWarn: 'Das lässt sich nicht rückgängig machen. Der ganze Verlauf wird gelöscht.',
+    savedMark: 'Gespeichert',
   },
   family: {
     title: 'Familie',
@@ -452,12 +489,17 @@ const DE: ShellCopy = {
 const ES: ShellCopy = {
   back: 'Atrás',
   nav: { home: 'Inicio', check: 'Revisar', family: 'Familia', history: 'Historial', settings: 'Ajustes' },
+  reports: { title: 'Informes' },
+  notifications: { title: 'Avisos' },
+  about: { title: 'Acerca de' },
+  academy: { title: 'Academia' },
   home: {
     title: 'Sussbury',
     week: 'Esta semana',
     lastCheck: 'Última comprobación',
     noCheck: 'Aún no hay comprobaciones',
     stateEmpty: 'Listo para comprobar',
+    stateLoading: 'Cargando…',
     stateEmptySub: 'Todavía no has comprobado nada. La primera aparecerá aquí.',
     stateDanger: 'Algo peligroso esta semana',
     stateDangerSub: 'Abre el historial para ver qué encontramos.',
@@ -487,6 +529,8 @@ const ES: ShellCopy = {
     clear: 'Borrar historial',
     cleared: 'Historial borrado',
     clearFailed: 'No se borró. Inténtalo otra vez.',
+    clearWarn: 'Esto no se puede deshacer. Se borrará todo el historial.',
+    savedMark: 'Guardado',
   },
   family: {
     title: 'Familia',
@@ -540,12 +584,17 @@ const ES: ShellCopy = {
 const NL: ShellCopy = {
   back: 'Terug',
   nav: { home: 'Start', check: 'Controleren', family: 'Gezin', history: 'Geschiedenis', settings: 'Instellingen' },
+  reports: { title: 'Rapporten' },
+  notifications: { title: 'Meldingen' },
+  about: { title: 'Over de app' },
+  academy: { title: 'Academie' },
   home: {
     title: 'Sussbury',
     week: 'Deze week',
     lastCheck: 'Laatste controle',
     noCheck: 'Nog geen controle',
     stateEmpty: 'Klaar om te controleren',
+    stateLoading: 'Laden…',
     stateEmptySub: 'Nog niets gecontroleerd. De eerste controle verschijnt hier.',
     stateDanger: 'Iets gevaarlijks deze week',
     stateDangerSub: 'Open de geschiedenis om te zien wat we vonden.',
@@ -575,6 +624,8 @@ const NL: ShellCopy = {
     clear: 'Geschiedenis wissen',
     cleared: 'Geschiedenis gewist',
     clearFailed: 'Niet gewist. Probeer opnieuw.',
+    clearWarn: 'Dit kan niet ongedaan worden gemaakt. De hele geschiedenis wordt gewist.',
+    savedMark: 'Opgeslagen',
   },
   family: {
     title: 'Gezin',

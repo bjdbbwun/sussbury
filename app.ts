@@ -76,6 +76,7 @@ import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
+import { CONTACT_PER_HOUR, checkContactMessage } from "./src/lib/contact-message.js";
 import {
   chooseThreatHit,
   isCommerciallyUsable,
@@ -296,7 +297,9 @@ async function lookupDns(host: string): Promise<"resolves" | "no-record" | "unkn
 }
 const DOMAIN_AGE_HIT_TTL_MS = 24 * 60 * 60 * 1000;
 const DOMAIN_AGE_MISS_TTL_MS = 60 * 60 * 1000;
-const DOMAIN_AGE_TIMEOUT_MS = 5000;
+// The registration date is one input among several, and a slow registry is not
+// a reason to keep someone waiting: past this, the age is simply unknown.
+const DOMAIN_AGE_TIMEOUT_MS = 1200;
 
 // IANA publishes the RDAP service for every TLD. Resolving the TLD here means
 // we query the registry that owns the domain directly, instead of depending on
@@ -972,9 +975,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     const smsOn = smsConfigured();
     if (!push && !smsOn) return undefined;
 
-    return async (guardianId: string) => {
+    return async (guardianId: string, alertId: string | null) => {
       let language: string | null = null;
       let phone: string | null = null;
+      let name: string | null = null;
       try {
         const { data } = await supabase
           .from("profiles")
@@ -987,9 +991,37 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         language = null;
         phone = null;
       }
+      // The name the notification says out loud. Read from the alert row, so a
+      // push can only ever name the person the alert is about.
+      if (alertId) {
+        try {
+          const { data: alert } = await supabase
+            .from("family_alerts")
+            .select("senior_id")
+            .eq("id", alertId)
+            .maybeSingle();
+          const seniorId = (alert as { senior_id?: string } | null)?.senior_id ?? null;
+          if (seniorId) {
+            const { data: senior } = await supabase
+              .from("profiles")
+              .select("full_name, share_level")
+              .eq("id", seniorId)
+              .maybeSingle();
+            name = (senior as { full_name?: string } | null)?.full_name ?? null;
+            // The level decides whether a device rings at all. At 'checks' the
+            // circle sees the verdict when it opens the app and nothing is
+            // pushed: a notification says something needs attention now, and at
+            // that level nothing was shared for that.
+            const level = String((senior as { share_level?: string } | null)?.share_level ?? "checks");
+            if (level === "checks") return;
+          }
+        } catch {
+          name = null;
+        }
+      }
       // The guardian's own language decides the words, not the language of the
       // person who was checked.
-      if (push) await push(guardianId, pushPayloadFor(language));
+      if (push) await push(guardianId, pushPayloadFor(language, { alertId, kind: "threat", name }));
       if (smsOn) await sendSms(phone, smsTextFor(language));
     };
   };
@@ -1012,6 +1044,19 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (!user) return;
     }
     const scanSource: "user" | "system" = systemRequest ? "system" : "user";
+
+    // Seen: the family screen says «متصل» from this, instead of guessing from
+    // nothing. One row by primary key, and a failure never fails the check.
+    if (user?.id) {
+      try {
+        await getSupabaseAdmin()
+          .from("profiles")
+          .update({ last_seen: new Date().toISOString() })
+          .eq("id", user.id);
+      } catch (seenError: any) {
+        console.warn("[Sussbury Last Seen]:", seenError?.message || seenError);
+      }
+    }
 
     // One account, so many scans an hour. The IP limiter above is shared by
     // everyone behind one carrier NAT; this is the account's own budget.
@@ -1186,12 +1231,23 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const messageVerdict =
         report.verdict === "dangerous" ? "dangerous" : report.verdict === "suspicious" ? "suspicious" : "safe";
       const linkVerdict = linkReport?.verdict ?? "unknown";
+      // A message is only as clean as the link inside it was checked.
+      //
+      // "unknown" from the link means the link was never verified: the page did
+      // not open, a feed was down, or the analysis threw. The URL box already
+      // refuses to answer for a link in that state, and this path used to call
+      // the whole message safe, so the same address could be "cannot check" in
+      // one box and green inside a message. A message carrying a link nobody
+      // could check is unverified, whatever its words look like.
+      const linkUnverified = Boolean(report.link) && linkVerdict === "unknown";
       const ruleVerdict: "dangerous" | "suspicious" | "safe" | "unknown" =
         messageVerdict === "dangerous" || linkVerdict === "dangerous"
           ? "dangerous"
           : messageVerdict === "suspicious" || linkVerdict === "suspicious"
             ? "suspicious"
-            : "safe";
+            : linkUnverified
+              ? "unknown"
+              : "safe";
 
       // The rules have answered. When their answer is "nothing matched", that is
       // not the same as "this message is fine": it is the rules saying they do
@@ -1313,10 +1369,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           riskScore: proofSignal ? 100 : verdict === "unknown" ? null : mergedScore,
           // Silent sharing is not acceptable: the screen says the circle was told.
           familyNotified: family.notified,
-          // Who decided. A green "safe" has to know whether a rule cleared the
-          // message or only the model found nothing.
+          // Who decided. This said "rules" for every dangerous or suspicious
+          // answer the model produced, because it only ever named the model for
+          // a green card, and the model can no longer produce one. The basis now
+          // names the layer whose verdict is the one being shown.
           verdictBasis:
-            ai && ai.status === "decided" && verdict === "safe" ? "model" : "rules",
+            ai && ai.status === "decided" && verdict === ai.verdict ? "model" : "rules",
           explanation: signals.map((signal) => signal.code).join("; ") || "NO_SIGNALS",
           processingStatus: "completed",
           processedAt: new Date().toISOString(),
@@ -1377,6 +1435,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // would have sent, so a bare host is scanned as the address it names.
     const scanUrl = parsedUrl.toString();
     const hostname = parsedUrl.hostname.toLowerCase();
+    const validLanguages = ["en", "ar", "fr", "es", "de", "nl"];
+    const validatedLanguage = validLanguages.includes(language) ? language : "en";
+    const supabase = getSupabaseAdmin();
     // The literal-string check stays as a fast refusal, but the real guard is
     // the resolved address: it also catches 127.0.0.2, decimal IPs, IPv6-mapped
     // forms and any name that points inside the network. The page fetch repeats
@@ -1399,10 +1460,64 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const dnsAnswer = isLiteralAddress ? "resolves" : await lookupDns(hostname);
       console.error("[Sussbury Host Guard] refused", hostname, "|", message, "| dns:", dnsAnswer);
       if (message.includes("HOST_NOT_RESOLVING") || dnsAnswer === "no-record") {
-        return res.status(400).json({
-          success: false,
-          code: "DNS_NO_RECORD",
-          message: "That domain does not resolve to any address. A site that has been taken down cannot be checked, and a scam domain disappearing is itself a sign the scam was real.",
+        // A name that does not resolve is a fact about the address, not a
+        // failure of the check. It used to leave as a 400, so the link box and
+        // the message box answered the same input two different ways: one with
+        // an error the app had to special-case, one with a verdict. Both answer
+        // the same now - 200, the verdict nobody can stand behind (unknown), and
+        // one sentence - so a dead domain is a result, not a fault.
+        const deadSignals = [{ code: "DNS_NO_RECORD", severity: "info" as const }];
+        const processedAt = new Date().toISOString();
+        let deadScanId = "";
+        try {
+          const { data } = await supabase
+            .from("scan_history")
+            .insert({
+              user_id: user?.id ?? null,
+              source: scanSource,
+              content_type: recordedContentType("url", fromPicture),
+              content_preview: sanitizePreview("url", scanUrl),
+              verdict: "unknown",
+              threat_type: "none",
+              risk_level: "medium",
+              explanation: "DNS_NO_RECORD",
+              language_detected: validatedLanguage,
+              risk_score: null,
+              confidence_score: null,
+              processing_status: "completed",
+              processed_at: processedAt,
+              processing_error: null,
+            })
+            .select("id")
+            .single();
+          deadScanId = data?.id ?? "";
+        } catch (deadErr: any) {
+          console.error("[Sussbury Scan Record Failed]:", deadErr?.message || deadErr);
+        }
+        return res.json({
+          success: true,
+          scan: {
+            id: deadScanId,
+            contentType: recordedContentType("url", fromPicture),
+            verdict: "unknown",
+            threatType: "none",
+            riskLevel: "medium",
+            riskScore: null,
+            familyNotified: false,
+            explanation: "DNS_NO_RECORD",
+            processingStatus: "completed",
+            processedAt,
+            createdAt: processedAt,
+          },
+          evidence: {
+            signals: deadSignals,
+            sourcesChecked: [],
+            sourcesFailed: [],
+            domainAge: { status: "unknown", domain: registrableDomain(hostname) },
+            redirects: [],
+          },
+          incidentId: null,
+          notificationId: null,
         });
       }
       if (dnsAnswer === "unknown") {
@@ -1417,10 +1532,6 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       return res.status(400).json({ success: false, message: "URLs with embedded authentication are not permitted." });
     }
 
-    const validLanguages = ["en", "ar", "fr", "es", "de", "nl"];
-    const validatedLanguage = validLanguages.includes(language) ? language : "en";
-
-    const supabase = getSupabaseAdmin();
     let scanId = "";
 
     try {
@@ -1950,6 +2061,215 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (error: any) {
       console.error("[Sussbury Learning Stats]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The count is not available right now." });
+    }
+  });
+
+  // The emergency button. It lives on the server for one reason: the row and
+  // the push have to be one act. The screen used to insert the row itself, so
+  // an SOS reached the guardian only if the guardian opened the app - which is
+  // the one moment they are not looking.
+  app.post("/api/v1/sos", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    // A button pressed twice, or a page reloaded mid-countdown, is one SOS.
+    if (user.id) {
+      try {
+        const windowStart = new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
+        const { data } = await getSupabaseAdmin().rpc("rate_limit_hit", {
+          p_bucket: `sos:${user.id}`,
+          p_window_start: windowStart,
+        });
+        if (typeof data === "number" && data > 3) {
+          return res.status(429).json({ success: false, code: "too_many", message: "An SOS was already sent. Give it a minute." });
+        }
+      } catch (limitError: any) {
+        console.error("[Sussbury SOS Limit]:", limitError?.message || limitError);
+      }
+    }
+
+    const lat = Number(req.body?.lat);
+    const lng = Number(req.body?.lng);
+    const accuracy = Number(req.body?.accuracy);
+    const hasLocation =
+      Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      // The write is an RPC: the row, the circle and the caller's identity are
+      // decided inside the database, not by anything the browser sent.
+      const { data, error } = await supabase.rpc("raise_sos", {
+        p_lat: hasLocation ? lat : null,
+        p_lng: hasLocation ? lng : null,
+        p_accuracy: hasLocation && Number.isFinite(accuracy) ? accuracy : null,
+      });
+      if (error) throw new Error(error.message);
+      const result = (data ?? {}) as { ok?: boolean; reason?: string; alert_id?: string; guardian_id?: string };
+      if (!result.ok || !result.alert_id) {
+        return res.status(409).json({ success: false, code: result.reason || "no_circle", message: "There is no family circle to tell yet." });
+      }
+
+      // The push is the alert. If it fails, the row still exists and the screen
+      // still says it was sent, because it was: the guardian will see it.
+      let notified = false;
+      try {
+        const push = buildPushDeliverer(supabase);
+        if (push) {
+          let language: string | null = null;
+          let name: string | null = null;
+          try {
+            const { data: guardian } = await supabase
+              .from("profiles")
+              .select("language")
+              .eq("id", result.guardian_id ?? "")
+              .maybeSingle();
+            language = (guardian as { language?: string } | null)?.language ?? null;
+            const { data: senior } = await supabase
+              .from("profiles")
+              .select("full_name")
+              .eq("id", user.id)
+              .maybeSingle();
+            name = (senior as { full_name?: string } | null)?.full_name ?? null;
+          } catch {
+            language = null;
+          }
+          const sent = await push(result.guardian_id as string, pushPayloadFor(language, {
+            alertId: result.alert_id,
+            kind: "sos",
+            name,
+          }));
+          notified = Number(sent?.sent ?? 0) > 0;
+        }
+      } catch (pushError: any) {
+        console.error("[Sussbury SOS Push]:", pushError?.message || pushError);
+      }
+
+      return res.json({
+        success: true,
+        alertId: result.alert_id,
+        notified,
+        // Said out loud so the screen can tell the person the truth: an SOS
+        // recorded with no device to ring is still recorded.
+        hasLocation,
+      });
+    } catch (error: any) {
+      console.error("[Sussbury SOS]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The SOS could not be sent. Try again." });
+    }
+  });
+
+  // Where an SOS was is kept for a day, and no longer. A location is the most
+  // sensitive thing this app ever holds, and holding it past the emergency is
+  // holding it for no reason.
+  app.all("/api/v1/internal/purge-sos-locations", async (req, res) => {
+    const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
+    const presented = String(req.headers.authorization ?? "");
+    if (!secret || !secretsMatch(presented, `Bearer ${secret}`)) {
+      return res.status(401).json({ success: false, message: "Not authorized." });
+    }
+    try {
+      const supabase = getSupabaseAdmin();
+      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { error } = await supabase
+        .from("family_alerts")
+        .update({ location_lat: null, location_lng: null, location_accuracy: null, location_at: null })
+        .lt("location_at", cutoff);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, cleared: true });
+    } catch (error: any) {
+      console.error("[Sussbury SOS Purge]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The purge did not run." });
+    }
+  });
+
+  // The one place a person can reach the operator. The message is stored, not
+  // mailed: this deployment has no mail provider, and a form that says "sent"
+  // while nothing arrives is worse than no form. The row is the delivery - the
+  // owner reads it in the dashboard - and the screen says it arrived, which is
+  // true.
+  app.post("/api/v1/contact", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const check = checkContactMessage({ subject: req.body?.subject, body: req.body?.body });
+    if (!check.ok) {
+      const message =
+        check.reason === 'empty_subject'
+          ? "A subject is required."
+          : check.reason === 'empty_body'
+            ? "A message is required."
+            : "That message is longer than the form accepts.";
+      return res.status(400).json({ success: false, code: check.reason, message });
+    }
+
+    // One account, a few messages an hour: the table is the operator's inbox,
+    // not a scratch pad.
+    if (user.id) {
+      try {
+        const windowStart = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+        const { data } = await getSupabaseAdmin().rpc("rate_limit_hit", {
+          p_bucket: `contact:${user.id}`,
+          p_window_start: windowStart,
+        });
+        if (typeof data === "number" && data > CONTACT_PER_HOUR) {
+          return res.status(429).json({ success: false, code: "too_many", message: "That is a lot of messages in one hour. Try again later." });
+        }
+      } catch (limitError: any) {
+        console.error("[Sussbury Contact Limit]:", limitError?.message || limitError);
+      }
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error } = await supabase.from("contact_messages").insert({
+        user_id: user.id ?? null,
+        from_email: user.email ? String(user.email) : null,
+        subject: check.subject,
+        body: check.body,
+      });
+      if (error) throw new Error(error.message);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sussbury Contact]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The message could not be saved. Try again in a moment." });
+    }
+  });
+
+  // What the owner reads. The same allowlist as the rest of the owner surface:
+  // the messages carry what a person chose to write, so they are not public.
+  app.get("/api/v1/owner/contact", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const allowlist = (process.env.OWNER_EMAILS ?? "")
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean);
+    const email = String(user.email ?? "").toLowerCase();
+    if (allowlist.length === 0 || !allowlist.includes(email)) {
+      return res.status(403).json({ success: false, message: "Not available for this account." });
+    }
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data, error } = await supabase
+        .from("contact_messages")
+        .select("id, from_email, subject, body, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw new Error(error.message);
+      const messages = (data ?? []).map((row: any) => ({
+        id: String(row.id),
+        from: row.from_email ? String(row.from_email) : null,
+        subject: String(row.subject ?? ""),
+        body: String(row.body ?? ""),
+        status: String(row.status ?? "new"),
+        at: String(row.created_at ?? ""),
+      }));
+      return res.json({ success: true, messages });
+    } catch (error: any) {
+      console.error("[Sussbury Owner Contact]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The messages are not available right now." });
     }
   });
 

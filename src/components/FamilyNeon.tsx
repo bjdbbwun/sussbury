@@ -62,7 +62,7 @@ const LABELS: Record<string, FamLabels> = {
     remove: 'حذف',
     call: 'اتصل', text: 'رسالة', manage: 'إدارة الأرقام',
     confirm: 'تأكيد؟', confirmNow: 'أبلغ الآن', cancel: 'إلغاء',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],
   },
   English: {
     active: 'Active',
