@@ -73,6 +73,7 @@ import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
 import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
+import { loadBrandTemplates, type TemplateStore } from "./src/lib/brand-template-store.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
@@ -1619,7 +1620,19 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     ]);
     let report: SignalReport;
     try {
+      // The brand pages a copy is built from, read from the database. A table
+      // that is missing or empty falls back to the seven captured pages in the
+      // code, and says so in the log rather than passing in silence.
+      // The Supabase client's generic type is deeper than the store needs, and
+      // asking TypeScript to expand it here costs more than the check is worth:
+      // the store takes the two methods it uses.
+      const brandTemplates = await loadBrandTemplates(supabase as unknown as TemplateStore);
+      if (brandTemplates.source === 'code') {
+        console.warn("[Sussbury Templates]: using the code constant:", brandTemplates.reason);
+      }
+
       report = await analyzeUrlSignals(scanUrl, {
+        templates: brandTemplates.templates,
         domainAgeDays:
           domainAge.status === "known" && typeof domainAge.ageDays === "number" ? domainAge.ageDays : null,
         threatTable,

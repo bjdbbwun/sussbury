@@ -210,6 +210,41 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   ar: [
+    // Arabic misses, from the eight public Moroccan messages and the corpus: a
+    // prize that asks you to send a word to a short number, an account that will
+    // be closed, a withdrawal that is waiting for you.
+    {
+      code: 'MSG_ACCOUNT_THREAT',
+      severity: 'medium',
+      patterns: [
+        /(تم|سيتم|سوف يتم)[^.!?]{0,25}(إيقاف|إغلاق|تجميد|تعليق|إلغاء)[^.!?]{0,20}(حساب|بطاقة|خدمة)/,
+        /(حسابك|بطاقتك|اشتراكك)[^.!?]{0,25}(موقوف|مغلق|مجمد|ملغى|منتهي|سيتم إغلاقه)/,
+        /(آخر تنبيه|إنذار أخير|تنبيه أخير)/,
+      ],
+    },
+    {
+      code: 'MSG_ACCOUNT_SECURITY_ASK',
+      severity: 'medium',
+      patterns: [
+        /(حدّث|حدث|قم بتحديث|يرجى تأكيد|أكد|تحقق من|تأكيد)[^.!?]{0,30}(معلومات|بيانات|هويتك|حسابك|بطاقتك)/,
+        /(سحب مبلغ|مبلغ)[^.!?]{0,30}درهم/,
+      ],
+    },
+    {
+      code: 'MSG_PRIZE',
+      severity: 'medium',
+      patterns: [
+        /(جائزة|ربحت|فزت|مسابقة|مبروك)[^.!?]{0,50}(درهم|سيارة|هاتف|اتصل|أرسل|اربح)/,
+        /(سعر الرسالة|رقم قصير)/,
+      ],
+    },
+    {
+      code: 'MSG_URGENCY',
+      severity: 'low',
+      patterns: [
+        /(خلال \d+ ?ساعة|في أقرب وقت|عاجل|فوراً|فورا)/,
+      ],
+    },
 
     // تعويض من الضمان الاجتماعي أو من صندوق: لا صندوق يراسل الناس برابط
     // ويطلب رمز التحقق، وهذا هو الشكل الذي حذرت منه الصحافة المغربية في
@@ -354,6 +389,46 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   fr: [
+    // The French half of the same corpus: 14% caught, and every miss was one of
+    // these sentences. "Votre compte sera bloqué" is the whole genre.
+    {
+      code: 'MSG_ACCOUNT_THREAT',
+      severity: 'medium',
+      patterns: [
+        /compte[^.!?]{0,30}(sera |va [eê]tre )?(bloqu[eé]|suspendu|ferm[eé]|cl[oô]tur[eé]|d[eé]sactiv[eé])/i,
+        /carte[^.!?]{0,30}(sera |va [eê]tre )?(d[eé]sactiv[eé]e|bloqu[eé]e|suspendue|annul[eé]e)/i,
+        /(derni[eè]re mise [aà] jour|dernier avis|dernier avertissement)/i,
+      ],
+    },
+    {
+      code: 'MSG_ACCOUNT_SECURITY_ASK',
+      severity: 'medium',
+      patterns: [
+        /(confirmez|validez|mettez [aà] jour|r[eé]activez|v[eé]rifiez|actualisez)[^.!?]{0,35}(vos )?(informations|identit[eé]|identifiants|coordonn[eé]es|donn[eé]es|compte)/i,
+        /espace client/i,
+      ],
+    },
+    {
+      code: 'MSG_PARCEL_NOTICE',
+      severity: 'medium',
+      patterns: [
+        /(colis|livraison)[^.!?]{0,45}(retenu|bloqu[eé]|en attente|frais|douane|non livr[eé]|suspendu)/i,
+      ],
+    },
+    {
+      code: 'MSG_CREDENTIAL_ASK',
+      severity: 'high',
+      patterns: [
+        /(code|mot de passe|identifiants)[^.!?]{0,25}(carte|compte|bancaire|confidentiel)/i,
+      ],
+    },
+    {
+      code: 'MSG_URGENCY',
+      severity: 'low',
+      patterns: [
+        /(sous \d+ ?h|dans les \d+ ?heures|24h|48h|imm[eé]diatement|urgent)/i,
+      ],
+    },
   // A word boundary in JavaScript is drawn against \w, which is ASCII only, so
   // \b after "bloqué" or "gagné" never matches and the alternative is dead. The
   // French patterns that end on an accented word therefore carry no trailing \b.
@@ -467,6 +542,59 @@ const LEXICON: Record<MessageLanguage, Rule[]> = {
     },
   ],
   es: [
+    // Measured on the Spanish half of a public smishing corpus, where the engine
+    // caught 12% and 4% of the bank texts. The wording is the same in Spanish as
+    // in the other languages: an account that will stop working, a card that
+    // will be cancelled, a parcel held for a small fee, an institution asking
+    // for an update. The brand is not what makes it a scam.
+    {
+      code: 'MSG_ACCOUNT_THREAT',
+      severity: 'medium',
+      patterns: [
+        /(cuenta|tarjeta)[^.!?]{0,30}(bloquead[ao]|suspendid[ao]|desactivad[ao]|anulad[ao]|cancelad[ao])/i,
+        /(no podr[aá]s?|no podr[aá])[^.!?]{0,25}(utilizar|usar|acceder)[^.!?]{0,20}(cuenta|tarjeta|servicio)/i,
+        /(cuenta|tarjeta)[^.!?]{0,25}(ser[aá]|va a ser)[^.!?]{0,15}(bloquead|suspendid|desactivad|cancelad)/i,
+        /(último aviso|ultimo aviso|aviso final)/i,
+      ],
+    },
+    {
+      code: 'MSG_ACCOUNT_SECURITY_ASK',
+      severity: 'medium',
+      patterns: [
+        /(verific|actualiz|confirm|activ)[a-záéíóúñ]{0,6}\s+(tus |sus |tu |su )?(datos|informaci[oó]n|identidad|cuenta|tarjeta|sistema de seguridad)/i,
+        /(sitio seguro|enlace seguro|sistema de seguridad web|banca en l[ií]nea)/i,
+      ],
+    },
+    {
+      code: 'MSG_PARCEL_NOTICE',
+      severity: 'medium',
+      patterns: [
+        /(paquete|env[ií]o|pedido|entrega)[^.!?]{0,45}(retenid[ao]|aduanas|impago|tasas|no (?:se )?ha podido|pendiente|bloquead[ao])/i,
+        /(correos|seur|mrw|dhl|amazon)[^.!?]{0,45}(paquete|env[ií]o|entrega|aduanas)/i,
+      ],
+    },
+    {
+      code: 'MSG_PRIZE',
+      severity: 'medium',
+      patterns: [
+        /(felicidades|enhorabuena|has ganado|ha sido (?:el )?ganador|premiad[ao])/i,
+        /(premio|sorteo|loteria|lot[eé]r[ií]a)[^.!?]{0,30}(reclama|recoge|ganad|premio)/i,
+      ],
+    },
+    {
+      code: 'MSG_CREDENTIAL_ASK',
+      severity: 'high',
+      patterns: [
+        /(pin|c[oó]digo|contrase[nñ]a|clave)[^.!?]{0,25}(de (?:tu |su )?(?:tarjeta|cuenta)|bancari[ao]|de acceso)/i,
+      ],
+    },
+    {
+      code: 'MSG_URGENCY',
+      severity: 'low',
+      patterns: [
+        /(en las pr[oó]ximas \d+ ?horas|dentro de \d+ ?horas|24 horas|48 horas|urgente|inmediatamente)/i,
+      ],
+    },
 
     {
       code: 'MSG_COMPENSATION',
@@ -1126,6 +1254,17 @@ export function checkMessage(
   const hasMediumOrWorse = signals.some(
     (signal) => signal.severity === 'medium' || signal.severity === 'high' || signal.severity === 'proof',
   );
+  // A link on its own is what every advertisement carries. A link that arrives
+  // with a threat about the account, a parcel held for a fee, or a request to
+  // confirm who you are is the shape of a phishing text in all six languages,
+  // and it must not read as clean just because no single word is strong enough.
+  const linkWithAsk =
+    has('MSG_LINK') &&
+    (has('MSG_ACCOUNT_THREAT') ||
+      has('MSG_ACCOUNT_SECURITY_ASK') ||
+      has('MSG_PARCEL_NOTICE') ||
+      has('MSG_CREDENTIAL_ASK'));
+
   const verdict: MessageVerdict =
     hasProof ||
     twoHalves ||
@@ -1145,9 +1284,13 @@ export function checkMessage(
     profitPromise ||
     promiseFunnel ||
     accountThreatWithClock ||
+    // A link next to an ask for a code or a card number is the phishing frame
+    // itself, whatever wording surrounds it: every language in the corpus sends
+    // it that way, and no ordinary message asks for a card number.
+    (has('MSG_LINK') && (has('MSG_OTP_ASK') || has('MSG_CREDENTIAL_ASK'))) ||
     score >= 65
     ? 'dangerous'
-    : !hasMediumOrWorse && score < 25
+    : !hasMediumOrWorse && score < 25 && !linkWithAsk
       ? 'clean'
       : 'suspicious';
 
