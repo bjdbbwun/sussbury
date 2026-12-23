@@ -1,6 +1,6 @@
 {
   "captured_at": "2026-12-23",
-  "note": "Public Moroccan scam messages, quoted verbatim by the page named on each row. Nothing here is a private message: every row is a quote published by a news site, a bank, or a public scam-report page.",
+  "note": "Public Moroccan scam messages, quoted verbatim by the page named on each row. Nothing here is a private message: every row is a quote published by a news site, a bank, or a public scam-report page. Nineteen rows as of 23 December 2026; the corpus is still being widened toward thirty.",
   "items": [
     {
       "id": "MA-PUB-01",
@@ -81,6 +81,116 @@
       "text": "من اشتغلوا من 1990 إلى 2018 إلى سحب مبلغ 15537,00 درهم من بنك المغرب",
       "source": "https://www.almaghribtoday.net/243/161921-",
       "source_date": "2018-08-28"
+    },
+    {
+      "id": "MA-PUB-09",
+      "lang": "fr",
+      "theme": "job",
+      "brand": "-",
+      "kind": "sms",
+      "text": "Bonjour, nous recrutons 20 agents, salaire 9 000 MAD, sans diplôme. Répondez sur WhatsApp et versez 300 MAD pour votre dossier.",
+      "source": "https://employamaroc.com/offres-emploi-frauduleuses-maroc.html",
+      "source_date": "unknown"
+    },
+    {
+      "id": "MA-PUB-10",
+      "lang": "fr",
+      "theme": "job",
+      "brand": "-",
+      "kind": "sms",
+      "text": "Concours garanti : payez 2 000 MAD et nous vous réservons une place.",
+      "source": "https://employamaroc.com/offres-emploi-frauduleuses-maroc.html",
+      "source_date": "unknown"
+    },
+    {
+      "id": "MA-PUB-11",
+      "lang": "fr",
+      "theme": "parcel",
+      "brand": "-",
+      "kind": "sms-fragment",
+      "text": "Votre colis est en attente de livraison",
+      "source": "https://phonkinspam.com/arnaques/faux-sms-colis-livraison",
+      "source_date": "unknown"
+    },
+    {
+      "id": "MA-PUB-12",
+      "lang": "ar",
+      "theme": "job",
+      "brand": "-",
+      "kind": "sms",
+      "text": "توظيف عاجل في ألمانيا، أجر مرتفع، السكن مضمون. الأماكن محدودة. ادفع رسوم الملف اليوم: jobs-europe.example",
+      "source": "https://marocyber.com/ar/fake-job-offers-abroad/",
+      "source_date": "2026"
+    },
+    {
+      "id": "MA-PUB-13",
+      "lang": "ar",
+      "theme": "investment",
+      "brand": "-",
+      "kind": "sms",
+      "text": "انضم إلى مجموعتنا VIP. خبراؤنا ضاعفوا رأس مالهم هذا الشهر. مرخّص من الجهة الرقابية. ابدأ اليوم: invest-vip.example",
+      "source": "https://marocyber.com/ar/fake-investment-platforms-ammc/",
+      "source_date": "2026"
+    },
+    {
+      "id": "MA-PUB-14",
+      "lang": "fr",
+      "theme": "job",
+      "brand": "-",
+      "kind": "sms",
+      "text": "Recrutement urgent en Allemagne, salaire élevé, logement inclus. Places limitées. Payez les frais de dossier aujourd'hui : emplois-europe.example",
+      "source": "https://marocyber.com/fr/fake-job-offers-abroad/",
+      "source_date": "2026"
+    },
+    {
+      "id": "MA-PUB-15",
+      "lang": "fr",
+      "theme": "fine",
+      "brand": "CMI/Justice",
+      "kind": "email-fragment",
+      "text": "IMPORTANT_ VOTRE Amende-89126983689… Payer l'amende maintenant",
+      "source": "https://www.lejumo.com/arnaque-email-fausse-amende/",
+      "source_date": "2026"
+    },
+    {
+      "id": "MA-PUB-16",
+      "lang": "fr",
+      "theme": "parcel",
+      "brand": "-",
+      "kind": "sms",
+      "text": "Votre colis est bloqué : adresse incomplète. Réglez 9,90 DH de frais de réexpédition avant ce soir sur bit.ly/xxx",
+      "source": "https://centrelivraison.com/fr/guides/arnaques-colis-maroc",
+      "source_date": "unknown"
+    },
+    {
+      "id": "MA-PUB-17",
+      "lang": "fr",
+      "theme": "parcel",
+      "brand": "-",
+      "kind": "sms",
+      "text": "Je suis le livreur, je t'ai envoyé un code, lis-le-moi pour que je valide.",
+      "source": "https://centrelivraison.com/fr/guides/arnaques-colis-maroc",
+      "source_date": "unknown"
+    },
+    {
+      "id": "MA-PUB-18",
+      "lang": "fr",
+      "theme": "parcel",
+      "brand": "-",
+      "kind": "sms",
+      "text": "paie-moi maintenant, tu te rembourseras à la livraison",
+      "source": "https://centrelivraison.com/fr/guides/arnaques-colis-maroc",
+      "source_date": "unknown"
+    },
+    {
+      "id": "MA-PUB-19",
+      "lang": "ar",
+      "theme": "bank",
+      "brand": "-",
+      "kind": "call-script",
+      "text": "مرحبًا، معك مصلحة الأمن في بنكك. أُجريت للتو عملية مشبوهة بقيمة 4800 درهم ببطاقتك. لإلغائها سأرسل إليك رمزًا في رسالة قصيرة، اقرأه عليّ حالًا، وإلا فسيُجمَّد حسابك.",
+      "source": "https://marocyber.com/ar/fake-bank-call-code/",
+      "source_date": "2026"
     }
   ]
 }
