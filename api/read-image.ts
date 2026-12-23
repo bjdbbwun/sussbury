@@ -76,21 +76,74 @@ function takeReading(token: string): { allowed: boolean; retryAfter: number } {
   return { allowed: true, retryAfter: 0 };
 }
 
-function readBody(req: VercelRequest): Promise<Buffer> {
+/**
+ * Read the picture off the wire, and give up when the wire stops.
+ *
+ * A phone on a weak link uploads the header and then stalls: the bytes stop
+ * coming and nothing ever ends the request. Without this guard the function sat
+ * there until the platform killed it, and the person waited over a minute and a
+ * half for a page that never explained itself (measured 23 Dec 2026: no answer
+ * in 95 seconds). Twenty seconds of silence is a dead upload, not a slow one.
+ */
+export function readBody(req: VercelRequest, idleMs = 20_000): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    const done = (error: Error | null) => {
+      if (idle) clearTimeout(idle);
+      if (error) {
+        req.destroy();
+        reject(error);
+        return;
+      }
+      resolve(Buffer.concat(chunks));
+    };
+    const touch = () => {
+      if (idle) clearTimeout(idle);
+      idle = setTimeout(() => done(new Error('stalled')), idleMs);
+    };
+    touch();
     req.on('data', (chunk: Buffer) => {
       size += chunk.length;
       if (size > MAX_BYTES) {
-        reject(new Error('too-large'));
-        req.destroy();
+        done(new Error('too-large'));
         return;
       }
       chunks.push(chunk);
+      touch();
     });
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
+    req.on('end', () => done(null));
+    req.on('error', (error: Error) => done(error));
+  });
+}
+
+/**
+ * A promise that gives up after `ms`, so the answer is always this function's
+ * own JSON and never a platform timeout page the client cannot read.
+ */
+export function withDeadline<T>(work: Promise<T>, ms: number, onLate: () => T): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      resolve(onLate());
+    }, ms);
+    work.then(
+      (value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
   });
 }
 
@@ -157,11 +210,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     image = await readBody(req);
   } catch (error) {
-    const tooLarge = error instanceof Error && error.message === 'too-large';
-    return res.status(tooLarge ? 413 : 400).json({
-      success: false,
-      message: tooLarge ? 'That picture is too large (maximum 4 MB).' : 'The picture could not be read.',
-    });
+    const reason = error instanceof Error ? error.message : '';
+    if (reason === 'too-large') {
+      return res.status(413).json({ success: false, message: 'That picture is too large (maximum 4 MB).' });
+    }
+    // The upload died on the way: say so, and say it in a way the phone can act
+    // on, instead of waiting for a platform timeout that answers nothing.
+    if (reason === 'stalled') {
+      return res.status(408).json({ success: false, message: 'The picture stopped arriving. Send it again.' });
+    }
+    return res.status(400).json({ success: false, message: 'The picture could not be read.' });
   }
   if (image.length < 32) {
     return res.status(400).json({ success: false, message: 'That is not a picture.' });
@@ -183,18 +241,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(415).json({ success: false, message: 'That is not a picture. Do not open it; send an image.' });
   }
 
+  // The reader has its own clock. A cold instance loads the engine and two
+  // language models before it reads a single letter, and the platform's own
+  // timeout would answer with a page this app cannot parse. Forty-five seconds
+  // is far past a cold read (a warm one measures about four) and well inside
+  // the function's own limit.
+  let reading: Awaited<ReturnType<typeof readImageText>> | null = null;
   try {
-    const reading = await readImageText(image);
-    return res.status(200).json({
-      success: true,
-      text: reading.text,
-      model: reading.model,
-      confidence: reading.confidence,
-      usable: looksLikeAMessage(reading.text),
-    });
+    reading = await withDeadline(readImageText(image), 45_000, () => null);
   } catch (error) {
     // The reason, never the picture and never its content.
     console.error('[Sussbury Read Image]:', error instanceof Error ? error.message : String(error));
     return res.status(502).json({ success: false, message: 'The text could not be read from this picture.' });
   }
+  if (!reading) {
+    console.error('[Sussbury Read Image]: the reading took longer than 45 seconds');
+    return res.status(504).json({ success: false, message: 'The reading took too long. Try again.' });
+  }
+  return res.status(200).json({
+    success: true,
+    text: reading.text,
+    model: reading.model,
+    confidence: reading.confidence,
+    usable: looksLikeAMessage(reading.text),
+  });
 }

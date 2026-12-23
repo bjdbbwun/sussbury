@@ -47,8 +47,8 @@ export const TARGET_SIDE = 1200;
 
 /** A failure the screen can name, carried out of the reader. */
 class ReadError extends Error {
-  reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server';
-  constructor(reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server', message: string) {
+  reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server' | 'network';
+  constructor(reason: 'sign-in' | 'too-big' | 'rate-limit' | 'server' | 'network', message: string) {
     super(message);
     this.name = 'ReadError';
     this.reason = reason;
@@ -204,6 +204,11 @@ export async function readTextFromServer(
   if (response.status === 429) {
     throw new ReadError('rate-limit', 'Too many pictures were read in a row.');
   }
+  // 408 is this app's own answer to an upload that stopped arriving: the link
+  // dropped, not the reader. The person is told to check the connection.
+  if (response.status === 408) {
+    throw new ReadError('network', 'The picture stopped arriving.');
+  }
   if (response.status >= 500) {
     throw new ReadError('server', 'The reader failed on the server.');
   }
@@ -338,7 +343,20 @@ export async function readImage(
   // first. A picture that is already small enough is left exactly as it is.
   let reading: ServerReading;
   try {
-    reading = await readTextFromServer(prepared, authorization);
+    try {
+      reading = await readTextFromServer(prepared, authorization);
+    } catch (first) {
+      // One more try, with a smaller picture, before the person is told
+      // anything. A cold reader and a slow link both get a second chance, and
+      // the second upload costs a fraction of the first.
+      // A server failure is the one worth retrying: the picture itself was
+      // accepted, the reading is what failed.
+      const retriable = first instanceof ReadError && first.reason === 'server';
+      if (!retriable) throw first;
+      const smaller = await shrinkPicture(prepared, 1100, 0.7).catch(() => null);
+      if (!smaller || smaller.size >= prepared.size) throw first;
+      reading = await readTextFromServer(smaller, authorization);
+    }
   } catch (error) {
     const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     console.error('[Sussbury Reader]:', detail);

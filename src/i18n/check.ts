@@ -25,7 +25,7 @@ export const inputCopy = {
     "imageTooBig": "We could not shrink this picture enough. Try a smaller one, or paste the text.",
     "imageSignIn": "Sign in first, then the picture can be read.",
     "imageRateLimit": "Too many pictures in a short time. Wait a minute and try again.",
-    "imageServer": "The picture could not be read because of a problem on our side, not yours. Try again shortly.",
+    "imageServer": "We could not read the picture this time. Try again now, and if it keeps failing, photograph only the part that has the message.",
     "imageFormat": "This browser cannot open this picture format. Save it as JPG, or paste the text.",
     "imageLimit": "We read the file itself before anything opens it. No app can stop a flaw in the phone’s own image reader, so this refuses a program dressed as a picture, and says what the file really is. A picture you send is read once and never stored."
   },
@@ -50,7 +50,7 @@ export const inputCopy = {
     "imageTooBig": "لم نتمكن من تصغير هذه الصورة بما يكفي. جرّب صورة أصغر، أو الصق النص.",
     "imageSignIn": "سجّل الدخول أولاً حتى تُقرأ الصورة.",
     "imageRateLimit": "صور كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.",
-    "imageServer": "تعذّرت قراءة الصورة بسبب مشكل عندنا، لا عندك. أعد المحاولة بعد قليل.",
+    "imageServer": "تعذّر علينا قراءة الصورة هذه المرة. أعد المحاولة الآن، وإن تكرّر الأمر فصوّر الجزء الذي فيه الرسالة فقط.",
     "imageFormat": "هذا المتصفح لا يفتح هذه الصيغة. احفظها بصيغة JPG، أو الصق النص.",
     "imageLimit": "نفحص الملف نفسه قبل أن يُفتح. لا يستطيع أي تطبيق أن يمنع خللاً في قارئ الصور داخل الهاتف، لذلك نرفض ملفاً يتنكّر في صورة، ونقول ما هو الملف فعلاً. الصورة التي ترسلها تُقرأ مرة واحدة ولا تُخزَّن."
   },
@@ -75,7 +75,7 @@ export const inputCopy = {
     "imageTooBig": "Nous n’avons pas pu prendre cette image : elle dépasse ce que le lecteur accepte. Essayez-en une plus petite, ou collez le texte.",
     "imageSignIn": "Connectez-vous d’abord, puis l’image pourra être lue.",
     "imageRateLimit": "Trop d’images en peu de temps. Patientez une minute et réessayez.",
-    "imageServer": "L’image n’a pas pu être lue à cause d’un problème de notre côté, pas du vôtre. Réessayez bientôt.",
+    "imageServer": "Nous n’avons pas pu lire l’image cette fois. Réessayez maintenant ; si cela se répète, ne photographiez que la partie avec le message.",
     "imageFormat": "Ce navigateur n’ouvre pas ce format d’image. Enregistrez-la en JPG, ou collez le texte.",
     "imageLimit": "Nous lisons le fichier lui-même avant qu’il ne soit ouvert. Aucune application ne peut empêcher un défaut du lecteur d’images du téléphone : nous refusons donc un programme déguisé en photo, et nous disons ce qu’est le fichier. Une image envoyée est lue une fois et n’est pas conservée."
   },
@@ -100,7 +100,7 @@ export const inputCopy = {
     "imageTooBig": "No pudimos tomar esta imagen: es mayor de lo que el lector acepta. Prueba con una más pequeña, o pega el texto.",
     "imageSignIn": "Inicia sesión primero y la imagen se podrá leer.",
     "imageRateLimit": "Demasiadas imágenes en poco tiempo. Espera un minuto y vuelve a intentarlo.",
-    "imageServer": "La imagen no se pudo leer por un problema nuestro, no tuyo. Vuelve a intentarlo en un momento.",
+    "imageServer": "Esta vez no pudimos leer la imagen. Inténtalo ahora y, si vuelve a fallar, fotografía solo la parte que tiene el mensaje.",
     "imageFormat": "Este navegador no abre este formato de imagen. Guárdala como JPG, o pega el texto.",
     "imageLimit": "Leemos el archivo antes de que se abra. Ninguna aplicación puede evitar un fallo del lector de imágenes del teléfono, así que rechazamos un programa disfrazado de foto y decimos qué es el archivo. La imagen que envías se lee una vez y no se guarda."
   },
@@ -125,7 +125,7 @@ export const inputCopy = {
     "imageTooBig": "Wir konnten dieses Bild nicht annehmen: es ist größer, als der Leser zulässt. Versuche ein kleineres oder füge den Text ein.",
     "imageSignIn": "Melde dich zuerst an, dann kann das Bild gelesen werden.",
     "imageRateLimit": "Zu viele Bilder in kurzer Zeit. Warte eine Minute und versuche es erneut.",
-    "imageServer": "Das Bild konnte wegen eines Problems bei uns nicht gelesen werden, nicht bei dir. Versuche es gleich noch einmal.",
+    "imageServer": "Diesmal konnten wir das Bild nicht lesen. Versuche es jetzt erneut, und falls es wieder scheitert, fotografiere nur den Teil mit der Nachricht.",
     "imageFormat": "Dieser Browser öffnet dieses Bildformat nicht. Speichere es als JPG oder füge den Text ein.",
     "imageLimit": "Wir lesen die Datei selbst, bevor etwas sie öffnet. Keine App kann einen Fehler im Bildbetrachter des Telefons verhindern, deshalb lehnen wir ein Programm im Foto-Gewand ab und sagen, was die Datei wirklich ist. Ein gesendetes Bild wird einmal gelesen und nicht gespeichert."
   },
@@ -150,7 +150,7 @@ export const inputCopy = {
     "imageTooBig": "We konden deze afbeelding niet aannemen: hij is groter dan de lezer toestaat. Probeer een kleinere, of plak de tekst.",
     "imageSignIn": "Log eerst in, dan kan de afbeelding worden gelezen.",
     "imageRateLimit": "Te veel afbeeldingen in korte tijd. Wacht een minuut en probeer opnieuw.",
-    "imageServer": "De afbeelding kon niet worden gelezen door een probleem bij ons, niet bij jou. Probeer het zo opnieuw.",
+    "imageServer": "We konden de afbeelding deze keer niet lezen. Probeer het nu opnieuw, en fotografeer anders alleen het deel met het bericht.",
     "imageFormat": "Deze browser opent dit afbeeldingsformaat niet. Sla het op als JPG, of plak de tekst.",
     "imageLimit": "We lezen het bestand zelf voordat er iets opent. Geen enkele app kan een fout in de beeldlezer van de telefoon voorkomen, dus weigeren we een programma dat zich als foto voordoet, en zeggen we wat het bestand echt is. Een verstuurde afbeelding wordt één keer gelezen en niet bewaard."
   }
