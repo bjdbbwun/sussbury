@@ -15,6 +15,7 @@ import { detectWalletDemand, firstWalletAddress } from '../lib/wallet';
 import { checkOffline, copyDateLabel, refreshOfflineCopy, storedCopy, type OfflineCopy } from '../lib/offline-filter';
 import { REPORT_REASONS, formatMoneyTarget, looksLikeMoneyTarget, readMoneyTarget, type MoneyTarget } from '../lib/money-target';
 import { moneyCopy } from '../lib/money-copy';
+import { reportedNumberCopy } from '../lib/reported-number-copy';
 import { formatDay, formatWhen } from '../lib/when';
 import { verdictMeta, type CheckResult, type ScanRow, type ScanSignal, type Verdict } from '../lib/types';
 import { isVerifiedDomain, isVerifiedExplanation } from '../lib/verdict-card';
@@ -68,7 +69,8 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   const [offlineCopy, setOfflineCopy] = useState<OfflineCopy | null>(storedCopy());
   const mc = moneyCopy(language);
-  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number> } | null>(null);
+  const reportedCopy = reportedNumberCopy(language);
+  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number>; reportedNumber: { report_count: number; category: string; score: number; active: boolean; multiple_reports: boolean; spoof_risk: boolean } | null } | null>(null);
   const [moneyError, setMoneyError] = useState<string | null>(null);
 
   // The public page sends people here with a value to report. It is the whole
@@ -96,6 +98,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           firstAt: data.reports.firstAt ?? null,
           lastAt: data.reports.lastAt ?? null,
           reasons: data.reports.reasons ?? {},
+          reportedNumber: data.reportedNumber ?? null,
         });
         window.history.replaceState({}, '', window.location.pathname);
       } catch {
@@ -221,6 +224,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           signals: messageSignals,
           kind: 'message',
           phone: payload?.evidence?.phone ?? null,
+          reportedNumber: payload?.evidence?.reportedNumber ?? null,
         });
         return;
       }
@@ -302,6 +306,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               firstAt: data?.reports?.firstAt ?? null,
               lastAt: data?.reports?.lastAt ?? null,
               reasons: data?.reports?.reasons ?? {},
+              reportedNumber: data?.reportedNumber ?? null,
             });
             // A link still gets its scan: the report count is what people
             // said about it, the verdict is what the check found.
@@ -512,6 +517,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               firstAt: reportData.reports.firstAt ?? null,
               lastAt: reportData.reports.lastAt ?? null,
               reasons: reportData.reports.reasons ?? {},
+              reportedNumber: reportData.reportedNumber ?? null,
             });
           }
         } catch {
@@ -796,8 +802,12 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
       {money ? (
         <Card className="space-y-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className={`text-[19px] font-semibold leading-tight ${money.count > 0 ? 'text-warn-ink' : 'text-ink'}`}>
-              {money.count > 0 ? mc.yourReport : mc.yourReportNone}
+            <p className={`text-[19px] font-semibold leading-tight ${money.reportedNumber ? 'text-warn-ink' : 'text-ink'}`}>
+              {money.target.kind === 'phone' && money.reportedNumber?.active
+                ? `${reportedCopy.spamLabel} · ${reportedCopy.spamCount(money.reportedNumber.report_count)}`
+                : money.target.kind === 'phone'
+                  ? reportedCopy.noCurrentReports
+                  : money.count > 0 ? mc.yourReport : mc.yourReportNone}
             </p>
             <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-faint">
               {money.target.kind === 'phone' ? mc.phoneLabel : money.target.kind === 'link' ? mc.linkLabel : mc.accountLabel}
@@ -806,6 +816,21 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           <p style={{ unicodeBidi: 'plaintext' }} dir="ltr" className="break-all rounded-[var(--r-sm)] bg-surface-2 px-3 py-2 text-start text-[13px] text-muted">
             {money.display}
           </p>
+
+          {money.target.kind === 'phone' && money.reportedNumber && money.reportedNumber.report_count > 0 ? (
+            <div className="space-y-1">
+              <p className="text-[12px] leading-relaxed text-muted">
+                {reportedCopy.categoryLabel(money.reportedNumber.category)}
+              </p>
+              {money.reportedNumber.multiple_reports ? (
+                <p className="text-[12px] font-medium leading-relaxed text-warn-ink">{reportedCopy.multipleReports}</p>
+              ) : null}
+              {money.reportedNumber.spoof_risk ? (
+                <p className="text-[12px] leading-relaxed text-muted">{reportedCopy.spoofRisk}</p>
+              ) : null}
+              <p className="text-[11.5px] leading-relaxed text-faint">{reportedCopy.spamCaveat}</p>
+            </div>
+          ) : null}
 
           {money.count > 0 ? (
             <>
@@ -825,16 +850,23 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
                 )}
               </p>
             </>
-          ) : (
+          ) : money.target.kind === 'phone' && money.reportedNumber?.active ? null : (
             <p className="text-[12px] leading-relaxed text-faint">
-              {money.target.kind === 'phone' ? mc.noReportsNotePhone : mc.noReportsNoteAccount}
+              {money.target.kind === 'phone' ? reportedCopy.noCurrentReports : mc.noReportsNoteAccount}
             </p>
           )}
 
           {reported ? (
-            <p className="text-[12.5px] font-medium text-safe-ink">{mc.thanks}</p>
+            <p className="text-[12.5px] font-medium text-safe-ink">
+              {money.target.kind === 'phone' ? reportedCopy.sharedReportThanks : mc.thanks}
+            </p>
           ) : pickingReason ? (
             <div className="space-y-2">
+              {money.target.kind === 'phone' ? (
+                <p className="rounded-[var(--r-sm)] bg-surface-2 px-3 py-2.5 text-[11.5px] leading-relaxed text-muted">
+                  {reportedCopy.sharedReportNotice}
+                </p>
+              ) : null}
               <p className="text-[12px] text-faint">{mc.reasonPrompt}</p>
               <div className="flex flex-wrap gap-2">
                 {REPORT_REASONS.map((reason) => (
@@ -849,8 +881,15 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
                           headers,
                           body: JSON.stringify({ value: money.target.value, reason }),
                         });
-                        if (response.ok || response.status === 429) setReported(true);
-                        else setMoneyError(mc.failed);
+                        const data = await response.json().catch(() => ({}));
+                        if (response.ok) {
+                          setReported(true);
+                          setMoney((current) => current
+                            ? { ...current, reportedNumber: data?.reportedNumber ?? current.reportedNumber }
+                            : current);
+                        } else {
+                          setMoneyError(mc.failed);
+                        }
                       } catch {
                         setMoneyError(mc.failed);
                       }
@@ -880,6 +919,12 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           <div className="space-y-4 p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-3">
               <StatusChip tone={meta.tone}>{meta.label}</StatusChip>
+              {result.reportedNumber?.active ? (
+                <span className="rounded-full border border-warn/30 bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn-ink">
+                  {reportedCopy.spamLabel} · {reportedCopy.spamCount(result.reportedNumber.report_count)}
+                  {result.reportedNumber.multiple_reports ? ` · ${reportedCopy.multipleReports}` : ''}
+                </span>
+              ) : null}
               {/* A finding a model produced is an estimate. The chip says what
                   was found and this says who found it, so a reading is never
                   dressed as a measurement. */}
