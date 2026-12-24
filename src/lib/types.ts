@@ -38,6 +38,8 @@ export interface CheckResult {
   signals?: ScanSignal[];
   kind?: 'url' | 'wallet' | 'message' | 'file';
   phone?: { code: string; params: Record<string, string> } | null;
+  /** A shared, recent report about the sender number. The number itself is not retained in scan history. */
+  reportedNumber?: { report_count: number; category: string; score: number; active: boolean; multiple_reports: boolean; spoof_risk: boolean } | null;
   redirects?: string[];
   /**
    * Who decided a safe verdict. 'model' means the rules were undecided and only

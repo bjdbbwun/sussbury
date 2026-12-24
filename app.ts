@@ -125,6 +125,15 @@ import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAdd
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { loadBrandTemplates, type TemplateStore } from "./src/lib/brand-template-store.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
+import {
+  isCurrentReportedNumber,
+  summarizeReportedNumberEvents,
+  type ReportedNumberEvent,
+  type ReportedNumberSummary,
+} from "./src/lib/number-registry.js";
+import { normalizeReportedPhone } from "./src/lib/number-normalize.js";
+import { hasReportedNumberSpoofRisk } from "./src/lib/number-spoof.js";
+import { decideReportedNumber } from "./src/lib/number-decide.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import { runRadar } from "./radar-run.js";
@@ -849,6 +858,40 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       .digest("hex")
       .slice(0, 32);
 
+  type ReportedNumberLookup =
+    | { status: "found"; summary: ReportedNumberSummary }
+    | { status: "not_found" }
+    | { status: "not_phone" }
+    | { status: "unavailable" };
+
+  async function lookupReportedNumber(supabase: SupabaseClient, raw: string): Promise<ReportedNumberLookup> {
+    const number = normalizeReportedPhone(raw);
+    if (!number) return { status: "not_phone" };
+
+    try {
+      const { data, error } = await supabase.rpc("number_report_events", {
+        p_number: number,
+      });
+      if (error) throw new Error(error.message);
+      const events = Array.isArray(data) ? data as ReportedNumberEvent[] : [];
+      if (events.length === 0) return { status: "not_found" };
+      const aggregate = summarizeReportedNumberEvents(events);
+      const row: ReportedNumberSummary = {
+        number_e164: number,
+        ...aggregate,
+        spoof_risk: hasReportedNumberSpoofRisk(events),
+      };
+      if (!isCurrentReportedNumber(row)) {
+        console.error("[Sussbury Number Registry]: lookup returned an invalid row.");
+        return { status: "unavailable" };
+      }
+      return { status: "found", summary: row };
+    } catch (error: any) {
+      console.error("[Sussbury Number Registry]:", error?.message || error);
+      return { status: "unavailable" };
+    }
+  }
+
   app.post("/api/v1/money/check", moneyLimiter, async (req, res) => {
     if (!(process.env.MONEY_REPORT_PEPPER ?? "").trim()) {
       console.error("[Sussbury Money] MONEY_REPORT_PEPPER is not set; reports are refused rather than hashed with a guessable salt.");
@@ -867,11 +910,14 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
     try {
       const supabase = getSupabaseAdmin();
-      // Only this person's own reports come back. A report is a suspicion, not a
-      // finding, and showing one person's report to another is publishing an
-      // accusation: under Law 09-08 that is the operator's liability, and it is
-      // not a thing this app does. The row is still written; it is simply read
-      // back by the person who filed it and nobody else.
+      const sharedLookup = target.kind === "phone"
+        ? await lookupReportedNumber(supabase, target.value)
+        : null;
+      if (sharedLookup?.status === "unavailable") {
+        throw new Error("The shared number registry could not be checked.");
+      }
+      // This person's report only. The shared spam count is a separate result,
+      // sourced from existing report references and their time-decayed weights.
       const { data, error } = await supabase
         .from("money_reports")
         .select("created_at, reason")
@@ -896,6 +942,16 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           lastAt: mine.length ? mine[0].created_at ?? null : null,
           reasons,
         },
+        reportedNumber: sharedLookup?.status === "found"
+          ? {
+              report_count: sharedLookup.summary.report_count,
+              category: sharedLookup.summary.category,
+              score: sharedLookup.summary.score,
+              active: sharedLookup.summary.active,
+              multiple_reports: sharedLookup.summary.multiple_reports,
+              spoof_risk: sharedLookup.summary.spoof_risk,
+            }
+          : null,
       });
     } catch (error: any) {
       console.error("[Sussbury Money Check]:", error?.message || error);
@@ -945,11 +1001,48 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // One account, one report per value. The unique index is the rule; a
       // second attempt is not an error the person needs to see.
       if (insertError && (insertError as any).code === "23505") {
-        return res.status(200).json({ success: true, already: true, kind: target.kind, value: target.value, display: formatMoneyTarget(target) });
+        const existing = target.kind === "phone"
+          ? await lookupReportedNumber(supabase, target.value)
+          : null;
+        return res.status(200).json({
+          success: true,
+          already: true,
+          kind: target.kind,
+          value: target.value,
+          display: formatMoneyTarget(target),
+          reportedNumber: existing?.status === "found"
+            ? {
+                report_count: existing.summary.report_count,
+                category: existing.summary.category,
+                score: existing.summary.score,
+                active: existing.summary.active,
+                multiple_reports: existing.summary.multiple_reports,
+                spoof_risk: existing.summary.spoof_risk,
+              }
+            : null,
+        });
       }
       if (insertError) throw new Error(insertError.message);
 
-      return res.status(201).json({ success: true, kind: target.kind, value: target.value, display: formatMoneyTarget(target) });
+      const updated = target.kind === "phone"
+        ? await lookupReportedNumber(supabase, target.value)
+        : null;
+      return res.status(201).json({
+        success: true,
+        kind: target.kind,
+        value: target.value,
+        display: formatMoneyTarget(target),
+        reportedNumber: updated?.status === "found"
+          ? {
+              report_count: updated.summary.report_count,
+              category: updated.summary.category,
+              score: updated.summary.score,
+              active: updated.summary.active,
+              multiple_reports: updated.summary.multiple_reports,
+              spoof_risk: updated.summary.spoof_risk,
+            }
+          : null,
+      });
     } catch (error: any) {
       console.error("[Sussbury Money Report]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The report could not be saved. Try again in a moment." });
@@ -1328,6 +1421,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       }
       const report = checkMessage(pasted, language, { sender: sender || undefined });
       const proofSignal = report.signals.find((signal) => signal.severity === "proof");
+      const supabase = getSupabaseAdmin();
+      const senderLookup = sender
+        ? await lookupReportedNumber(supabase, sender)
+        : { status: "not_phone" as const };
+      const numberSummary = senderLookup.status === "found" ? senderLookup.summary : null;
+      const reportedNumberLookupUnavailable = senderLookup.status === "unavailable";
 
       // A link inside a message is still a link. It goes through the same engine
       // the link box uses: the blocklists, the lookalike test, the page itself.
@@ -1378,7 +1477,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // one box and green inside a message. A message carrying a link nobody
       // could check is unverified, whatever its words look like.
       const linkUnverified = Boolean(report.link) && linkVerdict === "unknown";
-      const ruleVerdict: "dangerous" | "suspicious" | "safe" | "unknown" =
+      const baseRuleVerdict: "dangerous" | "suspicious" | "safe" | "unknown" =
         messageVerdict === "dangerous" || linkVerdict === "dangerous"
           ? "dangerous"
           : messageVerdict === "suspicious" || linkVerdict === "suspicious"
@@ -1386,6 +1485,15 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
             : linkUnverified
               ? "unknown"
               : "safe";
+      const numberDecision = decideReportedNumber({
+        baseVerdict: baseRuleVerdict,
+        summary: numberSummary,
+        rawNumber: sender || report.phone?.raw || "",
+        institutionalClaim: report.signals.some((signal) => signal.code === "MSG_INSTITUTION_CLAIM"),
+        lookupUnavailable: reportedNumberLookupUnavailable,
+        language,
+      });
+      const ruleVerdict = numberDecision.verdict;
 
       // The rules have answered. When their answer is "nothing matched", that is
       // not the same as "this message is fine": it is the rules saying they do
@@ -1393,14 +1501,16 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // raise the verdict but never lower it.
       let ai = null;
       try {
-        ai = await judgeUndecidedMessage({
-          text: pasted,
-          ruleVerdict,
-          linkVerdict,
-          severities: report.signals.map((signal) => signal.severity),
-          userId: user?.id ?? null,
-          store: getSupabaseAdmin() as any,
-        });
+        if (numberDecision.shouldRunAi) {
+          ai = await judgeUndecidedMessage({
+            text: pasted,
+            ruleVerdict,
+            linkVerdict,
+            severities: report.signals.map((signal) => signal.severity),
+            userId: user?.id ?? null,
+            store: supabase as any,
+          });
+        }
       } catch (aiError: any) {
         // A broken model layer must not break the check. The rules answer stands,
         // and the card says the deeper read did not happen.
@@ -1416,6 +1526,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const merged = [
         ...report.signals.filter((signal) => signal.code !== "MSG_NOTHING_FOUND"),
         ...(linkReport?.signals ?? []).filter((signal) => signal.code !== "NO_SIGNALS" && signal.code !== "MSG_LINK"),
+        ...numberDecision.signals,
       ];
       for (const signal of merged) {
         if (seen.has(signal.code)) continue;
@@ -1453,10 +1564,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const mergedScore = Math.max(
         report.riskScore ?? 0,
         linkReport?.riskScore ?? 0,
+        numberDecision.riskScore,
         verdict === "dangerous" ? 70 : 0,
       );
 
-      const supabase = getSupabaseAdmin();
       let scanId = "";
       try {
         const { data } = await supabase
@@ -1533,7 +1644,23 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
               model: (process.env.CLOUDFLARE_AI_MODEL ?? "").trim() || "@cf/google/gemma-4-26b-a4b-it",
             }
           : null,
-        evidence: { signals, sourcesChecked: ["message"], sourcesFailed: [], link: report.link, phone: report.phone },
+        evidence: {
+          signals,
+          sourcesChecked: senderLookup.status === "not_phone" ? ["message"] : ["message", "reported_numbers"],
+          sourcesFailed: reportedNumberLookupUnavailable ? ["reported_numbers"] : [],
+          link: report.link,
+          phone: report.phone,
+          reportedNumber: numberSummary
+            ? {
+                report_count: numberSummary.report_count,
+                category: numberSummary.category,
+                score: numberSummary.score,
+                active: numberSummary.active,
+                multiple_reports: numberSummary.multiple_reports,
+                spoof_risk: numberSummary.spoof_risk,
+              }
+            : null,
+        },
       });
     }
 

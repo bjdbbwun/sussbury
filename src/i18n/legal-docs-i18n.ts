@@ -50,7 +50,7 @@ export const TERMS_EN: LegalSection[] = [
     heading: 'The account and its deletion',
     body: [
       'You need an account to use the service. You are responsible for your password and for the device you sign in from.',
-      'You can delete your account at any time from the settings, without giving a reason and without charge. Deletion removes your account, your check history and the evidence attached to it, the reports you have submitted, your profile data, and your link to the family circle.',
+      'You can delete your account at any time from the settings, without giving a reason and without charge. Deletion removes your account, your check history and the evidence attached to it, the reports linked to your account, your profile data, and your link to the family circle. It also removes the linked phone report from the shared score; other reports may keep the score above the spam threshold. Each report loses half its weight every 30 days, and spam is shown while the total score is at least 0.25.',
       'We may keep what the law requires us to keep, and what no longer identifies a person.',
     ],
   },
@@ -97,7 +97,8 @@ export const PRIVACY_EN: LegalSection[] = [
       'For each check: its type (a link, a message or a picture), the verdict it produced, its time, the score and the reasons for the verdict. For a check on a link we keep the host name and the path, not the whole page.',
       'For your account: your email address, the name you enter, and your phone number if you enter it yourself (it is optional).',
       'If you use the family circle: the phone number of the member you invite, the relationship you set, the level of what you share, and the alerts that were sent.',
-      'And the report you submit about a number, an account or a link.',
+      'Reports you submit about accounts and links remain linked to your account. A phone-number report is added to the shared registry described below.',
+      'When you report a phone number, we store the number, category, current report count and report dates in a shared registry. Other users see the number, category and current count, but not your name or message text. The service keeps an internal reference to the existing report to avoid duplicate counts; users cannot see that reference. Each report loses half its weight every 30 days. The number is labelled spam while the combined score is at least 0.25. Two independent reports at least 24 hours apart show as multiple reports. If all reports arrive within 48 hours and none follow for 30 days, the number may be marked as possible caller-ID spoofing. Deleting your account removes its linked report and lowers the shared score.',
     ],
   },
   {
@@ -121,7 +122,7 @@ export const PRIVACY_EN: LegalSection[] = [
     body: [
       'Your check history stays in your account until you delete it or delete your account.',
       'The location of an emergency alert is deleted after twenty-four hours.',
-      'When you delete your account, what the terms list is deleted: your account, your history, your reports, your profile and your link to the circle.',
+      'When you delete your account, what the terms list is deleted: your account, your history, the reports linked to your account, your profile and your link to the circle. The linked phone report is removed from the shared score; other reports may keep the score above the spam threshold. Each report loses half its weight every 30 days, and spam is shown while the total score is at least 0.25.',
     ],
   },
   {
@@ -190,7 +191,7 @@ export const TERMS_FR: LegalSection[] = [
     heading: 'Le compte et sa suppression',
     body: [
       'Un compte est nécessaire pour utiliser le service. Vous êtes responsable de votre mot de passe et de l’appareil depuis lequel vous vous connectez.',
-      'Vous pouvez supprimer votre compte à tout moment depuis les réglages, sans motif et sans frais. La suppression efface votre compte, votre historique de vérifications et les preuves qui y sont liées, les signalements que vous avez faits, les données de votre profil et votre lien au cercle familial.',
+      'Vous pouvez supprimer votre compte à tout moment depuis les réglages, sans motif et sans frais. La suppression efface votre compte, votre historique de vérifications et les preuves qui y sont liées, les signalements liés à votre compte, les données de votre profil et votre lien au cercle familial. Elle retire aussi le signalement téléphonique lié du score partagé ; d’autres signalements peuvent maintenir le score au-dessus du seuil spam. Le poids de chaque signalement est divisé par deux tous les 30 jours ; le spam est affiché tant que le score total atteint 0,25.',
       'Nous pouvons conserver ce que la loi nous oblige à conserver, et ce qui n’identifie plus une personne.',
     ],
   },
@@ -237,7 +238,8 @@ export const PRIVACY_FR: LegalSection[] = [
       'Pour chaque vérification : son type (un lien, un message ou une image), la conclusion à laquelle elle a abouti, son heure, le score et les raisons de la conclusion. Pour une vérification de lien, nous conservons le nom d’hôte et le chemin, pas la page entière.',
       'Pour votre compte : votre adresse e-mail, le nom que vous saisissez et votre numéro de téléphone si vous le saisissez vous-même (il est facultatif).',
       'Si vous utilisez le cercle familial : le numéro de téléphone du membre que vous invitez, la relation que vous définissez, le niveau de ce que vous partagez et les alertes envoyées.',
-      'Et le signalement que vous faites au sujet d’un numéro, d’un compte ou d’un lien.',
+      'Les signalements que vous faites au sujet d’un compte ou d’un lien restent liés à votre compte. Un signalement de numéro de téléphone est ajouté au registre partagé décrit ci-dessous.',
+      'Lorsque vous signalez un numéro, nous conservons le numéro, la catégorie, le nombre actuel et les dates des signalements dans un registre partagé. Les autres utilisateurs voient le numéro, la catégorie et le nombre actuel, mais pas votre nom ni le texte de votre message. Le service conserve une référence interne au signalement existant afin d’éviter les doublons ; les utilisateurs ne peuvent pas voir cette référence. Le poids de chaque signalement est divisé par deux tous les 30 jours. Le numéro est étiqueté spam si le score combiné atteint 0,25. Deux signalements indépendants espacés d’au moins 24 heures sont présentés comme multiples. Si tous les signalements arrivent dans une période de 48 heures et qu’aucun ne suit pendant 30 jours, le numéro peut être signalé comme usurpation possible de l’identifiant d’appelant. La suppression de votre compte retire le signalement lié et réduit le score partagé.',
     ],
   },
   {
@@ -261,7 +263,7 @@ export const PRIVACY_FR: LegalSection[] = [
     body: [
       'L’historique de vos vérifications reste dans votre compte jusqu’à ce que vous l’effaciez ou supprimiez votre compte.',
       'La position d’une alerte d’urgence est supprimée au bout de vingt-quatre heures.',
-      'Lorsque vous supprimez votre compte, ce que les conditions énumèrent est effacé : votre compte, votre historique, vos signalements, votre profil et votre lien au cercle.',
+      'Lorsque vous supprimez votre compte, ce que les conditions énumèrent est effacé : votre compte, votre historique, les signalements liés à votre compte, votre profil et votre lien au cercle. Le signalement téléphonique lié est retiré du score partagé ; d’autres signalements peuvent maintenir le score au-dessus du seuil spam. Le poids de chaque signalement est divisé par deux tous les 30 jours ; le spam est affiché tant que le score total atteint 0,25.',
     ],
   },
   {
@@ -330,7 +332,7 @@ export const TERMS_ES: LegalSection[] = [
     heading: 'La cuenta y su eliminación',
     body: [
       'Necesitas una cuenta para usar el servicio. Eres responsable de tu contraseña y del dispositivo desde el que entras.',
-      'Puedes eliminar tu cuenta en cualquier momento desde los ajustes, sin dar motivos y sin coste. La eliminación borra tu cuenta, tu historial de comprobaciones y las pruebas asociadas, los avisos que hayas enviado, los datos de tu perfil y tu vínculo con el círculo familiar.',
+      'Puedes eliminar tu cuenta en cualquier momento desde los ajustes, sin dar motivos y sin coste. La eliminación borra tu cuenta, tu historial de comprobaciones y las pruebas asociadas, los avisos vinculados a tu cuenta, los datos de tu perfil y tu vínculo con el círculo familiar. Al eliminar la cuenta se quita del score compartido el aviso telefónico vinculado; otros avisos pueden mantener el score por encima del umbral de spam. El peso de cada aviso se reduce a la mitad cada 30 días y se muestra spam mientras la puntuación total sea al menos 0,25.',
       'Podemos conservar lo que la ley nos obliga a conservar, y lo que ya no identifica a una persona.',
     ],
   },
@@ -377,7 +379,8 @@ export const PRIVACY_ES: LegalSection[] = [
       'De cada comprobación: su tipo (un enlace, un mensaje o una imagen), el veredicto al que llegó, su hora, la puntuación y los motivos del veredicto. En una comprobación de enlace guardamos el nombre del host y la ruta, no la página entera.',
       'De tu cuenta: tu dirección de correo, el nombre que escribes y tu número de teléfono si lo introduces tú (es opcional).',
       'Si usas el círculo familiar: el número de teléfono del miembro al que invitas, la relación que defines, el nivel de lo que compartes y los avisos enviados.',
-      'Y el aviso que envías sobre un número, una cuenta o un enlace.',
+      'Los avisos que envías sobre cuentas y enlaces siguen vinculados a tu cuenta. El aviso sobre un número de teléfono se añade al registro compartido que se describe abajo.',
+      'Cuando denuncias un número de teléfono, guardamos el número, la categoría, el recuento actual y las fechas de las denuncias en un registro compartido. Otros usuarios ven el número, la categoría y el recuento actual, pero no tu nombre ni el texto de tu mensaje. El servicio conserva una referencia interna al aviso existente para evitar duplicados; los usuarios no pueden verla. El peso de cada denuncia se reduce a la mitad cada 30 días. El número se etiqueta como spam si la puntuación combinada alcanza 0,25. Dos denuncias independientes separadas por al menos 24 horas aparecen como varias denuncias. Si todas llegan en 48 horas y no llega ninguna más durante 30 días, el número puede marcarse como posible suplantación del identificador de llamada. Al eliminar tu cuenta se borra el aviso vinculado y baja la puntuación compartida.',
     ],
   },
   {
@@ -401,7 +404,7 @@ export const PRIVACY_ES: LegalSection[] = [
     body: [
       'Tu historial de comprobaciones permanece en tu cuenta hasta que lo borres o elimines tu cuenta.',
       'La ubicación de un aviso de emergencia se borra a las veinticuatro horas.',
-      'Cuando eliminas tu cuenta se borra lo que enumeran los términos: tu cuenta, tu historial, tus avisos, tu perfil y tu vínculo con el círculo.',
+      'Cuando eliminas tu cuenta se borra lo que enumeran los términos: tu cuenta, tu historial, los avisos vinculados a tu cuenta, tu perfil y tu vínculo con el círculo. El aviso telefónico vinculado se quita de la puntuación compartida; otros avisos pueden mantenerla por encima del umbral de spam. El peso de cada aviso se reduce a la mitad cada 30 días y se muestra spam mientras la puntuación total sea al menos 0,25.',
     ],
   },
   {
@@ -470,7 +473,7 @@ export const TERMS_DE: LegalSection[] = [
     heading: 'Das Konto und seine Löschung',
     body: [
       'Du brauchst ein Konto, um den Dienst zu nutzen. Du bist für dein Passwort und für das Gerät verantwortlich, von dem du dich anmeldest.',
-      'Du kannst dein Konto jederzeit in den Einstellungen löschen, ohne Angabe von Gründen und ohne Kosten. Die Löschung entfernt dein Konto, deinen Prüfverlauf und die dazugehörigen Belege, die Meldungen, die du gemacht hast, deine Profildaten und deine Verbindung zum Familienkreis.',
+      'Du kannst dein Konto jederzeit in den Einstellungen löschen, ohne Angabe von Gründen und ohne Kosten. Die Löschung entfernt dein Konto, deinen Prüfverlauf und die dazugehörigen Belege, die mit deinem Konto verknüpften Meldungen, deine Profildaten und deine Verbindung zum Familienkreis. Dabei wird die verknüpfte Telefonmeldung aus dem gemeinsamen Score entfernt; andere Meldungen können den Score über der Spam-Schwelle halten. Das Gewicht jeder Meldung halbiert sich alle 30 Tage; Spam wird angezeigt, solange der Gesamtwert mindestens 0,25 beträgt.',
       'Wir können aufbewahren, was uns das Gesetz aufzubewahren verpflichtet, und was keine Person mehr erkennen lässt.',
     ],
   },
@@ -517,7 +520,8 @@ export const PRIVACY_DE: LegalSection[] = [
       'Zu jeder Prüfung: ihre Art (ein Link, eine Nachricht oder ein Bild), das Ergebnis, zu dem sie kam, ihre Zeit, die Bewertung und die Gründe für das Ergebnis. Bei einer Link-Prüfung speichern wir den Hostnamen und den Pfad, nicht die ganze Seite.',
       'Zu deinem Konto: deine E-Mail-Adresse, den Namen, den du eingibst, und deine Telefonnummer, wenn du sie selbst eingibst (sie ist freiwillig).',
       'Wenn du den Familienkreis nutzt: die Telefonnummer des Mitglieds, das du einlädst, die Beziehung, die du festlegst, die Stufe dessen, was du teilst, und die gesendeten Alarme.',
-      'Und die Meldung, die du zu einer Nummer, einem Konto oder einem Link machst.',
+      'Meldungen zu Konten und Links, die du machst, bleiben mit deinem Konto verknüpft. Eine Meldung zu einer Telefonnummer wird in das unten beschriebene gemeinsame Register aufgenommen.',
+      'Wenn du eine Telefonnummer meldest, speichern wir Nummer, Kategorie, aktuelle Meldezahl und Meldedaten in einem gemeinsamen Register. Andere Nutzer sehen Nummer, Kategorie und aktuelle Meldezahl, aber nicht deinen Namen oder Nachrichtentext. Der Dienst behält eine interne Referenz zur vorhandenen Meldung, um doppelte Zählungen zu verhindern; Nutzer können sie nicht sehen. Das Gewicht jeder Meldung halbiert sich alle 30 Tage. Die Nummer wird als Spam markiert, wenn der Gesamtwert mindestens 0,25 beträgt. Zwei unabhängige Meldungen mit mindestens 24 Stunden Abstand werden als mehrere Meldungen angezeigt. Wenn alle Meldungen innerhalb von 48 Stunden eingehen und 30 Tage lang keine weitere folgt, kann die Nummer als mögliche Caller-ID-Fälschung markiert werden. Wenn du dein Konto löschst, wird die verknüpfte Meldung entfernt und der gemeinsame Score sinkt.',
     ],
   },
   {
@@ -541,7 +545,7 @@ export const PRIVACY_DE: LegalSection[] = [
     body: [
       'Dein Prüfverlauf bleibt in deinem Konto, bis du ihn löschst oder dein Konto löschst.',
       'Der Standort eines Notfallalarms wird nach vierundzwanzig Stunden gelöscht.',
-      'Wenn du dein Konto löschst, wird gelöscht, was die Bedingungen aufzählen: dein Konto, dein Verlauf, deine Meldungen, dein Profil und deine Verbindung zum Kreis.',
+      'Wenn du dein Konto löschst, werden die in den Bedingungen genannten Daten gelöscht: dein Konto, dein Verlauf, die mit deinem Konto verknüpften Meldungen, dein Profil und deine Verbindung zum Kreis. Die verknüpfte Telefonmeldung wird aus dem gemeinsamen Score entfernt; andere Meldungen können ihn über der Spam-Schwelle halten. Das Gewicht jeder Meldung halbiert sich alle 30 Tage; Spam wird angezeigt, solange der Gesamtwert mindestens 0,25 beträgt.',
     ],
   },
   {
@@ -610,7 +614,7 @@ export const TERMS_NL: LegalSection[] = [
     heading: 'Het account en het verwijderen ervan',
     body: [
       'Je hebt een account nodig om de dienst te gebruiken. Je bent verantwoordelijk voor je wachtwoord en voor het toestel waarmee je inlogt.',
-      'Je kunt je account op elk moment verwijderen in de instellingen, zonder reden en zonder kosten. Verwijderen wist je account, je controlegeschiedenis en de bijbehorende bewijzen, de meldingen die je hebt gedaan, de gegevens van je profiel en je band met de familiekring.',
+      'Je kunt je account op elk moment verwijderen in de instellingen, zonder reden en zonder kosten. Verwijderen wist je account, je controlegeschiedenis en de bijbehorende bewijzen, de meldingen die aan je account zijn gekoppeld, je profielgegevens en je band met de familiekring. De gekoppelde telefoonmelding wordt uit de gedeelde score verwijderd; andere meldingen kunnen de score boven de spamdrempel houden. Het gewicht van elke melding halveert elke 30 dagen; spam wordt getoond zolang de totaalscore minstens 0,25 is.',
       'We kunnen bewaren wat de wet ons verplicht te bewaren, en wat geen persoon meer identificeert.',
     ],
   },
@@ -657,7 +661,8 @@ export const PRIVACY_NL: LegalSection[] = [
       'Per controle: het soort (een link, een bericht of een afbeelding), de uitslag, de tijd, de score en de redenen voor de uitslag. Bij een controle van een link bewaren we de hostnaam en het pad, niet de hele pagina.',
       'Voor je account: je e-mailadres, de naam die je invult, en je telefoonnummer als je dat zelf invult (het is optioneel).',
       'Als je de familiekring gebruikt: het telefoonnummer van het lid dat je uitnodigt, de relatie die je instelt, het niveau van wat je deelt, en de meldingen die zijn verstuurd.',
-      'En de melding die je doet over een nummer, een account of een link.',
+      'Meldingen die je doet over accounts en links blijven aan je account gekoppeld. Een melding over een telefoonnummer wordt toegevoegd aan het gedeelde register dat hieronder staat.',
+      'Als je een telefoonnummer meldt, bewaren we het nummer, de categorie, het actuele aantal en de meldingsdatums in een gedeeld register. Andere gebruikers kunnen het nummer, de categorie en het actuele aantal zien, maar niet je naam of berichttekst. De dienst bewaart een interne verwijzing naar de bestaande melding om dubbele telling te voorkomen; gebruikers kunnen die niet zien. Het gewicht van elke melding halveert elke 30 dagen. Het nummer krijgt het label spam wanneer de totaalscore minstens 0,25 is. Twee onafhankelijke meldingen met minstens 24 uur ertussen worden als meerdere meldingen getoond. Als alle meldingen binnen 48 uur binnenkomen en er 30 dagen geen nieuwe volgt, kan het nummer als mogelijke nummervervalsing worden gemarkeerd. Als je je account verwijdert, wordt de gekoppelde melding verwijderd en daalt de gedeelde score.',
     ],
   },
   {
@@ -681,7 +686,7 @@ export const PRIVACY_NL: LegalSection[] = [
     body: [
       'Je controlegeschiedenis blijft in je account tot je die wist of je account verwijdert.',
       'De locatie van een noodgevalmelding wordt na vierentwintig uur verwijderd.',
-      'Als je je account verwijdert, wordt gewist wat de voorwaarden opsommen: je account, je geschiedenis, je meldingen, je profiel en je band met de kring.',
+      'Als je je account verwijdert, wordt gewist wat de voorwaarden opsommen: je account, je geschiedenis, de meldingen die aan je account zijn gekoppeld, je profiel en je band met de kring. De gekoppelde telefoonmelding wordt uit de gedeelde score verwijderd; andere meldingen kunnen die boven de spamdrempel houden. Het gewicht van elke melding halveert elke 30 dagen; spam wordt getoond zolang de totaalscore minstens 0,25 is.',
     ],
   },
   {
