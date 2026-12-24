@@ -141,7 +141,8 @@ function RailItem({
       >
         <Icon
           name={iconName}
-          size={on ? 24 : 22}
+          size={24}
+          fill={on}
           style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}
         />
       </span>

@@ -4,6 +4,7 @@
 
 import { BarChart3, Bell, ChevronLeft, ChevronRight, GraduationCap, Image as ImageIcon, Link2, MessageSquare, ScanSearch, ShieldCheck, Users } from 'lucide-react';
 import { isRtl, type Language } from '../../i18n';
+import { Icon } from '../system/Icon';
 import { Card, SectionTitle, VerdictChip, dotColour } from './AppFrame';
 import { countLabel, shellCopy, withCount, type Tone } from './copy';
 
@@ -82,231 +83,97 @@ const unverifiedLine = (n: number, language: string) => {
   return (UNVERIFIED[key] ?? UNVERIFIED.en)(n);
 };
 
-export function HomeScreen({ language, words, week, lastCheck, recent, alerts, onCheck, onSeeAll, onOpenFamily, onOpenReports, onOpenAcademy, ready = true }: HomeProps) {
+export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, onSeeAll, ready = true }: HomeProps) {
   const copy = shellCopy(language);
   const key = LANG_KEY[language] ?? 'en';
-  const tileCopy = TILE_COPY[key] ?? TILE_COPY.en;
   const rtl = isRtl(language);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   const state =
     !ready
-      ? { title: copy.home.stateLoading ?? 'جارٍ التحميل…', sub: '', tone: 'neutral' }
+      ? { title: copy.home.stateLoading ?? 'جارٍ التحميل…', tone: 'neutral' as Tone }
       : week.checks === 0
-      ? { title: copy.home.stateEmpty, sub: copy.home.stateEmptySub, tone: 'neutral' }
-      : week.dangerous > 0
-        ? { title: copy.home.stateDanger, sub: copy.home.stateDangerSub, tone: 'dangerous' }
-        : week.suspicious > 0
-          ? { title: copy.home.stateUnsure, sub: copy.home.stateUnsureSub, tone: 'suspicious' }
-          : { title: copy.home.stateCalm, sub: copy.home.stateCalmSub, tone: 'safe' };
+        ? { title: copy.home.stateEmpty, tone: 'neutral' as Tone }
+        : week.dangerous > 0
+          ? { title: copy.home.stateDanger, tone: 'dangerous' as Tone }
+          : week.suspicious > 0
+            ? { title: copy.home.stateUnsure, tone: 'suspicious' as Tone }
+            : { title: copy.home.stateCalm, tone: 'safe' as Tone };
 
-  // A check that could not be verified is neither safe nor suspicious, and it is
-  // counted here instead of being folded into one of them.
+  const skin = TONE_SKIN[state.tone] ?? TONE_SKIN.neutral;
   const unknown = Math.max(0, week.checks - week.safe - week.suspicious - week.dangerous);
-
-  const chips = [
-    { value: week.dangerous, label: words.dangerous, tone: 'dangerous' },
-    { value: week.suspicious, label: words.suspicious, tone: 'suspicious' },
-    { value: week.safe, label: words.safe, tone: 'safe' },
-  ];
+  const toneOf = (t: Tone) => (TONE_SKIN[t] ?? TONE_SKIN.neutral).ink;
 
   return (
-    <div className="space-y-5">
-      <Card glow>
-        <div className="relative p-5">
-          <div className="flex items-start justify-between gap-3">
-            <span
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-              style={{ background: TONE_SKIN[state.tone].soft, border: `1px solid ${TONE_SKIN[state.tone].border}` }}
-            >
-              <ShieldCheck size={20} strokeWidth={1.9} color={TONE_SKIN[state.tone].ink} aria-hidden="true" />
-            </span>
-            <span
-              className="rounded-full px-2.5 py-1 text-[11px]"
-              style={{ background: 'var(--nb-panel)', color: 'var(--nb-muted)', border: '1px solid var(--nb-border)' }}
-            >
-              {copy.home.week}
-            </span>
-          </div>
-
-          <div className="mt-3.5 flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: TONE_SKIN[state.tone].ink }} aria-hidden="true" />
-            <h2 className="text-[20px] font-semibold leading-snug" style={{ letterSpacing: 0 }}>
-              {state.title}
-            </h2>
-          </div>
-          <p className="mt-1 text-[13px] leading-relaxed" style={{ color: 'var(--nb-muted)' }}>
-            {state.sub}
-          </p>
-
-          <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            {/* One run of text: the number and its word cannot be reordered or
-                split across lines («70 فحصاً», never «فحصاً 70»). */}
-            <span className="whitespace-nowrap" dir="rtl">
-              <span className="text-[30px] font-semibold leading-none tabular-nums">{ready ? week.checks : '—'}</span>{' '}
-              <span className="text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
-                {countLabel(week.checks, language, 'checks')}
-              </span>
-            </span>
-            <span className="text-[12px]" style={{ color: lastCheck ? 'var(--nb-text)' : 'var(--nb-faint)' }}>
-              · {copy.home.lastCheck} {lastCheck || copy.home.noCheck}
-            </span>
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {chips.map((chip) => (
-              <div
-                key={chip.label}
-                className="rounded-[14px] px-2.5 py-2"
-                style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)' }}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: dotColour(chip.tone) }} aria-hidden="true" />
-                  <span className="text-[16px] font-semibold leading-none tabular-nums">{chip.value}</span>
-                </div>
-                <span className="mt-1 block text-[11px]" style={{ color: 'var(--nb-muted)' }}>
-                  {chip.label}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {unknown > 0 ? (
-            <p className="mt-2.5 flex items-center gap-1.5 text-[11.5px]" style={{ color: 'var(--nb-faint)' }}>
-              <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: 'var(--faint)' }} aria-hidden="true" />
-              {unverifiedLine(unknown, language)}
-            </p>
-          ) : null}
-        </div>
-      </Card>
-
-      {/* The one action the app exists for. It is the loudest thing on the
-          screen on purpose: a shield you can press, then the words, then a
-          button that is a button. */}
-      <button type="button" onClick={onCheck} className="block w-full text-start">
-        <Card>
-          <div className="p-4">
-            <div className="flex items-start gap-3">
-              <span
-                className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px]"
-                style={{
-                  background: 'var(--nb-accent)',
-                  boxShadow: '0 14px 30px -14px var(--nb-accent)',
-                }}
-              >
-                <ShieldCheck size={26} strokeWidth={2} color="#0E1211" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[19px] font-semibold leading-snug tracking-[-0.01em]">{copy.home.checkTitle}</p>
-                <p className="mt-1 text-[13px] leading-[1.5]" style={{ color: 'var(--nb-muted)' }}>
-                  {copy.home.checkSub}
-                </p>
-              </div>
-            </div>
-            <div
-              className="mt-3.5 flex h-11 w-full items-center justify-center gap-2 rounded-[13px] text-[14.5px] font-semibold"
-              style={{
-                background: 'var(--nb-accent)',
-                color: '#0A1526',
-                boxShadow: '0 14px 30px -18px var(--nb-accent)',
-              }}
-            >
-              {copy.nav.check}
-              <Chevron size={16} color="#0E1211" aria-hidden="true" />
-            </div>
-          </div>
-        </Card>
+    <div className="pb-6">
+      {/* One field, one action. The screen is a list of what was checked, not a
+          dashboard: a big number at the top was the thing that made the old home
+          read as a report rather than an app you open to check a link. */}
+      <button
+        type="button"
+        onClick={onCheck}
+        className="sys-row mx-4 mb-2 w-[calc(100%-32px)]"
+        style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', borderRadius: 'var(--r-field)' }}
+      >
+        <span className="sys-avatar" style={{ background: 'var(--nb-accent-soft)', color: 'var(--nb-accent)' }}>
+          <Icon name="search" size={22} />
+        </span>
+        <span className="sys-row-text">
+          <span className="sys-row-title">{copy.home.checkTitle}</span>
+          <span className="sys-row-sub">{copy.home.checkSub}</span>
+        </span>
+        <span style={{ color: 'var(--nb-faint)' }} aria-hidden="true">
+          <Icon name={rtl ? 'chevron_left' : 'arrow_forward'} size={20} />
+        </span>
       </button>
 
-      <section className="grid grid-cols-2 gap-3">
-        {GRID.map((tile) => {
-          const Icon = tile.icon;
-          const onClick = tile.id === 'family' ? onOpenFamily : tile.id === 'reports' ? onOpenReports : tile.id === 'academy' ? onOpenAcademy : onCheck;
-          const words = tileCopy[tile.id];
-          return (
-            <button key={tile.id} type="button" onClick={onClick} className="text-start">
-              <Card>
-                <div className="flex items-start gap-2.5 p-3.5">
-                  <span
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-                    style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)' }}
-                  >
-                    <Icon size={16} strokeWidth={1.9} color="var(--nb-muted)" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[13.5px] font-semibold leading-tight">{words.title}</span>
-                    <span className="mt-1 block text-[11px] leading-snug" style={{ color: 'var(--nb-muted)' }}>{words.sub}</span>
-                  </span>
-                </div>
-              </Card>
-            </button>
-          );
-        })}
-      </section>
+      {/* The week, as one quiet line under the field. It is a fact, not a score. */}
+      <p className="px-5 pb-1 pt-2 text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>
+        <span style={{ color: skin.ink }}>●</span>{' '}
+        {ready ? `${week.checks} ${countLabel(week.checks, language, 'checks')} · ` : ''}
+        {state.title}
+        {lastCheck ? ` · ${copy.home.lastCheck} ${lastCheck}` : ''}
+        {unknown > 0 ? ` · ${unverifiedLine(unknown, language)}` : ''}
+      </p>
 
-      {alerts > 0 ? (
-        <button type="button" onClick={onSeeAll} className="block w-full text-start">
-          <div
-            className="flex items-center gap-2.5 rounded-[16px] px-3.5 py-2.5"
-            style={{ background: 'var(--warn-soft)', border: '1px solid var(--nb-border)' }}
-          >
-            <Bell size={15} color="var(--warn-ink)" aria-hidden="true" />
-            <span className="text-[12.5px]" style={{ color: 'var(--warn-ink)' }}>
-              {withCount(alerts, language, 'alerts')}
-            </span>
-            <Chevron size={15} color="var(--warn-ink)" aria-hidden="true" className="ms-auto" />
-          </div>
+      <div className="flex items-center justify-between px-5 pb-1 pt-4">
+        <h2 className="text-[12.5px] font-semibold" style={{ color: 'var(--nb-faint)' }}>
+          {copy.history.title}
+        </h2>
+        <button type="button" onClick={onSeeAll} className="inline-flex items-center gap-1 text-[12.5px]" style={{ color: 'var(--nb-accent)' }}>
+          {copy.history.all}
+          <Chevron size={14} strokeWidth={2} aria-hidden="true" />
         </button>
-      ) : null}
+      </div>
 
-      <section>
-        <SectionTitle
-          title={copy.home.recent}
-          action={
-            recent.length > 0 ? (
-              <button type="button" onClick={onSeeAll} className="text-[12.5px] font-medium" style={{ color: 'var(--nb-accent)' }}>
-                {copy.home.seeAll}
-              </button>
-            ) : null
-          }
-        />
-        <Card>
-          {recent.length === 0 ? (
-            <p className="px-4 py-6 text-center text-[12.5px]" style={{ color: 'var(--nb-faint)' }}>
-              {copy.home.recentEmpty}
-            </p>
-          ) : (
-            <ul>
-              {recent.slice(0, 3).map((item, index) => {
-                const Icon = KIND_ICON[item.kind] ?? MessageSquare;
-                return (
-                  <li
-                    key={item.id}
-                    className="flex items-center gap-3 px-4 py-3"
-                    style={index > 0 ? { borderTop: '1px solid var(--nb-border)' } : undefined}
-                  >
-                    <span
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px]"
-                      style={{ background: TONE_SKIN[item.tone]?.soft ?? TONE_SKIN.neutral.soft }}
-                    >
-                      <Icon size={15} strokeWidth={1.8} color={TONE_SKIN[item.tone]?.ink ?? TONE_SKIN.neutral.ink} aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px]" style={{ color: 'var(--nb-text)' }}>
-                        {item.preview || '—'}
-                      </p>
-                      <p className="mt-0.5 text-[11px] tabular-nums" style={{ color: 'var(--nb-faint)' }}>
-                        {item.time}
-                      </p>
-                    </div>
-                    <VerdictChip tone={item.tone} label={item.label} />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
-      </section>
+      {recent.length === 0 ? (
+        <div className="px-5 py-10 text-center">
+          <p className="text-[15px] font-semibold">{copy.history.empty}</p>
+          <p className="mx-auto mt-1.5 max-w-[280px] text-[12.5px] leading-relaxed" style={{ color: 'var(--nb-muted)' }}>
+            {copy.history.emptyBody}
+          </p>
+        </div>
+      ) : (
+        <ul>
+          {recent.map((item) => {
+            const tone = (item.tone ?? 'neutral') as Tone;
+            return (
+              <li key={item.id} className="sys-row">
+                <span className="sys-avatar" style={{ background: (TONE_SKIN[tone] ?? TONE_SKIN.neutral).soft, color: toneOf(tone) }}>
+                  <Icon name={item.kind === 'url' ? 'link' : item.kind === 'image' ? 'image' : 'chat'} size={22} />
+                </span>
+                <span className="sys-row-text">
+                  <span className="sys-row-title" dir="auto">{item.preview}</span>
+                  <span className="sys-row-sub">{item.label} · {item.time}</span>
+                </span>
+                <span className="sys-pill" style={{ color: toneOf(tone), borderColor: (TONE_SKIN[tone] ?? TONE_SKIN.neutral).border }}>
+                  {words[tone === 'dangerous' ? 'dangerous' : tone === 'suspicious' ? 'suspicious' : tone === 'safe' ? 'safe' : 'unknown']}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

@@ -14,22 +14,26 @@ export type IconName = keyof typeof MS_ICONS;
 export function Icon({
   name,
   size = 24,
+  fill = false,
   className = '',
   label,
   style,
 }: {
   name: IconName;
   size?: number;
+  /** The filled cut of the same symbol, for a selected state. */
+  fill?: boolean;
   className?: string;
   /** When the icon carries meaning on its own, say what it means. */
   label?: string;
   style?: React.CSSProperties;
 }) {
-  const path = MS_ICONS[name];
+  const filled = fill ? MS_ICONS[`${name}_fill` as IconName] : undefined;
+  const path = filled ?? MS_ICONS[name];
   if (!path) return null;
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 -960 960 960"
       width={size}
       height={size}
       fill="currentColor"
