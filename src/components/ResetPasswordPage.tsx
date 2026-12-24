@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import supabase from '../lib/supabase';
 import { authErrorText } from '../lib/auth-error';
-import { useNavigate } from 'react-router-dom';
+import { isRtl, type Language } from '../i18n';
+import { DoneCard, ErrorRow, Field, PageHeading, PrimaryButton, PublicShell } from './login-v3/page';
+import { GOLD_LIGHT, MUTED } from './login-v3/tokens';
+import { Icon } from './system/Icon';
 
 // The page a password-reset email lands on. It was the last screen still built
-// on the old blue palette - blue links, a white card floating on a coloured
-// gradient, pill inputs and a shadow - so it is written here on the tokens the
-// rest of the app uses: one flat surface, one jade primary, no gradients.
+// on the old blue palette, so it is written here on the same parts as the
+// sign-in screen: one ground, one card shape, one green for the one action.
 const COPY = {
   English: {
-    tagline: 'Check before you trust',
     done: 'Your password is updated',
     doneBody: 'Taking you back to sign in.',
     title: 'Set a new password',
@@ -27,9 +27,9 @@ const COPY = {
     expiredTitle: 'That link is no longer valid',
     expiredBody: 'This link has expired (links are valid for one hour) or has already been used.',
     expiredCta: 'Ask for a new link',
+    back: 'Back to sign in',
   },
   Arabic: {
-    tagline: 'تحقق قبل أن تثق',
     done: 'تم تحديث كلمة المرور',
     doneBody: 'سنعيدك إلى صفحة الدخول.',
     title: 'ضع كلمة مرور جديدة',
@@ -45,9 +45,9 @@ const COPY = {
     expiredTitle: 'انتهت صلاحية الرابط',
     expiredBody: 'هذا الرابط لم يعد صالحاً: انتهت صلاحيته (الروابط صالحة لمدة ساعة) أو استُعمل من قبل.',
     expiredCta: 'اطلب رابطاً جديداً',
+    back: 'العودة إلى الدخول',
   },
   French: {
-    tagline: 'Vérifiez avant de faire confiance',
     done: 'Votre mot de passe est mis à jour',
     doneBody: 'Retour à la connexion.',
     title: 'Définir un nouveau mot de passe',
@@ -63,9 +63,9 @@ const COPY = {
     expiredTitle: 'Ce lien n’est plus valable',
     expiredBody: 'Ce lien a expiré (les liens sont valables une heure) ou a déjà servi.',
     expiredCta: 'Demander un nouveau lien',
+    back: 'Retour à la connexion',
   },
   German: {
-    tagline: 'Prüfen, bevor du vertraust',
     done: 'Dein Passwort ist aktualisiert',
     doneBody: 'Zurück zur Anmeldung.',
     title: 'Neues Passwort festlegen',
@@ -81,9 +81,9 @@ const COPY = {
     expiredTitle: 'Dieser Link ist nicht mehr gültig',
     expiredBody: 'Dieser Link ist abgelaufen (Links sind eine Stunde gültig) oder wurde schon benutzt.',
     expiredCta: 'Neuen Link anfordern',
+    back: 'Zurück zur Anmeldung',
   },
   Spanish: {
-    tagline: 'Comprueba antes de confiar',
     done: 'Tu contraseña está actualizada',
     doneBody: 'Volvemos al inicio de sesión.',
     title: 'Poner una contraseña nueva',
@@ -99,9 +99,9 @@ const COPY = {
     expiredTitle: 'Ese enlace ya no es válido',
     expiredBody: 'Este enlace ha caducado (los enlaces valen una hora) o ya se ha usado.',
     expiredCta: 'Pedir un enlace nuevo',
+    back: 'Volver al acceso',
   },
   Dutch: {
-    tagline: 'Controleer voordat je vertrouwt',
     done: 'Je wachtwoord is bijgewerkt',
     doneBody: 'We sturen je terug naar inloggen.',
     title: 'Nieuw wachtwoord instellen',
@@ -117,11 +117,13 @@ const COPY = {
     expiredTitle: 'Die link is niet meer geldig',
     expiredBody: 'Deze link is verlopen (links zijn een uur geldig) of al gebruikt.',
     expiredCta: 'Vraag een nieuwe link aan',
+    back: 'Terug naar inloggen',
   },
 };
 
-export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?: boolean; language?: string }) => {
+export const ResetPasswordPage = ({ language = 'Arabic' }: { dark?: boolean; language?: string }) => {
   const c = (COPY as Record<string, typeof COPY.English>)[language] ?? COPY.English;
+  const rtl = isRtl(language as Language);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -173,8 +175,8 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
     setError(null);
 
     try {
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) throw error;
+      const { error: resetError } = await supabase.auth.updateUser({ password });
+      if (resetError) throw resetError;
       setSuccess(true);
       setTimeout(() => navigate('/'), 3000);
     } catch (err: any) {
@@ -184,114 +186,62 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
     }
   };
 
-  const field =
-    'w-full rounded-[22px] border border-[var(--sussbury-border)] bg-[var(--sussbury-surface)] py-3.5 text-[15px] font-normal text-[var(--sussbury-text)] placeholder:text-[var(--sussbury-text-muted)] focus:outline-none focus:border-[var(--sussbury-accent)]';
+  const eye = (
+    <button
+      type="button"
+      onClick={() => setShowPassword((value) => !value)}
+      aria-label={showPassword ? c.hide : c.show}
+      className="flex h-9 w-9 items-center justify-center rounded-full"
+      style={{ color: MUTED }}
+    >
+      <Icon name={showPassword ? 'visibility_off' : 'visibility'} size={18} />
+    </button>
+  );
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--sussbury-ground)] px-4 py-10 text-[var(--sussbury-text)]" dir={language === 'Arabic' ? 'rtl' : 'ltr'}>
-      <div className="w-full max-w-[420px]">
-        <div className="mb-6 flex flex-col items-center text-center">
-          {/* The same mark, name and line as the sign-in screen. */}
-          <img
-            src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'}
-            alt=""
-            width={56}
-            height={58}
-            className="h-auto w-[56px] select-none"
-          />
-          <p className="mt-3 text-[22px] font-semibold tracking-tight">{language === 'Arabic' ? 'سوسبري' : 'Sussbury'}</p>
-          <p className="mt-1.5 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
+    <PublicShell language={language as Language} back="/" backLabel={c.back} centre>
+      {success ? (
+        <DoneCard title={c.done} body={c.doneBody} />
+      ) : linkState === 'checking' ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" style={{ color: MUTED }} />
+          <p className="text-[13px]" style={{ color: MUTED }}>{c.checking}</p>
         </div>
-
-        <div className="rounded-[22px] border border-[var(--sussbury-border)] bg-[var(--sussbury-surface)] p-5 sm:p-7">
-          {success ? (
-            <div className="py-6 text-center">
-              <CheckCircle2 className="mx-auto mb-4 h-9 w-9 text-[var(--sussbury-safe-ink)]" />
-              <h1 className="text-[23px] font-normal leading-tight tracking-tight">
-                {c.done}
-              </h1>
-              <p className="mt-1.5 text-[13px] font-normal leading-relaxed text-[var(--sussbury-text-muted)]">
-                {c.doneBody}
-              </p>
-            </div>
-          ) : linkState === 'checking' ? (
-            <div className="flex flex-col items-center gap-3 py-10 text-center">
-              <Loader2 className="h-6 w-6 animate-spin text-[var(--sussbury-text-muted)]" />
-              <p className="text-[13px] text-[var(--sussbury-text-muted)]">{c.checking}</p>
-            </div>
-          ) : linkState === 'expired' ? (
-            <div className="py-4 text-center">
-              <h1 className="text-[21px] font-normal leading-tight tracking-tight">{c.expiredTitle}</h1>
-              <p className="mt-2 text-[13px] font-normal leading-relaxed text-[var(--sussbury-text-muted)]">
-                {c.expiredBody}
-              </p>
-              <Link
-                to="/forgot-password"
-                className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-[22px] bg-[var(--sussbury-accent)] text-[15px] font-normal text-[var(--sussbury-ground)]"
-              >
-                {c.expiredCta}
-              </Link>
-            </div>
-          ) : (
-            <>
-              <div className="mb-5">
-                <h1 className="text-[23px] font-normal leading-tight tracking-tight">
-                  {c.title}
-                </h1>
-                <p className="mt-1.5 text-[13px] font-normal leading-relaxed text-[var(--sussbury-text-muted)]">
-                  {c.body}
-                </p>
-              </div>
-
-              <form onSubmit={handleReset} className="space-y-3">
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    className={`${field} ltr:pl-11 ltr:pr-11 rtl:pr-11 rtl:pl-11`}
-                    placeholder={c.password}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="new-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? c.hide : c.show}
-                    className="absolute top-1/2 h-9 w-9 -translate-y-1/2 rounded-full text-[var(--sussbury-text-muted)] hover:text-[var(--sussbury-text)] ltr:right-2 rtl:left-2"
-                  >
-                    {showPassword ? <EyeOff className="mx-auto h-5 w-5" /> : <Eye className="mx-auto h-5 w-5" />}
-                  </button>
-                </div>
-
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    className={`${field} ltr:pl-11 rtl:pr-11`}
-                    placeholder={c.confirm}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    autoComplete="new-password"
-                  />
-                </div>
-
-                {error && (
-                  <p className="rounded-xl border border-[var(--sussbury-danger)]/40 bg-[var(--sussbury-danger)]/10 px-4 py-3 text-[13px] font-normal text-[var(--sussbury-danger-ink)]">
-                    {error}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="mt-1 flex h-12 w-full items-center justify-center rounded-[22px] bg-[var(--sussbury-accent)] text-[15px] font-normal text-[var(--sussbury-ground)] transition-opacity disabled:opacity-60"
-                >
-                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : c.submit}
-                </button>
-              </form>
-            </>
-          )}
+      ) : linkState === 'expired' ? (
+        <div className="text-center">
+          <span
+            className="mx-auto flex h-14 w-14 items-center justify-center rounded-full"
+            style={{ background: 'rgba(224,90,107,0.12)', border: '1px solid rgba(224,90,107,0.30)' }}
+          >
+            <Icon name="schedule" size={26} color="#E05A6B" />
+          </span>
+          <h1 className="mt-4 text-[19px] font-semibold" style={{ letterSpacing: 0 }}>{c.expiredTitle}</h1>
+          <p className="mx-auto mt-2 max-w-[36ch] text-[13px] leading-relaxed" style={{ color: MUTED }}>{c.expiredBody}</p>
+          <Link to="/forgot-password" className="mt-5 block">
+            <span
+              className="flex h-[50px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold"
+              style={{ background: 'linear-gradient(135deg, #7BF0C4 0%, #3DDC97 46%, #17A473 100%)', color: '#04140D', boxShadow: '0 20px 44px -24px rgba(61,220,151,0.55)' }}
+            >
+              {c.expiredCta}
+            </span>
+          </Link>
         </div>
-      </div>
-    </div>
+      ) : (
+        <>
+          <PageHeading title={c.title} body={c.body} shield={false} />
+          <form onSubmit={handleReset} className="mt-5 space-y-2.5">
+            <Field label={c.password} value={password} onChange={setPassword} type={showPassword ? 'text' : 'password'} autoComplete="new-password" trailing={eye} />
+            <Field label={c.confirm} value={confirmPassword} onChange={setConfirmPassword} type={showPassword ? 'text' : 'password'} autoComplete="new-password" />
+            {error ? <ErrorRow text={error} /> : null}
+            <div className="pt-1">
+              <PrimaryButton label={c.submit} busy={isLoading} />
+            </div>
+          </form>
+          <p className="mt-4 text-center text-[12px]" style={{ color: MUTED }}>
+            <Link to="/" className="font-semibold" style={{ color: GOLD_LIGHT }}>{c.back}</Link>
+          </p>
+        </>
+      )}
+    </PublicShell>
   );
 };

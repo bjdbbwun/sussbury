@@ -12,10 +12,11 @@
 // they stay «قيد الإعداد» until Yassin writes them. This page only gives the
 // address those documents point at.
 
-import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, MessageSquare } from 'lucide-react';
-import { LANGUAGES, isRtl, type Language } from '../i18n';
+import { isRtl, type Language } from '../i18n';
 import { ContactForm } from './ContactForm';
+import { Icon } from './system/Icon';
+import { CARD, LanguageRow, PublicShell } from './login-v3/page';
+import { GOLD_LIGHT, INK, MUTED } from './login-v3/tokens';
 
 const COPY: Record<Language, {
   title: string;
@@ -100,7 +101,6 @@ export function ContactPage({
   language,
   onLanguage,
   signedIn = false,
-  dark = true,
 }: {
   language: Language;
   onLanguage: (language: Language) => void;
@@ -109,68 +109,46 @@ export function ContactPage({
 }) {
   const c = COPY[language] ?? COPY.English;
   const rtl = isRtl(language);
-  const Back = rtl ? ArrowRight : ArrowLeft;
 
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} className="min-h-[100dvh] w-full bg-bg text-ink">
-      <div className="mx-auto w-full max-w-[720px] px-5 pb-10 pt-4">
-        <header className="flex items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-[12.5px] text-muted">
-            <Back size={14} aria-hidden="true" />
-            {c.back}
-          </Link>
-          <div className="flex items-center gap-2">
-            <img
-              src={dark ? '/brand/v2/mark-light.png' : '/brand/v2/mark.png'}
-              alt=""
-              className="h-6 w-auto select-none"
-            />
-            <span className="text-[14px] font-semibold">{language === 'Arabic' ? 'سوسبري' : 'Sussbury'}</span>
-          </div>
-        </header>
+    <PublicShell
+      language={language}
+      onLanguageChange={onLanguage}
+      back="/"
+      backLabel={c.back}
+      footer={<LanguageRow language={language} onLanguage={onLanguage} />}
+    >
+      <section className="rounded-[18px] p-5" style={CARD}>
+        <span
+          className="flex h-11 w-11 items-center justify-center rounded-full"
+          style={{ background: 'rgba(61,220,151,0.10)', border: '1px solid rgba(61,220,151,0.24)' }}
+        >
+          <Icon name="chat" size={20} color={GOLD_LIGHT} />
+        </span>
+        <h1 className="mt-3.5 text-[21px] font-semibold" style={{ letterSpacing: 0, color: INK }}>
+          {c.title}
+        </h1>
+        <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>
+          {c.lead}
+        </p>
 
-        <main className="mt-6 rounded-[24px] border border-line bg-surface p-6 shadow-[var(--shadow-card)]">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft">
-            <MessageSquare size={18} className="text-accent" aria-hidden="true" />
-          </span>
-          <h1 className="mt-4 text-[22px] font-semibold">{c.title}</h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{c.lead}</p>
-
-          <div className="mt-5">
-            <ContactForm language={language} signedIn={signedIn} />
-          </div>
-        </main>
-
-        <section className="mt-4 rounded-[20px] border border-line bg-surface-2 p-5">
-          <h2 className="text-[13px] font-medium text-ink">{c.asks}</h2>
-          <ul className="mt-2.5 space-y-2">
-            {[c.access, c.correct, c.remove].map((line) => (
-              <li key={line} className="flex items-start gap-2 text-[13px] leading-relaxed text-muted">
-                <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                {line}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-[12px] leading-relaxed text-muted">{signedIn ? c.signedIn : c.signedOut}</p>
-        </section>
-
-        <div className="mt-5 flex flex-wrap justify-center gap-1.5">
-          {LANGUAGES.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              onClick={() => onLanguage(entry.id)}
-              className={`rounded-full border px-2.5 py-1 text-[11.5px] ${
-                entry.id === language
-                  ? 'border-accent/40 bg-accent-soft text-accent-strong'
-                  : 'border-transparent text-muted'
-              }`}
-            >
-              {entry.label}
-            </button>
-          ))}
+        <div className="mt-4">
+          <ContactForm language={language} signedIn={signedIn} tone="page" />
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className="mt-3 rounded-[18px] p-5" style={CARD}>
+        <h2 className="text-[13px] font-medium" style={{ color: INK }}>{c.asks}</h2>
+        <ul className="mt-2.5 space-y-2">
+          {[c.access, c.correct, c.remove].map((line) => (
+            <li key={line} className="flex items-start gap-2 text-[13px] leading-relaxed" style={{ color: MUTED }}>
+              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: GOLD_LIGHT }} aria-hidden="true" />
+              {line}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[12px] leading-relaxed" style={{ color: MUTED }}>{signedIn ? c.signedIn : c.signedOut}</p>
+      </section>
+    </PublicShell>
   );
 }

@@ -9,7 +9,7 @@
 // screen says the message arrived - which is exactly what happened - and the
 // button cannot promise more than the row it writes.
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   CONTACT_BODY_MAX,
   CONTACT_EMAIL_MAX,
@@ -17,6 +17,8 @@ import {
   checkContactMessage,
 } from '../lib/contact-message';
 import { sendContactMessage } from '../lib/contact-send';
+import { CTA, FAINT, GOLD_LIGHT, INK, MUTED } from './login-v3/tokens';
+import { Icon } from './system/Icon';
 
 type Lang = 'en' | 'ar' | 'fr' | 'es' | 'de' | 'nl';
 
@@ -140,12 +142,17 @@ export function ContactForm({
   language,
   signedIn = true,
   onSent,
+  tone = 'sheet',
 }: {
   language: string;
   /** A sender with no account has no address on file, so the form asks for one. */
   signedIn?: boolean;
   onSent?: () => void;
+  /** 'page' is the public contact page, which is drawn dark like the front
+      door; 'sheet' is the app's own surfaces, which follow the theme. */
+  tone?: 'sheet' | 'page';
 }) {
+  const page = tone === 'page';
   const t = COPY[LANG[language] ?? 'en'];
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -180,60 +187,92 @@ export function ContactForm({
 
   if (state === 'sent') {
     return (
-      <p role="status" className="text-[15px] leading-relaxed text-ink">
-        {t.sent}
-      </p>
+      <div role="status" className="text-center">
+        <span
+          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+          style={page ? { background: 'rgba(61,220,151,0.12)', border: '1px solid rgba(61,220,151,0.34)' } : undefined}
+        >
+          {page ? <Icon name="check_circle" size={24} color={GOLD_LIGHT} /> : null}
+        </span>
+        <p className={`text-[14px] leading-relaxed ${page ? 'mt-3' : ''} ${page ? '' : 'text-ink'}`} style={page ? { color: INK } : undefined}>
+          {t.sent}
+        </p>
+      </div>
     );
   }
 
+  // One field shape for both tones: the public page wears the front door's
+  // field, the app's own sheets keep the theme's.
+  const fieldStyle: CSSProperties | undefined = page
+    ? { color: INK, background: 'rgba(255,255,255,0.022)', border: '1px solid rgba(255,255,255,0.13)' }
+    : undefined;
+  const fieldClass = page
+    ? 'w-full rounded-[10px] px-3 text-[15px] outline-none'
+    : 'w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none focus:border-ink/40';
+  const labelClass = page ? 'mb-1 block text-[11.5px]' : 'mb-1 block text-[12.5px] font-medium text-ink';
+  const labelStyle = page ? { color: MUTED } : undefined;
+
   return (
-    <div className="space-y-3 text-start">
-      <p className="text-[13px] leading-relaxed text-muted">{t.lead}</p>
+    <div className={page ? 'space-y-3 text-start' : 'space-y-3 text-start'}>
+      <p className="text-[13px] leading-relaxed" style={page ? { color: MUTED } : undefined}>
+        <span className={page ? '' : 'text-muted'}>{t.lead}</span>
+      </p>
       {signedIn ? null : (
         <label className="block">
-          <span className="mb-1 block text-[12.5px] font-medium text-ink">{t.email}</span>
+          <span className={labelClass} style={labelStyle}>{t.email}</span>
           <input
             type="email"
             inputMode="email"
             autoComplete="email"
             value={email}
             maxLength={CONTACT_EMAIL_MAX}
+            dir="ltr"
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none focus:border-ink/40"
+            className={`${fieldClass} ${page ? 'h-11' : ''}`}
+            style={fieldStyle}
           />
-          <span className="mt-1 block text-[11.5px] text-muted">{t.emailHint}</span>
+          <span className="mt-1 block text-[11px]" style={page ? { color: FAINT } : undefined}>
+            <span className={page ? '' : 'text-muted'}>{t.emailHint}</span>
+          </span>
         </label>
       )}
       <label className="block">
-        <span className="mb-1 block text-[12.5px] font-medium text-ink">{t.subject}</span>
+        <span className={labelClass} style={labelStyle}>{t.subject}</span>
         <input
           type="text"
           value={subject}
           maxLength={CONTACT_SUBJECT_MAX}
           onChange={(event) => setSubject(event.target.value)}
-          className="w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none focus:border-ink/40"
+          className={`${fieldClass} ${page ? 'h-11' : ''}`}
+          style={fieldStyle}
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[12.5px] font-medium text-ink">{t.body}</span>
+        <span className={labelClass} style={labelStyle}>{t.body}</span>
         <textarea
           value={body}
           maxLength={CONTACT_BODY_MAX}
-          rows={5}
+          rows={page ? 6 : 5}
           onChange={(event) => setBody(event.target.value)}
-          className="w-full resize-y rounded-[12px] border border-line bg-surface px-3 py-2 text-[15px] leading-relaxed text-ink outline-none focus:border-ink/40"
+          className={`${fieldClass} resize-y leading-relaxed ${page ? 'py-2.5' : ''}`}
+          style={fieldStyle}
         />
       </label>
       {error ? (
-        <p role="alert" className="text-[12.5px] text-danger-ink">
-          {error}
+        <p role="alert" className="text-[12.5px]" style={page ? { color: '#F3B7BF' } : undefined}>
+          <span className={page ? '' : 'text-danger-ink'}>{error}</span>
         </p>
       ) : null}
       <button
         type="button"
         onClick={() => void submit()}
         disabled={state === 'sending'}
-        className="w-full rounded-[12px] bg-accent px-4 py-3 text-[15px] font-semibold text-on-accent disabled:opacity-60"
+        className={
+          page
+            ? 'flex h-[50px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold disabled:opacity-75'
+            : 'w-full rounded-[12px] bg-accent px-4 py-3 text-[15px] font-semibold text-on-accent disabled:opacity-60'
+        }
+        style={page ? { background: CTA, color: '#04140D', boxShadow: '0 20px 44px -24px rgba(61,220,151,0.55)' } : undefined}
       >
         {state === 'sending' ? t.sending : t.send}
       </button>

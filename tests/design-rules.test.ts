@@ -120,8 +120,15 @@ test('every sign-in, sign-up and reset screen draws the brand mark', () => {
   const screens: [string, RegExp][] = [
     ['src/components/login-v3/DirectionB.tsx', /<Wordmark\b/],
     ['src/components/login-v3/SignUp.tsx', /<Wordmark\b/],
-    ['src/components/ResetPasswordPage.tsx', /\/brand\/v2\/mark/],
-    ['src/components/ForgotPasswordPage.tsx', /\/brand\/v2\/mark/],
+    // The two password screens and the three document pages are drawn by one
+    // public shell, and the shell is where the mark is drawn. A screen that
+    // stops using the shell loses the mark with it, so this still catches the
+    // screen someone builds and forgets.
+    ['src/components/login-v3/page.tsx', /<Wordmark\b/],
+    ['src/components/ResetPasswordPage.tsx', /<PublicShell\b/],
+    ['src/components/ForgotPasswordPage.tsx', /<PublicShell\b/],
+    ['src/components/LegalPage.tsx', /<PublicShell\b/],
+    ['src/components/ContactPage.tsx', /<PublicShell\b/],
   ];
   const missing: string[] = [];
   for (const [file, pattern] of screens) {
@@ -132,14 +139,16 @@ test('every sign-in, sign-up and reset screen draws the brand mark', () => {
 
   // The sign-in and sign-up pages sit on their own dark gradient in both
   // themes, so the mark there is the light-cut one, never the dark one.
-  const shared = readFileSync(join(ROOT, 'src/components/login-v3/shared.tsx'), 'utf8');
+  const shared = readFileSync(join(ROOT, 'src/components/login-v3/parts.tsx'), 'utf8');
   assert.ok(shared.includes('/brand/v2/mark-light.png'), 'the auth mark is the light-cut green mark');
 
-  // The theme-aware pages pick the cut that stays visible: light mark on the
-  // dark theme, dark mark on the light one.
+  // The password and document pages sit on the front door's own dark ground in
+  // both themes, like the sign-in screen, so the light cut is the one that
+  // shows. The shell that draws them takes the mark from the shared wordmark
+  // asserted above; no page picks a cut for itself.
   for (const file of ['src/components/ResetPasswordPage.tsx', 'src/components/ForgotPasswordPage.tsx']) {
     const text = readFileSync(join(ROOT, file), 'utf8');
-    assert.ok(text.includes('mark-light.png') && /brand\/v2\/mark\.png/.test(text), `${file} picks the mark per theme`);
+    assert.equal(/brand\/v2\/mark/.test(text), false, `${file} lets the shell draw the mark, not a second copy`);
   }
 });
 
