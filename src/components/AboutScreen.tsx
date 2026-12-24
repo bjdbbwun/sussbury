@@ -20,6 +20,38 @@ const COPY: Record<string, Record<string, string>> = {
     help: 'Help and support',
     contact: 'Contact us',
   },
+  fr: {
+    line: 'Réfléchissez avant de faire confiance',
+    version: 'Version',
+    privacy: 'Politique de confidentialité',
+    terms: 'Conditions d’utilisation',
+    help: 'Aide et support',
+    contact: 'Nous écrire',
+  },
+  es: {
+    line: 'Piensa antes de confiar',
+    version: 'Versión',
+    privacy: 'Política de privacidad',
+    terms: 'Términos de servicio',
+    help: 'Ayuda y soporte',
+    contact: 'Escríbenos',
+  },
+  de: {
+    line: 'Denk nach, bevor du vertraust',
+    version: 'Version',
+    privacy: 'Datenschutzerklärung',
+    terms: 'Nutzungsbedingungen',
+    help: 'Hilfe und Support',
+    contact: 'Schreib uns',
+  },
+  nl: {
+    line: 'Denk na voordat je vertrouwt',
+    version: 'Versie',
+    privacy: 'Privacybeleid',
+    terms: 'Gebruiksvoorwaarden',
+    help: 'Hulp en ondersteuning',
+    contact: 'Schrijf ons',
+  },
 };
 
 export function AboutScreen({ language }: { language: string }) {

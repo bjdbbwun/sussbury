@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { isRtl, type Language } from '../i18n';
 import { Icon } from './system/Icon';
 import { CARD, LanguageRow, PublicShell } from './login-v3/page';
+import { PRIVACY_AR, TERMS_AR } from '../i18n/legal-docs';
 import { GOLD_LIGHT, INK, MUTED } from './login-v3/tokens';
 
 type Kind = 'terms' | 'privacy';
@@ -134,14 +135,31 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
         >
           {c.pending}
         </span>
-        <p className="mt-3 text-[13px] leading-relaxed" style={{ color: MUTED }}>
-          {c.body}
-        </p>
-        {kind === 'privacy' ? (
-          <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>
-            {c.dataNote}
-          </p>
-        ) : null}
+        {language === 'Arabic' ? (
+          <div className="mt-3 space-y-3.5">
+            {(kind === 'terms' ? TERMS_AR : PRIVACY_AR).map((section) => (
+              <section key={section.heading}>
+                <h2 className="text-[13.5px] font-semibold" style={{ color: INK }}>{section.heading}</h2>
+                {section.body.map((paragraph) => (
+                  <p key={paragraph} className="mt-1 text-[13px] leading-relaxed" style={{ color: MUTED }}>
+                    {paragraph}
+                  </p>
+                ))}
+              </section>
+            ))}
+          </div>
+        ) : (
+          <>
+            <p className="mt-3 text-[13px] leading-relaxed" style={{ color: MUTED }}>
+              {c.body}
+            </p>
+            {kind === 'privacy' ? (
+              <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>
+                {c.dataNote}
+              </p>
+            ) : null}
+          </>
+        )}
         {/* Both documents point at the contact page; the pointer is here so a
             reader does not have to find it themselves. */}
         <div className="mt-4 flex flex-wrap gap-2">

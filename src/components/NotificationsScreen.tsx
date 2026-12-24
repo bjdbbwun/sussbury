@@ -19,8 +19,8 @@ const C = {
   danger: '#FF7A6B',
 };
 
-type Lang = 'ar' | 'en';
-const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en' };
+type Lang = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
+const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
 
 const COPY: Record<Lang, Record<string, string>> = {
   ar: {
@@ -50,6 +50,62 @@ const COPY: Record<Lang, Record<string, string>> = {
     placeGone: 'The location is no longer kept (24 hours).',
     back: 'Back',
     unread: 'Unread',
+  },
+  fr: {
+    sub: 'Tout ce qu’il faut savoir',
+    all: 'Tout',
+    alerts: 'Alertes',
+    family: 'Famille',
+    empty: 'Pas encore d’alerte.',
+    emptySub: 'Quand une vérification sur votre compte ou sur celui d’un proche revient dangereuse, l’alerte apparaît ici.',
+    happened: 'Ce qui s’est passé',
+    todo: 'Ce qu’il faut faire',
+    place: 'Position',
+    placeGone: 'La position n’est plus conservée (24 heures).',
+    back: 'Retour',
+    unread: 'Non lu',
+  },
+  es: {
+    sub: 'Todo lo que conviene saber',
+    all: 'Todo',
+    alerts: 'Avisos',
+    family: 'Familia',
+    empty: 'Todavía no hay avisos.',
+    emptySub: 'Cuando una comprobación en tu cuenta o en la de un familiar sale peligrosa, el aviso aparece aquí.',
+    happened: 'Lo que pasó',
+    todo: 'Lo que hay que hacer',
+    place: 'Ubicación',
+    placeGone: 'La ubicación ya no se guarda (24 horas).',
+    back: 'Volver',
+    unread: 'Sin leer',
+  },
+  de: {
+    sub: 'Alles, was man wissen sollte',
+    all: 'Alle',
+    alerts: 'Warnungen',
+    family: 'Familie',
+    empty: 'Noch keine Warnung.',
+    emptySub: 'Wenn eine Prüfung in deinem Konto oder im Konto eines Angehörigen gefährlich ausfällt, erscheint die Warnung hier.',
+    happened: 'Was passiert ist',
+    todo: 'Was zu tun ist',
+    place: 'Standort',
+    placeGone: 'Der Standort wird nicht mehr gespeichert (24 Stunden).',
+    back: 'Zurück',
+    unread: 'Ungelesen',
+  },
+  nl: {
+    sub: 'Alles wat je moet weten',
+    all: 'Alles',
+    alerts: 'Meldingen',
+    family: 'Familie',
+    empty: 'Nog geen melding.',
+    emptySub: 'Wanneer een controle op jouw rekening of op die van een familielid gevaarlijk uitvalt, verschijnt de melding hier.',
+    happened: 'Wat er gebeurde',
+    todo: 'Wat je moet doen',
+    place: 'Locatie',
+    placeGone: 'De locatie wordt niet meer bewaard (24 uur).',
+    back: 'Terug',
+    unread: 'Ongelezen',
   },
 };
 

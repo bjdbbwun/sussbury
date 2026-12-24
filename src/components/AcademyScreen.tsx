@@ -15,8 +15,8 @@ const C = {
   danger: '#FF7A6B',
 };
 
-type Lang = 'ar' | 'en';
-const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en' };
+type Lang = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
+const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
 
 const COPY: Record<Lang, {
   title: string;
@@ -62,6 +62,78 @@ const COPY: Record<Lang, {
       'Do not press the link that arrived.',
       'Check the sender another way you already trust: a number you know, or your bank branch.',
       'Report it from the app or through the official channel.',
+    ],
+  },
+  fr: {
+    title: 'Académie',
+    sub: 'Apprendre et se protéger',
+    readTitle: 'Comment lire un verdict',
+    read: [
+      { word: 'Rien trouvé', ink: C.safe, body: 'Nous n’avons rien trouvé contre cela dans les listes et les contrôles que nous utilisons. Ce n’est pas une garantie : restez prudent et ne donnez ni information ni argent.' },
+      { word: 'Suspect', ink: C.warn, body: 'Il y a des signes qui appellent à la prudence : un domaine récent, un nom proche d’un nom connu, ou une page qui demande quelque chose avant d’avoir donné quoi que ce soit.' },
+      { word: 'Dangereux', ink: C.danger, body: 'Les signes correspondent à une arnaque connue. N’ouvrez pas le lien, ne donnez aucune information et n’envoyez pas d’argent.' },
+    ],
+    neverTitle: 'Ce qu’il ne faut jamais donner',
+    never: ['Votre mot de passe', 'Le code de vérification (OTP)', 'Les informations de votre carte', 'Le code secret de votre carte'],
+    doubtTitle: 'Si vous avez un doute',
+    doubt: [
+      'Ne pressez pas le lien reçu.',
+      'Vérifiez l’expéditeur par un autre moyen que vous connaissez : un numéro que vous connaissez, ou votre agence bancaire.',
+      'Signalez-le depuis l’application ou par le canal officiel.',
+    ],
+  },
+  es: {
+    title: 'Academia',
+    sub: 'Aprender y protegerse',
+    readTitle: 'Cómo leer un veredicto',
+    read: [
+      { word: 'Nada encontrado', ink: C.safe, body: 'No hemos encontrado nada en contra de esto en las listas y comprobaciones que usamos. No es una garantía: mantente atento y no des información ni dinero.' },
+      { word: 'Sospechoso', ink: C.warn, body: 'Hay señales que piden cuidado: un dominio nuevo, un nombre parecido a uno conocido, o una página que pide algo antes de dar nada.' },
+      { word: 'Peligroso', ink: C.danger, body: 'Las señales coinciden con una estafa conocida. No abras el enlace, no des ninguna información y no envíes dinero.' },
+    ],
+    neverTitle: 'Lo que nunca debes dar',
+    never: ['Tu contraseña', 'El código de verificación (OTP)', 'Los datos de tu tarjeta', 'El PIN de tu tarjeta'],
+    doubtTitle: 'Si tienes dudas',
+    doubt: [
+      'No pulses el enlace que llegó.',
+      'Comprueba al remitente por otra vía que ya conozcas: un número que conozcas, o tu sucursal bancaria.',
+      'Denúncialo desde la aplicación o por el canal oficial.',
+    ],
+  },
+  de: {
+    title: 'Akademie',
+    sub: 'Lernen und sich schützen',
+    readTitle: 'Wie man ein Urteil liest',
+    read: [
+      { word: 'Nichts gefunden', ink: C.safe, body: 'Wir haben in den Listen und Prüfungen, die wir nutzen, nichts dagegen gefunden. Das ist keine Garantie: bleiben Sie aufmerksam und geben Sie keine Informationen und kein Geld.' },
+      { word: 'Verdächtig', ink: C.warn, body: 'Es gibt Zeichen, die zur Vorsicht mahnen: eine neue Domain, ein Name nahe an einem bekannten, oder eine Seite, die etwas verlangt, bevor sie etwas gibt.' },
+      { word: 'Gefährlich', ink: C.danger, body: 'Die Zeichen passen zu einem bekannten Betrug. Öffnen Sie den Link nicht, geben Sie keine Informationen und senden Sie kein Geld.' },
+    ],
+    neverTitle: 'Was Sie niemals herausgeben sollten',
+    never: ['Ihr Passwort', 'Den Bestätigungscode (OTP)', 'Ihre Kartendaten', 'Ihre Karten-PIN'],
+    doubtTitle: 'Wenn Sie unsicher sind',
+    doubt: [
+      'Drücken Sie nicht auf den erhaltenen Link.',
+      'Prüfen Sie den Absender über einen anderen Weg, den Sie kennen: eine Nummer, die Sie kennen, oder Ihre Bankfiliale.',
+      'Melden Sie es in der App oder über den offiziellen Kanal.',
+    ],
+  },
+  nl: {
+    title: 'Academie',
+    sub: 'Leren en jezelf beschermen',
+    readTitle: 'Hoe je een oordeel leest',
+    read: [
+      { word: 'Niets gevonden', ink: C.safe, body: 'We hebben hier niets tegen gevonden in de lijsten en controles die we gebruiken. Dat is geen garantie: blijf oplettend en geef geen gegevens en geen geld.' },
+      { word: 'Verdacht', ink: C.warn, body: 'Er zijn tekenen die om voorzichtigheid vragen: een nieuw domein, een naam die dicht bij een bekende ligt, of een pagina die iets vraagt voordat ze iets geeft.' },
+      { word: 'Gevaarlijk', ink: C.danger, body: 'De tekenen passen bij een bekende oplichting. Open de link niet, geef geen gegevens en stuur geen geld.' },
+    ],
+    neverTitle: 'Wat je nooit moet geven',
+    never: ['Je wachtwoord', 'De verificatiecode (OTP)', 'De gegevens van je kaart', 'De pincode van je kaart'],
+    doubtTitle: 'Als je twijfelt',
+    doubt: [
+      'Druk niet op de link die binnenkwam.',
+      'Controleer de afzender via een andere weg die je al kent: een nummer dat je kent, of je bankkantoor.',
+      'Meld het via de app of via het officiële kanaal.',
     ],
   },
 };

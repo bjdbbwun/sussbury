@@ -14,7 +14,7 @@ export type AuthErrorKind =
   | 'samePassword'
   | 'unknown';
 
-const TEXT: Record<'ar' | 'en', Record<AuthErrorKind, string>> = {
+const TEXT: Record<'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl', Record<AuthErrorKind, string>> = {
   ar: {
     invalid: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     rate: 'محاولات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.',
@@ -34,6 +34,46 @@ const TEXT: Record<'ar' | 'en', Record<AuthErrorKind, string>> = {
     weakPassword: 'That password is too short. Use at least 8 characters.',
     samePassword: 'Choose a password different from your current one.',
     unknown: 'That did not go through. Try again in a moment.',
+  },
+  fr: {
+    invalid: 'Cette adresse e-mail et ce mot de passe ne correspondent pas.',
+    rate: 'Trop de tentatives. Attendez une minute et réessayez.',
+    network: 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.',
+    notConfirmed: 'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien que nous vous avons envoyé, puis réessayez.',
+    expired: 'Ce lien a expiré. Demandez-en un nouveau dans l’application, puis ouvrez-le ici.',
+    weakPassword: 'Ce mot de passe est trop court. Utilisez au moins 8 caractères.',
+    samePassword: 'Choisissez un mot de passe différent de l’actuel.',
+    unknown: 'L’opération n’a pas abouti. Réessayez dans un instant.',
+  },
+  es: {
+    invalid: 'Ese correo y esa contraseña no coinciden.',
+    rate: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+    network: 'No se pudo llegar al servidor. Comprueba tu conexión y vuelve a intentarlo.',
+    notConfirmed: 'Tu correo aún no está confirmado. Abre el enlace que te enviamos y vuelve a intentarlo.',
+    expired: 'Ese enlace ha caducado. Pide uno nuevo desde la aplicación y ábrelo aquí.',
+    weakPassword: 'Esa contraseña es demasiado corta. Usa al menos 8 caracteres.',
+    samePassword: 'Elige una contraseña distinta de la actual.',
+    unknown: 'No se completó. Inténtalo de nuevo en un momento.',
+  },
+  de: {
+    invalid: 'Diese E-Mail-Adresse und dieses Passwort passen nicht zusammen.',
+    rate: 'Zu viele Versuche. Warte eine Minute und versuch es erneut.',
+    network: 'Der Server war nicht erreichbar. Prüf deine Verbindung und versuch es erneut.',
+    notConfirmed: 'Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link, den wir geschickt haben, und versuch es dann erneut.',
+    expired: 'Dieser Link ist abgelaufen. Fordere in der App einen neuen an und öffne ihn hier.',
+    weakPassword: 'Dieses Passwort ist zu kurz. Verwende mindestens 8 Zeichen.',
+    samePassword: 'Wähle ein anderes Passwort als das jetzige.',
+    unknown: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
+  },
+  nl: {
+    invalid: 'Dat e-mailadres en dat wachtwoord horen niet bij elkaar.',
+    rate: 'Te veel pogingen. Wacht een minuut en probeer het opnieuw.',
+    network: 'De server was niet bereikbaar. Controleer je verbinding en probeer het opnieuw.',
+    notConfirmed: 'Je e-mailadres is nog niet bevestigd. Open de link die we stuurden en probeer het daarna opnieuw.',
+    expired: 'Die link is verlopen. Vraag er een nieuwe aan in de app en open die hier.',
+    weakPassword: 'Dat wachtwoord is te kort. Gebruik minstens 8 tekens.',
+    samePassword: 'Kies een ander wachtwoord dan het huidige.',
+    unknown: 'Dat is niet gelukt. Probeer het zo opnieuw.',
   },
 };
 
