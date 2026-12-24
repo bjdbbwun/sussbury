@@ -106,7 +106,11 @@ test('the history row hides a preview that is only a type word', () => {
     fileURLToPath(new URL('../src/components/shell/HistoryScreen.tsx', import.meta.url)),
     'utf8',
   );
-  assert.match(screen, /const showPreview = previewText\.length > 0 && !isKindWord\(previewText\)/);
+  // The title is the identity of what was checked, never a sentence about it:
+  // a label-only preview stays the neutral word, and the reason is not promoted
+  // into the title to fill the space.
+  assert.match(screen, /const mainText = isHost \? previewText : previewText && !isKindWord\(previewText\) \? previewText : kindText/);
+  assert.equal(/const mainText = .*reasonText/.test(screen), false, 'the reason is back in the title');
 });
 
 test('a picture row carries no preview word at all', () => {

@@ -173,16 +173,15 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                       ? copy.history.kindImage
                       : copy.history.kindMessage;
               const previewText = (row.preview || '').trim();
-              const showPreview = previewText.length > 0 && !isKindWord(previewText);
-              // A link row already says its domain, so the type chip would only
-              // repeat it. Other rows keep the chip and get a second line that
-              // tells them apart: the reason for the verdict, or the value.
-              const showKind = row.kind !== 'url';
-              const reasonText = (row.reason || '').trim();
-              // The row leads with what it can say about the content: the value
-              // checked, or the sentence the engine gave when no text is kept.
-              const mainText = showPreview ? previewText : reasonText;
-              const secondLine = showPreview && reasonText ? reasonText : '';
+              // The title is the identity of the thing that was checked, never a
+              // sentence about it: a host reads as a host, and two rows can only
+              // share a title when they are the same domain. A message keeps no
+              // text (scan-history.ts says why), so its title is the neutral
+              // word for what it is.
+              const isHost = /^[^\s/]+\.[^\s/]{2,}/.test(previewText);
+              const mainText = isHost ? previewText : previewText && !isKindWord(previewText) ? previewText : kindText;
+              // One line under the title, and only one thing on it: when.
+              const secondLine = '';
               return (
                 <li
                   key={row.id}
@@ -205,12 +204,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                   </span>
                   <span className="sys-row-text">
                     <span className="sys-row-title" dir="auto">{mainText || kindText}</span>
-                    <span className="sys-row-sub" style={{ display: 'flex', gap: 5, alignItems: 'baseline' }}>
-                      <span dir="auto" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {secondLine || (showKind && mainText !== kindText ? kindText : '')}
-                        {copiedId === row.id ? ` · ${copyLabels.copied}` : ''}
-                      </span>
-                      <span style={{ flexShrink: 0 }}>{secondLine || (showKind && mainText !== kindText) ? `· ${row.time}` : row.time}</span>
+                    <span className="sys-row-sub" style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
+                      <span style={{ flexShrink: 0 }}>{row.time}</span>
+                      {copiedId === row.id ? <span style={{ flexShrink: 0 }}>{copyLabels.copied}</span> : null}
                     </span>
                   </span>
                   <span

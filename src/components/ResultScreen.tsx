@@ -201,6 +201,16 @@ export function ResultScreen({
             {preview ? (
               <p className="mt-2 text-[12.5px] leading-[1.6]" dir="ltr" style={{ color: 'var(--nb-faint)', overflowWrap: 'anywhere' }}>{preview}</p>
             ) : null}
+            {/* Two facts, two elements: a middle dot between a type word and a
+                clock is a neutral character, and it lands on either side
+                depending on the paragraph. */}
+            {meta.length > 0 ? (
+              <p className="mt-1.5 flex flex-wrap gap-2 text-[12px]" style={{ color: 'var(--nb-faint)' }}>
+                {meta.filter(Boolean).map((item, index) => (
+                  <span key={index}>{item}</span>
+                ))}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -241,10 +251,6 @@ export function ResultScreen({
             </ul>
           </div>
         </section>
-      ) : null}
-
-      {meta.length > 0 ? (
-        <p className="mt-4 text-[12px]" style={{ color: 'var(--nb-faint)' }}>{meta.filter(Boolean).join(' · ')}</p>
       ) : null}
 
       <div className="mt-auto pt-6">

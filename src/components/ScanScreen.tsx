@@ -240,7 +240,13 @@ export function ScanScreen({
                   color: on ? 'var(--nb-accent)' : 'var(--nb-muted)',
                 }}
               >
-                <Icon name={MODE_ICON[chip.id]} size={18} />
+                {chip.id === 'phone' ? (
+                  // A handset at 18px reads as a letter next to the word. A hash
+                  // says "number" in every language and cannot be misread.
+                  <span aria-hidden style={{ fontSize: 16, lineHeight: 1, fontWeight: 600 }}>#</span>
+                ) : (
+                  <Icon name={MODE_ICON[chip.id]} size={18} />
+                )}
                 {chip.label}
               </button>
             );
