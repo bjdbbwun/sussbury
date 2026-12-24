@@ -20,6 +20,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 
 import { ContactPage } from '../src/components/ContactPage.tsx';
+import { CONTACT_EMAIL } from '../src/lib/operator.ts';
 
 function render(props: { language: 'English' | 'Arabic'; signedIn?: boolean }): string {
   return renderToStaticMarkup(
@@ -50,14 +51,21 @@ test('the page names the three requests the documents promise', () => {
   assert.match(html, /write from the address on the account/);
 });
 
-test('no personal address is printed on the page: the form is the route', () => {
-  const html = render({ language: 'English' });
-  assert.equal(/mailto:/i.test(html), false, 'the page must not open a mail client');
-  assert.equal(
-    /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(html),
-    false,
-    'no email address is printed where a spammer can read it',
-  );
+test('the page prints the operator address and no other', () => {
+  // The form alone was not enough: people want a direct way to write, so the
+  // address the documents name is printed beside it. The guard that stays is
+  // that it is the operator's address from operator.ts and nothing else - no
+  // second address, no address typed into this component, and no mail client
+  // opening on a phone where the app is not installed.
+  for (const language of ['English', 'Arabic'] as const) {
+    const html = render({ language });
+    const found = html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? [];
+    assert.deepEqual([...new Set(found)], [CONTACT_EMAIL], `${language} must print only the operator address`);
+    // The printed address is also the link, so a phone opens the mailbox the
+    // person already has. Nothing else may be linked.
+    const links = html.match(/mailto:[^"']+/gi) ?? [];
+    assert.deepEqual([...new Set(links)], [`mailto:${CONTACT_EMAIL}`], `${language} must link only the operator address`);
+  }
 });
 
 test('a signed-in sender is not asked for an address the account already has', () => {
