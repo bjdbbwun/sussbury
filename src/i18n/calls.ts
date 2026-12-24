@@ -9,6 +9,7 @@ export interface CallsCopy {
   spamTitle: string;
   spamReports: string;
   spamSpoof: string;
+  spamMultiple: string;
   reasonAskedMoney: string;
   reasonFakeSeller: string;
   reasonFakeBuyer: string;
@@ -22,6 +23,7 @@ export const calls: Record<Language, CallsCopy> = {
     spamTitle: 'سبام',
     spamReports: '{count} بلاغ',
     spamSpoof: 'يمكن الرقم مزوّر',
+    spamMultiple: 'بلاغات متعددة',
     reasonAskedMoney: 'طلب مالاً',
     reasonFakeSeller: 'بائع وهمي',
     reasonFakeBuyer: 'مشترٍ وهمي',
@@ -33,6 +35,7 @@ export const calls: Record<Language, CallsCopy> = {
     spamTitle: 'Spam',
     spamReports: '{count} reports',
     spamSpoof: 'The number may be spoofed',
+    spamMultiple: 'multiple reports',
     reasonAskedMoney: 'asked for money',
     reasonFakeSeller: 'fake seller',
     reasonFakeBuyer: 'fake buyer',
@@ -44,6 +47,7 @@ export const calls: Record<Language, CallsCopy> = {
     spamTitle: 'Spam',
     spamReports: '{count} signalements',
     spamSpoof: 'Le numéro peut être usurpé',
+    spamMultiple: 'signalements multiples',
     reasonAskedMoney: "a demandé de l'argent",
     reasonFakeSeller: 'vendeur fictif',
     reasonFakeBuyer: 'acheteur fictif',
@@ -55,6 +59,7 @@ export const calls: Record<Language, CallsCopy> = {
     spamTitle: 'Spam',
     spamReports: '{count} denuncias',
     spamSpoof: 'El número puede estar falsificado',
+    spamMultiple: 'denuncias múltiples',
     reasonAskedMoney: 'pidió dinero',
     reasonFakeSeller: 'vendedor falso',
     reasonFakeBuyer: 'comprador falso',
@@ -66,6 +71,7 @@ export const calls: Record<Language, CallsCopy> = {
     spamTitle: 'Spam',
     spamReports: '{count} Meldungen',
     spamSpoof: 'Die Nummer ist möglicherweise gefälscht',
+    spamMultiple: 'mehrere Meldungen',
     reasonAskedMoney: 'bat um Geld',
     reasonFakeSeller: 'falscher Verkäufer',
     reasonFakeBuyer: 'falscher Käufer',
@@ -77,6 +83,7 @@ export const calls: Record<Language, CallsCopy> = {
     spamTitle: 'Spam',
     spamReports: '{count} meldingen',
     spamSpoof: 'Het nummer kan vervalst zijn',
+    spamMultiple: 'meerdere meldingen',
     reasonAskedMoney: 'vroeg om geld',
     reasonFakeSeller: 'neppverkoper',
     reasonFakeBuyer: 'nepkoper',

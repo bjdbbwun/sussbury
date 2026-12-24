@@ -15,6 +15,7 @@ const KEYS: Array<keyof CallsCopy> = [
   'spamTitle',
   'spamReports',
   'spamSpoof',
+  'spamMultiple',
   'reasonAskedMoney',
   'reasonFakeSeller',
   'reasonFakeBuyer',
@@ -23,7 +24,7 @@ const KEYS: Array<keyof CallsCopy> = [
   'reasonOther',
 ];
 
-test('every language the app offers has the nine caller-card keys', () => {
+test('every language the app offers has the ten caller-card keys', () => {
   for (const { id } of LANGUAGES) {
     const table = calls[id];
     assert.ok(table, `${id} has no caller-card table`);
