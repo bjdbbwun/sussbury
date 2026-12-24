@@ -18,6 +18,7 @@ export function Icon({
   className = '',
   label,
   style,
+  color,
 }: {
   name: IconName;
   size?: number;
@@ -27,6 +28,9 @@ export function Icon({
   /** When the icon carries meaning on its own, say what it means. */
   label?: string;
   style?: React.CSSProperties;
+  /** The ink, when a row tints its icon. Kept as a prop so a call site that
+      already spoke in colours did not have to change. */
+  color?: string;
 }) {
   const filled = fill ? MS_ICONS[`${name}_fill` as IconName] : undefined;
   const path = filled ?? MS_ICONS[name];
@@ -38,7 +42,7 @@ export function Icon({
       height={size}
       fill="currentColor"
       className={className}
-      style={style}
+      style={color ? { color, ...style } : style}
       aria-hidden={label ? undefined : true}
       role={label ? 'img' : undefined}
       aria-label={label}

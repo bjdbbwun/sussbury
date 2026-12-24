@@ -1,8 +1,8 @@
 // Family: the people in the circle, one card each, with what is actually known
 // about them and the two things you can do with a number: call it or write to it.
 
+import { Icon } from '../../components/system/Icon';
 import { useState } from 'react';
-import { MessageCircle, Phone, Plus, UserPlus, X } from 'lucide-react';
 import { type Language } from '../../i18n';
 import { Button, Dialog } from '../../ui';
 import { Card } from './AppFrame';
@@ -48,7 +48,7 @@ export function FamilyScreen({ language, contacts, alerts, onAdd, onRemove, onCa
 
   return (
     <div className="space-y-4">
-      <Button variant="primary" full icon={<Plus size={16} aria-hidden="true" />} onClick={() => setAdding(true)}>
+      <Button variant="primary" full icon={<Icon name="add" size={16} aria-hidden="true"  />} onClick={() => setAdding(true)}>
         {copy.family.add}
       </Button>
 
@@ -59,7 +59,7 @@ export function FamilyScreen({ language, contacts, alerts, onAdd, onRemove, onCa
               className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full"
               style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)' }}
             >
-              <UserPlus size={20} strokeWidth={1.8} color="var(--nb-accent)" aria-hidden="true" />
+              <Icon name="person_add" size={20} aria-hidden="true" />
             </span>
             <p className="text-[15px] font-semibold">{copy.family.empty}</p>
             <p className="mx-auto mt-1.5 max-w-[280px] text-[12.5px] leading-relaxed" style={{ color: 'var(--nb-muted)' }}>
@@ -97,7 +97,7 @@ export function FamilyScreen({ language, contacts, alerts, onAdd, onRemove, onCa
                       className="inline-flex h-8 w-8 items-center justify-center rounded-[10px]"
                       style={{ background: 'var(--nb-panel)', color: 'var(--nb-faint)' }}
                     >
-                      <X size={14} aria-hidden="true" />
+                      <Icon name="close" size={14} aria-hidden="true"  />
                     </button>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2">
@@ -107,7 +107,7 @@ export function FamilyScreen({ language, contacts, alerts, onAdd, onRemove, onCa
                       className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[12px] text-[12.5px]"
                       style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--nb-text)' }}
                     >
-                      <Phone size={13} aria-hidden="true" />
+                      <Icon name="call" size={13} aria-hidden="true"  />
                       {copy.family.call}
                     </button>
                     <button
@@ -116,7 +116,7 @@ export function FamilyScreen({ language, contacts, alerts, onAdd, onRemove, onCa
                       className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[12px] text-[12.5px]"
                       style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--nb-text)' }}
                     >
-                      <MessageCircle size={13} aria-hidden="true" />
+                      <Icon name="chat" size={13} aria-hidden="true"  />
                       {copy.family.text}
                     </button>
                   </div>

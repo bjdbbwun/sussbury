@@ -1,9 +1,9 @@
 // History: one clean list. The filter is a row of chips that count the rows
 // they would show, so a chip never promises a row that is not there.
 
+import { Icon } from '../../components/system/Icon';
 import { useRef, useState } from 'react';
-import { Bookmark, Download, Image as ImageIcon, Link2, MessageSquare, Trash2, Wallet } from 'lucide-react';
-import { type Language } from '../../i18n';
+import { languageCode, type Language } from '../../i18n';
 import { Button, Dialog } from '../../ui';
 import { Card, VerdictChip } from './AppFrame';
 import { shellCopy, isKindWord, withCount, type Tone } from './copy';
@@ -34,7 +34,7 @@ export interface HistoryProps {
   onCheck: () => void;
 }
 
-const KIND_ICON = { url: Link2, message: MessageSquare, wallet: Wallet, image: ImageIcon };
+const KIND_ICON = { url: 'link', message: 'chat', wallet: 'wallet', image: 'image' } as const;
 
 // The icon wears the verdict's colour, the same three tones used everywhere.
 const ROW_SKIN: Record<string, { ink: string; soft: string }> = {
@@ -52,12 +52,19 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
   // A long press on a row copies the value it was checked on, which is how a
   // person sends that number to someone who can help.
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const copyLabels = copyWords(language);
+  // A tap on a row opens what the row holds. The long press still copies the
+  // value; a short press that never reached the copy timer is a tap.
+  const [detail, setDetail] = useState<HistoryItem | null>(null);
+  const longPressed = useRef(false);
+  // The copy words are keyed by code ('ar', 'en'), not by the language name.
+  const copyLabels = copyWords(languageCode(language));
   const pressTimer = useRef<number | null>(null);
   const startPress = (row: HistoryItem) => {
     const value = (row.preview || '').trim();
+    longPressed.current = false;
     if (!value) return;
     pressTimer.current = window.setTimeout(async () => {
+      longPressed.current = true;
       if (await copyText(value)) {
         setCopiedId(row.id);
         window.setTimeout(() => setCopiedId(null), 1600);
@@ -70,6 +77,14 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
       pressTimer.current = null;
     }
   };
+  /** A tap: the press ended before the copy timer fired. */
+  const openRow = (row: HistoryItem) => {
+    if (longPressed.current) {
+      longPressed.current = false;
+      return;
+    }
+    setDetail(row);
+  };
 
   const counts = {
     all: rows.length,
@@ -79,6 +94,8 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
     unknown: rows.filter((row) => row.tone === 'unknown').length,
   };
   const shown = filter === 'all' ? rows : rows.filter((row) => row.tone === filter);
+  const kindLabelOf = (kind: HistoryItem['kind']) =>
+    kind === 'url' ? copy.history.kindUrl : kind === 'wallet' ? copy.history.kindWallet : kind === 'image' ? copy.history.kindImage : copy.history.kindMessage;
 
   const filters: { id: Filter; label: string }[] = [
     { id: 'all', label: copy.history.all },
@@ -103,7 +120,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
             className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:cursor-not-allowed disabled:opacity-30"
             style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--nb-muted)' }}
           >
-            <Download size={13} aria-hidden="true" />
+            <Icon name="download" size={13} aria-hidden="true"  />
             {copy.history.export}
           </button>
           <button
@@ -113,7 +130,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
             className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[12px] disabled:cursor-not-allowed disabled:opacity-30"
             style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--danger-ink)' }}
           >
-            <Trash2 size={13} aria-hidden="true" />
+            <Icon name="delete" size={13} aria-hidden="true"  />
             {copy.history.clear}
           </button>
         </div>
@@ -145,6 +162,39 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
         })}
       </div>
 
+      {detail ? (
+        <Dialog
+          open
+          onClose={() => setDetail(null)}
+          title={detail.label}
+          description={[kindLabelOf(detail.kind), detail.time].filter(Boolean).join('  ')}
+          closeLabel={copy.settings.close}
+        >
+          <div className="space-y-3">
+            <p className="text-[14px] leading-relaxed" style={{ color: 'var(--nb-text)', overflowWrap: 'anywhere' }} dir="auto">
+              {detail.preview || kindLabelOf(detail.kind)}
+            </p>
+            {detail.reason ? (
+              <p className="text-[13px] leading-relaxed" style={{ color: 'var(--nb-muted)' }}>{detail.reason}</p>
+            ) : null}
+            <p className="sys-pill inline-flex" style={{ color: ROW_SKIN[detail.tone]?.ink ?? ROW_SKIN.unknown.ink, background: ROW_SKIN[detail.tone]?.soft ?? ROW_SKIN.unknown.soft }}>
+              {detail.label}
+            </p>
+            {detail.preview ? (
+              <button
+                type="button"
+                onClick={() => void copyText(detail.preview)}
+                className="inline-flex h-10 items-center gap-2 rounded-[12px] px-3 text-[13px]"
+                style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--nb-text)' }}
+              >
+                <Icon name="content_copy" size={16} />
+                {copyLabels.copy}
+              </button>
+            ) : null}
+          </div>
+        </Dialog>
+      ) : null}
+
       {rows.length === 0 ? (
         <Card>
           <div className="px-5 py-10 text-center">
@@ -161,7 +211,6 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
         <Card>
           <ul>
             {shown.map((row, index) => {
-              const Icon = KIND_ICON[row.kind] ?? MessageSquare;
               // One type per row. The chip is the one place the type is said, so
               // a preview that is only a type word (in any language) is not a
               // preview: the row keeps the chip and drops the word.
@@ -189,7 +238,10 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                   className="sys-row"
                   style={index > 0 ? { borderTop: '1px solid var(--nb-border)' } : undefined}
                   onPointerDown={() => startPress(row)}
-                  onPointerUp={endPress}
+                  onPointerUp={() => {
+                    endPress();
+                    openRow(row);
+                  }}
                   onPointerLeave={endPress}
                   onPointerCancel={endPress}
                   onContextMenu={(event) => {
@@ -201,7 +253,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                     className="sys-avatar"
                     style={{ background: ROW_SKIN[row.tone]?.soft ?? ROW_SKIN.unknown.soft, color: ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink }}
                   >
-                    <Icon name={row.kind === 'url' ? 'link' : row.kind === 'image' ? 'image' : row.kind === 'wallet' ? 'verified_user' : 'chat'} size={22} />
+                    <Icon name={KIND_ICON[row.kind] ?? 'chat'} size={22} />
                   </span>
                   <span className="sys-row-text">
                     {/* A host is the identity of the row, so it is never cut

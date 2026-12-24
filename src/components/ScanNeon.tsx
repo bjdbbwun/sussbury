@@ -378,7 +378,7 @@ export function ScanNeon({ language, verdict, verified = false, verdictWord = ''
         <p className="text-[20px]" style={{ fontWeight: 500 }}>{labels.title}</p>
       ) : (
         onBack ? (
-          <button type="button" onClick={onBack} className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label="back">
+          <button type="button" onClick={onBack} className="inline-flex h-9 w-9 items-center justify-center" style={{ borderRadius: 12, background: P.panel, border: `1px solid ${P.border}` }} aria-label={copyLabels.back}>
             <Glyph d={ICON.back} colour={P.text} size={15} />
           </button>
         ) : <span />

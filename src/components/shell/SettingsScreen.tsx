@@ -2,10 +2,10 @@
 // holds and opens only what it needs.
 
 import { useEffect, useState } from 'react';
-import { Bell, ChevronLeft, ChevronRight, Globe, Info, Lock, LogOut, Moon, ShieldQuestion, Sun, Trash2, User } from 'lucide-react';
 import { LANGUAGES, isRtl, type Language } from '../../i18n';
 import { Button, Dialog } from '../../ui';
 import { Card } from './AppFrame';
+import { Icon } from '../system/Icon';
 import { shellCopy } from './copy';
 import { currentSubscription, disableAlerts, enableAlerts, pushSupport } from '../../lib/push-client';
 
@@ -26,7 +26,7 @@ type NotifState = 'on' | 'off' | 'denied' | 'unsupported';
 export function SettingsScreen({ language, name, email, theme, onLanguage, onTheme, onHelp, onSignOut, onDelete }: SettingsProps) {
   const copy = shellCopy(language);
   const rtl = isRtl(language);
-  const Chevron = rtl ? ChevronLeft : ChevronRight;
+  const chevron = rtl ? 'chevron_left' : 'arrow_forward';
   // A name that is only the email's local part is not a name: the app derived
   // it, nobody typed it. Say what is true instead of showing a half identity.
   const derived = email ? email.split('@')[0] : '';
@@ -86,8 +86,8 @@ export function SettingsScreen({ language, name, email, theme, onLanguage, onThe
           {copy.settings.account}
         </p>
         <Card>
-          <Row icon={<User size={16} />} label={copy.settings.name} value={shownName} />
-          <Row icon={<ShieldQuestion size={16} />} label={copy.settings.email} value={email || '—'} last />
+          <Row icon={<Icon name="person" size={16}  />} label={copy.settings.name} value={shownName} />
+          <Row icon={<Icon name="help" size={16}  />} label={copy.settings.email} value={email || '—'} last />
         </Card>
       </section>
 
@@ -97,20 +97,20 @@ export function SettingsScreen({ language, name, email, theme, onLanguage, onThe
         </p>
         <Card>
           <Row
-            icon={<Globe size={16} />}
+            icon={<Icon name="language" size={16}  />}
             label={copy.settings.language}
             value={LANGUAGES.find((item) => item.id === language)?.label ?? ''}
             onClick={() => setLangOpen(true)}
-            chevron={<Chevron size={15} color="var(--nb-faint)" />}
+            chevron={<Icon name={chevron} size={15} color="var(--nb-faint)" />}
           />
           <Row
-            icon={theme === 'dark' ? <Moon size={16} /> : <Sun size={16} />}
+            icon={theme === 'dark' ? <Icon name="dark_mode" size={16}  /> : <Icon name="light_mode" size={16}  />}
             label={copy.settings.theme}
             value={theme === 'dark' ? copy.settings.dark : copy.settings.light}
             onClick={() => onTheme(theme === 'dark' ? 'light' : 'dark')}
           />
           <Row
-            icon={<Bell size={16} />}
+            icon={<Icon name="notifications" size={16}  />}
             label={copy.settings.notifications}
             value={notifWord}
             onClick={() => void toggleNotifications()}
@@ -126,32 +126,32 @@ export function SettingsScreen({ language, name, email, theme, onLanguage, onThe
         </p>
         <Card>
           <Row
-            icon={<Lock size={16} />}
+            icon={<Icon name="lock" size={16}  />}
             label={copy.settings.privacyTitle}
             onClick={() => setPrivacyOpen(true)}
-            chevron={<Chevron size={15} color="var(--nb-faint)" />}
+            chevron={<Icon name={chevron} size={15} color="var(--nb-faint)" />}
           />
           <Row
-            icon={<ShieldQuestion size={16} />}
+            icon={<Icon name="help" size={16}  />}
             label={copy.settings.help}
             onClick={onHelp}
-            chevron={<Chevron size={15} color="var(--nb-faint)" />}
+            chevron={<Icon name={chevron} size={15} color="var(--nb-faint)" />}
           />
           <Row
-            icon={<Info size={16} />}
+            icon={<Icon name="info" size={16}  />}
             label={copy.settings.about}
             onClick={() => setAboutOpen(true)}
-            chevron={<Chevron size={15} color="var(--nb-faint)" />}
+            chevron={<Icon name={chevron} size={15} color="var(--nb-faint)" />}
             last
           />
         </Card>
       </section>
 
       <div className="space-y-2">
-        <Button variant="secondary" full icon={<LogOut size={15} aria-hidden="true" />} onClick={onSignOut}>
+        <Button variant="secondary" full icon={<Icon name="logout" size={15} aria-hidden="true"  />} onClick={onSignOut}>
           {copy.settings.signOut}
         </Button>
-        <Button variant="danger" full icon={<Trash2 size={15} aria-hidden="true" />} onClick={onDelete}>
+        <Button variant="danger" full icon={<Icon name="delete" size={15} aria-hidden="true"  />} onClick={onDelete}>
           {copy.settings.delete}
         </Button>
       </div>

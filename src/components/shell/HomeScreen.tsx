@@ -2,9 +2,9 @@
 // last. Every figure comes from rows that exist; with no rows the screen says
 // so instead of drawing a zero that looks like a score.
 
-import { BarChart3, Bell, ChevronLeft, ChevronRight, GraduationCap, Image as ImageIcon, Link2, MessageSquare, ScanSearch, ShieldCheck, Users } from 'lucide-react';
 import { isRtl, type Language } from '../../i18n';
 import { Icon } from '../system/Icon';
+import { linkForDisplay, looksLikeAddress } from '../../lib/host-display';
 import { Card, SectionTitle, VerdictChip, dotColour } from './AppFrame';
 import { countLabel, shellCopy, withCount, type Tone } from './copy';
 
@@ -34,15 +34,15 @@ export interface HomeProps {
   ready?: boolean;
 }
 
-const KIND_ICON = { url: Link2, message: MessageSquare, image: ImageIcon };
+const KIND_ICON = { url: 'link', message: 'chat', image: 'image' } as const;
 
 // The four doors out of the home screen. Each one goes somewhere that exists.
 const GRID = [
-  { id: 'family' as const, icon: Users },
-  { id: 'reports' as const, icon: BarChart3 },
-  { id: 'academy' as const, icon: GraduationCap },
-  { id: 'engine' as const, icon: ScanSearch },
-];
+  { id: 'family' as const, icon: 'group' },
+  { id: 'reports' as const, icon: 'trending_up' },
+  { id: 'academy' as const, icon: 'description' },
+  { id: 'engine' as const, icon: 'radar' },
+] as const;
 
 const TILE_COPY: Record<string, Record<string, { title: string; sub: string }>> = {
   ar: {
@@ -87,7 +87,7 @@ export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, 
   const copy = shellCopy(language);
   const key = LANG_KEY[language] ?? 'en';
   const rtl = isRtl(language);
-  const Chevron = rtl ? ChevronLeft : ChevronRight;
+  const chevron = rtl ? 'chevron_left' : 'arrow_forward';
 
   const state =
     !ready
@@ -139,7 +139,7 @@ export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, 
         </h2>
         <button type="button" onClick={onSeeAll} className="inline-flex items-center gap-1 text-[12.5px]" style={{ color: 'var(--nb-accent)' }}>
           {copy.history.all}
-          <Chevron size={14} strokeWidth={2} aria-hidden="true" />
+          <Icon name={chevron} size={14} aria-hidden="true" />
         </button>
       </div>
 
@@ -157,11 +157,19 @@ export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, 
             return (
               <li key={item.id} className="sys-row">
                 <span className="sys-avatar" style={{ background: (TONE_SKIN[tone] ?? TONE_SKIN.neutral).soft, color: toneOf(tone) }}>
-                  <Icon name={item.kind === 'url' ? 'link' : item.kind === 'image' ? 'image' : 'chat'} size={22} />
+                  <Icon name={KIND_ICON[item.kind] ?? 'chat'} size={22} />
                 </span>
                 <span className="sys-row-text">
-                  <span className="sys-row-title" dir="auto">{item.preview}</span>
-                  <span className="sys-row-sub">{item.label} · {item.time}</span>
+                  <span
+                    className="sys-row-title"
+                    dir="auto"
+                    style={looksLikeAddress(item.preview) ? { whiteSpace: 'normal', wordBreak: 'normal', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: 'var(--fs-lead)', lineHeight: 1.3 } : undefined}
+                  >
+                    {looksLikeAddress(item.preview) ? linkForDisplay(item.preview) : item.preview}
+                  </span>
+                  {/* The verdict is the pill; the line under the title carries the
+                      time alone, like every other row in the app. */}
+                  <span className="sys-row-sub">{item.time}</span>
                 </span>
                 <span className="sys-pill" style={{ color: toneOf(tone), borderColor: (TONE_SKIN[tone] ?? TONE_SKIN.neutral).border }}>
                   {words[tone === 'dangerous' ? 'dangerous' : tone === 'suspicious' ? 'suspicious' : tone === 'safe' ? 'safe' : 'unknown']}

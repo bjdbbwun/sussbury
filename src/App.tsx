@@ -546,7 +546,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         <button
           type="button"
           onClick={() => setExtraScreen('notifications')}
-          aria-label={shellCopy(language).nav.home}
+          aria-label={shellCopy(language).notifications?.title ?? shellCopy(language).nav.home}
           className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]"
           style={{ background: 'var(--surface)', border: '1px solid var(--nb-border)', color: 'var(--nb-text)' }}
         >
