@@ -139,21 +139,31 @@ export function Field({
 export function PrimaryButton({
   label,
   busy = false,
+  disabled = false,
   type = 'submit',
   onClick,
 }: {
   label: string;
   busy?: boolean;
+  /** Nothing to press yet: the screen says why next to it. */
+  disabled?: boolean;
   type?: 'submit' | 'button';
   onClick?: (event: FormEvent) => void;
 }) {
+  const off = busy || disabled;
   return (
     <button
       type={type}
-      disabled={busy}
+      disabled={off}
       onClick={onClick}
       className="flex h-[50px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold"
-      style={{ background: CTA, color: '#04140D', opacity: busy ? 0.75 : 1, boxShadow: '0 20px 44px -24px rgba(61,220,151,0.55)' }}
+      style={{
+        background: CTA,
+        color: '#04140D',
+        opacity: off ? 0.45 : 1,
+        boxShadow: off ? 'none' : '0 20px 44px -24px rgba(61,220,151,0.55)',
+        cursor: off ? 'default' : 'pointer',
+      }}
     >
       {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : label}
     </button>

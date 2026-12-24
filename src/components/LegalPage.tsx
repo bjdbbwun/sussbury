@@ -26,6 +26,9 @@ const COPY: Record<Language, {
   back: string;
   other: string;
   contact: string;
+  /** Shown on the privacy page only: the facts that hold today, while the full
+      text is being written. Not a promise about the finished document. */
+  dataNote: string;
 }> = {
   Arabic: {
     terms: 'شروط الاستخدام',
@@ -35,6 +38,7 @@ const COPY: Record<Language, {
     back: 'العودة',
     other: 'المستند الآخر',
     contact: 'تواصل معنا',
+    dataNote: 'وما دام النص الكامل قيد الإعداد، فهذا ما نفعله اليوم: يُسجَّل الفحص في سجلك بنتيجته ووقته، ولا نحفظ نص رسالتك. وقد يُرسَل نصُّ الرسالة أو نصٌّ مقروءٌ من صورة إلى خدمة تحليل خارجية (Cloudflare) لقراءته آليًا عندما لا تكفي القواعد، ولا نخزّنه عندنا.',
   },
   English: {
     terms: 'Terms of use',
@@ -44,6 +48,7 @@ const COPY: Record<Language, {
     back: 'Back',
     other: 'The other document',
     contact: 'Contact us',
+    dataNote: 'While the full text is being prepared, this is what happens today: each check is kept in your history with its result and time, and the text of your message is not kept. That text, or text read from a picture, may be sent to an outside analysis service (Cloudflare) to be read automatically when the rules are not enough, and we do not store it.',
   },
   French: {
     terms: 'Conditions d’utilisation',
@@ -53,6 +58,7 @@ const COPY: Record<Language, {
     back: 'Retour',
     other: 'L’autre document',
     contact: 'Nous écrire',
+    dataNote: 'Tant que le texte complet est en préparation, voici ce qui se passe aujourd’hui : chaque vérification reste dans votre historique avec son résultat et son heure, et le texte de votre message n’est pas conservé. Ce texte, ou un texte lu dans une image, peut être envoyé à un service d’analyse externe (Cloudflare) pour être lu automatiquement lorsque les règles ne suffisent pas, et nous ne le stockons pas.',
   },
   German: {
     terms: 'Nutzungsbedingungen',
@@ -62,6 +68,7 @@ const COPY: Record<Language, {
     back: 'Zurück',
     other: 'Das andere Dokument',
     contact: 'Schreib uns',
+    dataNote: 'Solange der vollständige Text vorbereitet wird, geschieht heute Folgendes: Jede Prüfung bleibt mit Ergebnis und Uhrzeit im Verlauf, und der Text Ihrer Nachricht wird nicht gespeichert. Dieser Text oder ein aus einem Bild gelesener Text kann zur automatischen Prüfung an einen externen Analysedienst (Cloudflare) gesendet werden, wenn die Regeln nicht ausreichen; wir speichern ihn nicht.',
   },
   Spanish: {
     terms: 'Términos de uso',
@@ -71,6 +78,7 @@ const COPY: Record<Language, {
     back: 'Volver',
     other: 'El otro documento',
     contact: 'Escríbenos',
+    dataNote: 'Mientras se prepara el texto completo, esto es lo que ocurre hoy: cada verificación queda en tu historial con su resultado y su hora, y el texto de tu mensaje no se guarda. Ese texto, o un texto leído de una imagen, puede enviarse a un servicio de análisis externo (Cloudflare) para leerlo automáticamente cuando las reglas no bastan, y no lo guardamos.',
   },
   Dutch: {
     terms: 'Gebruiksvoorwaarden',
@@ -80,6 +88,7 @@ const COPY: Record<Language, {
     back: 'Terug',
     other: 'Het andere document',
     contact: 'Schrijf ons',
+    dataNote: 'Zolang de volledige tekst wordt opgesteld, gebeurt dit vandaag: elke controle blijft met uitslag en tijd in je geschiedenis, en de tekst van je bericht wordt niet bewaard. Die tekst, of tekst die uit een afbeelding is gelezen, kan naar een externe analysedienst (Cloudflare) worden gestuurd om automatisch te worden gelezen wanneer de regels niet genoeg zijn, en wij bewaren die niet.',
   },
 };
 
@@ -128,6 +137,11 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
         <p className="mt-3 text-[13px] leading-relaxed" style={{ color: MUTED }}>
           {c.body}
         </p>
+        {kind === 'privacy' ? (
+          <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>
+            {c.dataNote}
+          </p>
+        ) : null}
         {/* Both documents point at the contact page; the pointer is here so a
             reader does not have to find it themselves. */}
         <div className="mt-4 flex flex-wrap gap-2">

@@ -33,6 +33,7 @@ const LOCAL = {
     notifBlocked: 'التنبيهات موقوفة في هذا المتصفح. يمكنك تشغيلها من إعدادات الموقع.',
     notifUnsupported: 'المتصفح لا يسمح بهذا التنبيه.',
     stepNames: ['الترحيب', 'الأذونات', 'ملفك', 'الشروط'],
+    agree: 'أوافق على شروط الاستخدام وسياسة الخصوصية',
   },
   English: {
     of: 'of',
@@ -43,6 +44,7 @@ const LOCAL = {
     notifBlocked: 'Notifications are blocked in this browser. You can turn them on in the site settings.',
     notifUnsupported: 'This browser does not offer that notification.',
     stepNames: ['Welcome', 'Permissions', 'Your profile', 'Terms'],
+    agree: 'I agree to the terms of use and the privacy policy',
   },
   French: {
     of: 'sur',
@@ -53,6 +55,7 @@ const LOCAL = {
     notifBlocked: 'Les notifications sont bloquées dans ce navigateur. Vous pouvez les activer dans les réglages du site.',
     notifUnsupported: 'Ce navigateur ne propose pas cette notification.',
     stepNames: ['Bienvenue', 'Autorisations', 'Votre profil', 'Conditions'],
+    agree: 'J’accepte les conditions d’utilisation et la politique de confidentialité',
   },
   Spanish: {
     of: 'de',
@@ -63,6 +66,7 @@ const LOCAL = {
     notifBlocked: 'Las notificaciones están bloqueadas en este navegador. Puedes activarlas en los ajustes del sitio.',
     notifUnsupported: 'Este navegador no ofrece esa notificación.',
     stepNames: ['Bienvenida', 'Permisos', 'Tu perfil', 'Condiciones'],
+    agree: 'Acepto las condiciones de uso y la política de privacidad',
   },
   German: {
     of: 'von',
@@ -73,6 +77,7 @@ const LOCAL = {
     notifBlocked: 'Benachrichtigungen sind in diesem Browser blockiert. Du kannst sie in den Website-Einstellungen erlauben.',
     notifUnsupported: 'Dieser Browser bietet diese Benachrichtigung nicht an.',
     stepNames: ['Willkommen', 'Berechtigungen', 'Ihr Profil', 'Bedingungen'],
+    agree: 'Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung zu',
   },
   Dutch: {
     of: 'van',
@@ -83,6 +88,7 @@ const LOCAL = {
     notifBlocked: 'Meldingen zijn geblokkeerd in deze browser. Je kunt ze aanzetten in de site-instellingen.',
     notifUnsupported: 'Deze browser biedt die melding niet aan.',
     stepNames: ['Welkom', 'Machtigingen', 'Je profiel', 'Termijnen'],
+    agree: 'Ik ga akkoord met de gebruiksvoorwaarden en het privacybeleid',
   },
 } as const;
 
@@ -102,6 +108,9 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notif, setNotif] = useState<'idle' | 'granted' | 'blocked' | 'unsupported'>('idle');
+  // The terms are agreed to, not walked past: the last button stays out of reach
+  // until the box is ticked.
+  const [agreed, setAgreed] = useState(false);
 
   // The browser's own permission state, read once: a person who already allowed
   // notifications should not be offered the button again.
@@ -199,7 +208,6 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
               <div>
                 <h1 className="text-[19px] font-semibold" style={{ letterSpacing: 0, color: INK }}>{c.permissionTitle}</h1>
                 <div className="mt-3 space-y-2.5">
-                  {row('call', c.permissionCallsTitle, c.permissionCallsBody)}
                   {row(
                     'notifications',
                     c.permissionNotificationsTitle,
@@ -255,6 +263,16 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
                   <span>{c.termsRead}</span>
                   <Icon name="arrow_forward" size={16} color={GOLD_LIGHT} style={{ transform: rtl ? 'none' : 'scaleX(-1)' }} />
                 </Link>
+                <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-[14px] px-3.5 py-3" style={{ background: 'rgba(255,255,255,0.028)', border: `1px solid ${agreed ? 'rgba(61,220,151,0.45)' : 'rgba(255,255,255,0.09)'}` }}>
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(event) => setAgreed(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded"
+                    style={{ accentColor: GOLD_LIGHT }}
+                  />
+                  <span className="text-[12.5px] leading-relaxed" style={{ color: INK }}>{t.agree}</span>
+                </label>
               </div>
             ) : null}
           </div>
@@ -272,7 +290,7 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
               </button>
             </div>
           ) : null}
-          {step === 3 ? <PrimaryButton label={c.termsAccept} type="button" onClick={onDone} /> : null}
+          {step === 3 ? <PrimaryButton label={c.termsAccept} type="button" disabled={!agreed} onClick={onDone} /> : null}
         </footer>
       </div>
     </div>
