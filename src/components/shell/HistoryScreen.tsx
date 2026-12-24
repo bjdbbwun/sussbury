@@ -203,7 +203,16 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                     <Icon name={row.kind === 'url' ? 'link' : row.kind === 'image' ? 'image' : row.kind === 'wallet' ? 'verified_user' : 'chat'} size={22} />
                   </span>
                   <span className="sys-row-text">
-                    <span className="sys-row-title" dir="auto">{mainText || kindText}</span>
+                    {/* A host is the identity of the row, so it is never cut
+                        with an ellipsis: it wraps onto a second line and keeps
+                        its whole name. */}
+                    <span
+                      className="sys-row-title"
+                      dir="auto"
+                      style={isHost ? { whiteSpace: 'normal', wordBreak: 'break-all', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: 'var(--fs-lead)', lineHeight: 1.3 } : undefined}
+                    >
+                      {mainText || kindText}
+                    </span>
                     <span className="sys-row-sub" style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
                       <span style={{ flexShrink: 0 }}>{row.time}</span>
                       {copiedId === row.id ? <span style={{ flexShrink: 0 }}>{copyLabels.copied}</span> : null}
