@@ -111,5 +111,7 @@ test('the history row hides a preview that is only a type word', () => {
 
 test('a picture row carries no preview word at all', () => {
   const source = readFileSync(fileURLToPath(new URL('../scan-history.ts', import.meta.url)), 'utf8');
-  assert.match(source, /content_preview: fromPicture \? '' : messageHistoryLabel\(input\.language\)/);
+  // A picture has no preview. A message names the host it pointed at, and the
+  // neutral label only when it pointed at nothing - never its own words.
+  assert.match(source, /content_preview: fromPicture \? '' : previewHost\(input\.link\) \|\| messageHistoryLabel\(input\.language\)/);
 });

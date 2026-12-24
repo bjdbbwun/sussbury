@@ -199,7 +199,7 @@ export const ResetPasswordPage = ({ dark = true, language = 'Arabic' }: { dark?:
             height={58}
             className="h-auto w-[56px] select-none"
           />
-          <p className="mt-3 text-[22px] font-semibold tracking-tight">{language === 'Arabic' ? 'سسبري' : 'Sussbury'}</p>
+          <p className="mt-3 text-[22px] font-semibold tracking-tight">{language === 'Arabic' ? 'سوسبري' : 'Sussbury'}</p>
           <p className="mt-1.5 text-xs text-[var(--sussbury-text-muted)]">{c.tagline}</p>
         </div>
 

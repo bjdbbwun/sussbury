@@ -144,3 +144,20 @@ test('the optional sender field is offered in all six languages, and says what h
     assert.equal(ar.senderLabel.includes(darija) || ar.senderHint.includes(darija) || ar.senderPlaceholder.includes(darija), false, `Darija in the Arabic copy: ${darija}`);
   }
 });
+
+test('the history line names the host a message carried, never its words', () => {
+  const withLink = buildMessageHistoryRow({
+    userId: 'u', source: 'user', verdict: 'suspicious', signals: [{ code: 'MSG_LINK' }],
+    language: 'ar', score: 40, link: 'https://www.cih-securite.com/verify?token=abc',
+  });
+  assert.equal(withLink.content_preview, 'cih-securite.com', 'the host, without www or query');
+  const withoutLink = buildMessageHistoryRow({
+    userId: 'u', source: 'user', verdict: 'suspicious', signals: [{ code: 'MSG_URGENCY' }],
+    language: 'ar', score: 30,
+  });
+  assert.equal(withoutLink.content_preview, messageHistoryLabel('ar'), 'the neutral label when there is no host');
+  // The message body never reaches the row, with or without a link.
+  for (const row of [withLink, withoutLink]) {
+    assert.equal(JSON.stringify(row).includes('token=abc'), false);
+  }
+});

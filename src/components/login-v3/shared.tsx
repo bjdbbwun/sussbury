@@ -196,7 +196,7 @@ export function Wordmark({ language }: { language: Language }) {
     <div className="flex items-center gap-2">
       <img src="/brand/v2/mark-light.png" alt="" className="h-7 w-auto select-none" />
       <span className="text-[15px] font-semibold" style={{ color: INK, letterSpacing: 0 }}>
-        {language === 'Arabic' ? 'سسبري' : 'Sussbury'}
+        {language === 'Arabic' ? 'سوسبري' : 'Sussbury'}
       </span>
     </div>
   );

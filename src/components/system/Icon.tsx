@@ -1,0 +1,46 @@
+// One icon family for the whole app.
+//
+// The complaint that started this was that the icons were not organised: the
+// screens drew from more than one set, at more than one weight and size, so
+// nothing lined up. Every icon now comes from here: Material Symbols Rounded,
+// as path data (ms-icons.ts), because the project rule is that the app draws
+// no downloaded font and an icon font is a downloaded font. Same family, same
+// 24px grid, same optical weight, nothing fetched at runtime.
+import type React from 'react';
+import { MS_ICONS } from './ms-icons';
+
+export type IconName = keyof typeof MS_ICONS;
+
+export function Icon({
+  name,
+  size = 24,
+  className = '',
+  label,
+  style,
+}: {
+  name: IconName;
+  size?: number;
+  className?: string;
+  /** When the icon carries meaning on its own, say what it means. */
+  label?: string;
+  style?: React.CSSProperties;
+}) {
+  const path = MS_ICONS[name];
+  if (!path) return null;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      className={className}
+      style={style}
+      aria-hidden={label ? undefined : true}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      focusable="false"
+    >
+      <path d={path} />
+    </svg>
+  );
+}

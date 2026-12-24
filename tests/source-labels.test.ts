@@ -10,7 +10,7 @@ const hit = (source: string) => [{ code: 'LISTED_BLOCKLIST', severity: 'high' as
 
 test('the Arabic sentence names the list, not the table key', () => {
   const [line] = renderReasons(hit('ma_brand_sweep'), 'ar');
-  assert.ok(line.includes('قائمة سسبري'), line);
+  assert.ok(line.includes('قائمة سوسبري'), line);
   assert.ok(!line.includes('ma_brand_sweep'), line);
 });
 

@@ -662,9 +662,9 @@ const SOURCE_LABELS: Record<Lang, Record<string, string>> = {
     'brand-domains': 'Sussbury',
   },
   ar: {
-    ma_brand_sweep: 'قائمة سسبري',
-    'bank_sweep_2026-12-19': 'قائمة سسبري للبنوك',
-    ct_brand: 'مسح شهادات سسبري',
+    ma_brand_sweep: 'قائمة سوسبري',
+    'bank_sweep_2026-12-19': 'قائمة سوسبري للبنوك',
+    ct_brand: 'مسح شهادات سوسبري',
     phishtank: 'PhishTank',
     cert_polska: 'CERT Polska',
     destroylist: 'DestroyList',
@@ -678,7 +678,7 @@ const SOURCE_LABELS: Record<Lang, Record<string, string>> = {
     phishing_army: 'Phishing Army',
     stevenblack: 'StevenBlack',
     urlscan_brand: 'urlscan.io',
-    'brand-domains': 'سسبري',
+    'brand-domains': 'سوسبري',
   },
   fr: {
     ma_brand_sweep: 'la liste Sussbury',

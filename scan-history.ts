@@ -58,6 +58,24 @@ export function isLabelOnlyPreview(preview: string | null | undefined): boolean 
   return value !== '' && Object.values(MESSAGE_LABEL).includes(value);
 }
 
+/**
+ * The host a message carried, when it carried one.
+ *
+ * The history line says what was checked. "رسالة" is true and useless: two
+ * messages about a parcel and a bank look identical in a list. The address the
+ * message pointed at is the one fact that tells them apart, and it is not the
+ * person's words - it is the thing that was judged.
+ */
+export function previewHost(link: string | null | undefined): string {
+  const value = String(link ?? '').trim();
+  if (!value) return '';
+  try {
+    return new URL(value).hostname.replace(/^www\./, '').slice(0, 120);
+  } catch {
+    return '';
+  }
+}
+
 export function messageHistoryLabel(language: string | null | undefined): string {
   const code = String(language ?? '').trim().toLowerCase();
   return MESSAGE_LABEL[code] ?? MESSAGE_LABEL.en;
@@ -70,6 +88,8 @@ export interface MessageHistoryInput {
   signals: Array<{ code: string }>;
   /** The language the person is reading the app in, for the neutral label. */
   language?: string | null;
+  /** The first link the message carried, if any: the row names its host. */
+  link?: string | null;
   /** What the detector thought the message was written in. */
   detectedLanguage?: string | null;
   score: number;
@@ -91,7 +111,11 @@ export function buildMessageHistoryRow(input: MessageHistoryInput) {
     user_id: input.userId,
     source: input.source,
     content_type: recordedContentType('message', fromPicture),
-    content_preview: fromPicture ? '' : messageHistoryLabel(input.language),
+    // A picture check has no preview: the picture is the person's, and the row
+    // does not need a copy of it. A message names the host it pointed at, and
+    // falls back to the neutral label when it pointed at nothing. The words
+    // themselves are never stored.
+    content_preview: fromPicture ? '' : previewHost(input.link) || messageHistoryLabel(input.language),
     verdict: input.verdict,
     threat_type: input.verdict === 'dangerous' ? 'phishing' : 'none',
     risk_level: recordedRiskLevel(input.verdict),

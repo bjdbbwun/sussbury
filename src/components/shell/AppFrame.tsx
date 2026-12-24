@@ -6,14 +6,16 @@
 // gold action, verdict colours only for verdicts), and the motion is CSS.
 
 import type { ReactNode } from 'react';
-import { Home, ShieldCheck, Users, Clock, Settings } from 'lucide-react';
+import { Icon, type IconName } from '../system/Icon';
 import { isRtl, type Language } from '../../i18n';
 import { shellCopy } from './copy';
 
 export type TabIndex = 0 | 1 | 2 | 3 | 4;
 
-// Same order as the labels below: home, check, history, family, settings.
-const ICONS = [Home, ShieldCheck, Clock, Users, Settings];
+// Same order as the labels below: home, check, history, family, account.
+// One icon family for the whole app (src/components/system/Icon.tsx), filled
+// on the tab that is open and outlined on the rest.
+const ICONS: IconName[] = ['home', 'shield', 'history', 'group', 'person'];
 
 export function AppFrame({
   language,
@@ -117,7 +119,7 @@ function RailItem({
   side?: boolean;
   key?: string | number;
 }) {
-  const Icon = ICONS[index];
+  const iconName = ICONS[index];
   const on = active === index;
   return (
     <button
@@ -137,7 +139,11 @@ function RailItem({
           transform: on ? 'translateY(-1px)' : 'none',
         }}
       >
-        <Icon size={19} strokeWidth={on ? 2.1 : 1.7} color={on ? 'var(--nb-accent)' : 'var(--nb-faint)'} aria-hidden="true" />
+        <Icon
+          name={iconName}
+          size={on ? 24 : 22}
+          style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}
+        />
       </span>
       <span className="text-[10.5px] leading-none transition-colors duration-200" style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}>
         {label}

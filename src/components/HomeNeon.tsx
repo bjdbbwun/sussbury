@@ -61,7 +61,7 @@ interface NeonLabels {
 
 const LABELS: Record<string, NeonLabels> = {
   Arabic: {
-    title: 'سسبري', week: 'آخر سبعة أيام', checks: 'فحوصات', last: 'آخر فحص',
+    title: 'سوسبري', week: 'آخر سبعة أيام', checks: 'فحوصات', last: 'آخر فحص',
     sosEyebrow: 'طوارئ', sosTitle: 'زر الاستغاثة', sosFoot: 'يُرسل تنبيهاً إلى دائرتك',
     family: 'دائرة العائلة', add: 'أضف شخصاً', seeAll: 'عرض الكل', alerts: 'سجل التنبيهات', radar: 'رادار النصب',
     nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],

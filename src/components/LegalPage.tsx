@@ -104,7 +104,7 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
           </Link>
           <div className="flex items-center gap-2">
             <img src="/brand/v2/mark-light.png" alt="" className="h-6 w-auto select-none" />
-            <span className="text-[14px] font-semibold">{language === 'Arabic' ? 'سسبري' : 'Sussbury'}</span>
+            <span className="text-[14px] font-semibold">{language === 'Arabic' ? 'سوسبري' : 'Sussbury'}</span>
           </div>
         </header>
 

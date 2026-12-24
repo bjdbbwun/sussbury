@@ -2,6 +2,7 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/legacy.css';
+@import './styles/system.css';
 
 /* The app switches theme with a class on the root element, not with the
    operating system setting, so Tailwind's dark: variants follow that class. */

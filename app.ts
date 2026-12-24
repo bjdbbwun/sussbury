@@ -1473,6 +1473,8 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
               detectedLanguage: report.language,
               score: proofSignal ? 100 : mergedScore,
               fromPicture,
+              // The host the message pointed at, never the words around it.
+              link: report.link,
             }),
           )
           .select("id")

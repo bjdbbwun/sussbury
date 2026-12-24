@@ -125,7 +125,7 @@ export function ContactPage({
               alt=""
               className="h-6 w-auto select-none"
             />
-            <span className="text-[14px] font-semibold">{language === 'Arabic' ? 'سسبري' : 'Sussbury'}</span>
+            <span className="text-[14px] font-semibold">{language === 'Arabic' ? 'سوسبري' : 'Sussbury'}</span>
           </div>
         </header>
 
