@@ -8,6 +8,7 @@ import { Button, Dialog } from '../../ui';
 import { Card, VerdictChip } from './AppFrame';
 import { shellCopy, isKindWord, withCount, type Tone } from './copy';
 import { copyText, copyWords } from '../../lib/copy-text';
+import { linkForDisplay, looksLikeAddress } from '../../lib/host-display';
 
 export interface HistoryItem {
   id: string;
@@ -178,7 +179,7 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
               // share a title when they are the same domain. A message keeps no
               // text (scan-history.ts says why), so its title is the neutral
               // word for what it is.
-              const isHost = /^[^\s/]+\.[^\s/]{2,}/.test(previewText);
+              const isHost = looksLikeAddress(previewText);
               const mainText = isHost ? previewText : previewText && !isKindWord(previewText) ? previewText : kindText;
               // One line under the title, and only one thing on it: when.
               const secondLine = '';
@@ -209,9 +210,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                     <span
                       className="sys-row-title"
                       dir="auto"
-                      style={isHost ? { whiteSpace: 'normal', wordBreak: 'break-all', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: 'var(--fs-lead)', lineHeight: 1.3 } : undefined}
+                      style={isHost ? { whiteSpace: 'normal', wordBreak: 'normal', overflowWrap: 'normal', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: 'var(--fs-lead)', lineHeight: 1.3 } : undefined}
                     >
-                      {mainText || kindText}
+                      {isHost ? linkForDisplay(mainText || kindText) : mainText || kindText}
                     </span>
                     <span className="sys-row-sub" style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
                       <span style={{ flexShrink: 0 }}>{row.time}</span>

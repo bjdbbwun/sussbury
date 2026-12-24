@@ -7,6 +7,7 @@
 
 import type { ReactNode } from 'react';
 import { Icon } from './system/Icon';
+import { linkForDisplay, looksLikeAddress } from '../lib/host-display';
 
 const C = {
   bg: '#0E1211',
@@ -199,7 +200,9 @@ export function ResultScreen({
               <p className="text-[13.5px] leading-[1.8]" style={{ color: 'var(--nb-muted)' }}>{reasonLine}</p>
             ) : null}
             {preview ? (
-              <p className="mt-2 text-[12.5px] leading-[1.6]" dir="ltr" style={{ color: 'var(--nb-faint)', overflowWrap: 'anywhere' }}>{preview}</p>
+              <p className="mt-2 text-[12.5px] leading-[1.6]" dir="ltr" style={{ color: 'var(--nb-faint)', wordBreak: 'normal', overflowWrap: 'normal' }}>
+                {looksLikeAddress(preview) ? linkForDisplay(preview) : preview}
+              </p>
             ) : null}
             {/* Two facts, two elements: a middle dot between a type word and a
                 clock is a neutral character, and it lands on either side
