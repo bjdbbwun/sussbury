@@ -44,21 +44,6 @@ const GRID = [
   { id: 'engine' as const, icon: 'radar' },
 ] as const;
 
-const TILE_COPY: Record<string, Record<string, { title: string; sub: string }>> = {
-  ar: {
-    family: { title: 'العائلة', sub: 'إدارة وحماية' },
-    reports: { title: 'التقارير', sub: 'رؤى وإحصاءات' },
-    academy: { title: 'الأكاديمية', sub: 'تعلّم وحماية' },
-    engine: { title: 'محرك الفحص', sub: 'تحليل المخاطر' },
-  },
-  en: {
-    family: { title: 'Family', sub: 'Manage and protect' },
-    reports: { title: 'Reports', sub: 'Insights and numbers' },
-    academy: { title: 'Academy', sub: 'Learn and protect' },
-    engine: { title: 'The engine', sub: 'Risk analysis' },
-  },
-};
-
 // The colour of a state, in the same three tones the rest of the app uses.
 const TONE_SKIN: Record<string, { ink: string; soft: string; border: string }> = {
   dangerous: { ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)', border: 'rgba(255,122,107,0.30)' },
@@ -76,10 +61,10 @@ const UNVERIFIED: Record<string, (n: number) => string> = {
   nl: (n) => `${n} controle${n === 1 ? '' : 's'} niet te verifiëren`,
 };
 
-const LANG_KEY: Record<string, string> = { Arabic: 'ar', English: 'en' };
+const LANG_KEY: Record<string, string> = { Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
 
 const unverifiedLine = (n: number, language: string) => {
-  const key = ({ Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' } as Record<string, string>)[language] ?? 'en';
+  const key = LANG_KEY[language] ?? 'en';
   return (UNVERIFIED[key] ?? UNVERIFIED.en)(n);
 };
 

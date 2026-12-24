@@ -4,7 +4,7 @@ import { isRtl, type Language } from '../../i18n';
 import { onboardingCopy } from '../../i18n/onboarding';
 import { getAuthHeaders } from '../../lib/api';
 import { CTA, FAINT, GOLD_LIGHT, INK, MUTED } from '../login-v3/tokens';
-import { LangPill, ShieldHalo, Wordmark } from '../login-v3/parts';
+import { LangPill, ShieldHalo, Wordmark, IconHalo } from '../login-v3/parts';
 import { Field, GROUND, PrimaryButton } from '../login-v3/page';
 import { Icon } from '../system/Icon';
 
@@ -206,8 +206,11 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
 
             {step === 1 ? (
               <div>
-                <h1 className="text-[19px] font-semibold" style={{ letterSpacing: 0, color: INK }}>{c.permissionTitle}</h1>
-                <div className="mt-3 space-y-2.5">
+                <div className="flex flex-col items-center text-center">
+                  <IconHalo icon={<Icon name="notifications" size={26} color={GOLD_LIGHT} />} />
+                  <h1 className="mt-2 text-[19px] font-semibold" style={{ letterSpacing: 0, color: INK }}>{c.permissionTitle}</h1>
+                </div>
+                <div className="mt-4 space-y-2.5">
                   {row(
                     'notifications',
                     c.permissionNotificationsTitle,
@@ -238,9 +241,12 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
 
             {step === 2 ? (
               <div>
-                <h1 className="text-[19px] font-semibold" style={{ letterSpacing: 0, color: INK }}>{c.profileSetupTitle}</h1>
-                <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>{c.profileSetupBody}</p>
-                <div className="mt-3.5 space-y-2.5">
+                <div className="flex flex-col items-center text-center">
+                  <IconHalo icon={<Icon name="person" size={26} color={GOLD_LIGHT} />} />
+                  <h1 className="mt-2 text-[19px] font-semibold" style={{ letterSpacing: 0, color: INK }}>{c.profileSetupTitle}</h1>
+                  <p className="mx-auto mt-1.5 max-w-[36ch] text-[13px] leading-relaxed" style={{ color: MUTED }}>{c.profileSetupBody}</p>
+                </div>
+                <div className="mt-4 space-y-2.5">
                   <Field label={t.nameLabel} value={name} onChange={setName} autoComplete="name" />
                   <Field label={c.profilePhoneLabel} value={phone} onChange={setPhone} type="tel" autoComplete="tel" dir="ltr" />
                 </div>
@@ -254,10 +260,13 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
 
             {step === 3 ? (
               <div>
-                <h1 className="text-[19px] font-semibold" style={{ letterSpacing: 0, color: INK }}>{c.termsTitle}</h1>
+                <div className="flex flex-col items-center text-center">
+                  <IconHalo icon={<Icon name="description" size={26} color={GOLD_LIGHT} />} />
+                  <h1 className="mt-2 text-[19px] font-semibold" style={{ letterSpacing: 0, color: INK }}>{c.termsTitle}</h1>
+                </div>
                 <Link
                   to="/terms"
-                  className="mt-3 flex items-center justify-between rounded-[14px] px-3.5 py-3 text-[13px]"
+                  className="mt-4 flex items-center justify-between rounded-[14px] px-3.5 py-3 text-[13px]"
                   style={{ background: 'rgba(255,255,255,0.028)', border: '1px solid rgba(255,255,255,0.09)', color: INK }}
                 >
                   <span>{c.termsRead}</span>

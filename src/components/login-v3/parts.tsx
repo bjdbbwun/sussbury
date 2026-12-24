@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { LANGUAGES, type Language } from '../../i18n';
 import { CTA, FAINT, GOLD, GOLD_LIGHT, INK, MUTED } from './tokens';
@@ -10,6 +10,32 @@ import { CTA, FAINT, GOLD, GOLD_LIGHT, INK, MUTED } from './tokens';
 // The chip says the language in its own name: «AR» is two Latin letters in a
 // screen that has none.
 export const CODE: Record<Language, string> = { Arabic: 'العربية', English: 'English', French: 'Français', German: 'Deutsch', Spanish: 'Español', Dutch: 'Nederlands' };
+
+/** The same held circle as the shield, with any glyph at its centre: the bell
+    for what the app may tell you, the person for the profile, the page for the
+    terms. One drawing, so every step of a flow carries the same weight at its
+    head instead of a short card floating in the middle of nothing. */
+export function IconHalo({ icon, size = 104 }: { icon: ReactNode; size?: number }) {
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }} aria-hidden="true">
+      <span className="absolute rounded-full" style={{ inset: '-14%', background: 'radial-gradient(closest-side, rgba(61,220,151,0.24), rgba(61,220,151,0.06) 58%, rgba(61,220,151,0) 80%)' }} />
+      <span className="absolute inset-0 rounded-full" style={{ border: '1px solid rgba(61,220,151,0.22)' }} />
+      <span className="absolute inset-[14%] rounded-full" style={{ border: '1px solid rgba(61,220,151,0.30)' }} />
+      <span
+        className="relative flex items-center justify-center rounded-full"
+        style={{
+          width: '52%',
+          height: '52%',
+          background: 'radial-gradient(circle at 50% 32%, rgba(123,240,196,0.30), rgba(61,220,151,0.08) 70%)',
+          border: '1px solid rgba(123,240,196,0.58)',
+          boxShadow: '0 0 60px -10px rgba(61,220,151,0.75), inset 0 1px 0 rgba(255,245,205,0.20)',
+        }}
+      >
+        {icon}
+      </span>
+    </div>
+  );
+}
 
 /** The app's own shield, the one the check screen draws. */
 export function ShieldGlyph({ size = 34, colour = GOLD_LIGHT, width = 1.6, fill = 'none' }: { size?: number; colour?: string; width?: number; fill?: string }) {
