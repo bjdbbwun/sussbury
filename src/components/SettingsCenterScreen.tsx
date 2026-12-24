@@ -5,7 +5,7 @@
 // control that looks pressable and does nothing is worse than a line of text.
 
 import { useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Globe, Info, Lock, LogOut, Moon, BarChart3, Bell, Users } from 'lucide-react';
+import { Icon } from './system/Icon';
 import { isRtl, LANGUAGES, type Language } from '../i18n';
 
 const C = {
@@ -26,6 +26,10 @@ const COPY: Record<Lang, Record<string, string>> = {
     language: 'اللغة',
     appearance: 'المظهر',
     dark: 'داكن',
+    light: 'فاتح',
+    notifOn: 'مفعّلة',
+    notifOff: 'متوقفة',
+    notifUnsupported: 'غير مدعومة',
     notifications: 'الإشعارات',
     security: 'أمان الحساب',
     family: 'إدارة العائلة',
@@ -46,6 +50,10 @@ const COPY: Record<Lang, Record<string, string>> = {
     language: 'Language',
     appearance: 'Appearance',
     dark: 'Dark',
+    light: 'Light',
+    notifOn: 'On',
+    notifOff: 'Off',
+    notifUnsupported: 'Not supported',
     notifications: 'Notifications',
     security: 'Account security',
     family: 'Manage the family',
@@ -65,6 +73,8 @@ const COPY: Record<Lang, Record<string, string>> = {
 
 export interface SettingsCenterProps {
   language: Language;
+  theme: 'light' | 'dark';
+  onTheme: (theme: 'light' | 'dark') => void;
   onLanguage: (language: Language) => void;
   profile: { full_name?: string | null } | null;
   email: string;
@@ -79,12 +89,20 @@ export interface SettingsCenterProps {
 }
 
 export function SettingsCenterScreen({
-  language, onLanguage, profile, email, onNotifications, onFamily, onReports, onAbout,
+  language, theme, onTheme, onLanguage, profile, email, onNotifications, onFamily, onReports, onAbout,
   onExport, onSignOut, onChangePassword, onDeleteAccount,
 }: SettingsCenterProps) {
   const t = COPY[LANG[language] ?? 'ar'];
   const rtl = isRtl(language);
-  const Chevron = rtl ? ChevronLeft : ChevronRight;
+  const chevronName = rtl ? 'chevron_left' : 'arrow_forward';
+  // What the notifications row says about itself: the browser's own answer, not
+  // a promise this screen cannot keep.
+  const notifState =
+    typeof Notification === 'undefined'
+      ? t.notifUnsupported
+      : Notification.permission === 'granted'
+        ? t.notifOn
+        : t.notifOff;
   const [changing, setChanging] = useState(false);
   const [picking, setPicking] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -106,7 +124,7 @@ export function SettingsCenterScreen({
       </span>
       <span className="min-w-0 flex-1 text-[14px]" style={{ color: C.ink }}>{label}</span>
       {value ? <span className="text-[12.5px]" style={{ color: C.ink3 }}>{value}</span> : null}
-      {onClick && chevron ? <Chevron size={16} color={C.ink3} aria-hidden="true" /> : null}
+      {onClick && chevron ? <Icon name={chevronName} size={16} color={C.ink3} /> : null}
     </button>
   );
 
@@ -123,13 +141,37 @@ export function SettingsCenterScreen({
       </section>
 
       <section className="overflow-hidden rounded-[20px]" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        {row(<Globe size={15} strokeWidth={1.9} aria-hidden="true" />, t.language, LANGUAGES.find((item) => item.id === language)?.label ?? 'العربية', () => setPicking((open) => !open))}
-        {row(<Moon size={15} strokeWidth={1.9} aria-hidden="true" />, t.appearance, t.dark)}
-        {row(<Bell size={15} strokeWidth={1.9} aria-hidden="true" />, t.notifications, null, onNotifications)}
-        {row(<Lock size={15} strokeWidth={1.9} aria-hidden="true" />, t.security, null, () => setChanging((open) => !open), false)}
-        {row(<Users size={15} strokeWidth={1.9} aria-hidden="true" />, t.family, null, onFamily)}
-        {row(<BarChart3 size={15} strokeWidth={1.9} aria-hidden="true" />, t.reports, null, () => setExporting((open) => !open), false)}
-        {row(<Info size={15} strokeWidth={1.9} aria-hidden="true" />, t.about, null, onAbout)}
+        {row(<Icon name="language" size={15} color={C.ink2} />, t.language, LANGUAGES.find((item) => item.id === language)?.label ?? 'العربية', () => setPicking((open) => !open))}
+        {/* Two choices, both on screen: a row that silently rotates between two
+            states is a row nobody presses twice. */}
+        <div className="flex w-full items-center gap-3 px-4 py-3" style={{ borderTop: `1px solid ${C.line}` }}>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgba(255,255,255,0.04)', color: C.ink2 }}>
+            <Icon name={theme === 'dark' ? 'dark_mode' : 'light_mode'} size={15} />
+          </span>
+          <span className="min-w-0 flex-1 text-[14px]" style={{ color: C.ink }}>{t.appearance}</span>
+          <span className="inline-flex overflow-hidden" style={{ borderRadius: 10, border: `1px solid ${C.line}` }}>
+            {(['light', 'dark'] as const).map((option) => {
+              const on = theme === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => { if (!on) onTheme(option); }}
+                  aria-pressed={on}
+                  className="px-2.5 py-1 text-[12px]"
+                  style={{ background: on ? 'rgba(61,220,151,0.16)' : 'transparent', color: on ? '#3DDC97' : C.ink3, fontWeight: on ? 600 : 400 }}
+                >
+                  {option === 'dark' ? t.dark : t.light}
+                </button>
+              );
+            })}
+          </span>
+        </div>
+        {row(<Icon name="notifications" size={15} color={C.ink2} />, t.notifications, notifState, onNotifications)}
+        {row(<Icon name="lock" size={15} color={C.ink2} />, t.security, null, () => setChanging((open) => !open))}
+        {row(<Icon name="group" size={15} color={C.ink2} />, t.family, null, onFamily)}
+        {row(<Icon name="trending_up" size={15} color={C.ink2} />, t.reports, null, () => setExporting((open) => !open))}
+        {row(<Icon name="info" size={15} color={C.ink2} />, t.about, null, onAbout)}
       </section>
 
       {picking ? (
@@ -201,7 +243,7 @@ export function SettingsCenterScreen({
         className="flex w-full items-center justify-center gap-2 rounded-[20px] py-3 text-[14.5px] font-semibold"
         style={{ border: `1px solid rgba(255,122,107,0.45)`, color: C.danger, background: 'rgba(255,122,107,0.06)' }}
       >
-        <LogOut size={16} strokeWidth={1.9} aria-hidden="true" />
+        <Icon name="logout" size={16} aria-hidden="true" />
         {t.signOut}
       </button>
     </div>

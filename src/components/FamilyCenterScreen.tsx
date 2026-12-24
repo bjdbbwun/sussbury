@@ -46,7 +46,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelChecks: 'الفحص فقط',
     levelAlerts: 'الفحص والتنبيهات',
     levelLocation: 'الفحص والموقع في الطوارئ',
-    levelHint: 'المستوى يحدد ما يصل إلى الوصي. لا يُستخدم الموقع إلا عند الضغط على «أبلغ العائلة».',
+    levelHint: 'المستوى يحدد ما يصل إلى الوصي. التنبيه يُرسل تلقائيًا حين يعود فحص على حسابك بعلامات خطر، ويُضاف الموقع فقط في هذا المستوى.',
     sos: 'أبلغ العائلة',
     sosHint: 'يُرسل تنبيهًا فوريًا إلى الوصي ومعه موقعك، ويُمسح الموقع بعد 24 ساعة.',
     sosSending: 'جارٍ الإبلاغ…',
@@ -82,7 +82,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelChecks: 'Checks only',
     levelAlerts: 'Checks + alerts',
     levelLocation: 'Checks + location in an emergency',
-    levelHint: 'The level decides what reaches your guardian. Location is used only when you press “Tell the family”.',
+    levelHint: 'The level decides what reaches your guardian. The alert goes out by itself when a check on your account comes back dangerous, and the location is added only at this level.',
     sos: 'Tell the family',
     sosHint: 'Sends your guardian an alert straight away with your location, and the location is cleared after 24 hours.',
     sosSending: 'Sending…',
@@ -193,44 +193,6 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
     setDraft({ phone: '', relationship: '' });
     setAdding(false);
     void load();
-  };
-
-  const sos = async () => {
-    if (busy) return;
-    setBusy(true);
-    setFailed(false);
-    setNote(null);
-    // Eight seconds is enough for a fix indoors and short enough that the
-    // button does not hang when there is none.
-    const position = await new Promise<{ lat: number; lng: number; accuracy: number } | null>((resolve) => {
-      if (!navigator.geolocation) {
-        resolve(null);
-        return;
-      }
-      const timer = setTimeout(() => resolve(null), 8000);
-      navigator.geolocation.getCurrentPosition(
-        (fix) => {
-          clearTimeout(timer);
-          resolve({ lat: fix.coords.latitude, lng: fix.coords.longitude, accuracy: fix.coords.accuracy });
-        },
-        () => {
-          clearTimeout(timer);
-          resolve(null);
-        },
-        { enableHighAccuracy: true, timeout: 8000 },
-      );
-    });
-    const { error } = await (supabase as any).rpc('raise_sos', {
-      p_lat: position?.lat ?? null,
-      p_lng: position?.lng ?? null,
-      p_accuracy: position?.accuracy ?? null,
-    });
-    setBusy(false);
-    if (error) {
-      setFailed(true);
-      return;
-    }
-    setNote(position ? t.sosSent : t.sosNoLocation);
   };
 
   const removeMember = async (id: string) => {
@@ -371,13 +333,6 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
           ))}
         </div>
         <p className="mt-2 text-[11.5px] leading-[1.7]" style={{ color: C.ink3 }}>{t.levelHint}</p>
-      </section>
-
-      <section className="rounded-[20px] p-4" style={{ background: 'rgba(255,122,107,0.10)', border: '1px solid rgba(255,122,107,0.28)' }}>
-        <button type="button" onClick={() => void sos()} disabled={busy} className="w-full rounded-[14px] py-3 text-[16px] font-semibold" style={{ background: C.danger, color: '#1A0E0C' }}>
-          {busy ? t.sosSending : t.sos}
-        </button>
-        <p className="mt-2 text-[11.5px] leading-[1.7]" style={{ color: C.ink2 }}>{t.sosHint}</p>
       </section>
 
       {note ? <p className="text-[12.5px]" style={{ color: C.green }}>{note}</p> : null}

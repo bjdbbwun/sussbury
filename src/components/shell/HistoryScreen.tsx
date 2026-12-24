@@ -34,6 +34,16 @@ export interface HistoryProps {
   onCheck: () => void;
 }
 
+// The sheet's own name, in the six languages the app speaks.
+const DETAIL_TITLE: Record<string, string> = {
+  Arabic: 'تفاصيل الفحص',
+  English: 'Check details',
+  French: 'Détails',
+  Spanish: 'Detalles',
+  German: 'Details',
+  Dutch: 'Details',
+};
+
 const KIND_ICON = { url: 'link', message: 'chat', wallet: 'wallet', image: 'image' } as const;
 
 // The icon wears the verdict's colour, the same three tones used everywhere.
@@ -166,25 +176,34 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
         <Dialog
           open
           onClose={() => setDetail(null)}
-          title={detail.label}
+          title={DETAIL_TITLE[language] ?? DETAIL_TITLE.ar}
           description={[kindLabelOf(detail.kind), detail.time].filter(Boolean).join('  ')}
           closeLabel={copy.settings.close}
         >
           <div className="space-y-3">
+            {/* The verdict is a label, not a control: it sits at the top with the
+                value, and the only button on the sheet is the copy. */}
+            <span
+              className="sys-pill inline-flex"
+              style={{
+                color: ROW_SKIN[detail.tone]?.ink ?? ROW_SKIN.unknown.ink,
+                background: ROW_SKIN[detail.tone]?.soft ?? ROW_SKIN.unknown.soft,
+                borderColor: ROW_SKIN[detail.tone]?.ink ?? ROW_SKIN.unknown.ink,
+              }}
+            >
+              {detail.label}
+            </span>
             <p className="text-[14px] leading-relaxed" style={{ color: 'var(--nb-text)', overflowWrap: 'anywhere' }} dir="auto">
               {detail.preview || kindLabelOf(detail.kind)}
             </p>
             {detail.reason ? (
               <p className="text-[13px] leading-relaxed" style={{ color: 'var(--nb-muted)' }}>{detail.reason}</p>
             ) : null}
-            <p className="sys-pill inline-flex" style={{ color: ROW_SKIN[detail.tone]?.ink ?? ROW_SKIN.unknown.ink, background: ROW_SKIN[detail.tone]?.soft ?? ROW_SKIN.unknown.soft }}>
-              {detail.label}
-            </p>
             {detail.preview ? (
               <button
                 type="button"
                 onClick={() => void copyText(detail.preview)}
-                className="inline-flex h-10 items-center gap-2 rounded-[12px] px-3 text-[13px]"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[12px] text-[13.5px]"
                 style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', color: 'var(--nb-text)' }}
               >
                 <Icon name="content_copy" size={16} />

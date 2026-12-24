@@ -533,7 +533,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         if (a.rank !== b.rank) return a.rank - b.rank;
         return b.at - a.at;
       })
-      .slice(0, 3);
+      // Enough rows to fill the screen: a list that stops after three leaves
+      // the rest of the page empty and reads as a screen that failed to load.
+      .slice(0, 8);
 
     return (
       <AppFrame
@@ -617,6 +619,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         ) : (
           <SettingsCenterScreen
             language={language}
+            theme={theme}
+            onTheme={(next) => setTheme(next)}
             onLanguage={(next) => setLanguage(next)}
             profile={profile}
             email={user?.email ?? ''}
@@ -737,6 +741,8 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
         {activeTab === 'settings' && (
           <SettingsCenterScreen
             language={language}
+            theme={theme}
+            onTheme={(next) => setTheme(next)}
             onLanguage={(next) => setLanguage(next)}
             profile={profile}
             email={user?.email ?? ''}
