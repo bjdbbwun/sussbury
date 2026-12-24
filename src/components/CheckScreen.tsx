@@ -70,7 +70,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
   const [offlineCopy, setOfflineCopy] = useState<OfflineCopy | null>(storedCopy());
   const mc = moneyCopy(language);
   const reportedCopy = reportedNumberCopy(language);
-  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number>; reportedNumber: { report_count: number; category: string; score: number; active: boolean; multiple_reports: boolean; spoof_risk: boolean } | null } | null>(null);
+  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number>; reportedNumber: { report_count: number; category: string; score: number; active: boolean; multiple_reports: boolean; spoof_risk: boolean } | null; spoofRisk: boolean; spoofNote: string | null } | null>(null);
   const [moneyError, setMoneyError] = useState<string | null>(null);
 
   // The public page sends people here with a value to report. It is the whole
@@ -99,6 +99,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           lastAt: data.reports.lastAt ?? null,
           reasons: data.reports.reasons ?? {},
           reportedNumber: data.reportedNumber ?? null,
+          // The server names the spoof risk on its own, so the card shows the
+          // line even when the count is zero and a client can log the code.
+          spoofRisk: Boolean(data.spoofRisk ?? data.reportedNumber?.spoof_risk),
+          spoofNote: data.spoofNote ?? (data.reportedNumber?.spoof_risk ? 'PHONE_SPOOF_RISK' : null),
         });
         window.history.replaceState({}, '', window.location.pathname);
       } catch {
@@ -825,8 +829,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               {money.reportedNumber.multiple_reports ? (
                 <p className="text-[12px] font-medium leading-relaxed text-warn-ink">{reportedCopy.multipleReports}</p>
               ) : null}
-              {money.reportedNumber.spoof_risk ? (
-                <p className="text-[12px] leading-relaxed text-muted">{reportedCopy.spoofRisk}</p>
+              {money.spoofRisk || money.reportedNumber.spoof_risk ? (
+                <p data-reason={money.spoofNote ?? 'PHONE_SPOOF_RISK'} className="text-[12px] leading-relaxed text-muted">
+                  {reportedCopy.spoofRisk}
+                </p>
               ) : null}
               <p className="text-[11.5px] leading-relaxed text-faint">{reportedCopy.spamCaveat}</p>
             </div>
