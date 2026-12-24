@@ -74,6 +74,9 @@ const COPY: Record<Lang, {
   },
 };
 
+/** A Latin run, isolated from the paragraph around it (LRI … PDI). */
+const iso = (value: string) => `\u2066${value}\u2069`;
+
 interface Row {
   key: string;
   title: string;
@@ -201,7 +204,14 @@ export function RadarScreen({ language, onCheck }: { language: Language; onCheck
               </span>
               <span className="sys-row-text">
                 <span className="sys-row-title" style={{ whiteSpace: 'normal', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.35 }}>{row.title}</span>
-                <span className="sys-row-sub">{[row.source, row.date].filter(Boolean).join(' · ')}</span>
+                {/* Two lines, not one string: a Latin source and an Arabic date in
+                    the same line trade places, and the date loses its digits. */}
+                <span className="sys-row-sub" style={{ display: 'block', whiteSpace: 'normal', overflow: 'visible', textOverflow: 'clip' }}>
+                  {row.source ? (
+                    <span dir="ltr" style={{ display: 'block', textAlign: 'start' }}>{iso(row.source)}</span>
+                  ) : null}
+                  {row.date ? <span style={{ display: 'block' }}>{row.date}</span> : null}
+                </span>
               </span>
               {row.fresh ? (
                 <span className="sys-pill" style={{ color: 'var(--nb-accent)', borderColor: 'var(--nb-accent)', background: 'var(--nb-accent-soft)' }}>{t.fresh}</span>
@@ -219,7 +229,7 @@ export function RadarScreen({ language, onCheck }: { language: Language; onCheck
         open={open !== null}
         onClose={() => setOpen(null)}
         title={open?.title ?? ''}
-        description={open ? [open.region === 'MA' ? t.ma : t.global, open.source, open.date].filter(Boolean).join(' · ') : ''}
+        description={open ? [open.region === 'MA' ? t.ma : t.global, open.date].filter(Boolean).join(' · ') : ''}
         closeLabel={t.close}
       >
         {open ? (
@@ -235,7 +245,16 @@ export function RadarScreen({ language, onCheck }: { language: Language; onCheck
               </div>
             ))}
             {open.sources.length > 0 ? (
-              <p className="text-[11.5px]" style={{ color: 'var(--nb-faint)' }}>{t.sources}: {open.sources.join(' · ')}</p>
+              <div>
+                <p className="text-[11.5px] font-semibold" style={{ color: 'var(--nb-faint)' }}>{t.sources}</p>
+                <ul className="mt-1 space-y-1">
+                  {open.sources.map((source) => (
+                    <li key={source} className="text-[12px] leading-relaxed" style={{ color: 'var(--nb-muted)' }} dir="auto">
+                      {iso(source)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </div>
         ) : null}
