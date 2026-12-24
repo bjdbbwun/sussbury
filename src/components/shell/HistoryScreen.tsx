@@ -186,68 +186,43 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
               return (
                 <li
                   key={row.id}
-                  className="flex items-start gap-3 px-4 py-3.5"
+                  className="sys-row"
                   style={index > 0 ? { borderTop: '1px solid var(--nb-border)' } : undefined}
+                  onPointerDown={() => startPress(row)}
+                  onPointerUp={endPress}
+                  onPointerLeave={endPress}
+                  onPointerCancel={endPress}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    void startPress(row);
+                  }}
                 >
                   <span
-                    className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px]"
-                    style={{ background: ROW_SKIN[row.tone]?.soft ?? ROW_SKIN.unknown.soft }}
+                    className="sys-avatar"
+                    style={{ background: ROW_SKIN[row.tone]?.soft ?? ROW_SKIN.unknown.soft, color: ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink }}
                   >
-                    <Icon size={15} strokeWidth={1.8} color={ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink} aria-hidden="true" />
+                    <Icon name={row.kind === 'url' ? 'link' : row.kind === 'image' ? 'image' : row.kind === 'wallet' ? 'verified_user' : 'chat'} size={22} />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    {/* Whole sentences, never cut with an ellipsis: a reason a
-                        person cannot finish reading is a reason not shown. */}
-                    {mainText ? (
-                      <p className="text-[13px] leading-relaxed" dir="auto">
-                        {mainText}
-                      </p>
-                    ) : null}
-                    {secondLine ? (
-                      <p className="text-[11.5px] leading-relaxed" dir="auto" style={{ color: 'var(--nb-muted)' }}>
-                        {secondLine}
-                      </p>
-                    ) : null}
-                    <div
-                      className="mt-1.5 flex flex-wrap items-center gap-2"
-                      onPointerDown={() => startPress(row)}
-                      onPointerUp={endPress}
-                      onPointerLeave={endPress}
-                      onPointerCancel={endPress}
-                      onContextMenu={(event) => {
-                        event.preventDefault();
-                        void startPress(row);
-                      }}
-                    >
-                      <VerdictChip tone={row.tone} label={row.label} />
-                      {/* What was checked, as the server recorded it. The row
-                          used to carry only an icon, so a picture and a
-                          message looked the same in the list. */}
-                      {showKind ? (
-                        <span
-                          className="rounded-full px-2 py-[2px] text-[10.5px]"
-                          style={{ background: 'var(--nb-panel)', color: 'var(--nb-muted)', border: '1px solid var(--nb-border)' }}
-                        >
-                          {kindText}
-                        </span>
-                      ) : null}
-                      {row.saved ? (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[10.5px]"
-                          style={{ background: 'var(--nb-accent-soft)', color: 'var(--nb-accent)' }}
-                        >
-                          <Bookmark size={10} strokeWidth={2} aria-hidden="true" />
-                          {copy.history.savedMark}
-                        </span>
-                      ) : null}
-                      <span className="text-[11px] tabular-nums" style={{ color: 'var(--nb-faint)' }}>
-                        {row.time}
+                  <span className="sys-row-text">
+                    <span className="sys-row-title" dir="auto">{mainText || kindText}</span>
+                    <span className="sys-row-sub" style={{ display: 'flex', gap: 5, alignItems: 'baseline' }}>
+                      <span dir="auto" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {secondLine || (showKind && mainText !== kindText ? kindText : '')}
+                        {copiedId === row.id ? ` · ${copyLabels.copied}` : ''}
                       </span>
-                      <span role="status" aria-live="polite" className="text-[11px]" style={{ color: 'var(--nb-accent)' }}>
-                        {copiedId === row.id ? copyLabels.copied : ''}
-                      </span>
-                    </div>
-                  </div>
+                      <span style={{ flexShrink: 0 }}>{secondLine || (showKind && mainText !== kindText) ? `· ${row.time}` : row.time}</span>
+                    </span>
+                  </span>
+                  <span
+                    className="sys-pill"
+                    style={{
+                      color: ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink,
+                      borderColor: ROW_SKIN[row.tone]?.ink ?? ROW_SKIN.unknown.ink,
+                      background: ROW_SKIN[row.tone]?.soft ?? ROW_SKIN.unknown.soft,
+                    }}
+                  >
+                    {row.label}
+                  </span>
                 </li>
               );
             })}

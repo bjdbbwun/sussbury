@@ -146,7 +146,10 @@ function RailItem({
           style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}
         />
       </span>
-      <span className="text-[10.5px] leading-none transition-colors duration-200" style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)' }}>
+      <span
+        className="text-[11px] leading-none transition-colors duration-200"
+        style={{ color: on ? 'var(--nb-accent)' : 'var(--nb-faint)', fontWeight: 500, letterSpacing: 0 }}
+      >
         {label}
       </span>
     </button>

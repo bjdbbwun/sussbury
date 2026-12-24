@@ -78,7 +78,9 @@ test('the server reader reads an Arabic screenshot', async () => {
   const { readFileSync } = await import('node:fs');
   const image = readFileSync(new URL('./fixtures/arabic-message.png', import.meta.url));
   const reading = await readImageText(image);
-  assert.equal(reading.model, 'ara', `read with ${reading.model}`);
+  // Two models, one reading: the words are the Arabic model's and the model
+  // string names both, so a reading can never be mistaken for a single pass.
+  assert.match(reading.model, /^ara(\+fra\+eng)?$/, `read with ${reading.model}`);
   assert.ok(reading.confidence >= 60, `confidence ${reading.confidence}`);
   assert.match(reading.text, /فاتورة الضو/, reading.text);
   assert.match(reading.text, /التصويرة/, reading.text);

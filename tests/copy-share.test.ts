@@ -82,11 +82,18 @@ test('the picture ladder steps down, remembers what worked, and blames nobody', 
   assert.match(copy, /imageTooBig": "لم نتمكن من تصغير هذه الصورة بما يكفي/);
 });
 
-test('the Arabic pass alone is enough when it read Arabic letters', () => {
+test('both models read every picture, at the same time, and the link survives', () => {
   const source = readFileSync(fileURLToPath(new URL('../src/lib/ocr-server.ts', import.meta.url)), 'utf8');
-  // A second pass with the Latin model cannot improve a reading that already
-  // contains Arabic letters, so it must not run and double the wait.
-  assert.match(source, /if \(\/\[\\u0600-\\u06FF\]\/\.test\(arabic\.text\) && arabic\.confidence >= 40\)/);
+  // The Arabic model reads the words and the Latin model reads the link, so
+  // neither pass may be skipped: a picture cannot be known to hold a link before
+  // it is read. They run side by side so the wait is the slower of the two.
+  assert.match(source, /Promise\.allSettled\(\[/);
+  assert.match(source, /mergeReadings\(arabic\.value, latin\.value\)/);
+  assert.equal(
+    /await readWith\(ARABIC_MODEL, image\);\s*\n\s*(?:if|const latin)/.test(source),
+    false,
+    'the two readings are sequential again',
+  );
   const shrink = readFileSync(fileURLToPath(new URL('../src/lib/image-read.ts', import.meta.url)), 'utf8');
   assert.ok(shrink.includes('export const TARGET_SIDE = 1200;'), 'pictures still start at 1600');
 });

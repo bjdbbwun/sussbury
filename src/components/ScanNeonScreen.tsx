@@ -107,6 +107,7 @@ export function ScanNeonScreen({
   onBack,
   onHelp,
   bare = false,
+  onResult,
 }: {
   language: Language;
   history: ScanRow[];
@@ -121,6 +122,8 @@ export function ScanNeonScreen({
   onHelp?: () => void;
   /** Drawn inside the app frame: no top bar and no rail of its own. */
   bare?: boolean;
+  /** Tells the frame that a result is on screen, so its header can say so. */
+  onResult?: (open: boolean) => void;
 }) {
   const copy = copyFor(language);
   // The word under the preview: a link, a message, a wallet or a picture.
@@ -271,6 +274,12 @@ export function ScanNeonScreen({
       setBusy(false);
     }
   };
+
+  // The frame's header names the screen that is open. A result is its own
+  // screen, so the header says «النتيجة» while one is on display.
+  useEffect(() => {
+    onResult?.(Boolean(answer));
+  }, [answer, onResult]);
 
   useEffect(() => {
     if (!answer) {

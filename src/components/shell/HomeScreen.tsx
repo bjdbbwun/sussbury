@@ -122,9 +122,6 @@ export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, 
           <span className="sys-row-title">{copy.home.checkTitle}</span>
           <span className="sys-row-sub">{copy.home.checkSub}</span>
         </span>
-        <span style={{ color: 'var(--nb-faint)' }} aria-hidden="true">
-          <Icon name={rtl ? 'chevron_left' : 'arrow_forward'} size={20} />
-        </span>
       </button>
 
       {/* The week, as one quiet line under the field. It is a fact, not a score. */}

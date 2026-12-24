@@ -740,3 +740,27 @@ export function countLabel(n: number, language: Language, kind: 'checks' | 'aler
 export function withCount(n: number, language: Language, kind: 'checks' | 'alerts' | 'members'): string {
   return `${n} ${countLabel(n, language, kind)}`;
 }
+
+/**
+ * The header word on a finished check. The result is its own screen, so it says
+ * its own name instead of keeping the name of the field it came from.
+ */
+const RESULT_TITLE: Record<string, string> = {
+  ar: 'النتيجة',
+  en: 'Result',
+  fr: 'Résultat',
+  es: 'Resultado',
+  de: 'Ergebnis',
+  nl: 'Resultaat',
+};
+
+const RESULT_LANG: Record<string, string> = {
+  Arabic: 'ar',
+  English: 'en',
+  French: 'fr',
+  Spanish: 'es',
+  German: 'de',
+  Dutch: 'nl',
+};
+
+export const resultTitle = (language: Language) => RESULT_TITLE[RESULT_LANG[language] ?? 'en'] ?? RESULT_TITLE.en;

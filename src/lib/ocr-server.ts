@@ -6,10 +6,9 @@
 // memory for the length of the request and is never written to disk, never
 // logged and never stored.
 //
-// Two models, one decision: the Arabic one reads first, and a low-confidence
-// reading is put against the Latin one. Measured on real screenshots, the two
-// models differ by 30 to 50 points on the same picture, so the comparison is the
-// whole rule.
+// Two models, one reading: the Arabic one reads the words and the Latin one
+// reads the link, and the two are merged. The Arabic model alone turns a bank
+// link into stray characters; the Latin model alone has no Arabic in it at all.
 // ---------------------------------------------------------------------------
 
 import path from 'node:path';
@@ -109,7 +108,8 @@ export async function closeOcrWorkers(): Promise<void> {
   await Promise.all(kept.map((entry) => entry.worker.terminate().catch(() => undefined)));
 }
 
-async function readWith(model: string, image: Buffer): Promise<ReadResult> {
+/** One reading, one model. Exported so a local bench can time each pass. */
+export async function readWith(model: string, image: Buffer): Promise<ReadResult> {
   const worker = await workerFor(model);
   try {
     const { data } = await worker.recognize(image);
@@ -124,19 +124,121 @@ async function readWith(model: string, image: Buffer): Promise<ReadResult> {
 }
 
 /**
+ * The parts a verdict rests on: links and long numbers.
+ *
+ * They are Latin by nature, so the Arabic model mangles them: the Arabic reading
+ * of a message turned a bank link into a run of stray characters while the Latin
+ * reading of the same picture got it right. The Arabic model keeps the words,
+ * the Latin model keeps the link.
+ */
+const LINK_OR_NUMBER =
+  /(?:https?:\/\/)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/[^\s\u200e\u200f]*)?|\+?\d[\d\s-]{6,}\d/gi;
+
+/** The links and long numbers in a reading, in the order they appear. */
+export function linksAndNumbers(text: string): string[] {
+  const found = text.match(LINK_OR_NUMBER) ?? [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of found) {
+    const value = raw.trim();
+    const key = value.toLowerCase().replace(/[\s\u200e\u200f]/g, '');
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(value);
+  }
+  return out;
+}
+
+/**
+ * A line the Arabic model mangled.
+ *
+ * Reading Latin text with the Arabic model leaves a line that carries Arabic
+ * letters with Latin letters or ASCII punctuation wedged inside a word: the
+ * fingerprint of a misread, and never a line a person wrote. Two shapes count,
+ * and only these two:
+ *
+ *   - Arabic letters next to Latin letters, with no Latin word of four letters
+ *     or more in the line («لاع a bc ةما»), and
+ *   - an Arabic word with ASCII punctuation inside it («مأوها-عاباعع», «//:م»).
+ *
+ * Everything else is kept. A brand written in Latin inside an Arabic sentence
+ * («CIH Bank: تم رصد») is a line a Moroccan message really carries, and a full
+ * stop at the end of a word is a full stop, not a misread.
+ */
+const ARABIC_LETTER = /[\u0600-\u06FF]/;
+const LATIN_LETTER = /[A-Za-z]/;
+const LATIN_WORD = /[A-Za-z]{4,}/;
+const ASCII_PUNCT = /[\/\\:;|@#$%^&*_=+<>~`.,\-!?'"()\[\]{}]/;
+
+function hasInnerAsciiPunct(token: string): boolean {
+  if (!ARABIC_LETTER.test(token)) return false;
+  for (let index = 0; index < token.length - 1; index += 1) {
+    if (ASCII_PUNCT.test(token[index])) return true;
+  }
+  return false;
+}
+
+export function isMangledLine(line: string): boolean {
+  if (!ARABIC_LETTER.test(line)) return false;
+  if (LATIN_LETTER.test(line) && !LATIN_WORD.test(line)) return true;
+  return line.split(/\s+/).some(hasInnerAsciiPunct);
+}
+
+/** The Arabic reading without the lines the Arabic model invented from Latin. */
+export function dropMangledLines(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => !isMangledLine(line))
+    .join('\n');
+}
+
+/**
+ * One reading out of two.
+ *
+ * The words come from the Arabic model, which is the only one that reads Arabic.
+ * Anything the Latin model read as a link or a long number and the Arabic one
+ * did not is added under the words, on its own line, as plain text. Nothing is
+ * dropped from the Arabic reading, and a picture with no Arabic at all still
+ * comes back as the Latin reading.
+ */
+export function mergeReadings(arabic: ReadResult, latin: ReadResult): ReadResult {
+  const arabicText = dropMangledLines(cleanOcrText(arabic.text));
+  const latinText = cleanOcrText(latin.text);
+  const arabicWords = arabicText.split(/\s+/).filter(Boolean).length;
+  if (arabicWords < 2) return { ...latin, text: latinText };
+
+  const have = arabicText.toLowerCase().replace(/[\s\u200e\u200f]/g, '');
+  const add: string[] = [];
+  for (const part of linksAndNumbers(latinText)) {
+    const key = part.toLowerCase().replace(/[\s\u200e\u200f]/g, '');
+    if (have.includes(key)) continue;
+    if (add.some((value) => value.toLowerCase().replace(/[\s\u200e\u200f]/g, '') === key)) continue;
+    add.push(part);
+  }
+  const text = add.length ? `${arabicText}\n${add.join('\n')}` : arabicText;
+  return { text, model: `${arabic.model}+${latin.model}`, confidence: arabic.confidence };
+}
+
+/**
  * Read the picture. Nothing is written anywhere: the bytes arrive as an argument
  * and are gone when this returns.
+ *
+ * Both models read every picture, at the same time. The Arabic one reads the
+ * words and the Latin one reads the link, and there is no way to know whether a
+ * picture holds a link before reading it, so neither pass can be skipped. Side by
+ * side the wait is the slower of the two instead of the sum of both.
  */
 export async function readImageText(image: Buffer): Promise<ReadResult> {
-  const arabic = await readWith(ARABIC_MODEL, image);
-  if (arabic.confidence >= GOOD_ENOUGH) return { ...arabic, text: cleanOcrText(arabic.text) };
-  // If the Arabic pass came back with Arabic letters in it, the Latin model
-  // cannot improve on that reading: it has no Arabic in it at all. The second
-  // pass used to run anyway on every screenshot, which doubled the time a person
-  // waited for a read the first pass had already got right.
-  if (/[\u0600-\u06FF]/.test(arabic.text) && arabic.confidence >= 40) {
-    return { ...arabic, text: cleanOcrText(arabic.text) };
+  const [arabic, latin] = await Promise.allSettled([
+    readWith(ARABIC_MODEL, image),
+    readWith(LATIN_MODEL, image),
+  ]);
+  // A model that falls over must not take the other reading with it: the words
+  // are worth more than the link, and the link is worth more than nothing.
+  if (arabic.status === 'fulfilled' && latin.status === 'fulfilled') {
+    return mergeReadings(arabic.value, latin.value);
   }
-  const latin = await readWith(LATIN_MODEL, image);
-  return betterReading(arabic, latin);
+  if (arabic.status === 'fulfilled') return { ...arabic.value, text: cleanOcrText(arabic.value.text) };
+  if (latin.status === 'fulfilled') return { ...latin.value, text: cleanOcrText(latin.value.text) };
+  throw arabic.reason ?? latin.reason ?? new Error('OCR_FAILED');
 }

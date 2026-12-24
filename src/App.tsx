@@ -15,7 +15,7 @@ import { AboutScreen } from './components/AboutScreen';
 import { HistoryScreen } from './components/shell/HistoryScreen';
 import { FamilyCenterScreen } from './components/FamilyCenterScreen';
 import { SettingsScreen } from './components/shell/SettingsScreen';
-import { shellCopy } from './components/shell/copy';
+import { resultTitle, shellCopy } from './components/shell/copy';
 import { ScanNeonScreen } from './components/ScanNeonScreen';
 import { backTarget } from './lib/back-target';
 import { FamilyShield } from './components/FamilyShield';
@@ -464,10 +464,11 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
 
   // The five tabs live inside one frame: one header, one rail, one rhythm. Each
   // screen only draws its own content.
+  const [resultOpen, setResultOpen] = useState(false);
   const shellTitle = () => {
     const words = shellCopy(language);
     if (activeTab === 'scanner') return words.home.title;
-    if (activeTab === 'scan') return words.nav.check;
+    if (activeTab === 'scan') return resultOpen ? resultTitle(language) : words.nav.check;
     if (activeTab === 'family') return words.nav.family;
     if (activeTab === 'history') return words.nav.history;
     return words.nav.settings;
@@ -540,7 +541,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       title={extraScreen === 'about' ? (shellCopy(language).about?.title ?? '') : extraScreen === 'notifications' ? (shellCopy(language).notifications?.title ?? '') : extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : shellTitle()}
       active={active}
       onNav={goTab}
-      onBack={extraScreen ? () => { setExtraScreen(null); setAlertId(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); } : activeTab === 'scan' ? goBackFromScan : undefined}
+      onBack={extraScreen ? () => { setExtraScreen(null); setAlertId(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); } : undefined}
       action={extraScreen === 'notifications' ? undefined : (
         <button
           type="button"
@@ -597,6 +598,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
               void fetchHistory();
             }}
             onNav={goTab}
+            onResult={setResultOpen}
             onBack={goBackFromScan}
           />
         ) : activeTab === 'history' ? (

@@ -6,6 +6,7 @@
 // from the presentation layer - this file only places it.
 
 import type { ReactNode } from 'react';
+import { Icon } from './system/Icon';
 
 const C = {
   bg: '#0E1211',
@@ -29,13 +30,13 @@ const TONE: Record<Tone, { ink: string; soft: string; border: string }> = {
   unknown: { ink: C.ink2, soft: 'rgba(174,183,179,0.08)', border: 'rgba(174,183,179,0.24)' },
 };
 
-const WORD: Record<string, { title: string; reasons: string; actions: string; again: string; save: string; saved: string }> = {
-  ar: { title: 'نتيجة الفحص', reasons: 'الأسباب الرئيسية', actions: 'ماذا تفعل الآن', again: 'فحص آخر', save: 'حفظ النتيجة', saved: 'محفوظة ✓' },
-  en: { title: 'Check result', reasons: 'Main reasons', actions: 'What to do now', again: 'Check something else', save: 'Save result', saved: 'Saved ✓' },
-  fr: { title: 'Résultat', reasons: 'Raisons principales', actions: 'Que faire maintenant', again: 'Vérifier autre chose', save: 'Enregistrer', saved: 'Enregistré ✓' },
-  es: { title: 'Resultado', reasons: 'Motivos principales', actions: 'Qué hacer ahora', again: 'Comprobar otra cosa', save: 'Guardar resultado', saved: 'Guardado ✓' },
-  de: { title: 'Ergebnis', reasons: 'Hauptgründe', actions: 'Was jetzt zu tun ist', again: 'Etwas anderes prüfen', save: 'Ergebnis speichern', saved: 'Gespeichert ✓' },
-  nl: { title: 'Resultaat', reasons: 'Belangrijkste redenen', actions: 'Wat nu te doen', again: 'Iets anders controleren', save: 'Resultaat bewaren', saved: 'Bewaard ✓' },
+const WORD: Record<string, { title: string; reasons: string; actions: string; again: string; save: string; saved: string; share: string }> = {
+  ar: { title: 'نتيجة الفحص', reasons: 'الأسباب الرئيسية', actions: 'ماذا تفعل الآن', again: 'فحص آخر', save: 'حفظ النتيجة', saved: 'محفوظة ✓', share: 'مشاركة النتيجة' },
+  en: { title: 'Check result', reasons: 'Main reasons', actions: 'What to do now', again: 'Check something else', save: 'Save result', saved: 'Saved ✓', share: 'Share the result' },
+  fr: { title: 'Résultat', reasons: 'Raisons principales', actions: 'Que faire maintenant', again: 'Vérifier autre chose', save: 'Enregistrer', saved: 'Enregistré ✓', share: 'Partager le résultat' },
+  es: { title: 'Resultado', reasons: 'Motivos principales', actions: 'Qué hacer ahora', again: 'Comprobar otra cosa', save: 'Guardar resultado', saved: 'Guardado ✓', share: 'Compartir el resultado' },
+  de: { title: 'Ergebnis', reasons: 'Hauptgründe', actions: 'Was jetzt zu tun ist', again: 'Etwas anderes prüfen', save: 'Ergebnis speichern', saved: 'Gespeichert ✓', share: 'Ergebnis teilen' },
+  nl: { title: 'Resultaat', reasons: 'Belangrijkste redenen', actions: 'Wat nu te doen', again: 'Iets anders controleren', save: 'Resultaat bewaren', saved: 'Bewaard ✓', share: 'Resultaat delen' },
 };
 
 // What to do next follows the thing that was checked, from the same kind the
@@ -159,113 +160,129 @@ export function ResultScreen({
   const steps = notes.length > 0 ? notes : (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
 
   return (
-    <div className="flex min-h-[70vh] w-full flex-col px-5 pb-8 pt-2" style={{ background: C.bg, color: C.ink }}>
-      <div className="mb-2 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={t.title}
-          className="grid h-10 w-10 place-items-center rounded-full"
-          style={{ background: C.surface, border: `1px solid ${C.line}`, color: C.ink2 }}
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
-        </button>
-        <span className="text-[17px] font-semibold">{t.title}</span>
-        {onShare ? (
-          <button
-            type="button"
-            onClick={onShare}
-            aria-label={t.title}
-            className="grid h-10 w-10 place-items-center rounded-full"
-            style={{ background: C.surface, border: `1px solid ${C.line}`, color: C.ink2 }}
+    <div className="flex min-h-[70vh] w-full flex-col pb-8">
+      {/* One card holds the whole verdict: the word, what it means, and the one
+          sentence that says why. Everything under it is the proof, in the order
+          a person reads it. */}
+      <div
+        style={{
+          background: skin.soft,
+          border: `1px solid ${skin.border}`,
+          borderRadius: 'var(--r-card)',
+          padding: 'var(--sp-4)',
+        }}
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className="sys-avatar shrink-0"
+            style={{ background: skin.soft, border: `1px solid ${skin.border}`, color: skin.ink }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4" /><path d="M8 8l4-4 4 4" /><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" /></svg>
-          </button>
-        ) : <span className="h-10 w-10" />}
-      </div>
-
-      <div className="mt-2 flex flex-col items-center">
-        <div
-          className="grid h-[132px] w-[132px] place-items-center rounded-full"
-          style={{ background: skin.soft, border: `1.5px solid ${skin.border}` }}
-        >
-          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke={skin.ink} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
-            {tone === 'dangerous'
-              ? <><path d="M12 8v5" /><circle cx="12" cy="16.4" r="0.9" fill={skin.ink} stroke="none" /></>
-              : tone === 'suspicious'
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={skin.ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
+              {tone === 'dangerous' || tone === 'suspicious'
                 ? <><path d="M12 8v4.6" /><circle cx="12" cy="16.2" r="0.9" fill={skin.ink} stroke="none" /></>
-                : <path d="M8.6 12.2l2.4 2.4 4.4-4.6" />}
-          </svg>
+                : tone === 'safe'
+                  ? <path d="M8.6 12.2l2.4 2.4 4.4-4.6" />
+                  : <><path d="M12 8v4.6" /><circle cx="12" cy="16.2" r="0.9" fill={skin.ink} stroke="none" /></>}
+            </svg>
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[24px] font-semibold leading-tight" style={{ color: skin.ink }}>{label}</p>
+            {line ? <p className="mt-1 text-[13px] leading-[1.7]" style={{ color: 'var(--nb-muted)' }}>{line}</p> : null}
+          </div>
         </div>
 
-        <p className="mt-4 text-center text-[32px] font-semibold leading-[1.3]" style={{ color: skin.ink }}>{label}</p>
-        {line ? <p className="mt-2 text-center text-[16px] leading-[1.75]" style={{ color: C.ink2 }}>{line}</p> : null}
-        {reasonLine ? (
-          <p
-            className="mt-3 max-w-full rounded-[14px] px-3.5 py-2.5 text-center text-[13px] leading-[1.75]"
-            style={{ background: C.surface, border: `1px solid ${C.line}`, color: C.ink2 }}
-          >
-            {reasonLine}
-          </p>
-        ) : null}
-        {preview ? (
-          <p className="mt-3 max-w-full text-center text-[13px] leading-[1.6]" style={{ color: C.ink3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }} dir="ltr">{preview}</p>
+        {headline || reasonLine || preview ? (
+          <div className="mt-4" style={{ borderTop: `1px solid ${skin.border}`, paddingTop: 'var(--sp-3)' }}>
+            {headline ? <p className="text-[15px] leading-[1.8]" style={{ color: 'var(--nb-text)' }}>{headline}</p> : null}
+            {reasonLine ? (
+              <p className="text-[13.5px] leading-[1.8]" style={{ color: 'var(--nb-muted)' }}>{reasonLine}</p>
+            ) : null}
+            {preview ? (
+              <p className="mt-2 text-[12.5px] leading-[1.6]" dir="ltr" style={{ color: 'var(--nb-faint)', overflowWrap: 'anywhere' }}>{preview}</p>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
       {reasons.length > 0 ? (
-        <section className="mt-6 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-          <h2 className="mb-3 text-[15px] font-semibold" style={{ color: C.ink }}>{t.reasons}</h2>
-          <ul className="space-y-2">
+        <section className="mt-5">
+          <h2 className="sys-section">{t.reasons}</h2>
+          <div style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', borderRadius: 'var(--r-card)', overflow: 'hidden' }}>
             {reasons.slice(0, 5).map((reason, index) => (
-              <li key={index} className="flex items-start gap-2 text-[14px] leading-[1.7]" style={{ color: C.ink2 }}>
-                <span aria-hidden className="mt-[7px] h-[5px] w-[5px] shrink-0 rounded-full" style={{ background: skin.ink }} />
-                <span>{reason}</span>
-              </li>
+              <div
+                key={index}
+                className="sys-row"
+                style={index > 0 ? { borderTop: '1px solid var(--nb-border)', alignItems: 'flex-start', paddingTop: 'var(--sp-3)', paddingBottom: 'var(--sp-3)' } : { alignItems: 'flex-start', paddingTop: 'var(--sp-3)', paddingBottom: 'var(--sp-3)' }}
+              >
+                <span className="sys-avatar" style={{ background: skin.soft, color: skin.ink, width: 36, height: 36 }}>
+                  <Icon name="warning" size={18} />
+                </span>
+                <span className="sys-row-text">
+                  <span className="text-[14px] leading-[1.75]" style={{ color: 'var(--nb-text)', display: 'block' }}>{reason}</span>
+                </span>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
       ) : null}
 
       {steps.length > 0 ? (
-        <section className="mt-3 rounded-[20px] p-4" style={{ background: skin.soft, border: `1px solid ${skin.border}` }}>
-          <h2 className="mb-2 text-[15px] font-semibold" style={{ color: skin.ink }}>{t.actions}</h2>
-          <ul className="space-y-2">
-            {steps.slice(0, 5).map((note, index) => (
-              <li key={index} className="text-[14px] leading-[1.7]" style={{ color: C.ink2 }}>{note}</li>
-            ))}
-          </ul>
+        <section className="mt-5">
+          <h2 className="sys-section">{t.actions}</h2>
+          <div style={{ background: skin.soft, border: `1px solid ${skin.border}`, borderRadius: 'var(--r-card)', padding: 'var(--sp-4)' }}>
+            <ul className="space-y-2">
+              {steps.slice(0, 5).map((note, index) => (
+                <li key={index} className="flex items-start gap-2 text-[14px] leading-[1.75]" style={{ color: 'var(--nb-text)' }}>
+                  <span aria-hidden className="mt-[8px] h-[5px] w-[5px] shrink-0 rounded-full" style={{ background: skin.ink }} />
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       ) : null}
 
-      {headline ? (
-        <p className="mt-4 text-[13px] leading-[1.7]" style={{ color: C.ink3 }}>{headline}</p>
-      ) : null}
-
       {meta.length > 0 ? (
-        <p className="mt-2 text-[12px]" style={{ color: C.ink3 }}>{meta.filter(Boolean).join(' · ')}</p>
+        <p className="mt-4 text-[12px]" style={{ color: 'var(--nb-faint)' }}>{meta.filter(Boolean).join(' · ')}</p>
       ) : null}
 
-      {canSave && onToggleSaved ? (
+      <div className="mt-auto pt-6">
+        {canSave && onToggleSaved ? (
+          <button
+            type="button"
+            onClick={onToggleSaved}
+            className="w-full text-[16px] font-semibold"
+            style={{
+              background: saved ? skin.soft : 'var(--nb-accent)',
+              border: saved ? `1px solid ${skin.border}` : '1px solid transparent',
+              color: saved ? skin.ink : '#062018',
+              height: 54,
+              borderRadius: 'var(--r-field)',
+            }}
+          >
+            {saved ? t.saved : t.save}
+          </button>
+        ) : null}
         <button
           type="button"
-          onClick={onToggleSaved}
-          className="mt-6 w-full rounded-[20px] py-3.5 text-[17px] font-semibold"
-          style={{ background: saved ? skin.soft : C.green, border: saved ? `1px solid ${skin.border}` : 'none', color: saved ? skin.ink : C.bg }}
+          onClick={onAgain}
+          className="mt-2.5 w-full text-[15px] font-medium"
+          style={{ background: 'transparent', border: '1px solid var(--nb-border)', color: 'var(--nb-text)', height: 52, borderRadius: 'var(--r-field)' }}
         >
-          {saved ? t.saved : t.save}
+          {t.again}
         </button>
-      ) : null}
-
-      <button
-        type="button"
-        onClick={onAgain}
-        className="mt-3 w-full rounded-[20px] py-3.5 text-[16px] font-semibold"
-        style={{ background: 'transparent', border: `1px solid ${C.line}`, color: C.ink }}
-      >
-        {t.again}
-      </button>
+        {onShare ? (
+          <button
+            type="button"
+            onClick={onShare}
+            className="mt-2.5 w-full text-[13px]"
+            style={{ background: 'transparent', color: 'var(--nb-muted)', height: 40 }}
+          >
+            {t.share}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
