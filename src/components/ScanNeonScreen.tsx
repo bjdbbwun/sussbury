@@ -503,7 +503,7 @@ export function ScanNeonScreen({
         }}
         footer={
           answer && answer.content ? (
-            <div className="mt-3 px-4 py-3" style={{ borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
+            <div className="mt-3 px-4 py-3" style={{ borderRadius: 18, background: 'var(--surface-2)', border: '1px solid rgba(255,255,255,0.09)' }}>
               <ResultFeedback
                 copy={copy}
                 language={language}
@@ -519,7 +519,7 @@ export function ScanNeonScreen({
         }
       />
       {error ? (
-        <p role="alert" className="px-4 pb-2 text-center text-[12.5px]" style={{ color: '#D9546A' }}>
+        <p role="alert" className="px-4 pb-2 text-center text-[12.5px]" style={{ color: 'var(--danger-ink)' }}>
           {error}
         </p>
       ) : null}

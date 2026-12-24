@@ -1,7 +1,7 @@
 // About: the mark, the version, and the three documents that already exist.
 // No claims about protection, no numbers that nothing measures.
 
-const C = { surface: '#202423', line: '#2B2E2D', ink: '#F2F5F3', ink2: '#AEB7B3', ink3: '#939C98' };
+const C = { surface: 'var(--surface)', line: 'var(--line)', ink: 'var(--ink)', ink2: 'var(--muted)', ink3: 'var(--faint)' };
 
 const COPY: Record<string, Record<string, string>> = {
   ar: {

@@ -9,12 +9,12 @@ import { Icon } from './system/Icon';
 import { isRtl, LANGUAGES, type Language } from '../i18n';
 
 const C = {
-  surface: '#202423',
-  line: '#2B2E2D',
-  ink: '#F2F5F3',
-  ink2: '#AEB7B3',
-  ink3: '#939C98',
-  danger: '#FF7A6B',
+  surface: 'var(--surface)',
+  line: 'var(--line)',
+  ink: 'var(--ink)',
+  ink2: 'var(--muted)',
+  ink3: 'var(--faint)',
+  danger: 'var(--danger-ink)',
 };
 
 type Lang = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
@@ -222,7 +222,7 @@ export function SettingsCenterScreen({
       className="flex w-full items-center gap-3 px-4 py-3 text-start disabled:cursor-default"
       style={{ borderTop: `1px solid ${C.line}` }}
     >
-      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgba(255,255,255,0.04)', color: C.ink2 }}>
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'var(--surface-2)', color: C.ink2 }}>
         {icon}
       </span>
       <span className="min-w-0 flex-1 text-[14px]" style={{ color: C.ink }}>{label}</span>
@@ -234,7 +234,7 @@ export function SettingsCenterScreen({
   return (
     <div className="space-y-4 pb-6" style={{ color: C.ink }}>
       <section className="flex items-center gap-3 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[17px] font-semibold" style={{ background: 'rgba(61,220,151,0.14)', color: '#3DDC97' }}>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[17px] font-semibold" style={{ background: 'rgba(61,220,151,0.14)', color: 'var(--accent)' }}>
           {(profile?.full_name ?? email ?? '?').slice(0, 1)}
         </span>
         <span className="min-w-0">
@@ -248,7 +248,7 @@ export function SettingsCenterScreen({
         {/* Two choices, both on screen: a row that silently rotates between two
             states is a row nobody presses twice. */}
         <div className="flex w-full items-center gap-3 px-4 py-3" style={{ borderTop: `1px solid ${C.line}` }}>
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgba(255,255,255,0.04)', color: C.ink2 }}>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'var(--surface-2)', color: C.ink2 }}>
             <Icon name={theme === 'dark' ? 'dark_mode' : 'light_mode'} size={15} />
           </span>
           <span className="min-w-0 flex-1 text-[14px]" style={{ color: C.ink }}>{t.appearance}</span>
@@ -262,7 +262,7 @@ export function SettingsCenterScreen({
                   onClick={() => { if (!on) onTheme(option); }}
                   aria-pressed={on}
                   className="px-2.5 py-1 text-[12px]"
-                  style={{ background: on ? 'rgba(61,220,151,0.16)' : 'transparent', color: on ? '#3DDC97' : C.ink3, fontWeight: on ? 600 : 400 }}
+                  style={{ background: on ? 'rgba(61,220,151,0.16)' : 'transparent', color: on ? 'var(--accent)' : C.ink3, fontWeight: on ? 600 : 400 }}
                 >
                   {option === 'dark' ? t.dark : t.light}
                 </button>
@@ -286,7 +286,7 @@ export function SettingsCenterScreen({
               type="button"
               onClick={() => { onLanguage(item.id); setPicking(false); }}
               className="flex w-full items-center justify-between px-4 py-3 text-[14px]"
-              style={{ borderTop: index === 0 ? 'none' : `1px solid ${C.line}`, color: item.id === language ? '#3DDC97' : C.ink }}
+              style={{ borderTop: index === 0 ? 'none' : `1px solid ${C.line}`, color: item.id === language ? 'var(--accent)' : C.ink }}
             >
               {item.label}
               {item.id === language ? <span aria-hidden>✓</span> : null}
@@ -297,7 +297,7 @@ export function SettingsCenterScreen({
 
       {exporting ? (
         <section className="space-y-2 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-          <button type="button" onClick={onReports} className="w-full rounded-[12px] py-2.5 text-[14px] font-semibold" style={{ background: '#3DDC97', color: '#0E1211' }}>
+          <button type="button" onClick={onReports} className="w-full rounded-[12px] py-2.5 text-[14px] font-semibold" style={{ background: 'var(--accent)', color: '#0E1211' }}>
             {t.reports}
           </button>
           <button type="button" onClick={onExport} className="w-full rounded-[12px] py-2.5 text-[13.5px]" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
@@ -315,7 +315,7 @@ export function SettingsCenterScreen({
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t.newPassword}
             className="w-full rounded-[12px] px-3 py-2.5 text-[14px] outline-none"
-            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.line}`, color: C.ink }}
+            style={{ background: 'var(--surface-2)', border: `1px solid ${C.line}`, color: C.ink }}
           />
           <div className="flex gap-2">
             <button
@@ -326,7 +326,7 @@ export function SettingsCenterScreen({
                 if (ok) setDraft('');
               }}
               className="flex-1 rounded-[12px] py-2.5 text-[14px] font-semibold"
-              style={{ background: '#3DDC97', color: '#0E1211' }}
+              style={{ background: 'var(--accent)', color: '#0E1211' }}
             >
               {t.save}
             </button>
@@ -337,7 +337,7 @@ export function SettingsCenterScreen({
           <button type="button" onClick={onDeleteAccount} className="w-full rounded-[12px] py-2.5 text-[13px]" style={{ border: `1px solid rgba(255,122,107,0.35)`, color: C.danger }}>
             {t.deleteAccount}
           </button>
-          {note ? <p className="text-[12px]" style={{ color: note === t.saved ? '#3DDC97' : C.danger }}>{note}</p> : null}
+          {note ? <p className="text-[12px]" style={{ color: note === t.saved ? 'var(--accent)' : C.danger }}>{note}</p> : null}
         </section>
       ) : null}
 
