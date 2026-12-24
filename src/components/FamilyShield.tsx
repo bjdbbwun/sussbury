@@ -52,8 +52,6 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
   const [email, setEmail] = useState('');
   const [adding, setAdding] = useState(false);
 
-  const [sos, setSos] = useState<'idle' | 'counting' | 'sent' | 'failed'>('idle');
-  const [count, setCount] = useState(5);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [seniors, setSeniors] = useState<Senior[]>([]);
@@ -220,33 +218,6 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
     });
   };
 
-  const recordSos = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setSos('failed'); return; }
-    const position = await locate();
-    try {
-      const headers = await getAuthHeaders();
-      const response = await fetch('/api/v1/sos', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(position ?? {}),
-      });
-      setSos(response.ok ? 'sent' : 'failed');
-    } catch {
-      setSos('failed');
-    }
-  };
-
-  useEffect(() => {
-    if (sos !== 'counting') return;
-    if (count === 0) { setSos('idle'); void recordSos(); return; }
-    timerRef.current = setTimeout(() => setCount((n) => n - 1), 1000);
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [sos, count]);
-
-  const startSos = () => { setCount(5); setSos('counting'); };
-  const cancelSos = () => { if (timerRef.current) clearTimeout(timerRef.current); setSos('idle'); setCount(5); };
-
   const field =
     'w-full rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none';
 
@@ -281,61 +252,9 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
           </div>
         </header>
 
-        {/* The SOS: one button, a countdown you can stop, and an honest result. */}
-        <section className={`${card} border-danger/25`}>
-          <div className="flex items-start gap-3">
-            {badge('alert', AlertTriangle)}
-            <div className="min-w-0 flex-1">
-              <h2 className={heading}>{c.sosTitle}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{c.sosBody}</p>
-            </div>
-          </div>
-
-          {sos === 'counting' ? (
-            <button
-              onClick={cancelSos}
-              className="mt-4 flex w-full flex-col items-center gap-2 rounded-[var(--r-md)] border border-line-strong bg-bg-soft px-4 py-6 text-ink"
-            >
-              <span className="text-xs text-muted">{c.sosCounting}</span>
-              <span className="text-4xl font-semibold tabular-nums">{count}</span>
-              <span className="text-xs underline">{c.sosCancel}</span>
-            </button>
-          ) : (
-            <button
-              onClick={startSos}
-              className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--r-md)] bg-danger px-4 py-3.5 text-[15px] font-semibold text-on-verdict"
-            >
-              <AlertTriangle className="h-5 w-5" />
-              {c.sosButton}
-            </button>
-          )}
-
-          {sos === 'sent' && (
-            <p className="mt-3 rounded-[var(--r-md)] border border-safe/30 bg-safe-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-safe-ink">
-              {c.sosSent}
-            </p>
-          )}
-          {sos === 'failed' && (
-            <div className="mt-3 space-y-2">
-              <p className="rounded-[var(--r-md)] border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger-ink">
-                {c.sosFailed}
-              </p>
-              <p className="text-[11px] text-muted">{c.sosCallNow}</p>
-              <div className="flex flex-wrap gap-2">
-                {contacts.map((contact) => (
-                  <a
-                    key={contact.id}
-                    href={`tel:${contact.phone}`}
-                    className="flex items-center gap-2 rounded-[var(--r-md)] border border-line-strong bg-surface-2 px-3.5 py-2.5 text-[13.5px] text-ink"
-                  >
-                    <Phone className="h-4 w-4" />
-                    {contact.name}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
+        {/* No SOS button: the alert goes out by itself when a check on this
+            account comes back dangerous (decision of 20 Dec 2026). The screen
+            keeps the circle, the levels and the record of what was sent. */}
 
         {/* The circle: the numbers the SOS can reach. A link that exists is
             green here, the same green that means safe on the check screen. */}

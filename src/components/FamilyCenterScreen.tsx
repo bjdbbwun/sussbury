@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import supabase from '../lib/supabase';
+import { Dialog } from '../ui';
 
 const C = {
   surface: '#202423',
@@ -47,11 +48,6 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelAlerts: 'الفحص والتنبيهات',
     levelLocation: 'الفحص والموقع في الطوارئ',
     levelHint: 'المستوى يحدد ما يصل إلى الوصي. التنبيه يُرسل تلقائيًا حين يعود فحص على حسابك بعلامات خطر، ويُضاف الموقع فقط في هذا المستوى.',
-    sos: 'أبلغ العائلة',
-    sosHint: 'يُرسل تنبيهًا فوريًا إلى الوصي ومعه موقعك، ويُمسح الموقع بعد 24 ساعة.',
-    sosSending: 'جارٍ الإبلاغ…',
-    sosSent: 'وصل التنبيه إلى الوصي.',
-    sosNoLocation: 'وصل التنبيه دون موقع (لم يكن الموقع متاحًا).',
     leave: 'الخروج من الدائرة',
     leaveConfirm: 'أتريد الخروج من الدائرة؟ لن يتلقى الوصي تنبيهاتك بعد ذلك.',
     remove: 'إزالة',
@@ -83,11 +79,6 @@ const COPY: Record<Lang, Record<string, string>> = {
     levelAlerts: 'Checks + alerts',
     levelLocation: 'Checks + location in an emergency',
     levelHint: 'The level decides what reaches your guardian. The alert goes out by itself when a check on your account comes back dangerous, and the location is added only at this level.',
-    sos: 'Tell the family',
-    sosHint: 'Sends your guardian an alert straight away with your location, and the location is cleared after 24 hours.',
-    sosSending: 'Sending…',
-    sosSent: 'Your guardian has the alert.',
-    sosNoLocation: 'The alert went without a location (none was available).',
     leave: 'Leave the circle',
     leaveConfirm: 'Leave the circle? Your guardian will stop receiving your alerts.',
     remove: 'Remove',
@@ -132,6 +123,10 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
   const [note, setNote] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
+  // A confirmation is the app's own dialog, not the browser's: a native confirm
+  // stops the page, cannot be read by the app's own styles, and looks like a
+  // different product on every phone.
+  const [asking, setAsking] = useState<{ kind: 'leave' } | { kind: 'remove'; id: string } | null>(null);
   const [draft, setDraft] = useState({ phone: '', relationship: '' });
 
   const load = useCallback(async () => {
@@ -196,7 +191,6 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
   };
 
   const removeMember = async (id: string) => {
-    if (!window.confirm(t.removeConfirm)) return;
     const { error } = await (supabase as any).rpc('remove_member', { p_senior_id: id });
     if (error) {
       setFailed(true);
@@ -206,7 +200,6 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
   };
 
   const leave = async () => {
-    if (!window.confirm(t.leaveConfirm)) return;
     const { error } = await (supabase as any).rpc('leave_circle');
     if (error) {
       setFailed(true);
@@ -251,7 +244,7 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
                   <span className="block truncate text-[13.5px] font-semibold">{member.full_name ?? t.you}</span>
                   <span className="block text-[11.5px]" style={{ color: C.ink3 }}>{seen(member.last_seen)}</span>
                 </span>
-                <button type="button" onClick={() => void removeMember(member.id)} className="text-[11.5px]" style={{ color: C.danger }}>
+                <button type="button" onClick={() => setAsking({ kind: 'remove', id: member.id })} className="text-[11.5px]" style={{ color: C.danger }}>
                   {t.remove}
                 </button>
               </li>
@@ -338,9 +331,43 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
       {note ? <p className="text-[12.5px]" style={{ color: C.green }}>{note}</p> : null}
       {failed ? <p className="text-[12.5px]" style={{ color: C.danger }}>{t.error}</p> : null}
 
-      <button type="button" onClick={() => void leave()} className="w-full rounded-[20px] py-3 text-[14px] font-semibold" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
+      <button type="button" onClick={() => setAsking({ kind: 'leave' })} className="w-full rounded-[20px] py-3 text-[14px] font-semibold" style={{ border: `1px solid ${C.line}`, color: C.ink2 }}>
         {t.leave}
       </button>
+
+      <Dialog
+        open={asking !== null}
+        onClose={() => setAsking(null)}
+        title={asking?.kind === 'remove' ? t.remove : t.leave}
+        description={asking?.kind === 'remove' ? t.removeConfirm : t.leaveConfirm}
+        closeLabel={t.cancel}
+        footer={
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setAsking(null)}
+              className="flex-1 rounded-[12px] py-2.5 text-[14px]"
+              style={{ border: `1px solid ${C.line}`, color: C.ink2 }}
+            >
+              {t.cancel}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const target = asking;
+                setAsking(null);
+                if (!target) return;
+                if (target.kind === 'leave') void leave();
+                else void removeMember(target.id);
+              }}
+              className="flex-1 rounded-[12px] py-2.5 text-[14px] font-semibold"
+              style={{ background: C.danger, color: '#1A0E0C' }}
+            >
+              {asking?.kind === 'remove' ? t.remove : t.leave}
+            </button>
+          </div>
+        }
+      />
     </div>
   );
 }

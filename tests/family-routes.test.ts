@@ -54,7 +54,10 @@ test('the screen asks the server instead of writing the table itself', () => {
   assert.equal(/\.from\('family_alerts'\)/.test(screen), false, 'the screen still reads family_alerts directly');
   assert.match(screen, /fetch\('\/api\/v1\/family\/alerts'/);
   assert.match(screen, /fetch\('\/api\/v1\/family\/link'/);
-  assert.match(screen, /fetch\('\/api\/v1\/sos'/);
+  // No SOS call from the screen: the red button is gone (decision of 20 Dec
+  // 2026), and the alert goes out on the server when a check is dangerous. What
+  // the screen may not do is write the table itself.
+  assert.equal(/fetch\('\/api\/v1\/sos'/.test(screen), false, 'the screen still sends an SOS');
 });
 
 test('marking an alert read goes through the server, not the table', () => {
