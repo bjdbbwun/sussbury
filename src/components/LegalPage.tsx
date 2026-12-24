@@ -2,10 +2,10 @@
 //
 // Both documents are written, in all six languages, from the same sections:
 // what the service is, what it collects, what it does not, how long it keeps
-// it, and who to write to. The «قيد الإعداد» line stays above the text until
-// the operator confirms publication; that is the operator's call, not the
-// page's. The routes are public: a person reads what they are asked to agree to
-// before they have an account.
+// it, and who to write to. They are published, not drafts: the operator
+// confirmed the text, so nothing on the page says it is still being prepared.
+// The routes are public: a person reads what they are asked to agree to before
+// they have an account.
 //
 // Drawn with the sign-in screen's parts, so the pages a person reads on the way
 // to an account do not look like a different product.
@@ -38,7 +38,6 @@ const DOCS: Record<Language, { terms: LegalSection[]; privacy: LegalSection[] }>
 const COPY: Record<Language, {
   terms: string;
   privacy: string;
-  pending: string;
   back: string;
   other: string;
   contact: string;
@@ -46,7 +45,6 @@ const COPY: Record<Language, {
   Arabic: {
     terms: 'شروط الاستخدام',
     privacy: 'سياسة الخصوصية',
-    pending: 'المستند قيد الإعداد',
     back: 'العودة',
     other: 'المستند الآخر',
     contact: 'تواصل معنا',
@@ -54,7 +52,6 @@ const COPY: Record<Language, {
   English: {
     terms: 'Terms of use',
     privacy: 'Privacy policy',
-    pending: 'This document is being prepared',
     back: 'Back',
     other: 'The other document',
     contact: 'Contact us',
@@ -62,7 +59,6 @@ const COPY: Record<Language, {
   French: {
     terms: 'Conditions d’utilisation',
     privacy: 'Politique de confidentialité',
-    pending: 'Ce document est en préparation',
     back: 'Retour',
     other: 'L’autre document',
     contact: 'Nous écrire',
@@ -70,7 +66,6 @@ const COPY: Record<Language, {
   German: {
     terms: 'Nutzungsbedingungen',
     privacy: 'Datenschutzerklärung',
-    pending: 'Dieses Dokument wird vorbereitet',
     back: 'Zurück',
     other: 'Das andere Dokument',
     contact: 'Schreib uns',
@@ -78,7 +73,6 @@ const COPY: Record<Language, {
   Spanish: {
     terms: 'Términos de uso',
     privacy: 'Política de privacidad',
-    pending: 'Este documento está en preparación',
     back: 'Volver',
     other: 'El otro documento',
     contact: 'Escríbenos',
@@ -86,7 +80,6 @@ const COPY: Record<Language, {
   Dutch: {
     terms: 'Gebruiksvoorwaarden',
     privacy: 'Privacybeleid',
-    pending: 'Dit document wordt voorbereid',
     back: 'Terug',
     other: 'Het andere document',
     contact: 'Schrijf ons',
@@ -130,12 +123,6 @@ export function LegalPage({ kind, language, onLanguage }: { kind: Kind; language
         <h1 className="mt-3.5 text-[21px] font-semibold" style={{ letterSpacing: 0, color: INK }}>
           {title}
         </h1>
-        <span
-          className="mt-2 inline-flex h-6 items-center rounded-full px-2.5 text-[11px] font-medium"
-          style={{ background: 'rgba(61,220,151,0.12)', border: '1px solid rgba(61,220,151,0.30)', color: GOLD_LIGHT }}
-        >
-          {c.pending}
-        </span>
         <div className="mt-3 space-y-3.5">
           {(kind === 'terms' ? docs.terms : docs.privacy).map((section) => (
             <section key={section.heading}>

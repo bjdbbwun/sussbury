@@ -5,9 +5,9 @@
 // the one transfer to an outside service is the Cloudflare call in
 // ai-judge-run.ts. Nothing is promised that the app does not do.
 //
-// The other five languages come next, from this same structure. Until then the
-// documents keep the «قيد الإعداد» line, which is true of the translated
-// versions and is what the operator asked for.
+// The other five languages are written from this same structure, in
+// legal-docs-i18n.ts. The operator confirmed the text, so the pages no longer
+// carry a "being prepared" line.
 
 import { CONTACT_EMAIL, GOVERNING_LAW, OPERATOR_NAME } from '../lib/operator';
 

@@ -9,8 +9,7 @@
 // take one from.
 //
 // Nothing here is legal copy: the documents say what the operator promises, and
-// they stay «قيد الإعداد» until Yassin writes them. This page only gives the
-// address those documents point at.
+// this page only gives the address those documents point at.
 
 import { useEffect, useState } from 'react';
 import { isRtl, type Language } from '../i18n';
