@@ -1,5 +1,4 @@
-// The onboarding's seventeen strings, in six languages, and the two that are
-// deliberately not there.
+// The onboarding's nineteen strings, in six languages.
 //
 // The Android build reads this table for its onboarding and the web build reads
 // it for the same flow, so a key that exists in five languages is a screen in
@@ -23,6 +22,8 @@ const KEYS: (keyof OnboardingCopy)[] = [
   'permissionTitle',
   'permissionCallsTitle',
   'permissionCallsBody',
+  'permissionSmsTitle',
+  'permissionSmsBody',
   'permissionNotificationsTitle',
   'permissionNotificationsBody',
   'permissionAllow',
@@ -38,8 +39,8 @@ const KEYS: (keyof OnboardingCopy)[] = [
 
 const ARABIC = /[\u0600-\u06FF]/;
 
-test('seventeen keys, in all six languages', () => {
-  assert.equal(KEYS.length, 17);
+test('nineteen keys, in all six languages', () => {
+  assert.equal(KEYS.length, 19);
   for (const language of LANGS) {
     const table = onboardingCopy[language];
     assert.ok(table, `${language} has no table`);
@@ -60,13 +61,5 @@ test('no sentence is left empty', () => {
 test('the Arabic column is Arabic, not an English sentence left behind', () => {
   for (const key of KEYS) {
     assert.match(onboardingCopy.Arabic[key], ARABIC, `Arabic.${key} carries no Arabic`);
-  }
-});
-
-test('nothing offers the messages permission yet', () => {
-  for (const language of LANGS) {
-    const table = onboardingCopy[language] as unknown as Record<string, string>;
-    assert.equal('permissionSmsTitle' in table, false, `${language} still offers the messages permission`);
-    assert.equal('permissionSmsBody' in table, false, `${language} still explains the messages permission`);
   }
 });

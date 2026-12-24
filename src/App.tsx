@@ -24,6 +24,7 @@ import { AlertDevice } from './components/AlertDevice';
 import { SettingsView } from './components/SettingsView';
 import { NotificationSystem } from './components/NotificationSystem';
 import { LoginV3 } from './components/login-v3';
+import { Onboarding } from './components/onboarding/Onboarding';
 import { ContactPage } from './components/ContactPage';
 import { LegalPage } from './components/LegalPage';
 import { ContactForm } from './components/ContactForm';
@@ -830,6 +831,28 @@ export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(loadTheme);
   const [language, setLanguage] = useState<Language>(loadLanguage);
   const [isAuthReady, setIsAuthReady] = useState(false);
+  // The onboarding is a first-run thing, and it is remembered per account on
+  // this device: a person who has been through it lands in the app, and a new
+  // account on the same device still meets it.
+  const [onboarded, setOnboarded] = useState(true);
+  useEffect(() => {
+    if (!user?.id) return setOnboarded(true);
+    try {
+      setOnboarded(window.localStorage.getItem(`sussbury_onboarding_v1_${user.id}`) === 'done');
+    } catch {
+      setOnboarded(true);
+    }
+  }, [user?.id]);
+  const finishOnboarding = () => {
+    if (user?.id) {
+      try {
+        window.localStorage.setItem(`sussbury_onboarding_v1_${user.id}`, 'done');
+      } catch {
+        /* a device that cannot remember is not a reason to hold the person here */
+      }
+    }
+    setOnboarded(true);
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -917,14 +940,24 @@ export default function App() {
             path="/"
             element={
               user ? (
-                <Dashboard
-                  user={user}
-                  profile={profile}
-                  language={language}
-                  setLanguage={setLanguage}
-                  theme={theme}
-                  setTheme={setTheme}
-                />
+                onboarded ? (
+                  <Dashboard
+                    user={user}
+                    profile={profile}
+                    language={language}
+                    setLanguage={setLanguage}
+                    theme={theme}
+                    setTheme={setTheme}
+                  />
+                ) : (
+                  <Onboarding
+                    language={language}
+                    onLanguageChange={setLanguage}
+                    onDone={finishOnboarding}
+                    initialName={profile?.full_name ?? ''}
+                    initialPhone={profile?.phone ?? ''}
+                  />
+                )
               ) : (
                 <LoginV3
                   language={language}

@@ -8,9 +8,9 @@ import type { Language } from './copy';
 // table and this is one flow; and because the Android build asks for the same
 // seventeen strings, so both sides read one list with one spelling.
 //
-// Two keys are deliberately missing: permissionSmsTitle and permissionSmsBody.
-// Nothing asks for the messages permission until reading messages is confirmed
-// to work in the shipped build, so there is no sentence offering it yet.
+// The messages permission is here too: the Android receiver takes the message,
+// hands it to the engine and shows the verdict in a notification, so the screen
+// that explains it has something to explain.
 export interface OnboardingCopy {
   welcomeTitle: string;
   welcomeBody: string;
@@ -18,6 +18,8 @@ export interface OnboardingCopy {
   permissionTitle: string;
   permissionCallsTitle: string;
   permissionCallsBody: string;
+  permissionSmsTitle: string;
+  permissionSmsBody: string;
   permissionNotificationsTitle: string;
   permissionNotificationsBody: string;
   permissionAllow: string;
@@ -39,6 +41,8 @@ export const onboardingCopy: Record<Language, OnboardingCopy> = {
     permissionTitle: 'الأذونات',
     permissionCallsTitle: 'فحص المكالمات',
     permissionCallsBody: 'يفحص سوسبري الرقم قبل أن تُفتح المكالمة، وينبهك إن كان مشبوهًا. لا تُسجَّل أي مكالمة.',
+    permissionSmsTitle: 'قراءة الرسائل',
+    permissionSmsBody: 'نفحص الرسالة الواردة، ونحفظ الحكم ووقته فقط. نص الرسالة لا يُحفظ.',
     permissionNotificationsTitle: 'التنبيهات',
     permissionNotificationsBody: 'لننبّهك عندما يصل شيء خطر، نحتاج إذن التنبيهات.',
     permissionAllow: 'السماح',
@@ -58,6 +62,8 @@ export const onboardingCopy: Record<Language, OnboardingCopy> = {
     permissionTitle: 'Permissions',
     permissionCallsTitle: 'Call screening',
     permissionCallsBody: 'Sussbury checks the number before the call opens and warns you if it looks wrong. No call is recorded.',
+    permissionSmsTitle: 'Reading messages',
+    permissionSmsBody: 'We check the message that arrives and keep only the verdict and its time. The text is not stored.',
     permissionNotificationsTitle: 'Notifications',
     permissionNotificationsBody: 'To tell you when something dangerous arrives, we need to be allowed to notify you.',
     permissionAllow: 'Allow',
@@ -77,6 +83,8 @@ export const onboardingCopy: Record<Language, OnboardingCopy> = {
     permissionTitle: 'Autorisations',
     permissionCallsTitle: 'Filtrage des appels',
     permissionCallsBody: 'Sussbury vérifie le numéro avant que l’appel ne sonne et vous prévient s’il est suspect. Aucun appel n’est enregistré.',
+    permissionSmsTitle: 'Lecture des messages',
+    permissionSmsBody: 'Nous vérifions le message reçu et ne conservons que le verdict et son heure. Le texte n’est pas conservé.',
     permissionNotificationsTitle: 'Notifications',
     permissionNotificationsBody: 'Pour vous prévenir quand quelque chose de dangereux arrive, nous avons besoin de l’autorisation de vous notifier.',
     permissionAllow: 'Autoriser',
@@ -96,6 +104,8 @@ export const onboardingCopy: Record<Language, OnboardingCopy> = {
     permissionTitle: 'Permisos',
     permissionCallsTitle: 'Filtrado de llamadas',
     permissionCallsBody: 'Sussbury comprueba el número antes de que suene la llamada y te avisa si es sospechoso. No se graba ninguna llamada.',
+    permissionSmsTitle: 'Lectura de mensajes',
+    permissionSmsBody: 'Comprobamos el mensaje recibido y solo guardamos el veredicto y su hora. El texto no se guarda.',
     permissionNotificationsTitle: 'Notificaciones',
     permissionNotificationsBody: 'Para avisarte cuando llegue algo peligroso, necesitamos permiso para notificarte.',
     permissionAllow: 'Permitir',
@@ -115,6 +125,8 @@ export const onboardingCopy: Record<Language, OnboardingCopy> = {
     permissionTitle: 'Berechtigungen',
     permissionCallsTitle: 'Anruffilter',
     permissionCallsBody: 'Sussbury prüft die Nummer, bevor das Gespräch angenommen wird, und warnt Sie bei Verdacht. Kein Anruf wird aufgezeichnet.',
+    permissionSmsTitle: 'Nachrichten lesen',
+    permissionSmsBody: 'Wir prüfen die eingehende Nachricht und speichern nur das Urteil und seine Zeit. Der Text wird nicht gespeichert.',
     permissionNotificationsTitle: 'Benachrichtigungen',
     permissionNotificationsBody: 'Um Sie zu warnen, wenn etwas Gefährliches eintrifft, brauchen wir die Erlaubnis, Sie zu benachrichtigen.',
     permissionAllow: 'Erlauben',
@@ -134,6 +146,8 @@ export const onboardingCopy: Record<Language, OnboardingCopy> = {
     permissionTitle: 'Machtigingen',
     permissionCallsTitle: 'Oproepfilter',
     permissionCallsBody: 'Sussbury controleert het nummer voordat de oproep doorkomt en waarschuwt je bij twijfel. Er wordt geen gesprek opgenomen.',
+    permissionSmsTitle: 'Berichten lezen',
+    permissionSmsBody: 'We controleren het binnenkomende bericht en bewaren alleen het oordeel en de tijd. De tekst wordt niet opgeslagen.',
     permissionNotificationsTitle: 'Meldingen',
     permissionNotificationsBody: 'Om je te waarschuwen wanneer er iets gevaarlijks binnenkomt, hebben we toestemming nodig om je te melden.',
     permissionAllow: 'Toestaan',

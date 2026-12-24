@@ -2535,6 +2535,35 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   });
 
+  // The onboarding's profile step writes the name and the optional phone.
+  // Through the server for the same reason "last seen" is: the browser's own
+  // update to profiles is refused, so a form that saved from the page would
+  // have said it saved and written nothing. The row is the caller's own, taken
+  // from the token, and nothing else about the row is touched.
+  app.post("/api/v1/profile", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    const fullName = String(req.body?.fullName ?? "").trim().slice(0, 80);
+    const phone = String(req.body?.phone ?? "").trim().slice(0, 24);
+    if (!fullName) {
+      return res.status(400).json({ success: false, code: "name_required", message: "A name is required." });
+    }
+    if (phone && !/^\+?[0-9\s().-]{6,24}$/.test(phone)) {
+      return res.status(400).json({ success: false, code: "phone_invalid", message: "That phone number is not readable." });
+    }
+    try {
+      const { error } = await getSupabaseAdmin()
+        .from("profiles")
+        .update({ full_name: fullName, phone: phone || null })
+        .eq("id", user.id);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, fullName, phone: phone || null });
+    } catch (error: any) {
+      console.error("[Sussbury Profile]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "profile_failed", message: "The profile did not save." });
+    }
+  });
+
   // "Last seen" is written here because the browser cannot write it: an update
   // to profiles is refused (403, measured 23 Dec 2026), so the circle's "online
   // now" never moved. The row is the caller's own, taken from the token.
