@@ -31,6 +31,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOff: 'متوقفة',
     notifUnsupported: 'غير مدعومة',
     notifications: 'الإشعارات',
+    radar: 'الرادار',
     security: 'أمان الحساب',
     family: 'إدارة العائلة',
     reports: 'التقارير والتصدير',
@@ -55,6 +56,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOff: 'Off',
     notifUnsupported: 'Not supported',
     notifications: 'Notifications',
+    radar: 'Radar',
     security: 'Account security',
     family: 'Manage the family',
     reports: 'Reports and export',
@@ -82,6 +84,7 @@ export interface SettingsCenterProps {
   onFamily: () => void;
   onReports: () => void;
   onAbout: () => void;
+  onRadar: () => void;
   onExport: () => void;
   onSignOut: () => void;
   onChangePassword: (next: string) => Promise<boolean>;
@@ -90,7 +93,7 @@ export interface SettingsCenterProps {
 
 export function SettingsCenterScreen({
   language, theme, onTheme, onLanguage, profile, email, onNotifications, onFamily, onReports, onAbout,
-  onExport, onSignOut, onChangePassword, onDeleteAccount,
+  onExport, onSignOut, onChangePassword, onDeleteAccount, onRadar,
 }: SettingsCenterProps) {
   const t = COPY[LANG[language] ?? 'ar'];
   const rtl = isRtl(language);
@@ -169,6 +172,7 @@ export function SettingsCenterScreen({
         </div>
         {row(<Icon name="notifications" size={15} color={C.ink2} />, t.notifications, notifState, onNotifications)}
         {row(<Icon name="lock" size={15} color={C.ink2} />, t.security, null, () => setChanging((open) => !open))}
+        {row(<Icon name="radar" size={15} color={C.ink2} />, t.radar, null, onRadar)}
         {row(<Icon name="group" size={15} color={C.ink2} />, t.family, null, onFamily)}
         {row(<Icon name="trending_up" size={15} color={C.ink2} />, t.reports, null, () => setExporting((open) => !open))}
         {row(<Icon name="info" size={15} color={C.ink2} />, t.about, null, onAbout)}

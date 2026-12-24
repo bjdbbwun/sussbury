@@ -2391,6 +2391,31 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   // Everything this account may see, read from one place so the web and the
   // Android app cannot tell two stories: the people it watches with their
   // latest alerts, and the guardian watching it.
+  // The scam radar: what a person reviewed, and nothing else.
+  //
+  // radar_candidates holds what the collector found on public sources, and the
+  // schema itself refuses to mark a row approved without a reviewer and a date.
+  // This route reads only the rows that passed that gate, so the screen can
+  // never show an unreviewed feed item as advice.
+  app.get("/api/v1/radar", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data, error } = await supabase
+        .from("radar_candidates")
+        .select("id, title, summary, warning_signs, what_to_do, scam_type, source_name, source_url, source_published_at, reviewed_at")
+        .in("status", ["approved", "published"])
+        .order("source_published_at", { ascending: false, nullsFirst: false })
+        .limit(50);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, entries: data ?? [] });
+    } catch (error: any) {
+      console.error("[Sussbury Radar]:", error?.message || error);
+      return res.status(500).json({ success: false, message: "The radar could not be read right now." });
+    }
+  });
+
   app.get("/api/v1/family/alerts", async (req, res) => {
     const user = await authenticateUser(req, res);
     if (!user) return;

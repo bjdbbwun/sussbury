@@ -11,6 +11,7 @@ import { ReportsScreen } from './components/ReportsScreen';
 import { AcademyScreen } from './components/AcademyScreen';
 import { NotificationsScreen } from './components/NotificationsScreen';
 import { SettingsCenterScreen } from './components/SettingsCenterScreen';
+import { RadarScreen } from './components/RadarScreen';
 import { AboutScreen } from './components/AboutScreen';
 import { HistoryScreen } from './components/shell/HistoryScreen';
 import { FamilyCenterScreen } from './components/FamilyCenterScreen';
@@ -540,7 +541,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     return (
       <AppFrame
       language={language}
-      title={extraScreen === 'about' ? (shellCopy(language).about?.title ?? '') : extraScreen === 'notifications' ? (shellCopy(language).notifications?.title ?? '') : extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : shellTitle()}
+      title={extraScreen === 'about' ? (shellCopy(language).about?.title ?? '') : extraScreen === 'notifications' ? (shellCopy(language).notifications?.title ?? '') : extraScreen === 'reports' ? shellCopy(language).reports?.title ?? '' : extraScreen === 'academy' ? shellCopy(language).academy?.title ?? '' : extraScreen === 'radar' ? (language === 'Arabic' ? 'الرادار' : 'Radar') : shellTitle()}
       active={active}
       onNav={goTab}
       onBack={extraScreen ? () => { setExtraScreen(null); setAlertId(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); } : undefined}
@@ -563,7 +564,9 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       )}
       backLabel={shellCopy(language).back}
     >
-        {extraScreen === 'about' ? (
+        {extraScreen === 'radar' ? (
+          <RadarScreen language={language} onCheck={() => { setExtraScreen(null); setActiveTab('scan'); }} />
+        ) : extraScreen === 'about' ? (
           <AboutScreen language={language} />
         ) : extraScreen === 'notifications' ? (
           <NotificationsScreen language={language} userId={user?.id ?? ''} openAlertId={alertId} />
@@ -628,6 +631,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             onFamily={() => setActiveTab('family')}
             onReports={() => setExtraScreen('reports')}
             onAbout={() => setExtraScreen('about')}
+            onRadar={() => setExtraScreen('radar')}
             onExport={exportCsv}
             onSignOut={() => { void handleLogout(); }}
             onChangePassword={async (next) => {
@@ -750,6 +754,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             onFamily={() => setActiveTab('family')}
             onReports={() => setExtraScreen('reports')}
             onAbout={() => setExtraScreen('about')}
+            onRadar={() => setExtraScreen('radar')}
             onExport={exportCsv}
             onSignOut={() => { void handleLogout(); }}
             onChangePassword={async (next) => {
