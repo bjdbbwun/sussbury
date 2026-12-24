@@ -143,5 +143,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "ui-v2": false
+    }
+  }
 }
