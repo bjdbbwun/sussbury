@@ -39,6 +39,8 @@ export interface FamilyCopy {
   linkFailed: string;
   noAlerts: string;
   sosAlert: string;
+  /** The label for an alert recorded while the SOS button still existed. */
+  sosManual: string;
   threatAlert: string;
 }
 
@@ -79,6 +81,7 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "This invite is not usable.",
     "noAlerts": "No alerts recorded.",
     "sosAlert": "SOS pressed",
+    "sosManual": "Distress request",
     "threatAlert": "Alert recorded"
   },
   "Arabic": {
@@ -117,6 +120,7 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "هذه الدعوة غير صالحة للاستعمال.",
     "noAlerts": "لم يُسجَّل أي تنبيه.",
     "sosAlert": "استغاثة",
+    "sosManual": "طلب نجدة",
     "threatAlert": "تنبيه مسجل"
   },
   "French": {
@@ -155,6 +159,7 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Cette invitation n’est pas utilisable.",
     "noAlerts": "Aucune alerte enregistrée.",
     "sosAlert": "Alerte déclenchée",
+    "sosManual": "Demande d’aide",
     "threatAlert": "Alerte enregistrée"
   },
   "Spanish": {
@@ -193,6 +198,7 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Esta invitación no se puede usar.",
     "noAlerts": "No hay alertas registradas.",
     "sosAlert": "Alerta enviada",
+    "sosManual": "Petición de ayuda",
     "threatAlert": "Alerta registrada"
   },
   "German": {
@@ -231,6 +237,7 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Diese Einladung ist nicht verwendbar.",
     "noAlerts": "Keine Alarme gespeichert.",
     "sosAlert": "Alarm ausgelöst",
+    "sosManual": "Hilferuf",
     "threatAlert": "Alarm gespeichert"
   },
   "Dutch": {
@@ -269,6 +276,7 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Deze uitnodiging is niet te gebruiken.",
     "noAlerts": "Geen meldingen vastgelegd.",
     "sosAlert": "Melding verstuurd",
+    "sosManual": "Hulpverzoek",
     "threatAlert": "Melding vastgelegd"
   }
 };
