@@ -12,7 +12,7 @@
 //   3. consequence what happens if the reader does what the message asks
 //   4. next        two or three ordered steps
 
-import type { MessageReport, MessageSignalCode } from '../message-check';
+import type { MessageReport, MessageSignalCode } from '../message-check.js';
 
 export type PlaybookFamily =
   | 'parcel'

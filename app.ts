@@ -201,6 +201,7 @@ import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/signal-inputs.js";
 import { findHostFamily } from "./src/lib/family.js";
+import { explain } from "./src/lib/explain/layers.js";
 import { submissionRow } from "./src/lib/template/submission.js";
 import { scoreRisk } from "./src/lib/block/risk-score.js";
 import { decide, DEFAULT_BLOCKING_LEVEL } from "./src/lib/block/block-decision.js";
@@ -1813,8 +1814,22 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         deliver: pushDeliverer(supabase),
       });
 
+      // The layers the card draws - the playbook family and stage, the
+      // consequence and the next step - computed here, from the same signals the
+      // verdict came from. One source of truth: the app and the web render what
+      // the server decided instead of each rebuilding it.
+      const messageExplain = explain({
+        report,
+        domainAgeDays: null,
+        reports: numberSummary?.report_count ?? null,
+      });
       return res.json({
         success: true,
+        explain: {
+          playbook: messageExplain.playbook,
+          consequence: messageExplain.consequence,
+          next: messageExplain.next,
+        },
         scan: {
           id: scanId,
           contentType: recordedContentType("message", fromPicture),
@@ -2320,8 +2335,28 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       level: DEFAULT_BLOCKING_LEVEL,
     });
 
+    // The same layers the message path sends, built from the link's own signals:
+    // the playbook family and stage, the consequence and the next step.
+    const linkExplain = explain({
+      report: {
+        verdict: report.verdict === "dangerous" ? "dangerous" : report.verdict === "suspicious" ? "suspicious" : "clean",
+        riskScore: report.riskScore,
+        signals: report.signals as never,
+        link: scanUrl,
+        language,
+        phone: null,
+      },
+      domainAgeDays: domainAge.status === "known" && typeof domainAge.ageDays === "number" ? domainAge.ageDays : null,
+      reports: null,
+    });
+
     return res.json({
       success: true,
+      explain: {
+        playbook: linkExplain.playbook,
+        consequence: linkExplain.consequence,
+        next: linkExplain.next,
+      },
       block: {
         score: blockScore.score,
         signals: blockScore.contributions.map((row) => ({ code: row.code, points: Math.round(row.points) })),
