@@ -35,10 +35,10 @@ const COPY: Record<string, LayerCopy> = {
     playbook: 'كيف يعمل هذا النصاب',
     stageLabel: 'المرحلة التي وصلت إليها الرسالة',
     stages: {
-      hook: 'الانتحال: يدّعي أنه جهة تعرفها',
-      fear: 'التهديد: يخيفك بخسارة أو مهلة',
-      ask: 'الطلب: يطلب خطوة واحدة بسيطة',
-      take: 'الأخذ: يأخذ المال أو الحساب',
+      hook: 'الانتحال، إذ يدّعي أنه جهة تعرفها',
+      fear: 'التهديد، إذ يخيفك بخسارة أو بمهلة',
+      ask: 'الطلب، إذ يطلب خطوة واحدة بسيطة',
+      take: 'الأخذ، إذ يأخذ المال أو الحساب',
     },
     consequence: 'ما سيحدث إن فعلت ما تطلبه',
     outcomes: {
@@ -53,10 +53,10 @@ const COPY: Record<string, LayerCopy> = {
     playbook: 'How this scam runs',
     stageLabel: 'Where this message sits',
     stages: {
-      hook: 'The claim: it says it is someone you know',
-      fear: 'The threat: a loss or a deadline',
-      ask: 'The ask: one simple step',
-      take: 'The take: the money or the account',
+      hook: 'The claim, saying it is someone you know',
+      fear: 'The threat, through a loss or a deadline',
+      ask: 'The ask, one simple step',
+      take: 'The take, the money or the account',
     },
     consequence: 'What happens if you do what it asks',
     outcomes: {
@@ -71,10 +71,10 @@ const COPY: Record<string, LayerCopy> = {
     playbook: 'Comment fonctionne cette arnaque',
     stageLabel: 'Où en est ce message',
     stages: {
-      hook: 'L’usurpation : il se fait passer pour quelqu’un que vous connaissez',
-      fear: 'La menace : une perte ou une échéance',
-      ask: 'La demande : une seule étape simple',
-      take: 'La prise : l’argent ou le compte',
+      hook: 'L’usurpation, en se faisant passer pour quelqu’un que vous connaissez',
+      fear: 'La menace, par une perte ou une échéance',
+      ask: 'La demande, une seule étape simple',
+      take: 'La prise, l’argent ou le compte',
     },
     consequence: 'Ce qui arrive si vous faites ce qu’il demande',
     outcomes: {
@@ -89,10 +89,10 @@ const COPY: Record<string, LayerCopy> = {
     playbook: 'Cómo funciona esta estafa',
     stageLabel: 'En qué punto está este mensaje',
     stages: {
-      hook: 'La suplantación: dice ser alguien que conoces',
-      fear: 'La amenaza: una pérdida o un plazo',
-      ask: 'La petición: un solo paso sencillo',
-      take: 'El cobro: el dinero o la cuenta',
+      hook: 'La suplantación, diciendo ser alguien que conoces',
+      fear: 'La amenaza, con una pérdida o un plazo',
+      ask: 'La petición, un solo paso sencillo',
+      take: 'El cobro, el dinero o la cuenta',
     },
     consequence: 'Qué pasa si haces lo que pide',
     outcomes: {
@@ -107,10 +107,10 @@ const COPY: Record<string, LayerCopy> = {
     playbook: 'So läuft dieser Betrug',
     stageLabel: 'Wo diese Nachricht steht',
     stages: {
-      hook: 'Die Behauptung: es gibt sich als jemand aus, den du kennst',
-      fear: 'Die Drohung: ein Verlust oder eine Frist',
-      ask: 'Die Forderung: ein einziger einfacher Schritt',
-      take: 'Die Beute: das Geld oder das Konto',
+      hook: 'Die Behauptung, es gebe sich als jemand aus, den du kennst',
+      fear: 'Die Drohung, durch einen Verlust oder eine Frist',
+      ask: 'Die Forderung, ein einziger einfacher Schritt',
+      take: 'Die Beute, das Geld oder das Konto',
     },
     consequence: 'Was passiert, wenn du tust, was verlangt wird',
     outcomes: {
@@ -125,10 +125,10 @@ const COPY: Record<string, LayerCopy> = {
     playbook: 'Zo werkt deze oplichting',
     stageLabel: 'Waar dit bericht staat',
     stages: {
-      hook: 'De claim: het zegt iemand te zijn die je kent',
-      fear: 'De dreiging: verlies of een termijn',
-      ask: 'De vraag: één eenvoudige stap',
-      take: 'De buit: het geld of het account',
+      hook: 'De claim, dat het iemand is die je kent',
+      fear: 'De dreiging, met verlies of een termijn',
+      ask: 'De vraag, één eenvoudige stap',
+      take: 'De buit, het geld of het account',
     },
     consequence: 'Wat er gebeurt als je doet wat er gevraagd wordt',
     outcomes: {
@@ -144,18 +144,28 @@ const COPY: Record<string, LayerCopy> = {
 export interface FourLayersProps {
   language: string;
   verdict: string;
-  signals: Array<{ code: string; severity?: string; params?: Record<string, string | number> }>;
+  /** Either the codes alone, or the signals with their severity and params. */
+  signals: Array<string | { code: string; severity?: string; params?: Record<string, string | number> }>;
 }
 
 export function FourLayers({ language, verdict, signals }: FourLayersProps) {
   const copy = COPY[language] ?? COPY.English;
+  // The card passes the codes it was given; a caller that has the whole signal
+  // passes the whole signal. Both are read the same way, so a code can never be
+  // silently dropped as `undefined` and leave the layers empty.
+  const rows = signals.map((signal) =>
+    typeof signal === 'string'
+      ? { code: signal, severity: 'medium' as const, params: undefined }
+      : { code: signal.code, severity: (signal.severity as MessageReport['signals'][number]['severity']) ?? 'medium', params: signal.params },
+  ).filter((row) => Boolean(row.code));
+
   const report: MessageReport = {
     verdict: verdict === 'suspicious' ? 'suspicious' : verdict === 'dangerous' ? 'dangerous' : 'clean',
     riskScore: null,
-    signals: signals.map((signal) => ({
-      code: signal.code as MessageSignalCode,
-      severity: (signal.severity as MessageReport['signals'][number]['severity']) ?? 'medium',
-      params: signal.params,
+    signals: rows.map((row) => ({
+      code: row.code as MessageSignalCode,
+      severity: row.severity,
+      params: row.params,
     })),
     link: null,
     language: 'en',
@@ -163,7 +173,7 @@ export function FourLayers({ language, verdict, signals }: FourLayersProps) {
   };
 
   const explained = explain({ report });
-  const category = matchScam(signals.map((signal) => ({ code: signal.code, severity: signal.severity, params: signal.params })));
+  const category = matchScam(rows.map((row) => ({ code: row.code, severity: row.severity, params: row.params })));
 
   const playbookKnown = Boolean(category) || Boolean(explained.playbook.stage);
   // The outcome is only stated when a signal named one. A dangerous link whose

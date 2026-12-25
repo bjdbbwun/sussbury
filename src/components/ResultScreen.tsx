@@ -149,7 +149,7 @@ export interface ResultScreenProps {
   canSave?: boolean;
   onToggleSaved?: () => void;
   /** The signals the engine fired, so the playbook and the outcome can be read. */
-  signals?: Array<{ code: string; severity?: string; params?: Record<string, string | number> }>;
+  signals?: Array<string | { code: string; severity?: string; params?: Record<string, string | number> }>;
   children?: ReactNode;
 }
 
