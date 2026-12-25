@@ -27,7 +27,15 @@ export const FRESH_DOMAIN_DAYS = 7;
 /** Past this age a domain tells us nothing about urgency. */
 export const AGED_DOMAIN_DAYS = 365;
 
+export type EngineVerdict = 'dangerous' | 'suspicious' | 'clean' | 'unknown';
+
 export interface SignalFacts {
+  /** What the engine said about the message itself. */
+  engineVerdict?: EngineVerdict | null;
+  /** Whether the number or the host was already in the radar feed. */
+  feedHit?: boolean | null;
+  /** How many redirects the link took before it landed. */
+  redirectHops?: number | null;
   /** The registry's reports, already weighted by recency and by family. */
   reports?: WeightedReport[];
   /** The closest template match found in the circle or in known campaigns. */
@@ -56,11 +64,38 @@ function ageSignal(days: number | null | undefined): number {
 }
 
 /** The facts as 0..1 signals. A fact that was not measured is left out. */
+/** Redirect chains: none is nothing, two is a redirection habit, four is a cloak. */
+export const REDIRECT_SATURATION = 4;
+
+function engineSignal(verdict: EngineVerdict | null | undefined): number {
+  if (verdict === 'dangerous') return 1;
+  if (verdict === 'suspicious') return 0.6;
+  return 0;
+}
+
 export function toSignals(facts: SignalFacts): RiskSignals {
   const signals: RiskSignals = {};
 
+  if (facts.engineVerdict) {
+    const engine = engineSignal(facts.engineVerdict);
+    if (engine > 0) signals.engine = engine;
+  }
+
+  // A hit in the radar feed is a report that reached us before this person did,
+  // so it is weighed with the reports and never instead of them.
+  // A hit in the radar feed is a report that reached us before this person did,
+  // so it fills the reports signal to the top and is never counted instead of a
+  // measured report.
+  if (facts.feedHit === true) signals.reports = 1;
+
+  // A chain: numbers working one campaign, or a link that hides where it lands.
+  // Two hops is a redirection habit, four is a cloak.
+  if (typeof facts.redirectHops === 'number' && Number.isFinite(facts.redirectHops) && facts.redirectHops > 0) {
+    signals.network = Math.max(signals.network ?? 0, unit(facts.redirectHops / REDIRECT_SATURATION));
+  }
+
   if (facts.reports && facts.reports.length > 0) {
-    signals.reports = unit(weightedScore(facts.reports) / REPORT_SATURATION);
+    signals.reports = Math.max(signals.reports ?? 0, unit(weightedScore(facts.reports) / REPORT_SATURATION));
   }
 
   const similarity = facts.bestTemplateSimilarity;

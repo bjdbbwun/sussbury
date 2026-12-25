@@ -55,10 +55,10 @@ test('no single signal can raise a warning, whatever it is worth', () => {
   }
 });
 
-test('all five signals together reach 100 and can block', () => {
-  const scored = scoreRisk({ reports: 1, template: 1, network: 1, institution: 1, domainAge: 1 });
+test('all six signals together reach 100 and can block', () => {
+  const scored = scoreRisk({ engine: 1, reports: 1, template: 1, network: 1, institution: 1, domainAge: 1 });
   assert.equal(scored.score, 100);
-  assert.equal(scored.signalsUsed, 5);
+  assert.equal(scored.signalsUsed, 6);
   const decision = decide({ score: scored.score, signalsUsed: scored.signalsUsed, evidence: ['reported_network'] });
   assert.equal(decision.band, 'block');
   assert.equal(decision.autoBlock, true);
@@ -111,7 +111,7 @@ test('the person picks the level, and each level moves the line', () => {
 });
 
 test('a block is written with its number, category, score and signals', () => {
-  const scored = scoreRisk({ reports: 1, template: 1, network: 0.8 });
+  const scored = scoreRisk({ engine: 1, reports: 1, template: 1, network: 0.8 });
   const decision = decide({ score: scored.score, signalsUsed: scored.signalsUsed, evidence: ['known_template'] });
   const record = blockedFrom('+212600000000', scored.score, decision, '2026-12-25T00:00:00Z', {
     category: 'parcel_fee',
@@ -122,7 +122,7 @@ test('a block is written with its number, category, score and signals', () => {
   assert.equal(record.category, 'parcel_fee');
   assert.equal(record.source, 'algorithm');
   assert.equal(record.releasedAt, null);
-  assert.deepEqual(record.signals, ['reports', 'template', 'network']);
+  assert.deepEqual(record.signals, ['engine', 'reports', 'template', 'network']);
   assert.equal(isBlocked(record), true);
 });
 
@@ -186,6 +186,38 @@ test('repeated corrections stop at the floor instead of deleting a signal', () =
   assert.ok(Math.abs(total(weights) - 100) < 0.01);
 });
 
+test('the engine verdict is a signal now, and still cannot block alone', () => {
+  const dangerous = scoreRisk({ engine: 1 });
+  assert.equal(dangerous.signalsUsed, 1);
+  assert.ok(dangerous.score > 0 && dangerous.score < LEVEL_RULES.conclusive.warnAt);
+  assert.equal(decide({ score: dangerous.score, signalsUsed: 1, evidence: ['known_template'] }).autoBlock, false);
+  const both = scoreRisk({ engine: 1, template: 1 });
+  assert.ok(both.score >= 40);
+  assert.equal(toSignals({ engineVerdict: 'dangerous' }).engine, 1);
+  assert.equal(toSignals({ engineVerdict: 'suspicious' }).engine, 0.6);
+  assert.equal(toSignals({ engineVerdict: 'clean' }).engine, undefined);
+});
+
+test('a scan fact reaches the score: feed hit, redirect chain, domain age, campaign size', () => {
+  const feed = toSignals({ feedHit: true });
+  assert.equal(feed.reports, 1);
+  const redirects = toSignals({ redirectHops: 2 });
+  assert.ok((redirects.network ?? 0) > 0 && (redirects.network ?? 0) < 1);
+  const cloaked = toSignals({ redirectHops: 6 });
+  assert.equal(cloaked.network, 1);
+  const campaign = toSignals({ networkSize: 4 });
+  assert.ok((campaign.network ?? 0) > 0);
+  const everything = scoreRisk(toSignals({
+    engineVerdict: 'dangerous',
+    feedHit: true,
+    redirectHops: 3,
+    domainAgeDays: 2,
+    claimsInstitution: true,
+    officialChannel: false,
+  }));
+  assert.equal(everything.signalsUsed >= 4, true);
+});
+
 test('the score does not depend on the order the signals arrive in', () => {
   const a = scoreRisk({ reports: 0.4, template: 0.9, network: 0.2 });
   const b = scoreRisk({ network: 0.2, template: 0.9, reports: 0.4 });
@@ -231,6 +263,7 @@ test('only three things are conclusive, and a fresh domain is not one of them', 
 
 test('the whole path: a fresh-domain parcel scam blocks, a doctor never does', () => {
   const scamFacts = {
+    engineVerdict: 'dangerous' as const,
     reports: [
       { fromFamily: true, weight: 1 },
       { fromFamily: false, weight: 0.8 },

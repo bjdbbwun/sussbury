@@ -14,20 +14,25 @@
 //   2. Every signal is 0..1 before it is weighed, so a big report count and a
 //      template match are compared on the same scale, not on their units.
 
-export type RiskSignalCode = 'reports' | 'template' | 'network' | 'institution' | 'domainAge';
+export type RiskSignalCode = 'engine' | 'reports' | 'template' | 'network' | 'institution' | 'domainAge';
 
 export type RiskSignals = Partial<Record<RiskSignalCode, number>>;
 
 /** Every signal, in a fixed order, so a score never depends on key order. */
-export const RISK_SIGNALS: RiskSignalCode[] = ['reports', 'template', 'network', 'institution', 'domainAge'];
+export const RISK_SIGNALS: RiskSignalCode[] = ['engine', 'reports', 'template', 'network', 'institution', 'domainAge'];
 
 /** What each signal is worth when it is fully present. The five sum to 100. */
 export const RISK_WEIGHTS: Record<RiskSignalCode, number> = {
-  reports: 30,
-  template: 25,
-  network: 20,
-  institution: 10,
-  domainAge: 15,
+  // The engine's own verdict, so a message it already calls dangerous is not
+  // invisible to the block decision. Weighed below the ceiling on purpose: it is
+  // one opinion about the message, and a block also needs a fact about the
+  // number or the campaign.
+  engine: 25,
+  reports: 25,
+  template: 20,
+  network: 15,
+  institution: 5,
+  domainAge: 10,
 };
 
 /** The ceiling one signal can reach: below the first band, by design. */
