@@ -184,7 +184,7 @@ import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
 import { nameOnlyImpersonation } from "./moroccan-brands.js";
-import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type LeadEvidence, type Signal, type SignalReport } from "./signals.js";
+import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, isAuthoritativeFeed, parentDomainKeys, registrableDomain, threatLookupKeys, type LeadEvidence, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { loadBrandTemplates, type TemplateStore } from "./src/lib/brand-template-store.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
@@ -2234,9 +2234,23 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // domain age, the redirect chain the page walk followed, and the engine's
     // own verdict. Nothing is measured twice and nothing is invented: a fact the
     // scan could not get simply does not contribute.
+    // Which body listed this host, when the listing came from one whose finding
+    // stands on its own. A community feed sets nothing here, so it still only
+    // raises suspicion.
+    const authoritativeFeed =
+      report.signals
+        .filter(
+          (signal) =>
+            signal.code === "LISTED_BLOCKLIST" &&
+            signal.severity === "high" &&
+            isAuthoritativeFeed(String((signal.params as any)?.source ?? "")),
+        )
+        .map((signal) => String((signal.params as any)?.source))[0] ?? null;
+
     const blockFacts = fromLinkScan({
       domainAge,
       redirects: report.redirects ?? [],
+      authoritativeFeed,
       engineVerdict:
         report.verdict === "dangerous"
           ? "dangerous"
@@ -2264,6 +2278,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         band: blockDecision.band,
         autoBlock: blockDecision.autoBlock,
         evidence: blockDecision.evidence,
+        // The feed that made the finding, so the record names the body and not
+        // just "a list".
+        evidenceFeed: authoritativeFeed,
         level: blockDecision.level,
       },
       scan: {

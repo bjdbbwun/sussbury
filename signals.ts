@@ -1360,6 +1360,24 @@ export const LEAD_ONLY_FEEDS = new Set([
 ]);
 
 /**
+ * The feeds whose listing is a finding, not a hint.
+ *
+ * A CERT publishes a host because it investigated it and stands behind the
+ * answer; that is a different act from a community feed reposting what its
+ * users sent. Only the feeds named here can carry a block on their own. The
+ * rest, including the lead-only feeds above and the scraped community lists,
+ * raise suspicion and still need something else to agree with them.
+ *
+ * Adding a name here is a product decision about who is trusted to condemn a
+ * host, so the list stays short and explicit.
+ */
+export const AUTHORITATIVE_FEEDS = new Set(["cert_polska"]);
+
+export function isAuthoritativeFeed(source: string | null | undefined): boolean {
+  return AUTHORITATIVE_FEEDS.has(String(source ?? "").trim().toLowerCase());
+}
+
+/**
  * A live lead: an answer from a list we query during the scan rather than one
  * we store. Same weight as a lead-only feed, and it never reaches dangerous on
  * its own, because a list entry is still a list entry.

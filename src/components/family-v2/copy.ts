@@ -46,6 +46,7 @@ export interface FamilyCopy {
   evTemplate: string;
   evNetwork: string;
   evOfficial: string;
+  evAuthoritative: string;   // «مُدرج على قائمة {feed}»
   invalidNumber: string;
   levelRule: string;        // «يُحجب الرقم عندما تتجاوز درجته {score} من 100 مع دليل قاطع.»
   savedNote: string;
@@ -172,6 +173,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'قالب معروف',
     evNetwork: 'شبكة أرقام مبلَّغ عنها',
     evOfficial: 'انتحال مؤسسة',
+    evAuthoritative: 'مُدرج على قائمة {feed}',
     invalidNumber: 'أدخل رقمًا صحيحًا.',
     levelRule: 'يُحجب الرقم عندما تتجاوز درجته {score} من 100، مع دليل قاطع.',
     savedNote: 'الحجب محفوظ على هذا الجهاز.',
@@ -276,6 +278,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Known template',
     evNetwork: 'Reported number network',
     evOfficial: 'Impersonating an institution',
+    evAuthoritative: 'Listed by {feed}',
     invalidNumber: 'Enter a valid number.',
     levelRule: 'A number is blocked when its score passes {score} of 100 with conclusive evidence.',
     savedNote: 'Blocks are kept on this device.',
@@ -380,6 +383,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Modèle connu',
     evNetwork: 'Réseau de numéros signalés',
     evOfficial: 'Usurpation d’une institution',
+    evAuthoritative: 'Inscrit sur la liste de {feed}',
     invalidNumber: 'Saisissez un numéro valide.',
     levelRule: 'Un numéro est bloqué quand son score dépasse {score} sur 100 avec une preuve concluante.',
     savedNote: 'Les blocages sont conservés sur cet appareil.',
@@ -484,6 +488,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Plantilla conocida',
     evNetwork: 'Red de números denunciados',
     evOfficial: 'Suplantación de una institución',
+    evAuthoritative: 'Incluido en la lista de {feed}',
     invalidNumber: 'Introduce un número válido.',
     levelRule: 'El número se bloquea cuando su puntuación supera {score} de 100 con prueba concluyente.',
     savedNote: 'Los bloqueos se guardan en este dispositivo.',
@@ -588,6 +593,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Bekannte Vorlage',
     evNetwork: 'Netz gemeldeter Nummern',
     evOfficial: 'Vortäuschen einer Institution',
+    evAuthoritative: 'Gelistet bei {feed}',
     invalidNumber: 'Gib eine gültige Nummer ein.',
     levelRule: 'Eine Nummer wird blockiert, wenn ihr Wert {score} von 100 überschreitet und ein eindeutiger Beleg vorliegt.',
     savedNote: 'Blockierungen bleiben auf diesem Gerät.',
@@ -692,6 +698,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Bekende sjabloon',
     evNetwork: 'Netwerk van gemelde nummers',
     evOfficial: 'Nabootsing van een instelling',
+    evAuthoritative: 'Vermeld door {feed}',
     invalidNumber: 'Voer een geldig nummer in.',
     levelRule: 'Een nummer wordt geblokkeerd als de score boven {score} van 100 komt met sluitend bewijs.',
     savedNote: 'Blokkades blijven op dit apparaat.',

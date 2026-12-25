@@ -45,10 +45,16 @@ export function BlockingPanel({ language }: { language: Language }) {
     saveBlockStore(next);
   }, []);
 
-  const evidenceWord = (evidence: ConclusiveEvidence): string =>
+  // A listing names the body that made it: "a list" is not a reason a person can
+  // weigh. The feed id comes from the block record, and the labels here are the
+  // same names the verdict card uses for those sources.
+  const FEED_NAME: Record<string, string> = { cert_polska: 'CERT Polska' };
+  const evidenceWord = (evidence: ConclusiveEvidence, feed?: string | null): string =>
     evidence === 'known_template' ? t.evTemplate
       : evidence === 'reported_network' ? t.evNetwork
-        : t.evOfficial;
+        : evidence === 'authoritative_listing'
+          ? t.evAuthoritative.replace('{feed}', FEED_NAME[String(feed ?? '')] ?? 'CERT Polska')
+          : t.evOfficial;
 
   const levelLabel = (level: BlockingLevel): string =>
     level === 'conclusive' ? t.levelConclusive : level === 'strict' ? t.levelStrict : t.levelWarnOnly;
@@ -146,7 +152,7 @@ export function BlockingPanel({ language }: { language: Language }) {
                 </p>
                 {record.evidence.length > 0 ? (
                   <p className="text-[11px]" style={{ color: C.ink3 }}>
-                    {t.evidenceLabel}: {record.evidence.map(evidenceWord).join('، ')}
+                    {t.evidenceLabel}: {record.evidence.map((item) => evidenceWord(item, record.evidenceSource)).join('، ')}
                   </p>
                 ) : null}
               </li>
