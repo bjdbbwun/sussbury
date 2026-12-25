@@ -19,15 +19,21 @@ import java.util.List;
  * The number list, on the device.
  *
  * One file, `number,severity,category,report_count,distinct_installations,sources`,
- * published by Tersok and downloaded from GitHub. It is read here, on the
+ * published by Tersok and downloaded from the app's own host. It is read here, on the
  * phone, and never through our API: the point is that a call is screened when
  * the server is down. A failed download changes nothing, because the last copy
  * on disk stays where it is.
  */
 public final class Blocklist {
 
-    public static final String URL =
-            "https://raw.githubusercontent.com/bjdbbwun/sussbury/main/blocklist/list.csv";
+    /**
+     * The list comes from the app's own host, not from GitHub. It used to be a
+     * link to the repository's raw file, which stopped answering the day the
+     * repository went private - and a private repository is where this app's
+     * source belongs. The host is the one the API already talks to, so there is
+     * one address to change if the app ever moves.
+     */
+    public static final String URL = Api.BASE + "/blocklist/list.csv";
     private static final String FILE = "list.csv";
     private static final String SEED = "seed.csv";
 
