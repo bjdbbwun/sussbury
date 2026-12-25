@@ -238,6 +238,8 @@ import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/signal-inputs.js";
 import { findHostFamily } from "./src/lib/family.js";
+import { findOfficialSender } from "./src/lib/official-senders.js";
+import { parseMoroccanNumbers } from "./src/lib/moroccan-numbers.js";
 import { explain } from "./src/lib/explain/layers.js";
 import { isPushEndpoint } from "./src/lib/push-endpoint.js";
 import { LOGIN_RETRY_MINUTES, LOGIN_WINDOW_MINUTES, loginLocked } from "./src/lib/login-lock.js";
@@ -1167,6 +1169,13 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const spoof = spoofRiskSignal(
         sharedLookup?.status === "found" ? sharedLookup.summary : null,
       );
+      // The registry the message path already reads: a number an institution
+      // publishes for its customers. Without this, a bank's own published line
+      // came back as "0 reports, nothing known" - the weaker answer, and the one
+      // that makes a person doubt the real number instead of the fake one.
+      const officialNumber = target.kind === "phone"
+        ? findOfficialSender(parseMoroccanNumbers(target.value)[0] as never)
+        : null;
       // This person's report only. The shared spam count is a separate result,
       // sourced from existing report references and their time-decayed weights.
       const { data, error } = await supabase
@@ -1195,6 +1204,19 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         },
         spoofRisk: Boolean(spoof),
         spoofNote: spoof ? spoof.code : null,
+        // A published line is a fact about the number, not a clean bill of
+        // health: it says whose number it is, and it is the answer to "is this
+        // really my bank's number?".
+        official: officialNumber
+          ? {
+              institution: officialNumber.institution,
+              institutionAr: officialNumber.institutionAr,
+              purpose: officialNumber.purpose,
+              purposeAr: officialNumber.purposeAr,
+              category: officialNumber.category,
+              source: officialNumber.source ?? null,
+            }
+          : null,
         reportedNumber: sharedLookup?.status === "found"
           ? {
               report_count: sharedLookup.summary.report_count,

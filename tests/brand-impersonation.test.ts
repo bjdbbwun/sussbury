@@ -94,3 +94,20 @@ test('a brand beside a trust word reaches dangerous even when the page was never
   const brandOnly: Signal[] = [{ code: 'BRAND_IMPERSONATION', severity: 'high', params: { brand: 'CIH Bank' } }];
   assert.notEqual(decideVerdict(brandOnly, false, []).verdict, 'dangerous');
 });
+
+// The credential-harvesting case: a live page with a password field whose title
+// claims a brand that does not own the domain. Two independent facts about the
+// same page, and it used to need three before it could reach dangerous, so a real
+// "Sign in - Google Accounts" page on a host called owa.inboxadmin.org stopped at
+// suspicious.
+test('a password field under a claimed brand is dangerous', () => {
+  const signals: Signal[] = [
+    { code: 'CONTENT_BRAND_TITLE', severity: 'medium', params: { brand: 'Google' } },
+    { code: 'PAGE_PASSWORD_FIELD', severity: 'medium', params: {} },
+    { code: 'CERT_AGE_NEW', severity: 'medium', params: { days: 1 } },
+  ];
+  assert.equal(decideVerdict(signals, true, []).verdict, 'dangerous');
+  // The same page without the password field is not: a title alone is a claim.
+  const titleOnly = signals.filter((signal) => signal.code !== 'PAGE_PASSWORD_FIELD');
+  assert.notEqual(decideVerdict(titleOnly, true, []).verdict, 'dangerous');
+});
