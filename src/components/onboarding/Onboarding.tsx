@@ -30,6 +30,7 @@ const LOCAL = {
     skip: 'تخطٍّ الآن',
     nameLabel: 'الاسم',
     profileError: 'لم يُحفظ الاسم. أعد المحاولة بعد قليل.',
+    termsFailed: 'لم يُسجَّل موافقتك. أعد المحاولة بعد قليل.',
     notifAsked: 'تم',
     notifBlocked: 'التنبيهات موقوفة في هذا المتصفح. يمكنك تشغيلها من إعدادات الموقع.',
     notifUnsupported: 'المتصفح لا يسمح بهذا التنبيه.',
@@ -42,6 +43,7 @@ const LOCAL = {
     skip: 'Skip for now',
     nameLabel: 'Name',
     profileError: 'The name was not saved. Try again in a moment.',
+    termsFailed: 'Your agreement was not recorded. Try again in a moment.',
     notifAsked: 'Done',
     notifBlocked: 'Notifications are blocked in this browser. You can turn them on in the site settings.',
     notifUnsupported: 'This browser does not offer that notification.',
@@ -54,6 +56,7 @@ const LOCAL = {
     skip: 'Passer pour l’instant',
     nameLabel: 'Nom',
     profileError: 'Le nom n’a pas été enregistré. Réessayez dans un instant.',
+    termsFailed: 'Votre accord n’a pas été enregistré. Réessayez dans un instant.',
     notifAsked: 'Terminé',
     notifBlocked: 'Les notifications sont bloquées dans ce navigateur. Vous pouvez les activer dans les réglages du site.',
     notifUnsupported: 'Ce navigateur ne propose pas cette notification.',
@@ -66,6 +69,7 @@ const LOCAL = {
     skip: 'Omitir por ahora',
     nameLabel: 'Nombre',
     profileError: 'El nombre no se ha guardado. Inténtalo de nuevo en un momento.',
+    termsFailed: 'Tu acuerdo no se ha registrado. Inténtalo de nuevo en un momento.',
     notifAsked: 'Hecho',
     notifBlocked: 'Las notificaciones están bloqueadas en este navegador. Puedes activarlas en los ajustes del sitio.',
     notifUnsupported: 'Este navegador no ofrece esa notificación.',
@@ -78,6 +82,7 @@ const LOCAL = {
     skip: 'Erst einmal überspringen',
     nameLabel: 'Name',
     profileError: 'Der Name wurde nicht gespeichert. Versuch es gleich noch einmal.',
+    termsFailed: 'Deine Zustimmung wurde nicht gespeichert. Versuch es gleich noch einmal.',
     notifAsked: 'Fertig',
     notifBlocked: 'Benachrichtigungen sind in diesem Browser blockiert. Du kannst sie in den Website-Einstellungen erlauben.',
     notifUnsupported: 'Dieser Browser bietet diese Benachrichtigung nicht an.',
@@ -90,6 +95,7 @@ const LOCAL = {
     skip: 'Nu overslaan',
     nameLabel: 'Naam',
     profileError: 'De naam is niet opgeslagen. Probeer het zo opnieuw.',
+    termsFailed: 'Je toestemming is niet vastgelegd. Probeer het zo opnieuw.',
     notifAsked: 'Klaar',
     notifBlocked: 'Meldingen zijn geblokkeerd in deze browser. Je kunt ze aanzetten in de site-instellingen.',
     notifUnsupported: 'Deze browser biedt die melding niet aan.',
@@ -156,6 +162,29 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
       setStep(3);
     } catch {
       setError(t.profileError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // The agreement is a fact about the account, so it is written by the server and
+  // not by this device. If it does not land, the person stays on the step and is
+  // told, rather than being walked past a consent that was never recorded.
+  const acceptTerms = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/v1/profile', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acceptTerms: true }),
+      });
+      if (!response.ok) throw new Error(`terms ${response.status}`);
+      onDone();
+    } catch {
+      setError(t.termsFailed);
     } finally {
       setBusy(false);
     }
@@ -307,7 +336,7 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
               </button>
             </div>
           ) : null}
-          {step === 3 ? <PrimaryButton label={c.termsAccept} type="button" disabled={!agreed} onClick={onDone} /> : null}
+          {step === 3 ? <PrimaryButton label={c.termsAccept} type="button" disabled={!agreed || busy} onClick={() => void acceptTerms()} /> : null}
         </footer>
       </div>
     </div>

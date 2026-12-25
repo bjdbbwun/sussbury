@@ -58,11 +58,15 @@ export function JoinCircle({ language, onJoined }: { language: Language; onJoine
       }
       const reason = String(body?.code ?? '');
       const message =
-        reason === 'invalid_invite' ? t.joinWrong
-          : reason === 'already_linked' ? t.joinAlready
-            : reason === 'self_link' ? t.joinSelf
-              : reason === 'not_a_guardian' ? t.joinNotGuardian
-                : t.joinFailed;
+        reason === 'invite_not_found' ? t.joinNotFound
+          : reason === 'invite_used' ? t.joinUsed
+            : reason === 'invite_expired' ? t.joinExpired
+              : reason === 'invite_other_account' ? t.joinOtherAccount
+                : reason === 'invalid_invite' ? t.joinWrong
+                  : reason === 'already_linked' ? t.joinAlready
+                    : reason === 'self_link' ? t.joinSelf
+                      : reason === 'not_a_guardian' ? t.joinNotGuardian
+                        : t.joinFailed;
       setState({ kind: 'error', message });
     } catch {
       setState({ kind: 'error', message: t.joinFailed });

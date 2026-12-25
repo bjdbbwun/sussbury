@@ -55,6 +55,10 @@ export interface FamilyCopy {
   joinAction: string;
   joinWorking: string;
   joinWrong: string;
+  joinNotFound: string;
+  joinUsed: string;
+  joinExpired: string;
+  joinOtherAccount: string;
   joinAlready: string;
   joinSelf: string;
   joinNotGuardian: string;
@@ -138,6 +142,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'انضم',
     joinWorking: 'جارٍ التحقق…',
     joinWrong: 'الرمز غير صحيح أو انتهت صلاحيته.',
+    joinNotFound: 'لا يوجد رمز بهذا الشكل. تحقّق من الحروف ثم أعد المحاولة.',
+    joinUsed: 'هذا الرمز استُخدم من قبل. اطلب رمزًا جديدًا ممّن أرسله.',
+    joinExpired: 'انتهت صلاحية هذا الرمز. اطلب رمزًا جديدًا ممّن أرسله.',
+    joinOtherAccount: 'هذا الرمز أُرسل إلى حساب آخر. سجّل الدخول بالحساب الذي وصل إليه الرمز.',
     joinAlready: 'هذا الحساب مرتبط بدائرة بالفعل.',
     joinSelf: 'لا يمكن ربط حسابك بحسابك.',
     joinNotGuardian: 'هذه الدعوة ليست دعوة وليّ.',
@@ -238,6 +246,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Join',
     joinWorking: 'Checking…',
     joinWrong: 'That code is wrong or has expired.',
+    joinNotFound: 'No code looks like that. Check the letters and try again.',
+    joinUsed: 'That code has already been used. Ask for a new one.',
+    joinExpired: 'That code has expired. Ask for a new one.',
+    joinOtherAccount: 'That code was sent to a different account. Sign in with the account that received it.',
     joinAlready: 'This account is already in a circle.',
     joinSelf: 'You cannot link your account to itself.',
     joinNotGuardian: 'This invitation is not a guardian invitation.',
@@ -338,6 +350,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Rejoindre',
     joinWorking: 'Vérification…',
     joinWrong: 'Ce code est faux ou a expiré.',
+    joinNotFound: 'Aucun code ne ressemble à cela. Vérifiez les lettres et réessayez.',
+    joinUsed: 'Ce code a déjà été utilisé. Demandez-en un nouveau.',
+    joinExpired: 'Ce code a expiré. Demandez-en un nouveau.',
+    joinOtherAccount: 'Ce code a été envoyé à un autre compte. Connectez-vous avec le compte qui l’a reçu.',
     joinAlready: 'Ce compte fait déjà partie d’un cercle.',
     joinSelf: 'Vous ne pouvez pas lier votre compte à lui-même.',
     joinNotGuardian: 'Cette invitation n’est pas une invitation de tuteur.',
@@ -438,6 +454,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Unirse',
     joinWorking: 'Comprobando…',
     joinWrong: 'Ese código es incorrecto o ha caducado.',
+    joinNotFound: 'Ningún código es así. Revisa las letras e inténtalo otra vez.',
+    joinUsed: 'Ese código ya se usó. Pide uno nuevo.',
+    joinExpired: 'Ese código ha caducado. Pide uno nuevo.',
+    joinOtherAccount: 'Ese código se envió a otra cuenta. Entra con la cuenta que lo recibió.',
     joinAlready: 'Esta cuenta ya está en un círculo.',
     joinSelf: 'No puedes vincular tu cuenta consigo misma.',
     joinNotGuardian: 'Esta invitación no es una invitación de tutor.',
@@ -538,6 +558,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Beitreten',
     joinWorking: 'Wird geprüft…',
     joinWrong: 'Dieser Code ist falsch oder abgelaufen.',
+    joinNotFound: 'So sieht kein Code aus. Prüfe die Buchstaben und versuche es erneut.',
+    joinUsed: 'Dieser Code wurde schon benutzt. Bitte um einen neuen.',
+    joinExpired: 'Dieser Code ist abgelaufen. Bitte um einen neuen.',
+    joinOtherAccount: 'Dieser Code wurde an ein anderes Konto geschickt. Melde dich mit dem Konto an, das ihn bekommen hat.',
     joinAlready: 'Dieses Konto ist bereits in einem Kreis.',
     joinSelf: 'Du kannst dein Konto nicht mit sich selbst verknüpfen.',
     joinNotGuardian: 'Diese Einladung ist keine Einladung als Betreuer.',
@@ -638,6 +662,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Deelnemen',
     joinWorking: 'Bezig met controleren…',
     joinWrong: 'Die code is onjuist of verlopen.',
+    joinNotFound: 'Zo ziet geen code eruit. Controleer de letters en probeer het opnieuw.',
+    joinUsed: 'Deze code is al gebruikt. Vraag een nieuwe.',
+    joinExpired: 'Deze code is verlopen. Vraag een nieuwe.',
+    joinOtherAccount: 'Deze code is naar een ander account gestuurd. Log in met het account dat hem heeft gekregen.',
     joinAlready: 'Dit account zit al in een kring.',
     joinSelf: 'Je kunt je account niet aan zichzelf koppelen.',
     joinNotGuardian: 'Deze uitnodiging is geen uitnodiging als begeleider.',

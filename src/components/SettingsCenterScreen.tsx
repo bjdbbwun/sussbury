@@ -52,6 +52,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'تم التغيير.',
     failed: 'لم يتم التغيير. تحقق من كلمة المرور الجديدة.',
     deleteAccount: 'حذف الحساب',
+    termsAcceptedOn: 'وافقت على الشروط في',
     exportCsv: 'تصدير السجل CSV',
   },
   en: {
@@ -84,6 +85,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Changed.',
     failed: 'Not changed. Check the new password.',
     deleteAccount: 'Delete account',
+    termsAcceptedOn: 'Accepted the terms on',
     exportCsv: 'Export history as CSV',
   },
   fr: {
@@ -116,6 +118,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Modifié.',
     failed: 'Non modifié. Vérifiez le nouveau mot de passe.',
     deleteAccount: 'Supprimer le compte',
+    termsAcceptedOn: 'Conditions acceptées le',
     exportCsv: 'Exporter l’historique en CSV',
   },
   es: {
@@ -148,6 +151,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Cambiado.',
     failed: 'No se cambió. Revisa la contraseña nueva.',
     deleteAccount: 'Eliminar la cuenta',
+    termsAcceptedOn: 'Términos aceptados el',
     exportCsv: 'Exportar el historial en CSV',
   },
   de: {
@@ -180,6 +184,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Geändert.',
     failed: 'Nicht geändert. Prüf das neue Passwort.',
     deleteAccount: 'Konto löschen',
+    termsAcceptedOn: 'Bedingungen akzeptiert am',
     exportCsv: 'Verlauf als CSV exportieren',
   },
   nl: {
@@ -212,6 +217,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Gewijzigd.',
     failed: 'Niet gewijzigd. Controleer het nieuwe wachtwoord.',
     deleteAccount: 'Account verwijderen',
+    termsAcceptedOn: 'Voorwaarden geaccepteerd op',
     exportCsv: 'Geschiedenis als CSV exporteren',
   },
 };
@@ -221,7 +227,7 @@ export interface SettingsCenterProps {
   theme: 'light' | 'dark';
   onTheme: (theme: 'light' | 'dark') => void;
   onLanguage: (language: Language) => void;
-  profile: { full_name?: string | null } | null;
+  profile: { full_name?: string | null; phone?: string | null; terms_accepted_at?: string | null } | null;
   email: string;
   onNotifications: () => void;
   onFamily: () => void;
@@ -312,6 +318,21 @@ export function SettingsCenterScreen({
     </button>
   );
 
+  // The date the person agreed to the terms, read back from the server. A second
+  // device sees the same date, which is the whole point of keeping it there.
+  const acceptedAt = (profile as { terms_accepted_at?: string | null } | null)?.terms_accepted_at ?? null;
+  let acceptedOn: string | null = null;
+  if (acceptedAt) {
+    const when = new Date(acceptedAt);
+    if (!Number.isNaN(when.getTime())) {
+      try {
+        acceptedOn = new Intl.DateTimeFormat(LANG[language] ?? 'ar', { dateStyle: 'medium' }).format(when);
+      } catch {
+        acceptedOn = when.toISOString().slice(0, 10);
+      }
+    }
+  }
+
   return (
     <div className="space-y-4 pb-6" style={{ color: C.ink }}>
       <section className="flex items-center gap-3 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
@@ -323,6 +344,12 @@ export function SettingsCenterScreen({
           <span className="block truncate text-[12px]" style={{ color: C.ink3 }} dir="ltr">{email}</span>
         </span>
       </section>
+
+      {acceptedOn ? (
+        <p className="-mt-1 px-1 text-[11.5px]" style={{ color: C.ink3 }}>
+          {t.termsAcceptedOn} <span>{acceptedOn}</span>
+        </p>
+      ) : null}
 
       <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
         <button type="button" onClick={() => setEditing((open) => !open)} className="flex w-full items-center justify-between gap-2 text-start">

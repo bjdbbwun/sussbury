@@ -126,6 +126,51 @@ function familyErrorCode(message: string): { code: string; status: number } {
   return { code: "family_failed", status: 503 };
 }
 
+/**
+ * Why an invite was refused, for the sentence on the screen.
+ *
+ * accept_family_invite answers one sentence for every failure so a guessed code
+ * cannot be told apart from a real one. That leaves the person who was actually
+ * sent the code with nothing to act on, so this reads the invite row after the
+ * refusal and names the reason - but only for the code that was just tried, and
+ * only after the function has counted the attempt. Returns null when the row
+ * says nothing useful, which keeps the old single sentence.
+ */
+async function inviteFailureReason(
+  supabase: SupabaseClient,
+  rawCode: string,
+  callerEmail: string,
+): Promise<string | null> {
+  const code = rawCode.trim();
+  // The column is text and the query is a filter, so anything that is not a code
+  // character is not a code and never reaches the query.
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(code)) return "invite_not_found";
+  try {
+    const { data: byCode } = await supabase
+      .from("family_invites")
+      .select("guardian_id, invitee_email, expires_at, accepted_at")
+      .eq("code", code.toUpperCase())
+      .maybeSingle();
+    let invite = byCode as { guardian_id?: string; invitee_email?: string; expires_at?: string; accepted_at?: string | null } | null;
+    if (!invite) {
+      const { data: byToken } = await supabase
+        .from("family_invites")
+        .select("guardian_id, invitee_email, expires_at, accepted_at")
+        .eq("token", code.toLowerCase())
+        .maybeSingle();
+      invite = byToken as typeof invite;
+    }
+    if (!invite) return "invite_not_found";
+    if (invite.accepted_at) return "invite_used";
+    if (invite.expires_at && new Date(invite.expires_at).getTime() < Date.now()) return "invite_expired";
+    if (callerEmail && String(invite.invitee_email ?? "").toLowerCase() !== callerEmail) return "invite_other_account";
+    return null;
+  } catch (err: any) {
+    console.error("[Sussbury Invite Reason]:", err?.message || err);
+    return null;
+  }
+}
+
 import { checkMessage } from "./src/lib/message-check.js";
 import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
@@ -2950,7 +2995,21 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // the wrong hands is not enough to attach an account.
       if (code) {
         const { data, error } = await asUser.rpc("accept_family_invite", { p_token: code });
-        if (error) throw error;
+        if (error) {
+          // The database answers every way an invite can fail with one sentence,
+          // on purpose: a stranger holding a guessed code must not learn from the
+          // reply whether that code exists. The person who holds the code still
+          // needs to know what to do about it, so the reason is read here, from
+          // the invite itself, after the attempt has already been counted by the
+          // function's own limiter. Nothing is decided here - the link is still
+          // the database's call, and this only picks the sentence.
+          const reason = await inviteFailureReason(getSupabaseAdmin(), code, String((user as any)?.email ?? "").toLowerCase());
+          if (reason) {
+            console.error("[Sussbury Family Link]:", error.message, reason);
+            return res.status(422).json({ success: false, code: reason, message: "This invite is not usable." });
+          }
+          throw error;
+        }
         const row = (Array.isArray(data) ? data[0] : data) as { guardian_id?: string; guardian_name?: string } | null;
         return res.json({
           success: true,
@@ -3133,19 +3192,51 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     if (!user) return;
     const fullName = String(req.body?.fullName ?? "").trim().slice(0, 80);
     const phone = String(req.body?.phone ?? "").trim().slice(0, 24);
-    if (!fullName) {
+    // Agreeing to the terms is a fact about the account, so it is written by the
+    // server. The browser cannot write it: authenticated holds no table-level
+    // update on profiles, only the full_name column, and a write from the client
+    // fails without saying so.
+    const acceptTerms = req.body?.acceptTerms === true;
+    if (!fullName && !acceptTerms) {
       return res.status(400).json({ success: false, code: "name_required", message: "A name is required." });
     }
-    if (phone && !/^\+?[0-9\s().-]{6,24}$/.test(phone)) {
+    if (fullName && phone && !/^\+?[0-9\s().-]{6,24}$/.test(phone)) {
       return res.status(400).json({ success: false, code: "phone_invalid", message: "That phone number is not readable." });
     }
     try {
-      const { error } = await getSupabaseAdmin()
+      const supabase = getSupabaseAdmin();
+      const patch: Record<string, unknown> = {};
+      if (fullName) {
+        patch.full_name = fullName;
+        patch.phone = phone || null;
+      }
+      if (acceptTerms) {
+        // The first acceptance is the one that counts. A second tap, or the same
+        // person on another device, does not move the date.
+        const { data: current } = await supabase
+          .from("profiles")
+          .select("terms_accepted_at")
+          .eq("id", user.id)
+          .maybeSingle();
+        const already = (current as { terms_accepted_at?: string | null } | null)?.terms_accepted_at ?? null;
+        if (!already) patch.terms_accepted_at = new Date().toISOString();
+      }
+      if (Object.keys(patch).length) {
+        const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
+        if (error) throw new Error(error.message);
+      }
+      const { data: row } = await supabase
         .from("profiles")
-        .update({ full_name: fullName, phone: phone || null })
-        .eq("id", user.id);
-      if (error) throw new Error(error.message);
-      return res.json({ success: true, fullName, phone: phone || null });
+        .select("full_name, phone, terms_accepted_at")
+        .eq("id", user.id)
+        .maybeSingle();
+      const saved = (row ?? {}) as { full_name?: string | null; phone?: string | null; terms_accepted_at?: string | null };
+      return res.json({
+        success: true,
+        fullName: saved.full_name ?? (fullName || null),
+        phone: saved.phone ?? (phone || null),
+        termsAcceptedAt: saved.terms_accepted_at ?? null,
+      });
     } catch (error: any) {
       console.error("[Sussbury Profile]:", error?.message || error);
       return res.status(503).json({ success: false, code: "profile_failed", message: "The profile did not save." });
