@@ -1385,7 +1385,7 @@ declare
     v_failed integer;
     v_locked timestamp with time zone;
     v_window timestamp with time zone;
-    v_message text := 'كلمة المرور خاطئة بزاف من المرات. تسنى شي دقائق وعاود.';
+    v_message text := 'كلمة المرور غير صحيحة، وقد تكرر ذلك مرات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.';
 begin
     begin
         v_user := (event->>'user_id')::uuid;
