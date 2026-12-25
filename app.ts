@@ -1473,6 +1473,68 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       });
     }
 
+    if (contentType === "phone") {
+      // A number is checked as a number, not as a one-line message. The registry
+      // is the only thing we hold about a number, and the answer says exactly
+      // that: what the reports say, or that nothing is on file, which is not the
+      // same as safe. The number itself is never stored.
+      const typed = String(content ?? "").trim();
+      const normalized = normalizeReportedPhone(typed);
+      if (!normalized) {
+        return res.status(400).json({ success: false, code: "bad_phone", message: "That does not look like a phone number." });
+      }
+      const supabase = getSupabaseAdmin();
+      const lookup = await lookupReportedNumber(supabase, typed);
+      const summary = lookup.status === "found" ? lookup.summary : null;
+      const unavailable = lookup.status === "unavailable";
+      const reportCount = summary?.report_count ?? 0;
+      const verdict = unavailable
+        ? "unknown"
+        : summary?.active && reportCount >= 2
+          ? "dangerous"
+          : summary?.active
+            ? "suspicious"
+            : "unknown";
+      const phoneSignals: Array<{ code: string; severity: string; params?: Record<string, string | number> }> = [];
+      if (summary?.active) {
+        phoneSignals.push({ code: "PHONE_REPORTED_SPAM", severity: reportCount >= 2 ? "high" : "medium", params: { reports: reportCount } });
+        if (reportCount >= 2) phoneSignals.push({ code: "PHONE_MULTIPLE_REPORTS", severity: "high", params: { reports: reportCount } });
+        if (summary.spoof_risk) phoneSignals.push({ code: "PHONE_SPOOF_RISK", severity: "medium" });
+      } else if (!unavailable) {
+        // Looked up, nothing on file. Saying "safe" here would be a lie: nobody
+        // has reported it, which is not the same as nobody has been hurt.
+        phoneSignals.push({ code: "PHONE_NO_REPORTS", severity: "info" });
+      }
+      const phoneRiskLevel = verdict === "dangerous" ? "high" : verdict === "suspicious" ? "medium" : "low";
+      return res.json({
+        success: true,
+        scan: {
+          id: "",
+          contentType: recordedContentType("phone", fromPicture),
+          verdict,
+          threatType: verdict === "dangerous" || verdict === "suspicious" ? "spam_number" : "none",
+          riskLevel: phoneRiskLevel,
+          riskScore: summary?.active ? (reportCount >= 2 ? 85 : 45) : null,
+          familyNotified: false,
+          explanation: phoneSignals.map((signal) => signal.code).join("; ") || "PHONE_NO_REPORTS",
+          processingStatus: "completed",
+          processedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+        evidence: {
+          signals: phoneSignals,
+          sourcesChecked: ["registry"],
+          sourcesFailed: unavailable ? ["registry"] : [],
+          phone: {
+            code: summary?.active ? "PHONE_REPORTED_SPAM" : "PHONE_NOT_IN_REGISTRY",
+            params: { reports: reportCount },
+            raw: typed,
+            kind: "mobile",
+          },
+        },
+      });
+    }
+
     if (contentType === "message") {
       // A pasted message is read whole, so unlike a link there is nothing left
       // unverified: the answer is about what the words ask for.

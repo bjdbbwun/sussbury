@@ -26,7 +26,7 @@ import { stripInvisible } from './host-skeleton';
 import { renderReasons, resolveLanguage, sourceLabel, type ScanSignal } from './reasons.js';
 
 export type ExplainLanguage = 'en' | 'ar' | 'fr' | 'es' | 'de' | 'nl';
-export type ExplainKind = 'url' | 'message' | 'file' | 'wallet';
+export type ExplainKind = 'url' | 'message' | 'file' | 'wallet' | 'phone';
 
 export type EvidenceKind = 'domain' | 'brand' | 'age' | 'number' | 'template' | 'list' | 'chain';
 

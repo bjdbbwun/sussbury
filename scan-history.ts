@@ -14,7 +14,7 @@
 export type HistoryVerdict = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 
 /** The three entry points the scan screen offers, before a picture is read. */
-export type ScanKind = 'url' | 'message' | 'wallet';
+export type ScanKind = 'url' | 'message' | 'wallet' | 'phone';
 
 /**
  * The type a scan is recorded as.

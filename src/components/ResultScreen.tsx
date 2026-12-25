@@ -44,7 +44,7 @@ const WORD: Record<string, { title: string; reasons: string; actions: string; ag
 // What to do next follows the thing that was checked, from the same kind the
 // server recorded. A message read as a link told its reader «لا تفتح الرابط»
 // about a text that had no link in it.
-type Kind = 'url' | 'message' | 'wallet' | 'image';
+type Kind = 'url' | 'message' | 'wallet' | 'image' | 'phone';
 const ACTIONS: Record<'url' | 'message', Record<string, Record<Tone, string[]>>> = {
   url: {
     ar: {

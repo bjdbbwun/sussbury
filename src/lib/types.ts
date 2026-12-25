@@ -109,7 +109,7 @@ export function verdictMeta(
   riskLevel: string | null | undefined,
   copy: VerdictWords,
   line: { safe: string; dangerous: string; unknown: string; unsure?: string; noKnownSign?: string },
-  kind: 'url' | 'wallet' | 'message' | 'file' = 'url',
+  kind: 'url' | 'wallet' | 'message' | 'file' | 'image' | 'phone' = 'url',
   basis: 'rules' | 'model' | null = 'rules',
   aiStatus: 'decided' | 'undecided' | 'unavailable' | 'capped' | 'skipped' | null = null,
   verified = false,

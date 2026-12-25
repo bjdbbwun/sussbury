@@ -22,6 +22,7 @@ const LANG_BY_NAME: Record<string, Lang> = {
 
 const TEMPLATES: Record<Lang, Record<string, string>> = {
   en: {
+    PHONE_NO_REPORTS: 'We looked this number up and nobody has reported it. That is not proof it is safe.',
     LISTED_BLOCKLIST: 'This address is on a public list of known bad domains ({source}).',
     LISTED_CANDIDATE: 'This name is on a list of lookalike domains, not on a list of sites seen phishing. The resemblance is a lead, not proof.',
     LISTED_LEAD: 'A live threat list names this address as suspicious ({source}). That is a lead, not proof.',
@@ -126,6 +127,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_DAILY_CAP: "The automated verification set aside for today has run out, so this check stayed without a verdict. Check it again tomorrow for a full verdict.",
   },
   ar: {
+    PHONE_NO_REPORTS: 'بحثنا عن هذا الرقم ولم يبلّغ عنه أحد. هذا ليس دليلًا على أنه آمن.',
     LISTED_BLOCKLIST: 'هذا العنوان مدرج في قائمة عامة للنطاقات الضارة المعروفة (⁨{source}⁩).',
     LISTED_CANDIDATE: 'هذا الاسم موجود في قائمة نطاقات مشابهة، لا في قائمة مواقع شوهدت تنصب. التشابه قرينة وليس دليلاً.',
     LISTED_LEAD: 'قائمة تهديدات حيّة تذكر هذا العنوان كموقع مشبوه ({source}). هذه قرينة وليست دليلاً.',
@@ -230,6 +232,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_DAILY_CAP: 'انتهى التحقق الآلي المخصص لهذا اليوم، فبقي هذا الفحص بلا حكم. أعد الفحص غداً ليأخذ حكمه الكامل.',
   },
   fr: {
+    PHONE_NO_REPORTS: 'Nous avons cherché ce numéro et personne ne l’a signalé. Ce n’est pas une preuve qu’il est sûr.',
     CONTENT_BRAND_TITLE: "Le titre de la page mentionne {brand}. Le site ne lui appartient pas.",
     CONTENT_FREE_HOST: "Ce site tourne sur un hébergement gratuit ({host}).",
     CONTENT_FREE_HOST_CREDENTIALS: "Ce site tourne sur un hébergement gratuit ({host}) et demande un mot de passe.",
@@ -334,6 +337,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_DAILY_CAP: "La vérification automatique prévue pour aujourd'hui est épuisée : ce contrôle reste donc sans verdict. Refaites-le demain pour un verdict complet.",
   },
   es: {
+    PHONE_NO_REPORTS: 'Hemos buscado este número y nadie lo ha denunciado. Eso no prueba que sea seguro.',
     CONTENT_BRAND_TITLE: 'El título de la página dice {brand}. El sitio no pertenece a esa marca.',
     CONTENT_FREE_HOST: 'Este sitio funciona en alojamiento gratuito ({host}).',
     CONTENT_FREE_HOST_CREDENTIALS: 'Este sitio funciona en alojamiento gratuito ({host}) y pide una contraseña.',
@@ -438,6 +442,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_DAILY_CAP: 'La verificación automática de hoy se ha agotado, así que esta comprobación quedó sin veredicto. Vuelve a hacerla mañana para un veredicto completo.',
   },
   de: {
+    PHONE_NO_REPORTS: 'Wir haben diese Nummer geprüft, und niemand hat sie gemeldet. Das ist kein Beweis, dass sie sicher ist.',
     CONTENT_BRAND_TITLE: 'Der Seitentitel nennt {brand}. Die Seite gehört nicht zu dieser Marke.',
     CONTENT_FREE_HOST: 'Diese Seite läuft auf kostenlosem Hosting ({host}).',
     CONTENT_FREE_HOST_CREDENTIALS: 'Diese Seite läuft auf kostenlosem Hosting ({host}) und fragt nach einem Passwort.',
@@ -542,6 +547,7 @@ const TEMPLATES: Record<Lang, Record<string, string>> = {
     AI_DAILY_CAP: 'Die automatische Prüfung für heute ist aufgebraucht, deshalb bleibt diese Kontrolle ohne Urteil. Prüfe sie morgen erneut für ein vollständiges Urteil.',
   },
   nl: {
+    PHONE_NO_REPORTS: 'We hebben dit nummer opgezocht en niemand heeft het gemeld. Dat is geen bewijs dat het veilig is.',
     CONTENT_BRAND_TITLE: 'De paginatitel zegt {brand}. De site hoort niet bij dat merk.',
     CONTENT_FREE_HOST: 'Deze site draait op gratis hosting ({host}).',
     CONTENT_FREE_HOST_CREDENTIALS: 'Deze site draait op gratis hosting ({host}) en vraagt om een wachtwoord.',

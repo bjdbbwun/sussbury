@@ -33,7 +33,7 @@ export interface CardInput {
   basis?: 'rules' | 'model' | null;
   /** What the model layer did, from the response. */
   aiStatus?: 'decided' | 'undecided' | 'unavailable' | 'capped' | 'skipped' | null;
-  kind?: 'url' | 'wallet' | 'message' | 'file';
+  kind?: 'url' | 'wallet' | 'message' | 'file' | 'image' | 'phone';
   /** True only when the engine proved the domain belongs to the name it carries. */
   verified?: boolean;
 }
