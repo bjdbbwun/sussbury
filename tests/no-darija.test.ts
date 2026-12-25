@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { darijaInText } from './darija.js';
 
 // The app speaks Modern Standard Arabic. Not Moroccan Darija, not a mix.
 //
@@ -87,7 +88,18 @@ test('no Darija in any Arabic string', () => {
           offenders.push(`${path.replace(ROOT, '')}:${line}  «${word}»  ${text.slice(0, 80)}`);
         }
       }
+      // The shared detector carries the markers this file's own list does not:
+      // «اللي», the «ما …ش» shape of a negated verb, and the rest of the
+      // Darija vocabulary the app's copy could reach for. Two Darija sentences
+      // survived the list above (the scan-failure sentences and the academy
+      // line), which is why the two lists run together.
+      if (!(path.replace(ROOT, '') in EXEMPT)) {
+        for (const word of darijaInText(text)) {
+          offenders.push(`${path.replace(ROOT, '')}:${line}  «${word}»  ${text.slice(0, 80)}`);
+        }
+      }
     }
   }
-  assert.deepEqual(offenders, [], `Darija found in ${offenders.length} string(s):\n${offenders.join('\n')}`);
+  const unique = [...new Set(offenders)];
+  assert.deepEqual(unique, [], `Darija found in ${unique.length} string(s):\n${unique.join('\n')}`);
 });

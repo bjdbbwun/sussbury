@@ -34,6 +34,9 @@ export const DARIJA_WORDS = [
   // a rule that reaches for one again fails the guard instead of passing
   // quietly: the engine reads Fusha and Spanish now.
   'عيط', 'عيّط', 'صيفط', 'صيفطي', 'سيفط', 'كولي', 'كوليس', 'عطيني', 'عطيوني',
+  // The relative pronoun and the suffixed negation are the two that slipped
+  // through: «اللي» and the «ما …ش» shape of a verb.
+  'اللي', 'نفسو', 'بش',
   'وريني', 'ماتقولش', 'تقوليش', 'كارط', 'فالمستودع', 'فالمخزن', 'باش', 'تگول',
 ];
 
@@ -56,6 +59,12 @@ export function darijaInText(text: string): string[] {
   for (const token of normalised.split(/[^\u0600-\u06FF\u0750-\u077F]+/)) {
     if (!token) continue;
     if (DARIJA_WORDS.includes(token)) found.add(token);
+  }
+  // Darija negates a verb by wrapping it: «ما» in front and a «ش» on the end
+  // (ما تضغطش، ما جاوبش، ما قدرناش). Fusha never puts that ش there, so the
+  // shape alone is enough, whatever the verb is.
+  for (const m of normalised.matchAll(/(?:^|[^\u0621-\u064A])ما\s+([\u0621-\u064A]{2,}ش)(?![\u0621-\u064A])/g)) {
+    found.add(`ما ${m[1]}`);
   }
   for (const phrase of DARIJA_PHRASES) {
     if (normalised.includes(phrase)) found.add(phrase);
