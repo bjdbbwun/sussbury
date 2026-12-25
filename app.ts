@@ -2312,15 +2312,74 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   // as if it were current. A failure here is written to feed_alerts as well as
   // the log, so a rebuild that dies every night shows up on the dashboard
   // instead of looking like a quiet success.
+  // One row per invocation, written before the work starts.
+  //
+  // The rebuild is the only thing on this clock that leaves no trace when it
+  // does not run: a 401 or a crash before the try block wrote nothing at all,
+  // and that made "did the cron fire?" a Vercel API investigation instead of a
+  // database read. The row goes in first, as `started`, and is rewritten with
+  // the outcome and the duration. A row that stays `started` is itself the
+  // answer: something died in the middle.
+  const cronAudit = async (
+    supabase: ReturnType<typeof getSupabaseAdmin>,
+    action: string,
+    resource: string,
+    success: boolean,
+    req: any,
+  ): Promise<string | null> => {
+    try {
+      const ip = clientIp(req);
+      const { data } = await supabase
+        .from("audit_logs")
+        .insert({
+          user_id: null,
+          action,
+          resource,
+          resource_id: null,
+          ip_address: /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : null,
+          user_agent: String(req.headers["user-agent"] ?? "").slice(0, 300) || "vercel-cron",
+          success,
+        })
+        .select("id")
+        .maybeSingle();
+      return (data as { id?: string } | null)?.id ?? null;
+    } catch (auditError: any) {
+      // The audit is a record of the work, never a precondition for it.
+      console.error("[Sussbury Hosts Refresh] the run could not be recorded:", auditError?.message || auditError);
+      return null;
+    }
+  };
+
   app.all("/api/v1/internal/refresh-hosts", async (req, res) => {
     const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
     const presented = String(req.headers.authorization ?? "");
     if (!secret || presented !== `Bearer ${secret}`) {
+      // A wrong secret from the scheduler is worth a row; a wrong secret from a
+      // stranger is not, or this endpoint becomes a way to fill the audit table.
+      const looksScheduled =
+        Boolean(req.headers["x-vercel-cron"]) || /vercel-cron/i.test(String(req.headers["user-agent"] ?? ""));
+      if (looksScheduled) {
+        await cronAudit(getSupabaseAdmin(), "hosts.refresh.unauthorized", "threat_hosts_cache", false, req);
+      }
       return res.status(401).json({ success: false, message: "Not authorized." });
     }
     const startedAt = Date.now();
+    const supabase = getSupabaseAdmin();
+    const auditId = await cronAudit(supabase, "hosts.refresh.started", "threat_hosts_cache", false, req);
+
+    const finish = async (action: string, success: boolean) => {
+      if (!auditId) return;
+      try {
+        await supabase
+          .from("audit_logs")
+          .update({ action, success, resource: `threat_hosts_cache:${Date.now() - startedAt}ms` })
+          .eq("id", auditId);
+      } catch (auditError: any) {
+        console.error("[Sussbury Hosts Refresh] the outcome could not be recorded:", auditError?.message || auditError);
+      }
+    };
+
     try {
-      const supabase = getSupabaseAdmin();
       const { data: version, error } = await supabase.rpc("refresh_threat_hosts_cache");
       if (error) throw new Error(error.message);
       const { data: row } = await supabase
@@ -2329,6 +2388,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         .order("built_at", { ascending: false })
         .limit(1)
         .maybeSingle();
+      await finish("hosts.refresh.ok", true);
       return res.json({
         success: true,
         version: version ?? row?.version ?? null,
@@ -2339,8 +2399,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (error: any) {
       const message = error?.message || "The snapshot could not be rebuilt.";
       console.error("[Sussbury Hosts Refresh]:", message);
+      await finish("hosts.refresh.failed", false);
       try {
-        await getSupabaseAdmin().from("feed_alerts").insert({ source: "threat_hosts_cache", message });
+        await supabase.from("feed_alerts").insert({ source: "threat_hosts_cache", message });
       } catch (alertError: any) {
         console.error("[Sussbury Hosts Refresh] the failure could not be recorded:", alertError?.message || alertError);
       }
