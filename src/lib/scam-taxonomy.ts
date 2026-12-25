@@ -81,7 +81,7 @@ export const SCAM_TAXONOMY: ScamCategory[] = [
     ic3Category: 'Investment',
     mechanism:
       "They pretend to be a broker, a trading app or someone you met online with a tip. What they ask for is a deposit into a trading account, or crypto sent to a wallet. The money moves to them, and the balance you see is a number on their page.",
-    signals: ['CONTENT_WALLET_DEPOSIT', 'MSG_PROFIT_PROMISE', 'MSG_PAYOUT_RECEIPT'],
+    signals: ['CONTENT_WALLET_DEPOSIT'],
     complaints2025: 16926,
     losses2025: 3519296354,
   },
@@ -570,6 +570,25 @@ function formatLossLocal(usd: number, language: string): string {
  * people over 60, then where the number comes from. An Arabic reader gets the
  * whole line in standard Arabic; the report's name stays as it is.
  */
+/**
+ * The category's name alone, in the reader's language.
+ *
+ * The figure stays out of this line on purpose. The IC3 total is measured over a
+ * whole category (phishing and spoofing for people over 60), not over the
+ * specific scheme a message belongs to, and a true number attached to the wrong
+ * noun is worse than no number: it reads as precision and is not.
+ */
+export function scamName(category: ScamCategory, language = 'English'): string {
+  if (language === 'Arabic') return NAME_AR[category.slug] ?? category.name;
+  const tables: Record<string, Record<string, string>> = {
+    French: NAME_FR,
+    Spanish: NAME_ES,
+    German: NAME_DE,
+    Dutch: NAME_NL,
+  };
+  return tables[language]?.[category.slug] ?? category.name;
+}
+
 export function scamLine(category: ScamCategory, language = 'English'): string {
   if (language === 'Arabic') {
     const name = NAME_AR[category.slug] ?? category.name;

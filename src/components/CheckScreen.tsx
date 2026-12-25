@@ -8,15 +8,17 @@ import supabase from '../lib/supabase';
 import { renderReasons } from '../lib/reasons';
 import { productLine } from '../constants/product-line';
 import { isLabelOnlyPreview } from '../../scan-history';
-import { hasCredentialOrLogin, matchScam, scamLine, SCAM_SOURCE } from '../lib/scam-taxonomy';
+import { hasCredentialOrLogin, matchScam, scamName, SCAM_SOURCE } from '../lib/scam-taxonomy';
 import { readImage, type ImageRead } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
 import { detectWalletDemand, firstWalletAddress } from '../lib/wallet';
 import { checkOffline, copyDateLabel, refreshOfflineCopy, storedCopy, type OfflineCopy } from '../lib/offline-filter';
 import { REPORT_REASONS, formatMoneyTarget, looksLikeMoneyTarget, readMoneyTarget, type MoneyTarget } from '../lib/money-target';
 import { moneyCopy } from '../lib/money-copy';
+import { reportedNumberCopy } from '../lib/reported-number-copy';
 import { formatDay, formatWhen } from '../lib/when';
 import { verdictMeta, type CheckResult, type ScanRow, type ScanSignal, type Verdict } from '../lib/types';
+import { isVerifiedDomain, isVerifiedExplanation } from '../lib/verdict-card';
 import { ResultFeedback } from './ResultFeedback';
 import { verdictFromScan } from '../lib/verdict-card';
 
@@ -48,6 +50,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
 
   const [message, setMessage] = useState('');
   const [url, setUrl] = useState('');
+  // The number the message arrived from, when the person chooses to give it.
+  // Optional by design: the check works without it, and the inversion of the
+  // official-numbers registry only has something to compare when it is filled.
+  const [sender, setSender] = useState('');
   const [isChecking, setIsChecking] = useState(false);
   // A picture is read on the phone, then checked by the same two paths as text.
   const [imageBusy, setImageBusy] = useState(false);
@@ -63,7 +69,8 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   const [offlineCopy, setOfflineCopy] = useState<OfflineCopy | null>(storedCopy());
   const mc = moneyCopy(language);
-  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number> } | null>(null);
+  const reportedCopy = reportedNumberCopy(language);
+  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number>; reportedNumber: { report_count: number; category: string; score: number; active: boolean; multiple_reports: boolean; spoof_risk: boolean } | null; spoofRisk: boolean; spoofNote: string | null } | null>(null);
   const [moneyError, setMoneyError] = useState<string | null>(null);
 
   // The public page sends people here with a value to report. It is the whole
@@ -91,6 +98,11 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           firstAt: data.reports.firstAt ?? null,
           lastAt: data.reports.lastAt ?? null,
           reasons: data.reports.reasons ?? {},
+          reportedNumber: data.reportedNumber ?? null,
+          // The server names the spoof risk on its own, so the card shows the
+          // line even when the count is zero and a client can log the code.
+          spoofRisk: Boolean(data.spoofRisk ?? data.reportedNumber?.spoof_risk),
+          spoofNote: data.spoofNote ?? (data.reportedNumber?.spoof_risk ? 'PHONE_SPOOF_RISK' : null),
         });
         window.history.replaceState({}, '', window.location.pathname);
       } catch {
@@ -142,6 +154,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
     // What was typed, or what the picture was read as. The rest of this function
     // does not know the difference, which is the point: one message path.
     const typedMessage = (override?.message ?? message).trim();
+    const typedSender = sender.trim();
     const typedUrl = (override?.url ?? url).trim();
     // A picture check is the same check: what changes is only what the history
     // calls it, so the row can say "image" instead of "message" or "url".
@@ -170,6 +183,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
             contentType: 'message',
             content: submitted,
             language: { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' }[language] || 'en',
+            ...(typedSender ? { sender: typedSender } : {}),
             ...(fromPicture ? { fromPicture: true } : {}),
           }),
         });
@@ -198,6 +212,9 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           // rule's clear may use the word safe.
           basis: payload?.scan?.verdictBasis === 'model' ? 'model' : 'rules',
           aiModel: payload?.ai?.model ?? null,
+          // What the model layer did. A message the engine read and found
+          // nothing in says that; one it could not read says it could not.
+          aiStatus: typeof payload?.ai?.status === 'string' ? payload.ai.status : null,
           familyNotified: payload?.scan?.familyNotified === true,
           // A safe message says why it is safe, in the verdict line above, and
           // nothing else: a list under "سالم" repeats that sentence at best and
@@ -211,6 +228,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           signals: messageSignals,
           kind: 'message',
           phone: payload?.evidence?.phone ?? null,
+          reportedNumber: payload?.evidence?.reportedNumber ?? null,
         });
         return;
       }
@@ -292,6 +310,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               firstAt: data?.reports?.firstAt ?? null,
               lastAt: data?.reports?.lastAt ?? null,
               reasons: data?.reports?.reasons ?? {},
+              reportedNumber: data?.reportedNumber ?? null,
             });
             // A link still gets its scan: the report count is what people
             // said about it, the verdict is what the check found.
@@ -502,6 +521,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
               firstAt: reportData.reports.firstAt ?? null,
               lastAt: reportData.reports.lastAt ?? null,
               reasons: reportData.reports.reasons ?? {},
+              reportedNumber: reportData.reportedNumber ?? null,
             });
           }
         } catch {
@@ -565,7 +585,17 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
             ? fields.imageWrongType
             : read.reason === 'reader-unavailable'
               ? fields.imageReaderDown
-              : fields.imageUnreadable,
+              : read.reason === 'too-big'
+                ? fields.imageTooBig
+                : read.reason === 'sign-in'
+                  ? fields.imageSignIn
+                  : read.reason === 'rate-limit'
+                    ? fields.imageRateLimit
+                    : read.reason === 'server'
+                      ? fields.imageServer
+                      : read.reason === 'format'
+                        ? fields.imageFormat
+                        : fields.imageUnreadable,
         );
         return;
       }
@@ -595,7 +625,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         ? fileVerdictLine[language]
         : verdictLine[language];
   const meta = result
-    ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url', result.basis ?? 'rules')
+    ? verdictMeta(result.verdict, result.riskLevel, copy, lines, result.kind ?? 'url', result.basis ?? 'rules', result.aiStatus ?? null, isVerifiedDomain(result.signals))
     : null;
   // The taxonomy line is an argument, not decoration: it appears only on a
   // dangerous verdict whose findings name a category. Everywhere else, nothing.
@@ -675,6 +705,19 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={2}
+        />
+
+        <TextField
+          id="check-sender"
+          label={fields.senderLabel}
+          placeholder={fields.senderPlaceholder}
+          hint={fields.senderHint}
+          value={sender}
+          onChange={(event) => setSender(event.target.value)}
+          inputMode="tel"
+          autoComplete="off"
+          spellCheck={false}
+          dir="ltr"
         />
 
         <TextField
@@ -763,8 +806,12 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
       {money ? (
         <Card className="space-y-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className={`text-[19px] font-semibold leading-tight ${money.count > 0 ? 'text-warn-ink' : 'text-ink'}`}>
-              {money.count === 0 ? mc.noReports : money.count === 1 ? mc.oneReport : mc.reports.replace('{n}', String(money.count))}
+            <p className={`text-[19px] font-semibold leading-tight ${money.reportedNumber ? 'text-warn-ink' : 'text-ink'}`}>
+              {money.target.kind === 'phone' && money.reportedNumber?.active
+                ? `${reportedCopy.spamLabel} · ${reportedCopy.spamCount(money.reportedNumber.report_count)}`
+                : money.target.kind === 'phone'
+                  ? reportedCopy.noCurrentReports
+                  : money.count > 0 ? mc.yourReport : mc.yourReportNone}
             </p>
             <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-faint">
               {money.target.kind === 'phone' ? mc.phoneLabel : money.target.kind === 'link' ? mc.linkLabel : mc.accountLabel}
@@ -773,6 +820,23 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           <p style={{ unicodeBidi: 'plaintext' }} dir="ltr" className="break-all rounded-[var(--r-sm)] bg-surface-2 px-3 py-2 text-start text-[13px] text-muted">
             {money.display}
           </p>
+
+          {money.target.kind === 'phone' && money.reportedNumber && money.reportedNumber.report_count > 0 ? (
+            <div className="space-y-1">
+              <p className="text-[12px] leading-relaxed text-muted">
+                {reportedCopy.categoryLabel(money.reportedNumber.category)}
+              </p>
+              {money.reportedNumber.multiple_reports ? (
+                <p className="text-[12px] font-medium leading-relaxed text-warn-ink">{reportedCopy.multipleReports}</p>
+              ) : null}
+              {money.spoofRisk || money.reportedNumber.spoof_risk ? (
+                <p data-reason={money.spoofNote ?? 'PHONE_SPOOF_RISK'} className="text-[12px] leading-relaxed text-muted">
+                  {reportedCopy.spoofRisk}
+                </p>
+              ) : null}
+              <p className="text-[11.5px] leading-relaxed text-faint">{reportedCopy.spamCaveat}</p>
+            </div>
+          ) : null}
 
           {money.count > 0 ? (
             <>
@@ -792,16 +856,23 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
                 )}
               </p>
             </>
-          ) : (
+          ) : money.target.kind === 'phone' && money.reportedNumber?.active ? null : (
             <p className="text-[12px] leading-relaxed text-faint">
-              {money.target.kind === 'phone' ? mc.noReportsNotePhone : mc.noReportsNoteAccount}
+              {money.target.kind === 'phone' ? reportedCopy.noCurrentReports : mc.noReportsNoteAccount}
             </p>
           )}
 
           {reported ? (
-            <p className="text-[12.5px] font-medium text-safe-ink">{mc.thanks}</p>
+            <p className="text-[12.5px] font-medium text-safe-ink">
+              {money.target.kind === 'phone' ? reportedCopy.sharedReportThanks : mc.thanks}
+            </p>
           ) : pickingReason ? (
             <div className="space-y-2">
+              {money.target.kind === 'phone' ? (
+                <p className="rounded-[var(--r-sm)] bg-surface-2 px-3 py-2.5 text-[11.5px] leading-relaxed text-muted">
+                  {reportedCopy.sharedReportNotice}
+                </p>
+              ) : null}
               <p className="text-[12px] text-faint">{mc.reasonPrompt}</p>
               <div className="flex flex-wrap gap-2">
                 {REPORT_REASONS.map((reason) => (
@@ -816,8 +887,15 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
                           headers,
                           body: JSON.stringify({ value: money.target.value, reason }),
                         });
-                        if (response.ok || response.status === 429) setReported(true);
-                        else setMoneyError(mc.failed);
+                        const data = await response.json().catch(() => ({}));
+                        if (response.ok) {
+                          setReported(true);
+                          setMoney((current) => current
+                            ? { ...current, reportedNumber: data?.reportedNumber ?? current.reportedNumber }
+                            : current);
+                        } else {
+                          setMoneyError(mc.failed);
+                        }
                       } catch {
                         setMoneyError(mc.failed);
                       }
@@ -847,6 +925,20 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           <div className="space-y-4 p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-3">
               <StatusChip tone={meta.tone}>{meta.label}</StatusChip>
+              {result.reportedNumber?.active ? (
+                <span className="rounded-full border border-warn/30 bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn-ink">
+                  {reportedCopy.spamLabel} · {reportedCopy.spamCount(result.reportedNumber.report_count)}
+                  {result.reportedNumber.multiple_reports ? ` · ${reportedCopy.multipleReports}` : ''}
+                </span>
+              ) : null}
+              {/* A finding a model produced is an estimate. The chip says what
+                  was found and this says who found it, so a reading is never
+                  dressed as a measurement. */}
+              {meta.estimate ? (
+                <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">
+                  {meta.estimate}
+                </span>
+              ) : null}
               {/* درجة الخطر is a rule measurement, so it appears only when a rule
                   found something to weigh. A card that found nothing carries no
                   number: a "0" under a green card is a measurement nobody made,
@@ -899,7 +991,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
 
             {scam ? (
               <div className="space-y-1">
-                <p className="text-[13.5px] leading-relaxed text-ink">{scamLine(scam, language)}</p>
+                <p className="text-[13.5px] leading-relaxed text-ink">{scamName(scam, language)}</p>
                 <p dir="ltr" className="text-[11px] leading-relaxed text-faint">{SCAM_SOURCE}</p>
               </div>
             ) : null}
@@ -974,7 +1066,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         ) : (
           <ul className="divide-y divide-line overflow-hidden rounded-[var(--r-lg)] border border-line bg-surface">
             {history.slice(0, 5).map((row) => {
-              const rowMeta = verdictMeta(row.verdict, row.risk_level, copy, verdictLine[language]);
+              const rowMeta = verdictMeta(row.verdict, row.risk_level, copy, verdictLine[language], 'url', 'rules', null, isVerifiedExplanation(row.explanation));
               return (
                 <li key={row.id} className="flex items-center gap-3 px-3.5 py-3">
                   <StatusChip tone={rowMeta.tone} size="sm">{rowMeta.label}</StatusChip>

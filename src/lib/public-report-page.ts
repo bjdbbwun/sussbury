@@ -57,7 +57,8 @@ function arabicDate(iso: string | null): string {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('ar-MA', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  // -u-nu-latn: Western digits, the same as every other date in the app.
+  return new Intl.DateTimeFormat('ar-MA-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 
 /** The page, as one string. Nothing here is decided by the caller. */
@@ -132,7 +133,7 @@ ${social}
 <style>
 :root{--navy:#101C2C;--ivory:#F6F7F4;--text:#101C2C;--muted:#687383;--line:#E2E5E0;--amber:#DDAA45}
 *{box-sizing:border-box}
-body{margin:0;background:var(--ivory);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.8}
+body{margin:0;background:var(--ivory);color:var(--text);font-family:-apple-system,"Segoe UI","Noto Sans Arabic","Noto Sans",system-ui,Roboto,Tahoma,sans-serif;line-height:1.8}
 header{background:var(--navy);color:var(--ivory);padding:18px 20px}
 header a{color:var(--ivory);text-decoration:none;font-size:20px;letter-spacing:.02em}
 main{max-width:640px;margin:0 auto;padding:28px 20px 60px}

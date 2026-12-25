@@ -4,6 +4,8 @@
 // parsing and the stale-table decision can be tested without a database and
 // without the internet.
 
+import { stripInvisible } from './src/lib/host-skeleton.js';
+
 export interface ThreatSource {
   name: string;
   url: string;
@@ -34,6 +36,37 @@ export interface ThreatEntry {
 /** Longer than this, a url is keyed by its host instead: see parseUrlLine. */
 export const MAX_ENTRY_LENGTH = 1800;
 
+/**
+ * Hosts shared by thousands of unrelated sites.
+ *
+ * A domain-kind feed that lists one of these is not reporting a page, it is
+ * condemning everyone who uses the platform: a listing for sites.google.com
+ * makes every Google Sites page dangerous, and one for 123formbuilder.com does
+ * the same to every form built there. Both appear in Phishing.Database's active
+ * file. The entry is dropped at ingest rather than softened at lookup, because
+ * the claim itself is wrong. Only the exact host is dropped: a listing for
+ * one specific scam page on weebly.com is a claim about that page and is kept.
+ *
+ * This mirrors the lists in signals.ts (FREE_HOSTS, FORM_ENDPOINT_ALLOWLIST);
+ * tests/ingest.test.ts asserts that every host on those lists is covered here.
+ */
+export const SHARED_PLATFORM_HOSTS = new Set([
+  'weebly.com', 'wixsite.com', 'blogspot.com', 'wordpress.com', 'github.io',
+  'netlify.app', 'vercel.app', 'web.app', 'firebaseapp.com', '000webhostapp.com',
+  'glitch.me', 'sites.google.com', 'tumblr.com', 'jimdofree.com', 'webnode.page',
+  'pages.dev', 'workers.dev', 'r2.dev', 'webflow.io', 'bubbleapps.io', 'carrd.co',
+  'notion.site',
+  'formspree.io', 'docs.google.com', 'forms.gle', 'typeform.com', 'jotform.com',
+  'mailchimp.com', 'list-manage.com', 'hubspot.com', 'hsforms.com', 'hsforms.net',
+  'web3forms.com', 'getform.io', 'usebasin.com', 'formsubmit.co', 'tally.so',
+  'airtable.com', 'zapier.com', 'wufoo.com', '123formbuilder.com', 'cognitoforms.com',
+  'paperform.co', 'formcarry.com', 'formbold.com', 'staticforms.xyz', 'fabform.io',
+]);
+
+export function isSharedPlatformHost(host: string): boolean {
+  return SHARED_PLATFORM_HOSTS.has(String(host ?? '').trim().toLowerCase().replace(/\.$/, ''));
+}
+
 /** A hosts-format line, e.g. "0.0.0.0 ads.example.com" or "127.0.0.1 example.com". */
 function parseHostsLine(line: string): string | null {
   const withoutComment = line.split('#')[0].trim();
@@ -50,7 +83,11 @@ function parseHostsLine(line: string): string | null {
 /** A URL line, reduced to a stable key and its host. */
 function parseUrlLine(line: string): ThreatEntry | null {
   try {
-    const url = new URL(line);
+    // The same invisible characters the scan strips from a pasted link are
+    // stripped here, so a stored entry and the lookup for it are the same
+    // string. Without this the two sides of the comparison disagree on a link
+    // nobody can tell apart from the clean one.
+    const url = new URL(stripInvisible(line).trim());
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     const host = url.hostname.toLowerCase();
     if (!host.includes('.')) return null;
@@ -157,6 +194,7 @@ export function parseFeed(kind: ThreatSource['kind'], body: string): ThreatEntry
     // domains: a bare hostname per line, sometimes with a leading "*." or ".".
     const host = line.replace(/^\*?\./, '').toLowerCase().replace(/\.$/, '');
     if (!host.includes('.') || /\s/.test(host) || seen.has(host)) continue;
+    if (isSharedPlatformHost(host)) continue;
     seen.add(host);
     entries.push({ entry: host, host });
   }
@@ -170,6 +208,12 @@ export interface ThreatLookup {
   source?: string;
   /** The listed entry that matched, which for a parent match is not the host. */
   matched?: string;
+  /**
+   * How the listing was established. 'confirmed' is a feed that reported a page
+   * or a host it saw; 'candidate' is a name a sweep wrote down because it looks
+   * like a brand. A candidate is a lead, not a finding, and the verdict says so.
+   */
+  evidence?: 'confirmed' | 'candidate';
 }
 
 /** One row of a threat_entries lookup, as much of it as choosing a hit needs. */
@@ -177,6 +221,7 @@ export interface ThreatRow {
   source: string;
   kind: string;
   entry: string;
+  evidence?: string | null;
 }
 
 /**
@@ -192,13 +237,17 @@ export function chooseThreatHit(
   rows: ThreatRow[],
   exactKeys: string[],
   parentKeys: string[],
-): { source: string; entry: string } | null {
+): { source: string; entry: string; evidence: 'confirmed' | 'candidate' } | null {
+  // A row written before the evidence column existed has no value of its own,
+  // and every such row came from a feed, so the default is the feed's word.
+  const stateOf = (row: ThreatRow): 'confirmed' | 'candidate' =>
+    String(row.evidence ?? '').toLowerCase() === 'candidate' ? 'candidate' : 'confirmed';
   const exact = rows.find((row) => exactKeys.includes(row.entry));
-  if (exact) return { source: exact.source, entry: exact.entry };
+  if (exact) return { source: exact.source, entry: exact.entry, evidence: stateOf(exact) };
   const parent = rows.find(
     (row) => String(row.kind).toLowerCase() === 'domains' && parentKeys.includes(row.entry),
   );
-  return parent ? { source: parent.source, entry: parent.entry } : null;
+  return parent ? { source: parent.source, entry: parent.entry, evidence: stateOf(parent) } : null;
 }
 
 /**
@@ -226,13 +275,24 @@ export function sourcesWithFeeds<T extends { name?: unknown; url?: unknown }>(ro
  * fresh while the biggest one failed every day, and a scan then trusted a table
  * that was missing the feed it was relying on. A source with no successful run
  * at all counts as stale, which is what a feed added minutes ago is.
+ *
+ * A feed that has just been added has not had its first turn yet: the cron runs
+ * once a day, so a row created this morning would make the whole table stale
+ * until tomorrow and every scan would answer "could not verify" in the
+ * meantime. Its own creation time is the reference until it reports, and the
+ * window is the same one, so a feed that never reports does go stale.
  */
 export function staleSources(
   enabled: string[],
   latestOkBySource: Record<string, string | null | undefined>,
   now = Date.now(),
+  firstSeenBySource: Record<string, string | null | undefined> = {},
 ): string[] {
-  return enabled.filter((name) => isThreatTableStale(latestOkBySource[name] ?? null, now));
+  return enabled.filter((name) => {
+    const last = latestOkBySource[name] ?? null;
+    const reference = last ?? firstSeenBySource[name] ?? null;
+    return isThreatTableStale(reference, now);
+  });
 }
 
 /** A table older than this is not trusted, and the scanner says so. */

@@ -25,7 +25,7 @@ Intended domain: **sussbury.com** (this project does not own it yet).
 - The app has five tabs: Overview (what was checked this week, then the check
   itself), History, Family, Settings, and Owner for an allowlisted account.
   Everything a user sees is either measured or clearly labelled as a simulation.
-- 268 automated tests (`npm test`), and the Vercel build runs them before it
+- 566 automated tests (`npm test`), and the Vercel build runs them before it
   builds: `npm run lint && npm test && npm run build:client`.
 
 ## Quick start
@@ -57,6 +57,7 @@ supabase_migration_learning_feedback.sql
 supabase_migration_money_reports.sql
 supabase_migration_owner_dashboard.sql
 supabase_migration_public_reports.sql
+supabase_migration_radar.sql
 supabase_migration_scan_source.sql
 supabase_migration_schema_gaps.sql
 supabase_migration_security_hardening.sql
@@ -136,6 +137,131 @@ order of effort: Vercel's own firewall rate limiting on the project, an Upstash
 Redis counter with `@upstash/ratelimit` wrapped around the same middleware, or a
 row in Supabase incremented per request. Until one of those is in place, treat
 the limits as a speed bump.
+
+### Verifying a deploy
+
+`scripts/verify-post-deploy.mjs` checks the things that were green before a
+deploy and must stay green after it: the service-worker version
+(`sussbury-shell-v2`), the cache header on `/` (`no-cache`), the doors that must
+stay shut (`/api/v1/sos` and `/api/v1/owner/dashboard` without a token, and the
+owner dashboard as a normal account), the client bundle, `#0E7A52` in the CSS,
+the green mark, and the family path end to end: invite, accept, a check, an SOS,
+and the guardian seeing both the alert and the check.
+
+No key lives in the repo. The two it needs come from the environment:
+
+    SUSSBURY_URL=https://sussbury.vercel.app \
+    SUPABASE_SERVICE_ROLE_KEY=... \
+    node scripts/verify-post-deploy.mjs
+
+`SUPABASE_URL` defaults to this project, and `SUPABASE_ANON_KEY` is read from the
+app's own bundle when it is not set. The two accounts a run creates are
+`sussbury.test` addresses, and they are deleted before it exits. Without the
+service key the account rows print SKIP rather than PASS. The exit code is 1
+when any check failed.
+
+## The daily radar job
+
+The scam radar runs on the app's own daily clock, next to the feed jobs: a
+Vercel cron calls `/api/v1/internal/radar` at 03:20 UTC, `radar-run.ts` reads
+the public Moroccan sources through the collector in `scripts/radar/`, and
+writes what is new to `radar_candidates` in Supabase as unreviewed rows. The
+radar grows without a deploy, and nothing reaches the app until a person
+approves it.
+
+It used to be a GitHub Actions workflow with its own secrets and a log branch.
+It is not any more: the server already runs on a schedule and already holds the
+service key in its environment, so a second pipeline only added two more places
+for a secret to be missing.
+
+### What it reads
+
+`scripts/radar/sources.mjs` is the list, and every entry is a page anyone can
+open in a browser: no login, no private group, no fake account, no key.
+
+| kind | sources |
+| --- | --- |
+| news | Hespress (main feed plus its النصب and الاحتيال tag feeds), Aujourd'hui le Maroc, TelQuel, LesEco, Fes News (Arabic and English), Mamlakapress |
+| regulator | AMMC press releases, two pages deep, where the "mise en garde" releases are; DGSSI |
+| bank | Al Barid Bank newsroom, Crédit du Maroc fraud-awareness page |
+| telegram | `t.me/s/nsaben7`, the public web preview of one Moroccan channel |
+
+Seven Moroccan outlets were tried and left out because they refuse a plain
+fetch (403): medias24, barlamane, yabiladi, moroccoworldnews, snrtnews, 2m.ma,
+attijariwafabank.com. CIH Bank times out, le360 has no working feed, and DGSSI
+answers curl but not this runtime's fetch, so it is marked optional: it is still
+tried and still reported, but it cannot turn a healthy run red on its own.
+
+### What it keeps
+
+`scripts/radar/extract.mjs` decides. An item becomes a candidate when it is
+about a scam (a strong word like نصب / arnaque / phishing, or a weak one like
+تحذير only when the headline carries a link, an account or a message beside it),
+when it is Moroccan or names Morocco, when it is under 45 days old, and when it
+is more than a court report with no technique in it. Each candidate carries the
+source's own title, one short excerpt, the technique type, the warning signs,
+the steps to take, the source link and its date.
+
+Two things are stripped before storage: contact details and links. One of the
+Telegram channels republishes the phone numbers and handles of people it
+accuses, and Sussbury's promise is that it does not carry that. A candidate says
+what the technique is, never who is accused.
+
+Nothing here publishes. A row arrives with `status = 'candidate'` and stays
+there until a person approves it; the schema refuses `approved` without a
+`reviewed_at`, so nothing can reach the app through a default value.
+
+### What it needs
+
+Nothing new. It reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the
+same Vercel environment the API already uses, and it is called with the same
+`CRON_SECRET` (or `INGEST_SECRET`) bearer the feed jobs use. The key is never
+printed and never put in a URL that is logged.
+
+### When it runs, and what a failure looks like
+
+`20 3 * * *` UTC: 04:20 in Morocco (UTC+1), 03:20 during Ramadan (UTC+0), in
+`vercel.json` beside the feed crons.
+
+The function has sixty seconds, so the sources are read six at a time with a
+fifteen-second budget each and a forty-five-second wall clock for the whole
+run. A source that hangs is a line in the log, not a hung run: it is reported
+as failed and the rest carry on. Nothing about the radar can stop the feed
+jobs, which run in their own invocations.
+
+The run is `ok` when the sources answered and the database took what was found,
+`partial` when a required source did not answer but the rest did, and `failed`
+when nothing answered, when nothing at all could be read, or when Supabase
+refused a write. A quiet day with no new candidates is `ok`. Every run writes a
+`radar_runs` row (sources answered, items read, candidates found, inserted) and
+the handler answers with the same numbers, so the owner dashboard and the cron
+log tell one story.
+
+### Running it by hand
+
+```bash
+# the collector alone, no database: reads the sources and prints the candidates
+node scripts/radar/collect.mjs --dry-run
+
+# one source only, verbose
+node scripts/radar/collect.mjs --dry-run --only ammc --verbose
+
+# the same run the cron makes, through the server: every source, nothing written
+curl -s "http://localhost:3000/api/v1/internal/radar?dry_run=1" \
+  -H "Authorization: Bearer $CRON_SECRET" | jq '.radar.totals'
+
+# two sources, for real
+curl -s "http://localhost:3000/api/v1/internal/radar?sources=hespress_nsb,cdm" \
+  -H "Authorization: Bearer $CRON_SECRET" | jq '.radar'
+```
+
+
+## Known dead weight
+
+- `family_members` exists in the schema and is **not used** by the app: the
+  circle is `profiles` (membership and `share_level`) plus `family_invites`
+  (pending invitations). Do not build on `family_members`; it is left in place
+  until after the current deploy settles, then dropped in its own migration.
 
 ## Architecture
 

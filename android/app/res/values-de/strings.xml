@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German: the strings the product already has in this language. -->
+<resources>
+    <string name="family_working">Läuft…</string>
+    <string name="family_cancel">Abbrechen</string>
+    <string name="family_title">Familie</string>
+    <string name="family_no_alerts">Keine Hinweise</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_account">Konto</string>
+    <string name="settings_language">Sprache</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="scan_working">Wird geprüft…</string>
+    <string name="notif_title">Benachrichtigungen</string>
+    <string name="kind_other">Prüfen</string>
+    <string name="check_title">Prüfen</string>
+    <string name="image_reading">Das Bild wird gelesen</string>
+    <string name="profile_account">Konto</string>
+    <string name="profile_family_row">Familie</string>
+    <string name="profile_language">Sprache</string>
+    <string name="profile_notifs">Benachrichtigungen</string>
+    <string name="edit_name_hint">Name</string>
+    <string name="tab_home">Start</string>
+    <string name="tab_check">Prüfen</string>
+    <string name="tab_history">Verlauf</string>
+    <string name="tab_family">Familie</string>
+    <string name="tab_profile">Mein Konto</string>
+    <string name="home_search_hint">Ihre Prüfungen durchsuchen</string>
+    <string name="kind_link">Link-Prüfung</string>
+    <string name="kind_message">Nachrichten-Prüfung</string>
+    <string name="kind_image">Bild-Prüfung</string>
+    <string name="kind_phone">Nummern-Prüfung</string>
+</resources>

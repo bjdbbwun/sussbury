@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { pushConfigured, pushPayloadFor, publicKey, sendToUser } from '../push.ts';
 import { notifyFamily } from '../family-alert.ts';
@@ -41,7 +42,9 @@ test('the notification exists in all six languages and never carries a message',
     const payload = pushPayloadFor(language);
     assert.ok(payload.title.length > 0, language);
     assert.ok(payload.body.length > 0, language);
-    assert.equal(payload.url, '/');
+    // A tap lands on the family screen, where the alert is, never on the first
+    // screen: making someone find the alert again is the opposite of an alert.
+    assert.equal(payload.url, '/family');
     seen.add(payload.body);
   }
   assert.equal(seen.size, 6, 'a language fell back to another');
@@ -148,4 +151,17 @@ test('a warning never pushes', async () => {
   });
   assert.equal(result.notified, false);
   assert.deepEqual(delivered, []);
+});
+
+test('the family screen offers the device switch to anyone with a circle, however it was made', () => {
+  // A trusted contact is written by the family screen; a linked senior carries
+  // the guardian on its own profile. Only the second was counted, so a guardian
+  // who added people from the family screen never saw the switch and the alert
+  // had no device to reach.
+  const source = readFileSync(new URL('../src/components/AlertDevice.tsx', import.meta.url), 'utf8');
+  assert.match(source, /from\('trusted_contacts'\)[\s\S]{0,120}eq\('owner_id', user\.id\)/);
+  // The linked half is the server's own list now, so this switch and the family
+  // screen read one answer instead of two queries that could disagree.
+  assert.match(source, /fetch\('\/api\/v1\/family\/alerts'/);
+  assert.match(source, /circle > 0 \|\| \(contacts\.count \?\? 0\) > 0/);
 });

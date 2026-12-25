@@ -52,8 +52,8 @@ const LABELS: Record<string, Labels> = {
     keepsTitle: 'ما يُحفظ', keepsBody: 'نتيجة الفحص، ونوعه، ومعاينة قصيرة، والتاريخ.',
     notKeptTitle: 'ما لا يُحفظ', notKeptBody: 'الرسالة نفسها لا تُخزَّن ولا تُسجَّل.',
     help: 'المساعدة', signOut: 'تسجيل الخروج', deleteAccount: 'حذف الحساب',
-    learning: 'التعلم', learningTotal: 'مثال محفوظ', learningWrong: 'قالو بلي غلطنا', learningEmpty: 'ما كاين حتى مثال بعد. جاوب تحت نتيجة وأول واحد كيوصل.',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    learning: 'التعلم', learningTotal: 'مثال محفوظ', learningWrong: 'قالوا إننا أخطأنا', learningEmpty: 'لا يوجد مثال بعد. أجب أسفل نتيجة، وسيظهر أول مثال يصل.',
+    nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],
   },
   English: {
     title: 'Settings', account: 'Account', language: 'Language', appearance: 'Appearance',
@@ -178,7 +178,7 @@ export function SettingsNeon({ language, theme = 'dark', name = '', email = '', 
     <section
       dir={language === 'Arabic' ? 'rtl' : 'ltr'}
       className={`flex w-full flex-col ${className}`}
-      style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+      style={{ background: BG, color: TEXT, height: '100%', minHeight: 844, fontFamily: '-apple-system, "Segoe UI", "Noto Sans Arabic", "Noto Sans", system-ui, Roboto, Tahoma, sans-serif' }}
     >
       <div className="relative flex-1 overflow-y-auto px-3.5 pb-24 pt-3 lg:mx-auto lg:w-full lg:max-w-[900px]">
         <div className="relative flex items-center justify-between">

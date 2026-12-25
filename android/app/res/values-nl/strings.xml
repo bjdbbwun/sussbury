@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dutch: the strings the product already has in this language. -->
+<resources>
+    <string name="family_working">Bezig…</string>
+    <string name="family_cancel">Annuleren</string>
+    <string name="family_title">Familie</string>
+    <string name="family_no_alerts">Geen meldingen</string>
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_language">Taal</string>
+    <string name="cancel">Annuleren</string>
+    <string name="scan_working">Bezig met checken…</string>
+    <string name="notif_title">Meldingen</string>
+    <string name="kind_other">Controleren</string>
+    <string name="check_title">Controleren</string>
+    <string name="image_reading">De afbeelding wordt gelezen</string>
+    <string name="profile_account">Account</string>
+    <string name="profile_family_row">Familie</string>
+    <string name="profile_language">Taal</string>
+    <string name="profile_notifs">Meldingen</string>
+    <string name="edit_name_hint">Naam</string>
+    <string name="tab_home">Start</string>
+    <string name="tab_check">Controleren</string>
+    <string name="tab_history">Geschiedenis</string>
+    <string name="tab_family">Familie</string>
+    <string name="tab_profile">Mijn account</string>
+    <string name="home_search_hint">Doorzoek je controles</string>
+    <string name="kind_link">Linkcontrole</string>
+    <string name="kind_message">Berichtcontrole</string>
+    <string name="kind_image">Afbeeldingscontrole</string>
+    <string name="kind_phone">Nummercontrole</string>
+</resources>

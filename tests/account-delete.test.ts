@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { ACCOUNT_ROWS, deleteAccountData, reporterKeyFor } from '../account-delete.ts';
+import { subjectKeyFor } from '../src/lib/learning.ts';
 
 // Deleting an account used to leave the reports someone filed behind, because
 // the delete targeted a money_reports.user_id column that does not exist and the
@@ -54,6 +55,12 @@ function makeStore(options: { failure?: Failure; scanIds?: string[] } = {}) {
           },
           in: async (column: string, values: string[]) => {
             calls.push(`${table}.delete.${column}[${values.length}]`);
+            return result(table, 'delete');
+          },
+          // A bucket that carries the account id inside its text value is
+          // matched by pattern, not by column.
+          like: async (column: string, pattern: string) => {
+            calls.push(`${table}.delete.${column}~${pattern}`);
             return result(table, 'delete');
           },
         }),
@@ -190,9 +197,11 @@ test('every column the deletion targets exists in the schema', () => {
     .join('\n');
 
   for (const row of ACCOUNT_ROWS) {
-    const tableBlock = sql.match(new RegExp(`CREATE TABLE IF NOT EXISTS public\\.${row.table} \\(([\\s\\S]*?)\\n\\);`));
+    // Case-insensitive: one migration writes its CREATE TABLE in lower case, and
+    // the table it creates is no less real for it.
+    const tableBlock = sql.match(new RegExp(`CREATE TABLE IF NOT EXISTS public\\.${row.table} \\(([\\s\\S]*?)\\n\\);`, 'i'));
     assert.ok(tableBlock, `${row.table} has no CREATE TABLE`);
-    const added = new RegExp(`ALTER TABLE public\\.${row.table} ADD COLUMN IF NOT EXISTS ${row.column}\\b`).test(sql);
+    const added = new RegExp(`ALTER TABLE public\\.${row.table} ADD COLUMN IF NOT EXISTS ${row.column}\\b`, 'i').test(sql);
     const inTable = new RegExp(`\\n\\s+${row.column}\\s+`).test(tableBlock[1]);
     assert.ok(inTable || added, `${row.table}.${row.column} does not exist in the schema`);
   }
@@ -208,6 +217,173 @@ test('the app_settings table and the user_id delete are gone for good', () => {
   // One owner for the deletion. The route never refuses up front for a missing
   // salt any more: it passes what it has and the delete reports a real failure.
   assert.equal((app.match(/deleteAccountData\(/g) ?? []).length, 1);
+  // The rate-limit rows carry the account id inside a text bucket, so no column
+  // walk would ever have found them. They are deleted by the key itself, and a
+  // deletion that leaves the id behind contradicts what the screen promises.
+  const deletion = readFileSync(fileURLToPath(new URL('../account-delete.ts', import.meta.url)), 'utf8');
+  assert.match(deletion, /from\('rate_limit_windows'\)[\s\S]{0,160}?like\('bucket', `%:\$\{userId\}`\)/);
   assert.equal(/code: "not_configured"\s*,\s*\n\s*message: "Account deletion/.test(app), false);
   assert.match(app, /code: "incomplete"/);
+});
+
+// ---------------------------------------------------------------------------
+// The promise the privacy policy makes: a deleted account leaves nothing behind.
+//
+// The tests above check that the deletion *asks* for each row. This one runs it
+// against a database that actually holds rows - one account's, another
+// account's, and a signed-out visitor's - and then looks for anything left.
+// ---------------------------------------------------------------------------
+
+
+const OTHER = '99999999-8888-7777-6666-555555555555';
+
+/** `%` and `_` are the only wildcards a bucket pattern uses. */
+function likeToRegExp(pattern: string): RegExp {
+  const body = pattern
+    .split('')
+    .map((character) => {
+      if (character === '%') return '.*';
+      if (character === '_') return '.';
+      return character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    })
+    .join('');
+  return new RegExp(`^${body}$`);
+}
+
+/**
+ * A stand-in for the database that keeps rows: a delete really removes them, a
+ * like really matches, and a table that was never seeded stays empty. If the
+ * deletion stops asking for a table, the rows stay and the test finds them.
+ */
+function makeDatabase(seed: Record<string, Array<Record<string, unknown>>>) {
+  const tables: Record<string, Array<Record<string, unknown>>> = {};
+  for (const [name, rows] of Object.entries(seed)) tables[name] = rows.map((row) => ({ ...row }));
+  let userDeleted = false;
+
+  const rowsOf = (table: string) => (tables[table] ??= []);
+  const drop = (table: string, matches: (row: Record<string, unknown>) => boolean) => {
+    tables[table] = rowsOf(table).filter((row) => !matches(row));
+  };
+
+  return {
+    tables,
+    userDeleted: () => userDeleted,
+    from(table: string) {
+      return {
+        select: (_columns: string) => ({
+          eq: async (column: string, value: string) => ({
+            data: rowsOf(table).filter((row) => row[column] === value).map((row) => ({ id: row.id })),
+            error: null,
+          }),
+        }),
+        delete: () => ({
+          eq: async (column: string, value: string) => {
+            drop(table, (row) => row[column] === value);
+            return { data: null, error: null };
+          },
+          in: async (column: string, values: string[]) => {
+            drop(table, (row) => values.includes(String(row[column])));
+            return { data: null, error: null };
+          },
+          like: async (column: string, pattern: string) => {
+            const shape = likeToRegExp(pattern);
+            drop(table, (row) => typeof row[column] === 'string' && shape.test(String(row[column])));
+            return { data: null, error: null };
+          },
+        }),
+        update: (patch: Record<string, unknown>) => ({
+          eq: async (column: string, value: string) => {
+            for (const row of rowsOf(table)) if (row[column] === value) Object.assign(row, patch);
+            return { data: null, error: null };
+          },
+        }),
+      };
+    },
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      if (name === 'learning_feedback_delete') {
+        drop('learning_feedback', (row) => row.subject_key === args.p_subject_key);
+        return { data: 1, error: null };
+      }
+      return { data: 1, error: null };
+    },
+    auth: {
+      admin: {
+        deleteUser: async (_id: string) => {
+          userDeleted = true;
+          return { error: null };
+        },
+      },
+    },
+  };
+}
+
+test('after a deletion no row for that account survives in any table', async () => {
+  const moneyKey = reporterKeyFor(USER, MONEY_PEPPER);
+  const learningKey = subjectKeyFor(USER, FEEDBACK_PEPPER);
+  const store = makeDatabase({
+    profiles: [{ id: USER }, { id: OTHER }],
+    scan_history: [
+      { id: 'scan-1', user_id: USER },
+      { id: 'scan-2', user_id: OTHER },
+    ],
+    scan_evidence: [{ scan_id: 'scan-1' }, { scan_id: 'scan-2' }],
+    incident_cases: [{ id: 'case-1', user_id: USER }, { id: 'case-2', user_id: OTHER }],
+    notifications: [{ id: 'n-1', user_id: USER }],
+    family_alerts: [
+      { id: 'fa-1', senior_id: USER, guardian_id: OTHER },
+      { id: 'fa-2', senior_id: OTHER, guardian_id: USER },
+      { id: 'fa-3', senior_id: OTHER, guardian_id: OTHER },
+    ],
+    trusted_contacts: [{ id: 'tc-1', owner_id: USER }],
+    blocked_senders: [{ id: 'bs-1', senior_id: USER, blocked_by: OTHER }, { id: 'bs-2', senior_id: OTHER, blocked_by: OTHER }],
+    contact_messages: [
+      { id: 'cm-1', user_id: USER, from_email: 'them@example.com' },
+      { id: 'cm-2', user_id: null, from_email: 'visitor@example.com' },
+    ],
+    push_subscriptions: [{ id: 'ps-1', user_id: USER }],
+    family_invites: [{ id: 'fi-1', guardian_id: USER, invitee_email: 'a@example.com' }],
+    money_reports: [{ id: 'mr-1', reporter_key: moneyKey }, { id: 'mr-2', reporter_key: 'someone-else' }],
+    ai_judge_usage: [{ scope: `user:${USER}` }, { scope: `user:${OTHER}` }],
+    learning_feedback: [{ subject_key: learningKey }, { subject_key: 'someone-else' }],
+    rate_limit_windows: [
+      { bucket: `scan:${USER}`, window_start: 'w' },
+      { bucket: `contact:${USER}`, window_start: 'w' },
+      { bucket: `scan:${OTHER}`, window_start: 'w' },
+      // A signed-out visitor's window names an address, not an account.
+      { bucket: 'contact-ip:203.0.113.9', window_start: 'w' },
+    ],
+  });
+
+  const result = await deleteAccountData(store, { userId: USER, moneyPepper: MONEY_PEPPER, feedbackPepper: FEEDBACK_PEPPER });
+  assert.equal(result.ok, true);
+  assert.equal(result.failed, null);
+  assert.equal(store.userDeleted(), true);
+
+  // Every column-targeted table: nothing left that names the account.
+  for (const row of ACCOUNT_ROWS) {
+    const survivors = store.tables[row.table].filter((entry) => entry[row.column] === USER);
+    assert.deepEqual(survivors, [], `${row.table}.${row.column} still holds a row for the deleted account`);
+  }
+
+  // The rows that carry no id of their own.
+  assert.deepEqual(store.tables.scan_evidence, [{ scan_id: 'scan-2' }], 'the evidence behind the deleted account is gone, and only that');
+  assert.deepEqual(store.tables.money_reports.map((row) => row.id), ['mr-2'], 'the reports filed by the account are gone');
+  assert.deepEqual(store.tables.learning_feedback.map((row) => row.subject_key), ['someone-else'], 'the shared messages are gone');
+  assert.deepEqual(store.tables.ai_judge_usage.map((row) => row.scope), [`user:${OTHER}`], 'the model allowance is gone');
+  assert.deepEqual(store.tables.profiles.map((row) => row.id), [OTHER], 'the profile is gone');
+
+  // The bucket that carried the id inside a text key: both of them.
+  assert.deepEqual(
+    store.tables.rate_limit_windows.map((row) => row.bucket),
+    [`scan:${OTHER}`, 'contact-ip:203.0.113.9'],
+    'no rate-limit bucket may still name the deleted account',
+  );
+
+  // Nothing else was taken with it: the other account keeps its rows, and the
+  // message a signed-out visitor wrote is not this account's to delete.
+  assert.deepEqual(store.tables.scan_history.map((row) => row.id), ['scan-2']);
+  assert.deepEqual(store.tables.family_alerts.map((row) => row.id), ['fa-3']);
+  assert.deepEqual(store.tables.contact_messages.map((row) => row.id), ['cm-2']);
+  assert.deepEqual(store.tables.blocked_senders.map((row) => row.id), ['bs-2']);
+  assert.deepEqual(store.tables.family_invites, []);
 });

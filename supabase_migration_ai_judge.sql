@@ -42,8 +42,8 @@ comment on table public.ai_judge_usage is
 alter table public.ai_judge_cache enable row level security;
 alter table public.ai_judge_usage enable row level security;
 
-revoke all on public.ai_judge_cache from anon, authenticated;
-revoke all on public.ai_judge_usage from anon, authenticated;
+revoke all on public.ai_judge_cache from public, anon, authenticated;
+revoke all on public.ai_judge_usage from public, anon, authenticated;
 
 -- One statement, so two serverless instances cannot both take the last unit.
 -- Returns the new count while it is within the limit, and the count unchanged
@@ -78,7 +78,8 @@ begin
 end;
 $$;
 
-revoke all on function public.ai_judge_take(text, integer) from anon, authenticated;
+revoke all on function public.ai_judge_take(text, integer) from public, anon, authenticated;
+grant execute on function public.ai_judge_take(text, integer) to service_role;
 
 -- Old answers are not worth keeping for ever, and the table should not grow
 -- without bound. Thirty days matches the cache lifetime the app assumes.
@@ -98,4 +99,5 @@ begin
 end;
 $$;
 
-revoke all on function public.ai_judge_prune(integer) from anon, authenticated;
+revoke all on function public.ai_judge_prune(integer) from public, anon, authenticated;
+grant execute on function public.ai_judge_prune(integer) to service_role;

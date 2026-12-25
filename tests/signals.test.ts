@@ -6,6 +6,9 @@ import type { AddressInfo } from 'node:net';
 import { MOROCCAN_BRANDS, isOfficialDomain, moroccanBrandInHost, moroccanBrandInTitle } from '../moroccan-brands.ts';
 import {
   blocklistHitSeverity,
+  destinationHostSignals,
+  detectJsShell,
+  unreadablePageVerdict,
   parentDomainKeys,
   brandInTitle,
   decideVerdict,
@@ -133,7 +136,9 @@ test('a blocklist that could not be reached is unknown, never safe', () => {
 test('one heuristic alone is never dangerous', () => {
   assert.equal(decideVerdict([signal('DOMAIN_AGE_NEW', 'high')], true, []).verdict, 'suspicious');
   assert.equal(decideVerdict([signal('PAGE_CROSS_ORIGIN_FORM', 'high')], true, []).verdict, 'suspicious');
-  assert.equal(decideVerdict([signal('BRAND_IMPERSONATION', 'high')], true, []).verdict, 'dangerous');
+  // A name that resembles a brand is a resemblance, and anyone can register one:
+  // it is a lead, so it lands on suspicious and never carries a verdict alone.
+  assert.equal(decideVerdict([signal('BRAND_IMPERSONATION', 'high')], true, []).verdict, 'suspicious');
 });
 
 test('a shop that asks for a card is not suspicious for it', () => {
@@ -160,6 +165,7 @@ test('a DNS-verified listing is a lead, not a finding', () => {
   // call a working site a scam. It is still not clean, so it lands on
   // suspicious, and the person is told which list it came from.
   assert.equal(blocklistHitSeverity('destroylist'), 'medium');
+  assert.equal(blocklistHitSeverity('phishing_database'), 'medium');
   assert.equal(blocklistHitSeverity('destroylist_verified'), 'high');
   assert.equal(blocklistHitSeverity('phishtank'), 'high');
   assert.equal(blocklistHitSeverity(undefined), 'high');
@@ -173,9 +179,11 @@ test('a DNS-verified listing is a lead, not a finding', () => {
   // carries the verdict to dangerous.
   const confirmed = { code: 'LISTED_BLOCKLIST', severity: 'high', params: { source: 'destroylist_verified' } } as Signal;
   assert.equal(decideVerdict([confirmed], true, []).verdict, 'dangerous');
+  // A lead plus a resemblance is two leads, not evidence: still suspicious. The
+  // page has to show something, and then the score carries it.
   assert.equal(
     decideVerdict([leadHit, signal('BRAND_IMPERSONATION', 'high')], true, []).verdict,
-    'dangerous',
+    'suspicious',
   );
 });
 
@@ -440,4 +448,64 @@ test('a listed domain covers its subdomains and stops at the registrable domain'
   assert.deepEqual(parentDomainKeys('a.example.co.uk'), ['example.co.uk']);
   assert.deepEqual(parentDomainKeys('shop.a.example.co.uk'), ['a.example.co.uk', 'example.co.uk']);
   assert.deepEqual(parentDomainKeys(''), []);
+});
+
+
+// ---------------------------------------------------------------------------
+// Where a link lands, and whether we actually read the page.
+// ---------------------------------------------------------------------------
+
+test('the destination is judged as a host of its own, and the finding names it', () => {
+  const signals = destinationHostSignals('bit.ly', 'paypal-secure.tk');
+  const brand = signals.find((signal) => signal.code === 'DESTINATION_BRAND');
+  assert.ok(brand, 'a lookalike landing host must be reported');
+  assert.equal(brand!.severity, 'high');
+  assert.equal(brand!.params!.host, 'paypal-secure.tk');
+  assert.equal(brand!.params!.brand, 'paypal');
+});
+
+test('a landing page on the brand\'s own domain, or on an ordinary one, says nothing', () => {
+  assert.deepEqual(destinationHostSignals('bit.ly', 'www.attijariwafabank.com'), []);
+  assert.deepEqual(destinationHostSignals('bit.ly', 'example.com'), []);
+  // The same apex is not a destination: nothing to judge.
+  assert.deepEqual(destinationHostSignals('www.example.com', 'shop.example.com'), []);
+});
+
+test('a landing page on free hosting is named as such', () => {
+  const signals = destinationHostSignals('bit.ly', 'one-scam.vercel.app');
+  const free = signals.find((signal) => signal.code === 'REDIRECT_TO_FREE_HOST');
+  assert.ok(free);
+  assert.equal(free!.params!.host, 'vercel.app');
+});
+
+test('a page whose form is built by a script is recognised as a shell', () => {
+  const shell = '<html><head><script>document.write(\'<form action="x"><input name="password"></form>\')</script></head><body><div id="root"></div></body></html>';
+  assert.equal(detectJsShell(shell, 'welcome'), true);
+  // The same page with a real body is not a shell.
+  const real = '<html><body><h1>Bienvenue</h1><p>' + 'x'.repeat(300) + '</p></body></html>';
+  assert.equal(detectJsShell(real, 'x'.repeat(300)), false);
+  // A form written in the HTML is not a shell either.
+  const plain = '<html><body><form><input name="password"></form></body></html>';
+  assert.equal(detectJsShell(plain, 'sign in'), false);
+});
+
+test('a page we did not read is never called safe', () => {
+  assert.equal(unreadablePageVerdict('safe', { reached: true, jsShell: true, ownedBrand: false }), 'unknown');
+  assert.equal(unreadablePageVerdict('safe', { reached: true, wall: true, ownedBrand: false }), 'unknown');
+  // The brand's own domain: the ownership is the evidence, not the body.
+  assert.equal(unreadablePageVerdict('safe', { reached: true, jsShell: true, ownedBrand: true }), 'safe');
+  // A page nobody opened is already handled by its own rule.
+  assert.equal(unreadablePageVerdict('safe', { reached: false, jsShell: true, ownedBrand: false }), 'safe');
+  // A finding is never softened by this rule.
+  assert.equal(unreadablePageVerdict('suspicious', { reached: true, jsShell: true, ownedBrand: false }), 'suspicious');
+});
+
+
+test('a confident destination hit carries the verdict to dangerous, a DNS-only one stays a lead', () => {
+  const confident = decideVerdict([{ code: 'DESTINATION_BRAND', severity: 'high', params: { brand: 'Attijariwafa Bank', host: 'attijariwafa-verif.top' } }], true, []);
+  assert.equal(confident.verdict, 'dangerous');
+  const lead = decideVerdict([{ code: 'DESTINATION_BRAND', severity: 'medium', params: { brand: 'CIH Bank', host: 'cih-securite.xyz' } }], true, []);
+  // A brand we know only through DNS is a lead: it never carries a verdict to
+  // dangerous on its own, and it is shown as a reason either way.
+  assert.notEqual(lead.verdict, 'dangerous');
 });

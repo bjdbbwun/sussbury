@@ -1,0 +1,96 @@
+/* Motion, on five rules.
+ *
+ *   1. Cards enter one after another, 150 to 250 ms, with no bounce.
+ *   2. The score counts up while the ring fills (driven in JS, see lib/motion.ts).
+ *   3. A screen moves in the direction of travel, and RTL is the mirror of LTR.
+ *   4. A status dot pulses gently while a check is running.
+ *   5. Transforms and opacity only, and a person who asked their phone for less
+ *      motion gets none of it.
+ *
+ * Everything here is a transform or an opacity, because those two are the only
+ * properties a cheap Android phone can animate without repainting the screen.
+ */
+
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 250ms;
+  /* No overshoot, no spring: the curve leaves and arrives. */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --enter-shift: 10px;
+}
+
+/* 1. A card that enters. The delay is set per card by --i, so a list reads in
+      order rather than all at once. */
+.enter {
+  opacity: 0;
+  transform: translate3d(0, var(--enter-shift), 0);
+  animation: enter-rise var(--motion-base) var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes enter-rise {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 3. A screen that moves in the direction of travel. `--from` is set by the
+      caller: 1 for forward, -1 for back, and the sheet flips it in RTL. */
+.screen-enter {
+  animation: screen-in var(--motion-slow) var(--ease-out) both;
+  --dir: 1;
+}
+
+[dir='rtl'] .screen-enter {
+  --dir: -1;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--dir) * 16px), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 4. The status dot, while something is running. */
+.status-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
+
+.status-dot[data-running='true']::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  opacity: 0.35;
+  animation: dot-pulse 1600ms var(--ease-out) infinite;
+}
+
+@keyframes dot-pulse {
+  0% { transform: scale(0.6); opacity: 0.35; }
+  50% { transform: scale(1); opacity: 0.12; }
+  100% { transform: scale(0.6); opacity: 0.35; }
+}
+
+/* 5. Less motion means none of it, not slower motion. */
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .screen-enter,
+  .status-dot[data-running='true']::after {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}

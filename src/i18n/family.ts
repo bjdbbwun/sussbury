@@ -6,14 +6,6 @@ import type { Language } from './copy';
 export interface FamilyCopy {
   title: string;
   lede: string;
-  sosTitle: string;
-  sosBody: string;
-  sosButton: string;
-  sosCounting: string;
-  sosCancel: string;
-  sosSent: string;
-  sosFailed: string;
-  sosCallNow: string;
   circle: string;
   circleEmpty: string;
   circleLoading: string;
@@ -47,6 +39,8 @@ export interface FamilyCopy {
   linkFailed: string;
   noAlerts: string;
   sosAlert: string;
+  /** The label for an alert recorded while the SOS button still existed. */
+  sosManual: string;
   threatAlert: string;
 }
 
@@ -54,14 +48,6 @@ export const familyCopy: Record<Language, FamilyCopy> = {
   "English": {
     "title": "Family",
     "lede": "The people you call first, and the SOS that reaches them.",
-    "sosTitle": "If you feel unsafe",
-    "sosBody": "Press the button. You get five seconds to cancel, then the alert is recorded for your guardian.",
-    "sosButton": "Alert my family",
-    "sosCounting": "Recording the alert in",
-    "sosCancel": "Cancel",
-    "sosSent": "The alert was recorded for your guardian.",
-    "sosFailed": "No guardian is linked to this account, so nothing was sent. Call the numbers below.",
-    "sosCallNow": "Call them now",
     "circle": "Your circle",
     "circleEmpty": "Nobody added yet. Add one number at least, so the SOS has somewhere to go.",
     "circleLoading": "Loading your circle…",
@@ -95,19 +81,12 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "This invite is not usable.",
     "noAlerts": "No alerts recorded.",
     "sosAlert": "SOS pressed",
+    "sosManual": "Distress request",
     "threatAlert": "Alert recorded"
   },
   "Arabic": {
     "title": "العائلة",
     "lede": "من تتصل بهم أولاً، والاستغاثة التي تصل إليهم.",
-    "sosTitle": "إذا شعرت بالخطر",
-    "sosBody": "اضغط الزر. لديك خمس ثوانٍ للإلغاء، ثم يُسجَّل التنبيه لدى وليّك.",
-    "sosButton": "أبلغ العائلة",
-    "sosCounting": "يُسجَّل التنبيه بعد",
-    "sosCancel": "إلغاء",
-    "sosSent": "سُجّل التنبيه لدى وليّك.",
-    "sosFailed": "لا يوجد وليّ مرتبط بهذا الحساب، لذلك لم يُرسل شيء. اتصل بالأرقام أدناه.",
-    "sosCallNow": "اتصل بهم الآن",
     "circle": "دائرتك",
     "circleEmpty": "لم تُضف أحداً بعد. أضف رقماً واحداً على الأقل حتى تصل الاستغاثة إلى أحد.",
     "circleLoading": "جارٍ تحميل دائرتك…",
@@ -141,19 +120,12 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "هذه الدعوة غير صالحة للاستعمال.",
     "noAlerts": "لم يُسجَّل أي تنبيه.",
     "sosAlert": "استغاثة",
+    "sosManual": "طلب نجدة",
     "threatAlert": "تنبيه مسجل"
   },
   "French": {
     "title": "Famille",
     "lede": "Les personnes que vous appelez en premier, et l’alerte qui les atteint.",
-    "sosTitle": "Si vous ne vous sentez pas en sécurité",
-    "sosBody": "Appuyez sur le bouton. Vous avez cinq secondes pour annuler, puis l’alerte est enregistrée pour votre tuteur.",
-    "sosButton": "Alerter ma famille",
-    "sosCounting": "Enregistrement de l’alerte dans",
-    "sosCancel": "Annuler",
-    "sosSent": "L’alerte a été enregistrée pour votre tuteur.",
-    "sosFailed": "Aucun tuteur n’est lié à ce compte, rien n’a donc été envoyé. Appelez les numéros ci-dessous.",
-    "sosCallNow": "Appelez-les maintenant",
     "circle": "Votre cercle",
     "circleEmpty": "Personne pour le moment. Ajoutez au moins un numéro, pour que l’alerte ait où aller.",
     "circleLoading": "Chargement de votre cercle…",
@@ -187,19 +159,12 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Cette invitation n’est pas utilisable.",
     "noAlerts": "Aucune alerte enregistrée.",
     "sosAlert": "Alerte déclenchée",
+    "sosManual": "Demande d’aide",
     "threatAlert": "Alerte enregistrée"
   },
   "Spanish": {
     "title": "Familia",
     "lede": "Las personas a las que llamas primero, y la alerta que les llega.",
-    "sosTitle": "Si no te sientes seguro",
-    "sosBody": "Pulsa el botón. Tienes cinco segundos para cancelar y después la alerta queda registrada para tu tutor.",
-    "sosButton": "Avisar a mi familia",
-    "sosCounting": "Registrando la alerta en",
-    "sosCancel": "Cancelar",
-    "sosSent": "La alerta quedó registrada para tu tutor.",
-    "sosFailed": "No hay ningún tutor vinculado a esta cuenta, así que no se envió nada. Llama a los números de abajo.",
-    "sosCallNow": "Llámales ahora",
     "circle": "Tu círculo",
     "circleEmpty": "Todavía no hay nadie. Añade al menos un número, para que la alerta tenga a dónde ir.",
     "circleLoading": "Cargando tu círculo…",
@@ -233,19 +198,12 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Esta invitación no se puede usar.",
     "noAlerts": "No hay alertas registradas.",
     "sosAlert": "Alerta enviada",
+    "sosManual": "Petición de ayuda",
     "threatAlert": "Alerta registrada"
   },
   "German": {
     "title": "Familie",
     "lede": "Die Menschen, die du zuerst anrufst, und der Alarm, der sie erreicht.",
-    "sosTitle": "Wenn du dich unsicher fühlst",
-    "sosBody": "Drücke den Knopf. Du hast fünf Sekunden zum Abbrechen, dann wird der Alarm für deine Vertrauensperson gespeichert.",
-    "sosButton": "Meine Familie alarmieren",
-    "sosCounting": "Alarm wird gespeichert in",
-    "sosCancel": "Abbrechen",
-    "sosSent": "Der Alarm wurde für deine Vertrauensperson gespeichert.",
-    "sosFailed": "Mit diesem Konto ist keine Vertrauensperson verbunden, es wurde also nichts gesendet. Rufe die Nummern unten an.",
-    "sosCallNow": "Jetzt anrufen",
     "circle": "Dein Kreis",
     "circleEmpty": "Noch niemand. Füge mindestens eine Nummer hinzu, damit der Alarm ankommt.",
     "circleLoading": "Dein Kreis wird geladen…",
@@ -279,19 +237,12 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Diese Einladung ist nicht verwendbar.",
     "noAlerts": "Keine Alarme gespeichert.",
     "sosAlert": "Alarm ausgelöst",
+    "sosManual": "Hilferuf",
     "threatAlert": "Alarm gespeichert"
   },
   "Dutch": {
     "title": "Gezin",
     "lede": "De mensen die je het eerst belt, en de melding die hen bereikt.",
-    "sosTitle": "Als je je onveilig voelt",
-    "sosBody": "Druk op de knop. Je hebt vijf seconden om te annuleren, daarna wordt de melding voor je voogd vastgelegd.",
-    "sosButton": "Mijn gezin waarschuwen",
-    "sosCounting": "Melding wordt vastgelegd over",
-    "sosCancel": "Annuleren",
-    "sosSent": "De melding is voor je voogd vastgelegd.",
-    "sosFailed": "Aan dit account is geen voogd gekoppeld, dus er is niets verstuurd. Bel de nummers hieronder.",
-    "sosCallNow": "Bel ze nu",
     "circle": "Je kring",
     "circleEmpty": "Nog niemand. Voeg minstens één nummer toe, zodat de melding ergens aankomt.",
     "circleLoading": "Je kring wordt geladen…",
@@ -325,6 +276,7 @@ export const familyCopy: Record<Language, FamilyCopy> = {
     "linkFailed": "Deze uitnodiging is niet te gebruiken.",
     "noAlerts": "Geen meldingen vastgelegd.",
     "sosAlert": "Melding verstuurd",
+    "sosManual": "Hulpverzoek",
     "threatAlert": "Melding vastgelegd"
   }
 };

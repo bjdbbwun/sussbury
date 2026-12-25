@@ -1,0 +1,101 @@
+/* The design system, as numbers.
+ *
+ * One scale for space, one for type, one for corners, one icon family. Every
+ * screen reads from here, so a row on the history screen and a row in the
+ * family list cannot drift apart: they are the same row.
+ *
+ * The scale is 4 / 8 / 12 / 16 / 20 / 24 and nothing between. Type runs
+ * 11 / 12.5 / 13 / 15 / 17 / 20 / 22 / 29. Corners are 12 (chip, tile),
+ * 16 (field, button), 20 (card, group), 999 (avatar, pill).
+ */
+
+:root {
+  /* space */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  /* type */
+  --fs-badge: 11.5px;
+  --fs-sub: 12.5px;
+  --fs-chip: 13px;
+  --fs-body: 15px;
+  --fs-lead: 17px;
+  --fs-title: 20px;
+  --fs-screen: 22px;
+  --fs-hero: 29px;
+  /* corners */
+  --r-chip: 12px;
+  --r-field: 16px;
+  --r-card: 20px;
+  --r-pill: 999px;
+  /* row */
+  --row-h: 68px;
+  --row-gap: 14px;
+  --avatar: 44px;
+}
+
+/* The icon family. One source, one weight, one optical size. */
+.icon-svg { display: block; flex: 0 0 auto; }
+
+/* The row: avatar, one title, one second line, one trailing thing. */
+.sys-row {
+  display: flex;
+  align-items: center;
+  gap: var(--row-gap);
+  min-height: var(--row-h);
+  padding: var(--sp-3) var(--sp-4);
+  text-align: start;
+}
+.sys-avatar {
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: var(--r-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.sys-row-text { flex: 1; min-width: 0; }
+.sys-row-title {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sys-row-sub {
+  display: block;
+  font-size: var(--fs-sub);
+  color: var(--nb-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sys-pill {
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  padding: 6px var(--sp-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--nb-border);
+  color: var(--nb-muted);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.sys-card {
+  background: var(--surface);
+  border: 1px solid var(--nb-border);
+  border-radius: var(--r-card);
+  padding: var(--sp-4);
+}
+.sys-section {
+  padding: var(--sp-5) var(--sp-5) var(--sp-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--nb-faint);
+}

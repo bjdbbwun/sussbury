@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish: the strings the product already has in this language. -->
+<resources>
+    <string name="family_working">Procesando…</string>
+    <string name="family_cancel">Cancelar</string>
+    <string name="family_title">Familia</string>
+    <string name="family_no_alerts">Sin alertas</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_account">Cuenta</string>
+    <string name="settings_language">Idioma</string>
+    <string name="cancel">Cancelar</string>
+    <string name="scan_working">Revisando…</string>
+    <string name="notif_title">Notificaciones</string>
+    <string name="kind_other">Revisar</string>
+    <string name="check_title">Revisar</string>
+    <string name="image_reading">Leyendo la imagen</string>
+    <string name="profile_account">Cuenta</string>
+    <string name="profile_family_row">Familia</string>
+    <string name="profile_language">Idioma</string>
+    <string name="profile_notifs">Notificaciones</string>
+    <string name="edit_name_hint">Nombre</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_check">Comprobar</string>
+    <string name="tab_history">Historial</string>
+    <string name="tab_family">Familia</string>
+    <string name="tab_profile">Mi cuenta</string>
+    <string name="home_search_hint">Buscar en tus comprobaciones</string>
+    <string name="kind_link">Comprobación de enlace</string>
+    <string name="kind_message">Comprobación de mensaje</string>
+    <string name="kind_image">Comprobación de imagen</string>
+    <string name="kind_phone">Comprobación de número</string>
+</resources>

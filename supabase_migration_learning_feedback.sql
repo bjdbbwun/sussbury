@@ -53,7 +53,7 @@ create index if not exists learning_feedback_subject_key_idx
 
 -- Service role only. The client never reads this table, not even its own rows.
 alter table public.learning_feedback enable row level security;
-revoke all on public.learning_feedback from anon, authenticated;
+revoke all on public.learning_feedback from public, anon, authenticated;
 
 -- Deletion by the same hash the server computes, so a deletion request does not
 -- need the account id to be stored anywhere in the table.
@@ -72,4 +72,5 @@ begin
 end;
 $$;
 
-revoke all on function public.learning_feedback_delete(text) from anon, authenticated;
+revoke all on function public.learning_feedback_delete(text) from public, anon, authenticated;
+grant execute on function public.learning_feedback_delete(text) to service_role;

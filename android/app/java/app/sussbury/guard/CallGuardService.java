@@ -31,10 +31,32 @@ public class CallGuardService extends CallScreeningService {
                 } else if (d.outside) {
                     Notify.outside(this, d);
                 }
+                if (!d.raw.isEmpty()) askRegistry(d);
             }
         } catch (Throwable ignored) {
             // A failure here must never cost a call: the default response allows it.
         }
         respondToCall(details, response.build());
+    }
+
+    /**
+     * The reports registry, asked after the call is already allowed to ring: a
+     * slow or missing answer must never cost a call. Only a number with reports
+     * gets a card, and that card is "spam", never "dangerous".
+     */
+    private void askRegistry(final Guard.Decision d) {
+        final android.content.Context app = getApplicationContext();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Spam.Registry r = Api.moneyCheck(app, d.e164);
+                    if (!Spam.isSpam(r)) return;
+                    Notify.spam(app, d.e164, d.name, r);
+                } catch (Throwable ignored) {
+                    // A failed check leaves the card the local guard already posted.
+                }
+            }
+        }, "spam-check").start();
     }
 }

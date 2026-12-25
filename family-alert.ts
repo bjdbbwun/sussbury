@@ -37,7 +37,7 @@ export interface FamilyAlertInput {
    * exists, and only then: a push about an alert nobody recorded would be a
    * claim with nothing behind it. A failure here never fails the scan.
    */
-  deliver?: (guardianId: string) => Promise<unknown>;
+  deliver?: (guardianId: string, alertId: string | null) => Promise<unknown>;
 }
 
 export type FamilyAlertReason =
@@ -61,24 +61,31 @@ const WHAT_WAS_CHECKED: Record<string, string> = {
   crypto_wallet: 'Wallet address',
 };
 
-/** The one line the guardian reads. Facts only, never the message body. */
+/**
+ * The one line the guardian reads. Facts only, never the message body.
+ *
+ * It used to carry the link as well. A guardian does not need the address to
+ * help: what they need is that something dangerous was checked and what to do
+ * about it, and a link in a family list is a link someone taps. The row keeps
+ * the verdict and the kind; the address stays with the person who checked it.
+ */
 export function familyAlertMessage(input: FamilyAlertInput): string {
   const at = input.at ?? new Date();
   const what = WHAT_WAS_CHECKED[input.contentType] ?? 'Check';
   const when = `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
   const facts = [`${what} checked`, input.verdict, `risk ${input.riskLevel}`, when];
-  if (input.link) facts.push(input.link);
   return facts.join(' · ');
 }
 
 /** A push that fails is a push that did not arrive; it is never a failed scan. */
 async function deliverQuietly(
-  deliver: ((guardianId: string) => Promise<unknown>) | undefined,
+  deliver: ((guardianId: string, alertId: string | null) => Promise<unknown>) | undefined,
   guardianId: string,
+  alertId: string | null,
 ): Promise<void> {
   if (!deliver) return;
   try {
-    await deliver(guardianId);
+    await deliver(guardianId, alertId);
   } catch (error: any) {
     console.error('[Sussbury Family Alert] delivery failed:', error?.message || error);
   }
@@ -132,7 +139,7 @@ export async function notifyFamily(
         await markScanNotified();
         // The alert exists, so the guardian may never have been pushed for it
         // (the first attempt could have died between the row and the send).
-        await deliverQuietly(input.deliver, guardianId);
+        await deliverQuietly(input.deliver, guardianId, (first as { id: string }).id);
         return { notified: true, alertId: (first as { id: string }).id, reason: 'already-sent' };
       }
     }
@@ -161,16 +168,17 @@ export async function notifyFamily(
       // alert exists, so the family was told.
       if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
         await markScanNotified();
-        await deliverQuietly(input.deliver, guardianId);
+        await deliverQuietly(input.deliver, guardianId, null);
         return { notified: true, alertId: null, reason: 'already-sent' };
       }
       console.error('[Sussbury Family Alert]: insert rejected:', error.message);
       return { notified: false, alertId: null, reason: 'failed' };
     }
 
+    const alertId = (data as { id?: string } | null)?.id ?? null;
     await markScanNotified();
-    await deliverQuietly(input.deliver, guardianId);
-    return { notified: true, alertId: (data as { id?: string } | null)?.id ?? null, reason: 'sent' };
+    await deliverQuietly(input.deliver, guardianId, alertId);
+    return { notified: true, alertId, reason: 'sent' };
   } catch (error: any) {
     // The verdict is the person's answer and it already exists. A missing alert
     // must not turn a dangerous result into an error.

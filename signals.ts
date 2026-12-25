@@ -12,13 +12,17 @@
 
 import { lookup } from "node:dns/promises";
 import { connect as tlsConnect } from "node:tls";
+import { getDomain, parse as parseHost } from "tldts";
+import { hostSkeleton, stripInvisible, textSkeleton } from "./src/lib/host-skeleton.js";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { moroccanBrandInHost, moroccanBrandInTitle } from "./moroccan-brands.js";
+import { moroccanBrandInHost, moroccanBrandInTitle, officialMoroccanBrand, trustWordInHost } from "./moroccan-brands.js";
 import { GOVERNMENT_BRANDS, isGovernmentBrand } from "./src/lib/government-brands.js";
 import { isVerifiedBrandDomain } from "./src/lib/verified-brand-domains.js";
 import { detectProofAsk } from "./src/lib/proof-asks.js";
 import { detectWalletAddresses, detectWalletDemand, firstWalletAddress } from "./src/lib/wallet.js";
+import { fingerprintPage, loginFormFingerprint, matchTemplate, type KnownTemplate } from "./src/lib/page-fingerprint.js";
+import { BRAND_TEMPLATES } from "./src/lib/brand-templates.js";
 
 export type SignalSeverity = "proof" | "high" | "medium" | "low" | "info";
 
@@ -52,7 +56,10 @@ const FEED_TTL_MS = 60 * 60 * 1000;
 // then, so the answer is built from that. Two seconds, not three: a faster honest
 // unknown beats a slower one.
 const PAGE_BODY_BUDGET_MS = 2000;
-const PAGE_TIMEOUT_MS = 8000;
+// A page that has not answered in a second and a bit is not going to answer in
+// time to be useful: the person is holding the phone, waiting. The verdict says
+// what could not be checked instead of making them wait for it.
+const PAGE_TIMEOUT_MS = 1200;
 const MAX_PAGE_BYTES = 200_000;
 const MAX_REDIRECTS = 5;
 // Total outbound time for one page walk, redirects included.
@@ -67,29 +74,29 @@ const PAGE_USER_AGENT = "Mozilla/5.0 (compatible; sussbury-link-check/1.0; +http
 const CARD_FIELD_PATTERN =
   /name\s*=\s*["'](card|cardnumber|card_number|card-number|ccnumber|cc_number|cc-number|cvv|cvv2|cvc|cvc2|creditcard|credit_card|credit-card)["']|autocomplete\s*=\s*["']cc-(number|name|exp|exp-month|exp-year|csc|type)["']/;
 
-// Registry suffixes that take a second-level label, so the registrable domain
-// of www.example.co.ma is example.co.ma and not co.ma.
-const MULTI_LABEL_SUFFIXES = new Set([
-  "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "ltd.uk", "plc.uk",
-  "com.ma", "co.ma", "net.ma", "org.ma", "ac.ma", "gov.ma", "press.ma",
-  "com.br", "com.au", "co.nz", "co.za", "co.ke", "co.il", "co.in", "co.jp", "co.kr",
-  "com.tr", "com.sa", "com.eg", "com.mx", "com.ar", "com.pt", "com.es", "com.fr",
-  "com.de", "com.cn", "com.ua", "com.ng", "com.tn", "com.dz", "com.lb", "com.qa",
-  "com.kw", "com.bh", "com.om", "com.jo", "com.sg", "com.my", "com.hk", "com.tw",
-  "com.ph", "com.vn", "com.pk", "com.bd", "com.np", "com.lk", "com.co", "com.pe",
-  "com.ve", "com.ec", "com.uy", "com.py", "com.bo", "com.do", "com.gt", "com.sv",
-  "com.hn", "com.ni", "com.pa", "com.cr", "co.it", "co.at", "co.be", "co.ch",
-  "co.pl", "com.pl", "com.ru", "com.gr", "com.cy", "com.mt",
-]);
-
-/** The domain a registrant controls: last two labels, or three under a suffix like co.ma. */
+/**
+ * The domain a registrant controls.
+ *
+ * This used to be a hand-written list of two-label suffixes, which drifted from
+ * the registry: it carried com.ma, which is not a public suffix, so the
+ * registrable domain of paypal.com.ma came out as paypal.com.ma and the domain
+ * a registrant actually holds (com.ma) was never the one compared. The list now
+ * comes from the public suffix list itself (tldts, MIT), which is the only
+ * source that is kept current.
+ */
 export function registrableDomain(hostname: string): string {
-  const host = hostname.toLowerCase().replace(/\.$/, "");
+  const host = stripInvisible(hostname).toLowerCase().replace(/\.$/, "");
+  if (!host) return host;
+  // An address is not a domain: 127.0.0.1 has no suffix to strip.
+  const parsed = parseHost(host);
+  if (parsed.isIp) return host;
+  const domain = getDomain(host, { allowPrivateDomains: false, validateHostname: false });
+  if (domain) return domain;
+  // A host the list does not know (an internal name, an address that is only a
+  // suffix). Last two labels is the honest fallback: it is what the old list
+  // said for everything it did not carry.
   const labels = host.split(".");
-  if (labels.length <= 2) return host;
-  const lastTwo = labels.slice(-2).join(".");
-  if (MULTI_LABEL_SUFFIXES.has(lastTwo)) return labels.slice(-3).join(".");
-  return lastTwo;
+  return labels.length <= 2 ? host : labels.slice(-2).join(".");
 }
 
 /**
@@ -111,7 +118,7 @@ export function detectPasswordField(html: string): boolean {
 // Hosted form services. A small site that sends its contact form to Formspree,
 // Google Forms or a newsletter provider is not exfiltrating anything, and
 // flagging it told a Marrakech hotel that its own site was suspicious.
-const FORM_ENDPOINT_ALLOWLIST = new Set([
+export const FORM_ENDPOINT_ALLOWLIST = new Set([
   "formspree.io", "docs.google.com", "forms.gle", "typeform.com", "jotform.com",
   "mailchimp.com", "list-manage.com", "hubspot.com", "hsforms.com", "hsforms.net",
   "web3forms.com", "getform.io", "usebasin.com", "formsubmit.co", "tally.so",
@@ -161,6 +168,28 @@ export function detectCrossOriginForm(html: string, pageUrl: string): boolean {
 // ---------------------------------------------------------------------------
 
 /** Page text with scripts, styles and tags removed, lowercased and collapsed. */
+/**
+ * True when the body we fetched is a shell: almost no visible text, and a script
+ * that builds the form. A phishing page that injects its form after load reads
+ * as an empty page here, and an empty page used to look like a clean one.
+ *
+ * This is not a rendering engine and does not pretend to be. It says what we
+ * read and what we did not see, so the answer can be "we could not tell"
+ * instead of "safe".
+ */
+const JS_FORM_INJECTION =
+  /document\.write\s*\(|\.innerHTML\s*=|insertAdjacentHTML|createElement\s*\(\s*["']form|\.appendChild\s*\(|atob\s*\(|String\.fromCharCode|eval\s*\(/i;
+
+export function detectJsShell(html: string, text: string): boolean {
+  const body = html ?? "";
+  if (!body) return false;
+  // A page with a real body is not a shell, whatever its scripts do.
+  if ((text ?? "").trim().length >= 200) return false;
+  const scripts = (body.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? []).join(" ");
+  const frameworkRoot = /<div[^>]+id\s*=\s*["'](root|app|__next|___gatsby)["'][^>]*>\s*<\/div>/i.test(body);
+  return frameworkRoot || JS_FORM_INJECTION.test(scripts);
+}
+
 export function pageText(html: string, limit = 8000): string {
   const withoutCode = html
     .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
@@ -298,11 +327,17 @@ export function detectScamPhrases(text: string): string[] {
 export function brandInTitle(title: string, host: string): string | null {
   if (!title) return null;
   if (isReferenceHost(host)) return null;
-  const registrable = registrableDomain(host.toLowerCase());
+  // Ownership is decided on the host as it was sent. The skeleton is for reading
+  // the name, never for deciding whose domain it is: a lookalike that skeletons
+  // to apple.com is exactly the case this check exists for.
+  const sentRegistrable = registrableDomain(stripInvisible(host).toLowerCase());
   const official = new Set(Object.values(BRAND_HOSTS).flat());
-  if (official.has(registrable)) return null;
+  if (official.has(sentRegistrable)) return null;
+  const registrable = registrableDomain(hostSkeleton(host));
 
-  const tokens = title.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  // The title is read the way it is drawn: a Cyrillic a in "Аpple ID" is the
+  // same claim as a Latin one, and a skeleton is the only way to see it.
+  const tokens = textSkeleton(title).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   for (const brand of BRANDS) {
     if (!tokens.includes(brand)) continue;
     if (registrable.includes(brand)) continue;
@@ -366,7 +401,7 @@ export function detectOffsitePayment(html: string): boolean {
 
 // Free hosting: a shop can live here legitimately, so this is only ever
 // context, never a finding on its own.
-const FREE_HOSTS = ["weebly.com", "wixsite.com", "blogspot.com", "wordpress.com", "github.io",
+export const FREE_HOSTS = ["weebly.com", "wixsite.com", "blogspot.com", "wordpress.com", "github.io",
   "netlify.app", "vercel.app", "web.app", "firebaseapp.com", "000webhostapp.com", "glitch.me",
   "sites.google.com", "tumblr.com", "jimdofree.com", "webnode.page",
   "pages.dev", "workers.dev", "r2.dev", "webflow.io", "bubbleapps.io", "carrd.co", "notion.site"];
@@ -481,7 +516,11 @@ const cache = new Map<string, CacheEntry>();
 
 export function normalizeUrl(input: string): string | null {
   try {
-    const parsed = new URL(input.trim());
+    // An invisible character in the path is percent-encoded by the URL parser,
+    // so a feed entry stored as /path and a pasted link written /pa<ZWSP>th
+    // were two different keys and neither matched the other. Strip first, then
+    // parse: both sides of the comparison now go through the same door.
+    const parsed = new URL(stripInvisible(input).trim());
     parsed.hash = "";
     const path = parsed.pathname.replace(/\/+$/, "");
     return `${parsed.protocol}//${parsed.hostname.toLowerCase()}${path}${parsed.search}`.toLowerCase();
@@ -727,23 +766,47 @@ export function isReferenceHost(host: string): boolean {
  */
 export function typosquatBrand(host: string): string | null {
   if (isReferenceHost(host)) return null;
-  const hostname = host.toLowerCase().replace(/\.$/, "");
+  // The host as a reader sees it. A lookalike is sent as punycode on the wire
+  // (xn--pple-43d.com) or with a Cyrillic letter in it, and both of those read
+  // as the brand's own name to the person deciding whether to tap the link.
+  const sent = stripInvisible(host).toLowerCase().replace(/\.$/, "");
+  const sentRegistrable = registrableDomain(sent);
+  const hostname = hostSkeleton(sent);
   const registrable = registrableDomain(hostname);
   const registrableLabels = registrable.split(".");
   const subdomainLabels = hostname.split(".").slice(0, -registrableLabels.length);
   const candidates = [...subdomainLabels, registrableLabels[0]].filter(Boolean);
+  // The same labels as they were sent, so a decision about the brand's own name
+  // can tell "apple" from "аpple".
+  const sentLabels = sent.split(".");
+  const sentCandidates = [
+    ...sentLabels.slice(0, -registrableDomain(sent).split(".").length),
+    registrableDomain(sent).split(".")[0],
+  ].filter(Boolean);
 
   for (const brand of BRANDS) {
     const official = BRAND_HOSTS[brand] ?? [];
-    if (official.includes(registrable)) continue;
+    // Ownership is decided on the host as it was sent: аpple.com skeletons to
+    // apple.com, and it is not Apple's domain.
+    if (official.includes(sentRegistrable)) continue;
 
-    for (const label of candidates) {
+    for (const [index, label] of candidates.entries()) {
       // A whole token: paypal, paypal-login, secure-paypal, paypal1.example.ma
       const tokens = label.split(/[^a-z0-9]+/).filter(Boolean);
+      const sentTokens = (sentCandidates[index] ?? "").split(/[^a-z0-9]+/).filter(Boolean);
       // The brand's own name, alone, on a domain we cannot prove: that is unproven,
       // not an imitation. amazon.co.uk is not a scam because we have not verified
-      // Amazon's UK domain yet.
-      if (tokens.length === 1 && tokens[0] === brand && !isVerifiedBrandDomain(registrable)) continue;
+      // Amazon's UK domain yet. The name has to be written that way as sent: a
+      // label that only becomes the brand after the skeleton is an imitation.
+      if (
+        tokens.length === 1 &&
+        tokens[0] === brand &&
+        sentTokens.length === 1 &&
+        sentTokens[0] === brand &&
+        !isVerifiedBrandDomain(sentRegistrable)
+      ) {
+        continue;
+      }
       if (tokens.includes(brand)) return brand;
       if (label.startsWith(brand + "-") || label.startsWith(brand + "_") || label.endsWith("-" + brand) || label.endsWith("_" + brand)) {
         return brand;
@@ -783,6 +846,9 @@ export interface PageFacts {
   fileKind?: FileKind;
   /** A sign-in or anti-bot screen standing where the page should be. */
   wall?: boolean;
+  /** The HTML was almost empty and a script builds the content: we did not see
+   *  what a browser would render. */
+  jsShell?: boolean;
   redirects: string[];
   crossDomainRedirect: boolean;
   tlsValid: boolean | null;
@@ -806,6 +872,59 @@ export interface PageFacts {
  * now resolves the hostname and looks at the addresses themselves, before the
  * first request and again on every redirect hop.
  */
+/**
+ * What the landing host says about itself.
+ *
+ * A shortener is only a wrapper; the trick is where it sends you. The same host
+ * checks the wrapper gets are run against the destination, and every finding
+ * names the host it is about, so the card can say "the link leads to X, which
+ * copies Y" instead of repeating the wrapper's name.
+ *
+ * Nothing is said when the destination belongs to the brand (a real bank's own
+ * domain after a redirect), and nothing is said when the apex did not change.
+ */
+/**
+ * A page we did not read cannot be called clean.
+ *
+ * A sign-in wall and a script-built shell are the two ways the body we fetched
+ * says nothing about the page a person would see. Both end as "unknown", which
+ * the app shows as unconfirmed. A domain proven to belong to the brand is the
+ * exception, because there the ownership is the evidence, not the body.
+ */
+export function unreadablePageVerdict(
+  verdict: SignalReport["verdict"],
+  facts: { reached: boolean; wall?: boolean; jsShell?: boolean; ownedBrand: boolean },
+): SignalReport["verdict"] {
+  if (verdict !== "safe") return verdict;
+  if (!facts.reached) return verdict;
+  if (facts.ownedBrand) return verdict;
+  return facts.wall || facts.jsShell ? "unknown" : verdict;
+}
+
+export function destinationHostSignals(wrapperHost: string, finalHost: string): Signal[] {
+  const out: Signal[] = [];
+  const wrapperApex = registrableDomain(String(wrapperHost ?? "").toLowerCase());
+  const landing = String(finalHost ?? "").toLowerCase().replace(/\.$/, "");
+  if (!landing) return out;
+  const finalApex = registrableDomain(landing);
+  if (!finalApex || finalApex === wrapperApex) return out;
+  if (isBrandOwnedHost(landing)) return out;
+  const brand = typosquatBrand(landing);
+  if (brand) out.push({ code: "DESTINATION_BRAND", severity: "high", params: { brand, host: landing } });
+  const moroccan = moroccanBrandInHost(landing);
+  if (moroccan && moroccan.name !== brand) {
+    out.push({
+      code: "DESTINATION_BRAND",
+      severity: moroccan.confidence === "dns-only" ? "medium" : "high",
+      params: { brand: moroccan.name, host: landing },
+    });
+  }
+  if (isFreeHost(landing)) {
+    out.push({ code: "REDIRECT_TO_FREE_HOST", severity: "medium", params: { host: finalApex } });
+  }
+  return out;
+}
+
 export function isPrivateAddress(address: string): boolean {
   const ip = (address || "").trim().toLowerCase();
   if (!ip) return true;
@@ -1098,6 +1217,7 @@ export async function inspectPage(
         facts.hiddenEmbed = detectHiddenEmbed(body);
         facts.offsitePayment = detectOffsitePayment(body);
         facts.wall = detectWall(body, facts.title, facts.text);
+        facts.jsShell = detectJsShell(body, facts.text);
       }
       break;
     }
@@ -1217,8 +1337,76 @@ const SEVERITY_WEIGHT: Record<SignalSeverity, number> = { proof: 100, high: 40, 
  */
 export const DNS_ONLY_FEED = "destroylist";
 
+/**
+ * Feeds whose entry is a lead, not a finding.
+ *
+ * Phishing.Database is a community list whose entries are tested for liveness
+ * by its maintainers, not pages a publisher confirmed one by one, and its own
+ * issue tracker carries a steady stream of false-positive reports. A hit from
+ * it raises a verdict to suspicious and no further, which is the same treatment
+ * destroylist's DNS-verified file gets. A feed that starts confirming each page
+ * itself moves to the full weight instead of being assumed into it.
+ *
+ * TweetFeed is the same case with a different origin: it collects indicators
+ * that people post on Twitter/X, and its own documentation calls the lists
+ * "high-signal-but-unvetted". Nobody confirmed the page, so a hit there is a
+ * lead too.
+ */
+export const LEAD_ONLY_FEEDS = new Set([
+  DNS_ONLY_FEED,
+  "phishing_database",
+  "tweetfeed_domains",
+  "tweetfeed_urls",
+]);
+
+/**
+ * The feeds whose listing is a finding, not a hint.
+ *
+ * A CERT publishes a host because it investigated it and stands behind the
+ * answer; that is a different act from a community feed reposting what its
+ * users sent. Only the feeds named here can carry a block on their own. The
+ * rest, including the lead-only feeds above and the scraped community lists,
+ * raise suspicion and still need something else to agree with them.
+ *
+ * Adding a name here is a product decision about who is trusted to condemn a
+ * host, so the list stays short and explicit.
+ */
+export const AUTHORITATIVE_FEEDS = new Set(["cert_polska"]);
+
+export function isAuthoritativeFeed(source: string | null | undefined): boolean {
+  return AUTHORITATIVE_FEEDS.has(String(source ?? "").trim().toLowerCase());
+}
+
+/**
+ * A live lead: an answer from a list we query during the scan rather than one
+ * we store. Same weight as a lead-only feed, and it never reaches dangerous on
+ * its own, because a list entry is still a list entry.
+ */
+export const LIVE_LEAD_SIGNAL = "LISTED_LEAD";
+
+export interface LeadEvidence {
+  /** The threat_sources name the lead came from, so the card can name it. */
+  source: string;
+  /** listed: the list names it. clean: the list answered and did not. */
+  status: "listed" | "clean" | "unavailable";
+}
+
+/**
+ * The signals a live lead turns into.
+ *
+ * A check that answered "clean" or could not be made contributes nothing at
+ * all: an API that is down, busy or simply does not know the name is not
+ * evidence about the name, and turning it into a signal would let a third party
+ * change a verdict by being unavailable.
+ */
+export function leadSignals(leads: LeadEvidence[] | undefined): Signal[] {
+  return (leads ?? [])
+    .filter((lead) => lead.status === "listed")
+    .map((lead) => ({ code: LIVE_LEAD_SIGNAL, severity: "medium" as const, params: { source: lead.source } }));
+}
+
 export function blocklistHitSeverity(source: string | null | undefined): SignalSeverity {
-  return String(source ?? "").trim().toLowerCase() === DNS_ONLY_FEED ? "medium" : "high";
+  return LEAD_ONLY_FEEDS.has(String(source ?? "").trim().toLowerCase()) ? "medium" : "high";
 }
 
 /**
@@ -1246,9 +1434,36 @@ export function decideVerdict(
     (signal) => signal.code === "LISTED_BLOCKLIST" && !signal.params?.downgraded,
   );
   const confirmedHit = blocklistHits.some((signal) => signal.severity === "high");
-  const leadOnlyHit = blocklistHits.length > 0 && !confirmedHit;
+  // A candidate listing is a lead, like a DNS-only listing: it says the name is
+  // on a list of lookalikes, which is not the same as a page that was caught.
+  // A live lead is the same thing from a list we asked during the scan.
+  const leadListing = signals.some(
+    (signal) => signal.code === "LISTED_CANDIDATE" || signal.code === LIVE_LEAD_SIGNAL,
+  );
+  const leadOnlyHit = (blocklistHits.length > 0 && !confirmedHit) || leadListing;
+  // A link that lands on a copy of a brand is the same evidence as a host that
+  // is one: the destination is where the person ends up, and the wrapper's name
+  // says nothing about it.
+  //
+  // A name that resembles a brand is not evidence by itself. Anyone can register
+  // baridbank.com, and a domain offered for sale is not a scam that was caught:
+  // the resemblance makes it a lead, and the page has to show something before
+  // the card calls it phishing. A page that does show it reaches dangerous on the
+  // score the brand and the content signals add up to.
+  // A brand's name next to a word that asks for trust (secure, login, verify,
+  // paiement) is the shape of every fake sign-in page, and it is readable from
+  // the address alone: no DNS answer, no certificate and no page are needed to
+  // know what the name is for.
+  const brandWithTrustWord = signals.some(
+    (signal) => signal.code === "BRAND_IMPERSONATION" && Boolean(signal.params?.trust),
+  );
   const externalEvidence =
-    confirmedHit || signals.some((signal) => signal.code === "BRAND_IMPERSONATION");
+    confirmedHit ||
+    brandWithTrustWord ||
+    // Only the confident version of a destination hit carries a verdict to
+    // dangerous; a brand we know only through DNS stays a lead, the same way a
+    // DNS-verified blocklist entry does.
+    signals.some((signal) => signal.code === "DESTINATION_BRAND" && signal.severity === "high");
   // Content is the easiest layer to get wrong, so it is held to a higher bar
   // than the rest: three separate content findings have to agree before page
   // wording alone can reach dangerous. One on its own is at most suspicious,
@@ -1261,8 +1476,23 @@ export function decideVerdict(
   // phrase is a scam even if every other signal is clean.
   const proof = signals.some((signal) => signal.severity === "proof");
 
+  // A score built out of names and redirects is not a finding. A resemblance
+  // weighs 40 and a redirect to somewhere else weighs 15, which together reach
+  // the threshold without anyone having seen a page that asks for anything. So
+  // points alone carry a verdict to dangerous only when the page itself said
+  // something: a form, a field, or the content rules.
+  const pageEvidence = signals.some(
+    (signal) =>
+      signal.severity !== "info" &&
+      (CONTENT_SIGNAL_CODES.has(signal.code) ||
+        signal.code === "PAGE_CROSS_ORIGIN_FORM" ||
+        signal.code === "PAGE_PASSWORD_FIELD" ||
+        signal.code === "PAGE_CARD_FIELD" ||
+        signal.code === "PAGE_FORM_OFFSITE_BRAND"),
+  );
+
   let verdict: SignalReport["verdict"];
-  if (proof || externalEvidence || score >= 70 || (contentAgreement && pageReached && score >= 45)) verdict = "dangerous";
+  if (proof || externalEvidence || (score >= 70 && pageEvidence) || (contentAgreement && pageReached && score >= 45)) verdict = "dangerous";
   else if (score >= 25 || leadOnlyHit) verdict = "suspicious";
   else if (!pageReached || sourcesFailed.length > 0) verdict = "unknown";
   else verdict = "safe";
@@ -1275,17 +1505,141 @@ export interface AnalyzeOptions {
   /** Registration age in days, or null when neither RDAP nor WHOIS could answer. */
   domainAgeDays: number | null;
   /** What Sussbury's own threat table said about this host, if it was asked. */
-  threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string };
+  threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string; evidence?: "confirmed" | "candidate" };
+  /**
+   * Live list answers for this host, one per list that was asked. A listing is
+   * a lead and raises the verdict to suspicious; a clean answer, or a list that
+   * could not be reached, changes nothing.
+   */
+  leads?: LeadEvidence[];
   /** DNS-over-HTTPS answer for the host, when one was made. */
   dns?: "resolves" | "no-record" | "unknown";
   /**
    * The same two lookups for a host a redirect landed on. A short link is only
    * as good as its destination, so the destination is asked the same question.
    */
+  /**
+   * The brand templates to compare against. The caller loads them from the
+   * database and falls back to the code constant; the default keeps this
+   * function usable on its own.
+   */
+  templates?: KnownTemplate[];
   destination?: (host: string) => Promise<{
     domainAgeDays: number | null;
-    threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string };
+    threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string; evidence?: "confirmed" | "candidate" };
   }>;
+}
+
+
+/**
+ * The rules that read the address itself: no DNS, no page, no waiting.
+ *
+ * Each one is a named signal so the card can say which rule fired, and each is
+ * exported on its own so it can be tested without a network.
+ */
+export function addressSignals(url: string): Signal[] {
+  const out: Signal[] = [];
+  let host = "";
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return out;
+  }
+  // These five need no network at all: the string already tells the story, and
+  // a person holding a phone deserves that answer even when the page is slow or
+  // gone. Each one is its own named signal so the card can say which rule fired.
+  const hostIsIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith("[");
+  const pathname = (() => { try { return new URL(url).pathname.toLowerCase(); } catch { return ""; } })();
+  const schemeIsHttpsEarly = url.toLowerCase().startsWith("https:");
+  const LOGIN_PATH = /(^|\/)(login|sign-?in|verify|verification|account|bank|wallet|secure|auth|password)(\/|$)/i;
+
+  // One rule for a bare IP, not two: the two facts are about the same address,
+  // and adding them together would carry a heuristic to "dangerous" on its own.
+  if (hostIsIp && LOGIN_PATH.test(pathname)) {
+    // An address bar with numbers and a sign-in path is how a page that has no
+    // domain at all asks for a password.
+    out.push({ code: "RAW_IP_LOGIN_PATH", severity: "high", params: { host } });
+  } else if (hostIsIp && !schemeIsHttpsEarly) {
+    out.push({ code: "RAW_IP_NO_TLS", severity: "high", params: { host } });
+  }
+  if (host.split(".").some((label) => label.startsWith("xn--"))) {
+    // Punycode is how a name that is not Latin is written in a URL. It is also
+    // how аpple.com with a Cyrillic а gets past a reader's eye.
+    out.push({ code: "PUNYCODE_HOST", severity: "high", params: { host } });
+  }
+  const SHORTENERS = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly", "cutt.ly", "rb.gy", "shorturl.at", "tiny.cc", "rebrand.ly", "lnkd.in", "t.ly", "bit.do", "s.id"];
+  const shortenerHost = SHORTENERS.find((short) => host === short || host.endsWith("." + short));
+  if (shortenerHost) {
+    // A shortener is not a verdict. It hides where you are going, which is a
+    // fact worth showing and not a reason to condemn the link on its own.
+    out.push({ code: "SHORTENER_LINK", severity: "low", params: { host: shortenerHost } });
+  }
+
+
+  return out;
+}
+
+
+/** A password field on a page served without TLS. Its own function so the rule
+ *  can be tested without opening a page. */
+export function passwordOverPlainHttp(passwordField: boolean, url: string): boolean {
+  return Boolean(passwordField) && !String(url).toLowerCase().startsWith("https:");
+}
+
+/**
+ * Whether the page is a marketplace selling the domain itself.
+ *
+ * A parked name on sale is not a phishing page: nobody has been asked for a
+ * password there. Saying it is one is how a lookalike domain that its owner is
+ * trying to sell became a confirmed scam. The words below are the ones the
+ * parking services put on the page, and only the page's own text is read.
+ */
+const FOR_SALE_MARKERS = [
+  "buy this domain",
+  "this domain is for sale",
+  "domain is for sale",
+  "domain name is for sale",
+  "the domain is for sale",
+  "make an offer on this domain",
+  "inquire about this domain",
+  "hugedomains",
+  "afternic",
+  "sedo.com",
+  "dan.com",
+  "lease to own this domain",
+];
+
+/**
+ * The marketplaces that park a name and offer it for sale.
+ *
+ * A lookalike domain that lands here is a name someone is trying to sell, not a
+ * page that asks for a password. The parking page is usually a script shell with
+ * no readable text, so the host it lands on is the evidence.
+ */
+const MARKETPLACE_HOSTS = [
+  "hugedomains.com",
+  "sedo.com",
+  "afternic.com",
+  "dan.com",
+  "domainmarket.com",
+  "buydomains.com",
+  "undeveloped.com",
+  "squadhelp.com",
+];
+
+export function isDomainMarketplaceHost(host: string | null | undefined): boolean {
+  const value = String(host ?? "").toLowerCase().replace(/\.$/, "");
+  if (!value) return false;
+  return MARKETPLACE_HOSTS.some((market) => value === market || value.endsWith(`.${market}`));
+}
+
+export function isDomainForSalePage(
+  title: string | null | undefined,
+  text: string | null | undefined,
+): boolean {
+  const hay = `${title ?? ""}\n${text ?? ""}`.toLowerCase();
+  if (!hay.trim()) return false;
+  return FOR_SALE_MARKERS.some((marker) => hay.includes(marker));
 }
 
 export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): Promise<SignalReport> {
@@ -1300,6 +1654,9 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     return { signals: [{ code: "URL_INVALID", severity: "info" }], verdict: "suspicious", riskScore: 50, sourcesChecked, sourcesFailed };
   }
 
+  // 0. What the address itself says (pure string rules, no network).
+  signals.push(...addressSignals(url));
+
   // 1. Blocklists ---------------------------------------------------------
   // Sussbury's own table first: it is a single indexed lookup and it does not
   // depend on a third party being up. A stale table is not trusted, and a scan
@@ -1309,11 +1666,18 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
 
   if (table?.status === "hit") {
     sourcesChecked.push("threat-table");
-    signals.push({
-      code: "LISTED_BLOCKLIST",
-      severity: blocklistHitSeverity(table.source),
-      params: { source: table.source ?? "threat-table" },
-    });
+    // A candidate is a name a sweep wrote down, not a page someone reported. It
+    // is said out loud, and it is a lead: a name that looks like a bank is not
+    // evidence that the name was used to phish with it.
+    if (table.evidence === "candidate") {
+      signals.push({ code: "LISTED_CANDIDATE", severity: "medium", params: { source: table.source ?? "threat-table" } });
+    } else {
+      signals.push({
+        code: "LISTED_BLOCKLIST",
+        severity: blocklistHitSeverity(table.source),
+        params: { source: table.source ?? "threat-table" },
+      });
+    }
   } else if (table?.status === "clean") {
     sourcesChecked.push("threat-table");
   } else if (table) {
@@ -1330,6 +1694,16 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     }
     if (sourcesChecked.length === 0) sourcesFailed.push("threat-table");
   }
+
+  // 1a. Live lists -------------------------------------------------------
+  // A list we ask during the scan rather than store. Its hit is a lead, so it
+  // is recorded as a named signal and weighed like one; an answer of "clean"
+  // or a list that did not answer contributes nothing at all, which is why a
+  // busy API can never turn a clean result into "could not verify".
+  for (const lead of options.leads ?? []) {
+    if (lead.status !== "unavailable") sourcesChecked.push(lead.source);
+  }
+  signals.push(...leadSignals(options.leads));
 
   // 1b. DNS ---------------------------------------------------------------
   // A name that does not resolve cannot be opened at all, which is worth
@@ -1355,7 +1729,19 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // waits until the page has been opened, because a hit on a shared host
   // (docs.google.com, forms.office.com) is where a phishing page lives under a
   // name we trust, and a hit we overrule is not a blocklist. See step 4d.
-  const ownedBrand = isBrandOwnedHost(host);
+  // Ownership, from the two registries that prove it: the global brand list,
+  // and the Moroccan one, whose entries carry the evidence line that put each
+  // domain there. A brand we have only seen through DNS is not proof enough to
+  // hand out the green word, so a dns-only entry keeps the ordinary path.
+  const moroccanOfficial = officialMoroccanBrand(host);
+  const provenMoroccan = moroccanOfficial && moroccanOfficial.confidence !== "dns-only" ? moroccanOfficial : null;
+  const ownedBrand = isBrandOwnedHost(host) ?? (provenMoroccan ? provenMoroccan.id : null);
+  // Said out loud so the app can use it. The card's green word means one thing
+  // - this domain is proven to belong to the name it carries - and that fact is
+  // measured here, never inferred on the client from a quiet scan.
+  if (ownedBrand) {
+    signals.push({ code: "VERIFIED_DOMAIN", severity: "info", params: { brand: provenMoroccan ? provenMoroccan.name : ownedBrand } });
+  }
   const feedHit = signals.some((signal) => signal.code === "LISTED_BLOCKLIST");
   if (ownedBrand && feedHit) {
     console.error(`[Sussbury Feed Error] blocklist listed ${host}, which belongs to ${ownedBrand}`);
@@ -1377,11 +1763,15 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // The Moroccan list, on the host itself: a page with no title still has a
   // domain name, and attijariwafabank.cn is copying a bank whatever it serves.
   const moroccanHostBrand = moroccanBrandInHost(host);
+  // A brand name beside a word that asks for trust is not a resemblance to
+  // weigh against other clues: the address was built to be believed. That is
+  // the whole of the evidence, and it survives a domain that never resolves.
+  const trustWord = trustWordInHost(host);
   if (moroccanHostBrand && moroccanHostBrand.name !== brand) {
     signals.push({
       code: "BRAND_IMPERSONATION",
-      severity: moroccanHostBrand.confidence === "dns-only" ? "medium" : "high",
-      params: { brand: moroccanHostBrand.name },
+      severity: trustWord || moroccanHostBrand.confidence !== "dns-only" ? "high" : "medium",
+      params: { brand: moroccanHostBrand.name, ...(trustWord ? { trust: trustWord } : {}) },
     });
   }
 
@@ -1447,6 +1837,40 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   if (freeHostHop && freeHostHop !== host) {
     signals.push({ code: "REDIRECT_TO_FREE_HOST", severity: "medium", params: { host: registrableDomain(freeHostHop) } });
   }
+  // What the page is built out of, not what it says.
+  //
+  // A copy of a brand's page keeps its fields and its form targets and changes
+  // the address, so the structure is the one part of the page a new domain
+  // cannot launder. Two limits keep it honest: a page on the brand's own domain
+  // is never a copy of that brand, and a weak match is not a finding. A login
+  // form is what makes the copy worth building, so a match that also asks for a
+  // password or a card is a high finding, and one that does not is a medium.
+  if (page.html && !ownedBrand) {
+    // The sign-in templates are compared against the page's login form alone: a
+    // clone copies the form, and the search box and cookie banner around it are
+    // the brand's own furniture.
+    const finding = matchTemplate(
+      fingerprintPage(page.html),
+      options.templates ?? BRAND_TEMPLATES,
+      host,
+      loginFormFingerprint(page.html),
+    );
+    if (finding?.match === "same-template") {
+      signals.push({
+        code: "PAGE_TEMPLATE_MATCH",
+        severity: page.passwordField || page.cardField ? "high" : "medium",
+        params: { brand: finding.template.brand, score: finding.comparison.score },
+      });
+    } else if (finding?.match === "related") {
+      // Close, and not close enough to decide anything: recorded so the card can
+      // say what was measured, and never enough to move a verdict on its own.
+      signals.push({
+        code: "PAGE_TEMPLATE_MATCH",
+        severity: "info",
+        params: { brand: finding.template.brand, score: finding.comparison.score },
+      });
+    }
+  }
   // A brand's own domain renews its certificate and redirects across its own
   // hosts as a matter of routine. Those two say nothing about a site we already
   // know the brand owns, so they are not counted against it.
@@ -1468,6 +1892,11 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   // does. On its own it is context, not a finding, so it weighs little; it only
   // matters next to evidence like a brand-new domain or a form posting away.
   if (page.passwordField) signals.push({ code: "PAGE_PASSWORD_FIELD", severity: "low" });
+  if (passwordOverPlainHttp(page.passwordField, url)) {
+    // A password typed into a page with no TLS travels in clear text. That is
+    // not a suspicion, it is a fact about the connection.
+    signals.push({ code: "PASSWORD_FIELD_NO_TLS", severity: "high" });
+  }
   if (page.cardField) signals.push({ code: "PAGE_CARD_FIELD", severity: "low" });
   if (page.crossOriginForm) signals.push({ code: "PAGE_CROSS_ORIGIN_FORM", severity: "high" });
   if (!page.reached) signals.push({ code: "PAGE_UNREACHABLE", severity: "info" });
@@ -1478,6 +1907,16 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   })();
   const finalApex = registrableDomain(finalHost);
   const leftTheHost = finalApex !== registrableDomain(host) && finalApex !== "";
+
+  // The destination is a host of its own, judged as one.
+  if (leftTheHost) {
+    for (const signal of destinationHostSignals(host, finalHost)) {
+      const duplicate = signals.some(
+        (existing) => existing.code === signal.code && JSON.stringify(existing.params) === JSON.stringify(signal.params),
+      );
+      if (!duplicate) signals.push(signal);
+    }
+  }
 
   // A link that redirects somewhere and then cannot be opened is not a plain
   // unknown: the wrapper is hiding a destination that no longer answers, and
@@ -1529,6 +1968,16 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   if (page.reached && page.wall) {
     signals.push({ code: "PAGE_LOGIN_WALL", severity: "info", params: { host: finalHost || host } });
   }
+  // A shell is not a page we read. The HTML held no content and the form is
+  // built by a script, so what a browser shows was never seen by us.
+  if (page.reached && page.jsShell) {
+    signals.push({ code: "PAGE_JS_SHELL", severity: "info", params: { host: finalHost || host } });
+  }
+  // The name is on sale. Nobody has been asked for a password on the
+  // marketplace, so this is a sale and not a phishing page.
+  if (isDomainMarketplaceHost(finalHost || host)) {
+    signals.push({ code: "PAGE_DOMAIN_FOR_SALE", severity: "info", params: { host: finalHost || host } });
+  }
 
   // 4d-early. The feed hit against a brand's own domain ---------------------
   // Only the brand's own apex or www host is softened, and only when the page
@@ -1537,16 +1986,30 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   const apex = registrableDomain(host);
   const atBrandApex = host === apex || host === `www.${apex}`;
   const pageOpened = page.reached && typeof page.status === "number" && page.status >= 200 && page.status < 300;
-  if (ownedBrand && feedHit && atBrandApex && pageOpened) {
+  if (ownedBrand && feedHit && atBrandApex) {
     const hit = signals.find((signal) => signal.code === "LISTED_BLOCKLIST");
     if (hit) {
       hit.severity = "low";
       hit.params = { ...(hit.params ?? {}), downgraded: "the brand owns this domain" };
     }
+    // The domain is proven to be the brand's own, so a list that names it is
+    // wrong about the name. That is not danger to the person: it is a lead and
+    // a list error, said as one, and the team is told so the entry can be
+    // checked. Calling the bank's own site a scam is the false positive that
+    // costs the most trust, and a list that is wrong about a bank will be wrong
+    // about other names too.
+    signals.push({
+      code: "VERIFIED_DOMAIN_LISTED",
+      severity: "medium",
+      params: { brand: provenMoroccan ? provenMoroccan.name : ownedBrand, source: String(hit?.params?.source ?? "a blocklist") },
+    });
+    console.error(`[Sussbury Feed Error] a blocklist names ${host}, which is proven to belong to ${ownedBrand}`);
   }
   // The feed says this is bad and the page could not be opened where it was
   // stored: we cannot check it, so we say that instead of calling it clean.
-  const feedHitUnchecked = Boolean(ownedBrand) && feedHit && !pageOpened;
+  // The brand's own apex is the one place where a listing does not leave us
+  // unable to check anything: ownership is the evidence, so it is a lead.
+  const feedHitUnchecked = Boolean(ownedBrand) && feedHit && !pageOpened && !atBrandApex;
   if (feedHitUnchecked) {
     signals.push({ code: "FEED_HIT_NOT_CHECKED", severity: "info", params: { host } });
   }
@@ -1559,14 +2022,14 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     if (phrases.length > 0) {
       signals.push({ code: "CONTENT_SCAM_PHRASES", severity: "medium", params: { phrase: phrases[0] } });
     }
-    const namedBrand = brandInTitle(page.title, host);
+    const namedBrand = brandInTitle(page.title, leftTheHost ? finalHost : host);
     if (namedBrand) {
       signals.push({ code: "CONTENT_BRAND_TITLE", severity: "medium", params: { brand: namedBrand } });
     }
     // Moroccan brands, from the list built against each brand's own domains.
     // A brand whose domain we have only seen through DNS could be wrong about
     // which domain is really theirs, so it weighs less than one we read.
-    const moroccan = moroccanBrandInTitle(page.title, host);
+    const moroccan = moroccanBrandInTitle(page.title, leftTheHost ? finalHost : host);
     if (moroccan && moroccan.name !== namedBrand) {
       signals.push({
         code: "CONTENT_BRAND_TITLE",
@@ -1576,6 +2039,12 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     }
     if (detectUrgencyDemand(page.text)) {
       signals.push({ code: "CONTENT_URGENCY_DEMAND", severity: "medium" });
+    }
+    // A domain offered for sale is not a scam that was caught. A name that looks
+    // like a bank and a page selling that name is a lead, and the card says so
+    // instead of accusing the page of phishing.
+    if (isDomainForSalePage(page.title, page.text)) {
+      signals.push({ code: "PAGE_DOMAIN_FOR_SALE", severity: "info", params: { host: leftTheHost ? finalHost : host } });
     }
     if (page.hiddenEmbed) {
       signals.push({ code: "CONTENT_HIDDEN_EMBED", severity: "high" });
@@ -1671,6 +2140,13 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     verdict = "unknown";
     riskScore = null;
   }
+  // A domain we proved belongs to the brand, named by a blocklist, is a list
+  // error: the person gets the orange lead, never the red word for the bank's
+  // own site, and the team gets the flag so the entry can be looked at.
+  if (ownedBrand && feedHit && atBrandApex) {
+    verdict = "suspicious";
+    riskScore = Math.max(riskScore ?? 0, 30);
+  }
   // A file on a host we know nothing about is never called safe: the file was
   // not read and the host gives us nothing to stand on.
   if (page.reached && page.fileKind) {
@@ -1680,11 +2156,18 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
       riskScore = null;
     }
   }
-  // A wall is not content. If nothing else was found, the honest answer is that
-  // the body could not be read. A domain we have proven belongs to the brand is
-  // the exception: the ownership is the evidence, not the body.
-  if (page.reached && page.wall && verdict === "safe" && !ownedBrand) {
-    verdict = "unknown";
+  // A wall is not content, and neither is a shell. If nothing else was found,
+  // the honest answer is that the body could not be read. A domain we have
+  // proven belongs to the brand is the exception: the ownership is the evidence,
+  // not the body.
+  const unreadable = unreadablePageVerdict(verdict, {
+    reached: page.reached,
+    wall: page.wall,
+    jsShell: page.jsShell,
+    ownedBrand: Boolean(ownedBrand),
+  });
+  if (unreadable !== verdict) {
+    verdict = unreadable;
     riskScore = null;
   }
 

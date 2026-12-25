@@ -5,6 +5,8 @@ import { familyCopy } from '../i18n/family';
 import supabase from '../lib/supabase';
 import { ShieldMark } from './ShieldMark';
 import { formatWhen } from '../lib/when';
+import { getAuthHeaders } from '../lib/api';
+import { verdictWord } from '../lib/verdict-words';
 
 // The family screen does three things, and only three: it holds the numbers the
 // person would call in an emergency, it records an SOS when they press it, and
@@ -50,8 +52,6 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
   const [email, setEmail] = useState('');
   const [adding, setAdding] = useState(false);
 
-  const [sos, setSos] = useState<'idle' | 'counting' | 'sent' | 'failed'>('idle');
-  const [count, setCount] = useState(5);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [seniors, setSeniors] = useState<Senior[]>([]);
@@ -94,10 +94,16 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
     if (acceptState === 'working') return;
     setAcceptState('working');
     try {
-      const { data, error } = await (supabase as any).rpc('accept_family_invite', { p_token: acceptCode.trim() });
-      if (error) throw error;
-      const row = Array.isArray(data) ? data[0] : data;
-      setAcceptName(String(row?.guardian_name ?? ''));
+      // Through the server, like every other family write: one place decides
+      // what a family write may do, and the browser never holds a key.
+      const response = await fetch('/api/v1/family/link', {
+        method: 'POST',
+        headers: await getAuthHeaders(),
+        body: JSON.stringify({ code: acceptCode.trim() }),
+      });
+      if (!response.ok) throw new Error('link failed');
+      const body = (await response.json()) as { linked?: { guardianName?: string | null } };
+      setAcceptName(String(body?.linked?.guardianName ?? ''));
       setAcceptState('done');
     } catch {
       setAcceptState('failed');
@@ -121,41 +127,40 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
   }, []);
 
   // The alerts recorded for the people this account guards, and nothing else.
+  // Read from the server so the web and the Android app see the same list from
+  // the same place, and so the browser never needs a table grant to show it.
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      const { data: list, error } = await supabase
-        .from('profiles')
-        .select('id, full_name')
-        .eq('guardian_id', user.id);
-      if (error || !list || list.length === 0 || cancelled) return;
-
-      const withAlerts: Senior[] = await Promise.all(
-        (list as any[]).map(async (row) => {
-          const { data: alerts } = await supabase
-            .from('family_alerts')
-            .select('id, alert_type, message, created_at')
-            .eq('senior_id', row.id)
-            .order('created_at', { ascending: false })
-            .limit(10);
-          return {
-            id: row.id,
-            name: row.full_name || c.watching,
-            alerts: ((alerts ?? []) as any[]).map((a) => ({
-              id: a.id,
-              title: a.alert_type === 'sos_manual' ? c.sosAlert : c.threatAlert,
-              desc: a.message || '',
-              time: formatWhen(a.created_at, language),
-            })),
-          };
-        }),
-      );
-      if (!cancelled) setSeniors(withAlerts);
+      try {
+        const response = await fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() });
+        if (!response.ok) return;
+        const body = (await response.json()) as {
+          circle?: { id: string; name: string | null; alerts: any[] }[];
+        };
+        if (cancelled) return;
+        const withAlerts: Senior[] = (body.circle ?? []).map((row) => ({
+          id: row.id,
+          name: row.name || c.watching,
+          alerts: (row.alerts ?? []).map((a) => ({
+            id: a.id,
+            title: a.alert_type === 'sos_manual' ? c.sosAlert : c.threatAlert,
+            // The verdict, said in words. The row no longer carries the
+            // address, and the guardian never needed it to help.
+            desc: a.alert_type === 'sos_manual'
+              ? c.sosAlert
+              : verdictWord(a.verdict ?? 'unknown', language),
+            isSos: a.alert_type === 'sos_manual',
+            time: formatWhen(a.created_at, language),
+          })),
+        }));
+        setSeniors(withAlerts);
+      } catch {
+        // A list that cannot be read stays empty rather than showing a guess.
+      }
     })();
     return () => { cancelled = true; };
-  }, [c.watching]);
+  }, [c.watching, language]);
 
   const addContact = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,35 +191,32 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
     setContacts((prev) => prev.filter((row) => row.id !== id));
   };
 
-  const recordSos = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setSos('failed'); return; }
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('guardian_id, full_name')
-      .eq('id', user.id)
-      .single();
-    const guardianId = (profile as any)?.guardian_id;
-    if (!guardianId) { setSos('failed'); return; }
-    const { error } = await (supabase.from('family_alerts') as any).insert({
-      senior_id: user.id,
-      guardian_id: guardianId,
-      alert_type: 'sos_manual',
-      message: `${(profile as any)?.full_name || 'Sussbury'} pressed SOS.`,
-      is_read: false,
+  // The alert goes through the server, which writes the row and rings the
+  // guardian's devices in one act. The row used to be written here, so the
+  // guardian found it the next time they opened the app - which is the one
+  // moment an SOS cannot wait for.
+  //
+  // The location is asked for with a hard eight second limit: a fix that does
+  // not arrive by then is not worth waiting for, and an SOS without a location
+  // is still an SOS.
+  const locate = async (): Promise<{ lat: number; lng: number; accuracy: number } | null> => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (value: { lat: number; lng: number; accuracy: number } | null) => {
+        if (!settled) { settled = true; resolve(value); }
+      };
+      const timer = setTimeout(() => finish(null), 8000);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          clearTimeout(timer);
+          finish({ lat: position.coords.latitude, lng: position.coords.longitude, accuracy: position.coords.accuracy });
+        },
+        () => { clearTimeout(timer); finish(null); },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
+      );
     });
-    setSos(error ? 'failed' : 'sent');
   };
-
-  useEffect(() => {
-    if (sos !== 'counting') return;
-    if (count === 0) { setSos('idle'); void recordSos(); return; }
-    timerRef.current = setTimeout(() => setCount((n) => n - 1), 1000);
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [sos, count]);
-
-  const startSos = () => { setCount(5); setSos('counting'); };
-  const cancelSos = () => { if (timerRef.current) clearTimeout(timerRef.current); setSos('idle'); setCount(5); };
 
   const field =
     'w-full rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-accent focus:outline-none';
@@ -250,61 +252,9 @@ export const FamilyShield = ({ language }: FamilyShieldProps) => {
           </div>
         </header>
 
-        {/* The SOS: one button, a countdown you can stop, and an honest result. */}
-        <section className={`${card} border-danger/25`}>
-          <div className="flex items-start gap-3">
-            {badge('alert', AlertTriangle)}
-            <div className="min-w-0 flex-1">
-              <h2 className={heading}>{c.sosTitle}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{c.sosBody}</p>
-            </div>
-          </div>
-
-          {sos === 'counting' ? (
-            <button
-              onClick={cancelSos}
-              className="mt-4 flex w-full flex-col items-center gap-2 rounded-[var(--r-md)] border border-line-strong bg-bg-soft px-4 py-6 text-ink"
-            >
-              <span className="text-xs text-muted">{c.sosCounting}</span>
-              <span className="text-4xl font-semibold tabular-nums">{count}</span>
-              <span className="text-xs underline">{c.sosCancel}</span>
-            </button>
-          ) : (
-            <button
-              onClick={startSos}
-              className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--r-md)] bg-danger px-4 py-3.5 text-[15px] font-semibold text-on-verdict"
-            >
-              <AlertTriangle className="h-5 w-5" />
-              {c.sosButton}
-            </button>
-          )}
-
-          {sos === 'sent' && (
-            <p className="mt-3 rounded-[var(--r-md)] border border-safe/30 bg-safe-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-safe-ink">
-              {c.sosSent}
-            </p>
-          )}
-          {sos === 'failed' && (
-            <div className="mt-3 space-y-2">
-              <p className="rounded-[var(--r-md)] border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-danger-ink">
-                {c.sosFailed}
-              </p>
-              <p className="text-[11px] text-muted">{c.sosCallNow}</p>
-              <div className="flex flex-wrap gap-2">
-                {contacts.map((contact) => (
-                  <a
-                    key={contact.id}
-                    href={`tel:${contact.phone}`}
-                    className="flex items-center gap-2 rounded-[var(--r-md)] border border-line-strong bg-surface-2 px-3.5 py-2.5 text-[13.5px] text-ink"
-                  >
-                    <Phone className="h-4 w-4" />
-                    {contact.name}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
+        {/* No SOS button: the alert goes out by itself when a check on this
+            account comes back dangerous (decision of 20 Dec 2026). The screen
+            keeps the circle, the levels and the record of what was sent. */}
 
         {/* The circle: the numbers the SOS can reach. A link that exists is
             green here, the same green that means safe on the check screen. */}

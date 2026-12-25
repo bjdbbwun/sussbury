@@ -2,6 +2,8 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/legacy.css';
+@import './styles/system.css';
+@import './styles/motion.css';
 
 /* The app switches theme with a class on the root element, not with the
    operating system setting, so Tailwind's dark: variants follow that class. */
@@ -11,7 +13,7 @@
    text-danger-strong, bg-accent-soft. The values are the tokens above, so a
    utility and a var() never drift apart. */
 @theme inline {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: -apple-system, 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans', system-ui, Roboto, Tahoma, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
   --color-bg: var(--bg);
@@ -64,4 +66,20 @@
   --color-slate-800: #1C2D42;
   --color-slate-900: #172638;
   --color-slate-950: #0B1422;
+}
+
+/* The dark design's ground: a single warm-black canvas with one green halo at the
+   top, so the app reads as one surface rather than a stack of panels. */
+body {
+  background: linear-gradient(180deg, #121716 0%, #0E1211 42%, #0B0F0E 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 38% at 88% 0%, rgba(61, 220, 151, 0.17) 0%, rgba(61, 220, 151, 0) 70%);
+  z-index: 0;
 }

@@ -5,10 +5,13 @@ import supabase, { FamilyAlert } from '../lib/supabase';
 import type { Language } from '../i18n';
 import { notificationsCopy } from '../i18n/notifications';
 import { formatDay } from '../lib/when';
+import { getAuthHeaders } from '../lib/api';
 
 interface NotificationSystemProps {
   language: Language;
   theme: 'light'| 'dark';
+  /** Where "view all" goes: the family screen, where the circle and its alerts live. */
+  onViewAll?: () => void;
 }
 
 interface AlertWithSenior extends FamilyAlert {
@@ -16,7 +19,7 @@ interface AlertWithSenior extends FamilyAlert {
 }
 
 
-export const NotificationSystem = ({ language, theme }: NotificationSystemProps) => {
+export const NotificationSystem = ({ language, theme, onViewAll }: NotificationSystemProps) => {
   const c = notificationsCopy[language];
   const [alerts, setAlerts] = useState<AlertWithSenior[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -48,28 +51,28 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
     }
 
     // Initial fetch of unread alerts
+    // The list comes from the server, which is the only place a family row may
+    // be read from: the table is closed to the browser, so a direct select here
+    // would answer permission denied and the bell would stay empty.
     const fetchInitialAlerts = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data, error } = await supabase
-        .from('family_alerts')
-        .select(`
-          *,
-          profiles:senior_id (full_name)
-        `)
-        .eq('guardian_id', user.id)
-        .eq('is_read', false)
-        .order('created_at', { ascending: false })
-        .limit(10);
-
-      if (!error && data) {
-        const formattedAlerts = data.map((item: any) => ({
-          ...item,
-          senior_name: item.profiles?.full_name || c.member
-        }));
-        setAlerts(formattedAlerts);
-        setUnreadCount(formattedAlerts.length);
+      try {
+        const response = await fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() });
+        if (!response.ok) return;
+        const body = (await response.json()) as {
+          circle?: { id: string; name: string | null; alerts: any[] }[];
+        };
+        const unread = (body.circle ?? []).flatMap((row) =>
+          (row.alerts ?? [])
+            .filter((alert) => alert.is_read === false)
+            .map((alert) => ({ ...alert, senior_name: row.name || c.member })),
+        );
+        setAlerts(unread.slice(0, 10));
+        setUnreadCount(unread.length);
+      } catch {
+        // A bell that cannot be read shows nothing rather than a guess.
       }
     };
 
@@ -102,16 +105,11 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
             if (!mounted) return;
             const newAlert = payload.new as FamilyAlert;
             
-            // Fetch senior name for the new alert
-            const { data: seniorProfile } = await supabase
-              .from('profiles')
-              .select('full_name')
-              .eq('id', newAlert.senior_id)
-              .single();
-              
+            // The name comes from the same server list, so a realtime alert and
+            // a loaded one read the same.
             const alertWithSenior: AlertWithSenior = {
               ...newAlert,
-              senior_name: (seniorProfile as any)?.full_name || c.member
+              senior_name: c.member
             };
 
             setAlerts(prev => [alertWithSenior, ...prev].slice(0, 20));
@@ -157,8 +155,8 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
   }, []); // Run only once on mount
 
   const showBrowserNotification = (alert: AlertWithSenior) => {
- const title =  'Sussbury Alert';
-    const body = `${alert.senior_name} ${ 'received a dangerous message'}: ${alert.message || alert.alert_type}`;
+ const title =  'Sussbury';
+    const body = `${alert.senior_name}: وصلت رسالة خطيرة. ${alert.message || alert.alert_type}`;
     
     const notification = new Notification(title, {
       body,
@@ -175,25 +173,32 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    const { error } = await (supabase.from('family_alerts') as any)
-      .update({ is_read: true })
-      .eq('guardian_id', user.id)
-      .eq('is_read', false);
-
-    if (!error) {
+    try {
+      const response = await fetch('/api/v1/family/alerts/read', {
+        method: 'POST',
+        headers: await getAuthHeaders(),
+        body: JSON.stringify({ all: true }),
+      });
+      if (!response.ok) return;
       setAlerts([]);
       setUnreadCount(0);
+    } catch {
+      // The badge stays where it was: a failed mark must not look done.
     }
   };
 
   const markAsRead = async (alertId: string) => {
-    const { error } = await (supabase.from('family_alerts') as any)
-      .update({ is_read: true })
-      .eq('id', alertId);
-
-    if (!error) {
+    try {
+      const response = await fetch('/api/v1/family/alerts/read', {
+        method: 'POST',
+        headers: await getAuthHeaders(),
+        body: JSON.stringify({ id: alertId }),
+      });
+      if (!response.ok) return;
       setAlerts(prev => prev.filter(a => a.id !== alertId));
       setUnreadCount(prev => Math.max(0, prev - 1));
+    } catch {
+      // Same: nothing on the screen changes if the server did not change it.
     }
   };
 
@@ -313,7 +318,10 @@ export const NotificationSystem = ({ language, theme }: NotificationSystemProps)
               )}
             </div>
 
-            <button className={`p-4 text-center text-[10px] font-normal ${theme === 'dark' ? 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]' : 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]'}`}>
+            <button
+              type="button"
+              onClick={() => onViewAll?.()}
+              className={`w-full p-4 text-center text-[10px] font-normal ${theme === 'dark' ? 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]' : 'bg-[var(--sussbury-ground)] hover:bg-[var(--sussbury-ground)] text-[var(--sussbury-text-muted)]'}`}>
               {c.viewAll}
             </button>
           </div>

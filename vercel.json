@@ -9,7 +9,7 @@
     },
     "api/read-image.ts": {
       "memory": 1024,
-      "maxDuration": 60,
+      "maxDuration": 90,
       "includeFiles": "{api/ocr/tessdata/**,node_modules/tesseract.js/**,node_modules/tesseract.js-core/**}"
     }
   },
@@ -37,6 +37,10 @@
   ],
   "crons": [
     {
+      "path": "/api/v1/internal/purge-sos-locations",
+      "schedule": "20 4 * * *"
+    },
+    {
       "path": "/api/v1/internal/ingest/cert_polska",
       "schedule": "47 3 * * *"
     },
@@ -55,6 +59,26 @@
     {
       "path": "/api/v1/internal/ingest/phishtank",
       "schedule": "47 4 * * *"
+    },
+    {
+      "path": "/api/v1/internal/ingest/phishing_database",
+      "schedule": "17 6 * * *"
+    },
+    {
+      "path": "/api/v1/internal/ingest/tweetfeed_domains",
+      "schedule": "13 4 * * *"
+    },
+    {
+      "path": "/api/v1/internal/ingest/tweetfeed_urls",
+      "schedule": "33 4 * * *"
+    },
+    {
+      "path": "/api/v1/internal/radar",
+      "schedule": "20 3 * * *"
+    },
+    {
+      "path": "/api/v1/internal/refresh-hosts",
+      "schedule": "7 7 * * *"
     }
   ],
   "headers": [
@@ -86,6 +110,47 @@
           "value": "max-age=31536000; includeSubDomains"
         }
       ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "ui-v2": false
+    }
+  }
 }

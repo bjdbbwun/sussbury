@@ -98,8 +98,9 @@ test('the rules win, and the model can only raise', () => {
   assert.equal(mergeOpinion('suspicious', safe), 'suspicious');
   // A confident model may raise an undecided message.
   assert.equal(mergeOpinion('safe', danger), 'dangerous');
-  // A safe answer from the model stands only when the rules were undecided.
-  assert.equal(mergeOpinion('safe', safe), 'safe');
+  // And it may never clear one: green is a rule's word, so a model "safe" on a
+  // message no rule decided leaves the message unverified.
+  assert.equal(mergeOpinion('safe', safe), 'unknown');
 });
 
 test('below the threshold the answer is unknown, not safe', () => {
@@ -146,8 +147,10 @@ test('the measured answers from the five-message run still decide correctly', ()
     latencyMs: 1799,
     neurons: 3.96,
   });
-  assert.equal(family.status, 'decided');
-  assert.equal(family.verdict, 'safe');
+  // The same answer no longer produces a green card: the rules were undecided,
+  // and "no_signal" from the model is not a rule clearing the message.
+  assert.equal(family.status, 'undecided');
+  assert.equal(family.verdict, 'unknown');
 });
 
 test('a decided answer adds the mapped rule sentence and never the model prose', () => {
@@ -159,7 +162,9 @@ test('a decided answer adds the mapped rule sentence and never the model prose',
   });
   const signals = signalsForDecision(decision);
   assert.deepEqual(signals[0], { code: 'AI_READ', severity: 'info' });
-  assert.deepEqual(signals[1], { code: 'MSG_ACCOUNT_THREAT', severity: 'high' });
+  // The model's finding is marked as the model's: the card must not show it
+  // with the same sentence a measured rule would use.
+  assert.deepEqual(signals[1], { code: 'AI_MSG_ACCOUNT_THREAT', severity: 'high' });
   // Evidence stays out of the card: it is the model's phrasing, not a measurement.
   assert.ok(!signals.some((signal) => signal.code.includes('suspicious .xyz')));
 });

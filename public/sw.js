@@ -5,21 +5,27 @@
 // first and fall back to the cached shell; built assets are cache-first because
 // their names change when they change.
 
-const CACHE = 'sussbury-shell-v1';
+// The version is in the cache name on purpose. A new worker deletes every cache
+// it does not own, so bumping this number is how a device that kept an old
+// shell lets go of it: the phone was opening a cached page that pointed at a
+// bundle two designs old, and no amount of deploying changed what it showed.
+// Bump it whenever the shell changes in a way the person must see.
+const CACHE = 'sussbury-shell-v2';
 // Where a shared picture waits for the page to pick it up. The share sheet posts
 // to /share, the worker keeps the picture here, and the page reads it once and
 // deletes it. Nothing leaves the device at this step.
 const SHARE_CACHE = 'sussbury-share-v1';
 
 self.addEventListener('install', () => {
+  // The new worker takes over at once instead of waiting for every tab to close.
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))),
-    ).then(() => self.clients.claim()),
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== SHARE_CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
   );
 });
 

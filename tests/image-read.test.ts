@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanOcrText, looksLikeAMessage, qrToUrl } from '../src/lib/image-read.ts';
-import { betterReading, readImageText } from '../src/lib/ocr-server.ts';
+import { betterReading, closeOcrWorkers, readImageText } from '../src/lib/ocr-server.ts';
 import { checkMessage } from '../src/lib/message-check.ts';
 
 // The picture layer decides nothing: it reads, and hands the reading to the
@@ -78,8 +78,70 @@ test('the server reader reads an Arabic screenshot', async () => {
   const { readFileSync } = await import('node:fs');
   const image = readFileSync(new URL('./fixtures/arabic-message.png', import.meta.url));
   const reading = await readImageText(image);
-  assert.equal(reading.model, 'ara', `read with ${reading.model}`);
+  // Two models, one reading: the words are the Arabic model's and the model
+  // string names both, so a reading can never be mistaken for a single pass.
+  assert.match(reading.model, /^ara(\+fra\+eng)?$/, `read with ${reading.model}`);
   assert.ok(reading.confidence >= 60, `confidence ${reading.confidence}`);
   assert.match(reading.text, /فاتورة الضو/, reading.text);
   assert.match(reading.text, /التصويرة/, reading.text);
+});
+
+// The reader keeps its worker between requests, so the run has to close it or
+// node never exits.
+test('the reader is closed at the end of the run', async () => {
+  await closeOcrWorkers();
+});
+
+// One retry, and only when it costs the person less than the first send.
+test('a server failure retries once, with the smaller picture', async () => {
+  const { readWithOneRetry, ReadError } = await import('../src/lib/image-read.ts');
+  const sent: number[] = [];
+  const big = new Blob([new Uint8Array(400_000)], { type: 'image/jpeg' });
+  const small = new Blob([new Uint8Array(120_000)], { type: 'image/jpeg' });
+  const reading = await readWithOneRetry(
+    big,
+    async (blob) => {
+      sent.push(blob.size);
+      if (sent.length === 1) throw new ReadError('server', 'the reader failed');
+      return { text: 'رسالة', usable: true };
+    },
+    async () => small,
+  );
+  assert.equal(reading.text, 'رسالة');
+  assert.deepEqual(sent, [400_000, 120_000], 'the second send is the smaller picture');
+});
+
+test('a failure that never reached the server is not sent again', async () => {
+  const { readWithOneRetry } = await import('../src/lib/image-read.ts');
+  let attempts = 0;
+  const big = new Blob([new Uint8Array(400_000)], { type: 'image/jpeg' });
+  await assert.rejects(
+    readWithOneRetry(
+      big,
+      async () => {
+        attempts += 1;
+        throw new TypeError('Failed to fetch');
+      },
+      async () => new Blob([new Uint8Array(1)], { type: 'image/jpeg' }),
+    ),
+    /Failed to fetch/,
+  );
+  assert.equal(attempts, 1, 'the bytes are not sent twice on a dead link');
+});
+
+test('a picture that cannot be shrunk is not retried either', async () => {
+  const { readWithOneRetry, ReadError } = await import('../src/lib/image-read.ts');
+  let attempts = 0;
+  const big = new Blob([new Uint8Array(400_000)], { type: 'image/jpeg' });
+  await assert.rejects(
+    readWithOneRetry(
+      big,
+      async () => {
+        attempts += 1;
+        throw new ReadError('server', 'the reader failed');
+      },
+      async () => null,
+    ),
+  );
+  assert.equal(attempts, 1);
 });

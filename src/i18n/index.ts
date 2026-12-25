@@ -1,4 +1,5 @@
 import { copy, type Copy, type Language } from './copy';
+export { calls, type CallsCopy } from './calls';
 
 export type { Copy, Language };
 
@@ -53,9 +54,13 @@ export function loadLanguage(): Language {
     const saved = localStorage.getItem(LANGUAGE_KEY);
     if (isLanguage(saved)) return saved;
   } catch {
-    /* storage blocked: the device language decides */
+    /* storage blocked: Arabic is still the default */
   }
-  return detectLanguage();
+  // Arabic is the default, always, whatever the phone is set to: the app is
+  // written for a Moroccan reader first, and Settings is where a different
+  // language is chosen. The device language used to decide, which is how the
+  // whole app came up in English on a phone set to English.
+  return 'Arabic';
 }
 
 export function saveLanguage(language: Language): void {
@@ -71,9 +76,11 @@ export function loadTheme(): 'light' | 'dark' {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    /* storage blocked: light is the default */
+    /* storage blocked: dark is the default */
   }
-  return 'light';
+  // Dark is the design people are meant to meet first: the light theme is the
+  // one that reads as the old app. A person who chose before keeps their choice.
+  return 'dark';
 }
 
 export function saveTheme(theme: 'light' | 'dark'): void {

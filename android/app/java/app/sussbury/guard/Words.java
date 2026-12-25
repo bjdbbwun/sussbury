@@ -45,6 +45,9 @@ public final class Words {
 
     /** The product's own language names, which is what the engine expects. */
     public static String languageName(Context c) {
+        // The app is Arabic only: the phone's own language must not decide what
+        // a warning says. On an English phone this used to answer in English.
+        if (true) return "Arabic";
         String l = Locale.getDefault().getLanguage();
         if (l.startsWith("ar")) return "Arabic";
         if (l.startsWith("fr")) return "French";
@@ -54,8 +57,29 @@ public final class Words {
         return "English";
     }
 
+    /** What the engine called the danger, in the reader's language. */
+    public static String threat(Context c, String threatType) {
+        if ("phishing".equals(threatType)) return c.getString(R.string.threat_phishing);
+        if ("scam".equals(threatType) || "fraud".equals(threatType)) return c.getString(R.string.threat_scam);
+        if ("malware".equals(threatType)) return c.getString(R.string.threat_malware);
+        if ("spam".equals(threatType)) return c.getString(R.string.threat_spam);
+        return "";
+    }
+
+    /** What kind of thing was checked, for a history row's title. */
+    public static String kind(Context c, String type) {
+        if ("link".equals(type) || "url".equals(type)) return c.getString(R.string.kind_link);
+        if ("message".equals(type) || "sms".equals(type) || "text".equals(type)) return c.getString(R.string.kind_message);
+        if ("image".equals(type) || "photo".equals(type)) return c.getString(R.string.kind_image);
+        if ("phone".equals(type) || "number".equals(type)) return c.getString(R.string.kind_phone);
+        return c.getString(R.string.kind_other);
+    }
+
     public static String verdict(Context c, String key) {
         load(c);
+        // The verdict table is keyed by language name ("Arabic"), the reason
+        // table by ISO code ("ar"). Mixing the two made every warning fall back
+        // to English, or to "no known danger", on a phone that was not Arabic.
         String lang = languageName(c);
         String w = word(lang, key);
         if (w == null) w = word("English", key);
@@ -73,13 +97,22 @@ public final class Words {
         load(c);
         List<String> out = new ArrayList<String>();
         if (signals == null) return out;
-        String lang = languageName(c);
+        String lang = reasonsKey(languageName(c));
         for (int i = 0; i < signals.length() && out.size() < max; i++) {
             JSONObject s = signals.optJSONObject(i);
             if (s == null) continue;
             if ("info".equals(s.optString("severity", "info"))) continue;
-            String line = template(lang, s.optString("code", ""));
-            if (line == null) line = template("English", s.optString("code", ""));
+            String code = s.optString("code", "");
+            String line = template(lang, code);
+            if (line == null) line = template("en", code);
+            // The AI layer prefixes the code it agreed with: AI_MSG_ACCOUNT_THREAT
+            // is the same finding as MSG_ACCOUNT_THREAT, and the table carries the
+            // sentence once. Without this the reason silently disappeared.
+            if (line == null && code.startsWith("AI_")) {
+                String base = code.substring(3);
+                line = template(lang, base);
+                if (line == null) line = template("en", base);
+            }
             if (line == null) continue;
             JSONObject params = s.optJSONObject("params");
             if (params != null) {
@@ -92,6 +125,15 @@ public final class Words {
             out.add(line);
         }
         return out;
+    }
+
+    private static String reasonsKey(String name) {
+        if ("Arabic".equals(name)) return "ar";
+        if ("French".equals(name)) return "fr";
+        if ("Spanish".equals(name)) return "es";
+        if ("German".equals(name)) return "de";
+        if ("Dutch".equals(name)) return "nl";
+        return "en";
     }
 
     private static String template(String lang, String code) {

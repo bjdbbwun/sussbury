@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkMessage } from '../src/lib/message-check.ts';
 import { parseMoroccanNumbers } from '../src/lib/moroccan-numbers.ts';
-import { OFFICIAL_SENDERS, findOfficialSender } from '../src/lib/official-senders.ts';
+import {
+  OFFICIAL_SENDERS,
+  claimedInstitutions,
+  findOfficialSender,
+  senderMismatch,
+} from '../src/lib/official-senders.ts';
 import { renderReasons } from '../src/lib/reasons.ts';
 
 // A number in a message is a sentence about a channel, never a reason for the
@@ -127,4 +132,92 @@ test('the three numbers verified from the brief are in the registry', () => {
   assert.ok(numbers.includes('4747'));       // CIH
   assert.ok(numbers.includes('0522588888')); // Attijariwafa
   assert.ok(numbers.includes('0522060000')); // Banque Populaire, lost and stolen cards
+});
+
+
+// ---------------------------------------------------------------------------
+// The registry read from the other side: the sender's number, not a number
+// quoted in the text.
+// ---------------------------------------------------------------------------
+
+test('a claim is read from the institution name and from the short forms people use', () => {
+  assert.deepEqual(claimedInstitutions('CIH: تم إيقاف بطاقتك').map((e) => e.institution), ['CIH Bank']);
+  assert.deepEqual(claimedInstitutions('خدمة الزبناء، البنك الشعبي').map((e) => e.institution), ['Banque Centrale Populaire']);
+  assert.deepEqual(claimedInstitutions('اتصالات المغرب: عرض جديد').map((e) => e.institution), ['Maroc Telecom']);
+  // "ram" inside another word is not Royal Air Maroc.
+  assert.deepEqual(claimedInstitutions('the programme is ready'), []);
+  assert.deepEqual(claimedInstitutions('السلام، واش غادي تجي العشية؟'), []);
+});
+
+test('a bank message from a personal mobile is a finding, and from its own short code is not', () => {
+  const claim = 'CIH: تم إيقاف بطاقتك. أكد معلوماتك من هنا.';
+  const fromMobile = senderMismatch({ sender: '0661234567', text: claim, asks: true });
+  assert.ok(fromMobile);
+  assert.equal(fromMobile!.institution, 'CIH Bank');
+  assert.equal(fromMobile!.severity, 'high');
+  assert.equal(fromMobile!.params.number, '0661234567');
+
+  // 4747 is the number CIH publishes.
+  assert.equal(senderMismatch({ sender: '4747', text: claim, asks: true }), null);
+  // +212661234567 is the same mobile, written in full.
+  assert.ok(senderMismatch({ sender: '+212661234567', text: claim, asks: true }));
+});
+
+test('nothing is said without a sender, without a claim, or with a sender id', () => {
+  const claim = 'CIH: تم إيقاف بطاقتك.';
+  assert.equal(senderMismatch({ sender: '', text: claim, asks: true }), null);
+  assert.equal(senderMismatch({ sender: '0661234567', text: 'السلام، واش غادي تجي؟', asks: true }), null);
+  // An alphanumeric sender id is not a number we can judge.
+  assert.equal(senderMismatch({ sender: 'CIH', text: claim, asks: true }), null);
+  assert.equal(senderMismatch({ sender: 'ATTIJARI', text: claim, asks: true }), null);
+});
+
+test('an unregistered short code is information, never a finding', () => {
+  const claim = 'CIH: تم إيقاف بطاقتك. أكد معلوماتك.';
+  const mismatch = senderMismatch({ sender: '5555', text: claim, asks: true });
+  assert.ok(mismatch);
+  assert.equal(mismatch!.severity, 'info');
+});
+
+test('a fixed line is information until the message also asks for something', () => {
+  const claim = 'CIH: تم إيقاف بطاقتك.';
+  assert.equal(senderMismatch({ sender: '0522999999', text: claim, asks: false })!.severity, 'info');
+  assert.equal(senderMismatch({ sender: '0522999999', text: claim, asks: true })!.severity, 'medium');
+});
+
+test('a number published by a different institution is a mismatch of its own', () => {
+  const claim = 'CIH: تم إيقاف بطاقتك. أكد معلوماتك.';
+  const mismatch = senderMismatch({ sender: '2828', text: claim, asks: true });
+  assert.ok(mismatch);
+  assert.equal(mismatch!.belongsTo, 'BMCI');
+  assert.equal(mismatch!.severity, 'high');
+});
+
+test('a foreign number claiming a Moroccan bank is the strongest case, and a telecom is read one band lower', () => {
+  const bank = senderMismatch({ sender: '+33612345678', text: 'CIH: أكد معلوماتك البنكية', asks: true });
+  assert.equal(bank!.severity, 'high');
+  // Orange publishes a mobile line of its own, so a mobile sender is not enough
+  // to accuse it; with an ask it reaches medium and no further.
+  const telecom = senderMismatch({ sender: '0611111111', text: 'أورنج المغرب: أكد معلوماتك', asks: true });
+  assert.equal(telecom!.severity, 'medium');
+});
+
+test('a real bank notice from its own published number produces nothing', () => {
+  const text = 'Attijariwafa Bank: تم خصم 200 درهم من حسابكم.';
+  assert.equal(senderMismatch({ sender: '0522588888', text, asks: false }), null);
+});
+
+
+test('a bank notice from a mobile that asks for nothing is information, not an accusation', () => {
+  // The false positive this rule was built to avoid: a real bank notice that
+  // arrives from a line we do not hold, asking for nothing. The sentence is
+  // still shown; the verdict does not move.
+  const text = 'CIH: تم خصم 200.00 درهم من حسابكم رقم ****1234.';
+  const mismatch = senderMismatch({ sender: '0661234567', text, asks: false });
+  assert.ok(mismatch);
+  assert.equal(mismatch!.severity, 'info');
+
+  const report = checkMessage(text, 'ar', { sender: '0661234567' });
+  assert.equal(report.verdict, 'clean');
+  assert.ok(report.signals.some((signal) => signal.code === 'MSG_SENDER_MISMATCH' && signal.severity === 'low'));
 });

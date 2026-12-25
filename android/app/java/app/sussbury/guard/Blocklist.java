@@ -37,6 +37,8 @@ public final class Blocklist {
         public int reports;
         public int devices;
         public String sources = "";
+        /** Matched by a prefix entry, not by the number itself. */
+        public boolean byPrefix;
     }
 
     private static volatile Blocklist instance;
@@ -214,7 +216,11 @@ public final class Blocklist {
         if (e != null) return e;
         for (int i = 0; i < prefixes.size(); i++) {
             Prefix p = prefixes.get(i);
-            if (e164.startsWith(p.value)) return p.entry;
+            if (e164.startsWith(p.value)) {
+                Entry e2 = p.entry;
+                if (e2 != null) e2.byPrefix = true;
+                return e2;
+            }
         }
         return null;
     }

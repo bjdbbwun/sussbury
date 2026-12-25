@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French: the strings the product already has in this language. -->
+<resources>
+    <string name="family_working">En cours…</string>
+    <string name="family_cancel">Annuler</string>
+    <string name="family_title">Famille</string>
+    <string name="family_no_alerts">Aucune alerte</string>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_account">Compte</string>
+    <string name="settings_language">Langue</string>
+    <string name="cancel">Annuler</string>
+    <string name="scan_working">Vérification…</string>
+    <string name="notif_title">Notifications</string>
+    <string name="kind_other">Vérifier</string>
+    <string name="check_title">Vérifier</string>
+    <string name="image_reading">Lecture de l’image</string>
+    <string name="profile_account">Compte</string>
+    <string name="profile_family_row">Famille</string>
+    <string name="profile_language">Langue</string>
+    <string name="profile_notifs">Notifications</string>
+    <string name="edit_name_hint">Nom</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_check">Vérifier</string>
+    <string name="tab_history">Historique</string>
+    <string name="tab_family">Famille</string>
+    <string name="tab_profile">Mon compte</string>
+    <string name="home_search_hint">Rechercher dans vos vérifications</string>
+    <string name="kind_link">Vérification de lien</string>
+    <string name="kind_message">Vérification de message</string>
+    <string name="kind_image">Vérification d’image</string>
+    <string name="kind_phone">Vérification de numéro</string>
+</resources>

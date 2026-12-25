@@ -80,7 +80,47 @@ export const ACCOUNT_ROWS: Array<{ table: string; column: string; label: string 
   // the same kind of phantom column as money_reports.user_id.
   { table: 'blocked_senders', column: 'senior_id', label: 'your blocked numbers' },
   { table: 'scan_history', column: 'user_id', label: 'your checks' },
+  // The contact page stores what a person wrote to the operator, and the row
+  // carries their id. Its foreign key is ON DELETE SET NULL, so nothing else
+  // would ever remove it: without this line a deleted account left its messages
+  // behind, addressed by an email address that was supposed to be gone.
+  { table: 'contact_messages', column: 'user_id', label: 'the messages you sent us' },
+  // The devices a person's notifications go to, and the invites they sent to
+  // bring family members in. Both cascade from the profile row in the schema,
+  // and both are deleted here as well: a promise that depends on a cascade
+  // ordering is a promise that breaks the day the schema changes.
+  { table: 'push_subscriptions', column: 'user_id', label: 'the devices your notifications go to' },
+  { table: 'family_invites', column: 'guardian_id', label: 'the family invites you sent' },
 ];
+
+/**
+ * What the deletion covers, in full, so the list can be checked against the
+ * schema (every table in `supabase_migration*.sql` was walked on 23 Dec 2026):
+ *
+ *   profiles            id             deleted here
+ *   scan_history        user_id        deleted here
+ *   scan_evidence       scan_id        deleted here, through the scans above
+ *   incident_cases      user_id        deleted here
+ *   notifications       user_id        deleted here
+ *   family_alerts       senior_id      deleted here
+ *   family_alerts       guardian_id    deleted here
+ *   trusted_contacts    owner_id       deleted here
+ *   blocked_senders     senior_id      deleted here (blocked_by is nulled by FK)
+ *   contact_messages    user_id        deleted here
+ *   push_subscriptions  user_id        deleted here
+ *   family_invites      guardian_id    deleted here
+ *   money_reports       reporter_key   deleted here, by the recomputed salted key
+ *   learning_feedback   subject_key    deleted here, by the RPC that recomputes it
+ *   ai_judge_usage      scope          deleted here, scope `user:<id>`
+ *   rate_limit_windows  bucket         deleted here, every bucket ending `:<id>`
+ *   auth.users          id             deleted last, by the admin API
+ *
+ * And the tables that hold nobody's rows: ai_judge_cache, brand_templates,
+ * feed_alerts, radar_candidates, radar_runs, threat_entries, threat_feed_runs,
+ * threat_sources. One exception is deliberate: enterprise_api_keys.created_by
+ * is ON DELETE SET NULL, so a key the person created for a company stays and
+ * loses the attribution. The key belongs to the company, not to the account.
+ */
 
 export async function deleteAccountData(
   store: AccountDeleteStore,
@@ -161,6 +201,21 @@ export async function deleteAccountData(
     store.from('ai_judge_usage').delete().eq('scope', `user:${userId}`),
   );
   if (failedUsage) return { ok: false, failed: failedUsage };
+
+  // The rate-limit windows are keyed by bucket, and the scan bucket is the
+  // account id: `scan:<uuid>`. It is the one table where the id sits inside a
+  // text key rather than in a column, so the deletion that walked columns left
+  // it behind - the account was gone and its identifier was still in the
+  // database, under a screen that had just said the account and its data were
+  // deleted.
+  // Every bucket that names this account, whatever it is called: the scan
+  // budget and the contact budget both end in the id, and a future bucket will
+  // too. Matching the suffix means a new bucket cannot quietly outlive the
+  // account again.
+  const failedLimit = await step('your check limits', () =>
+    store.from('rate_limit_windows').delete().like('bucket', `%:${userId}`),
+  );
+  if (failedLimit) return { ok: false, failed: failedLimit };
 
   // The messages this person chose to share, keyed by the same kind of salted
   // hash and found by recomputing it.

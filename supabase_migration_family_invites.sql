@@ -31,11 +31,13 @@ CREATE TABLE IF NOT EXISTS public.family_invites (
     accepted_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL
 );
 
--- The code is what a person reads out loud or forwards over WhatsApp. Six
+-- The code is what a person reads out loud or forwards over WhatsApp. Eight
 -- characters from an alphabet with no O/0, no I/1/l and no look-alikes, so it
--- survives being typed by a father on a phone. The UUID stays: it is the
--- identifier, and an invite minted before this column existed still accepts by
--- token.
+-- survives being typed by a father on a phone. Eight, not six: six was short
+-- enough to guess a live invite, and production mints eight. Old six-character
+-- invites keep working, because accepting compares the code as text. The UUID
+-- stays: it is the identifier, and an invite minted before this column existed
+-- still accepts by token.
 ALTER TABLE public.family_invites ADD COLUMN IF NOT EXISTS code TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_family_invites_code ON public.family_invites (code);
 
@@ -53,7 +55,7 @@ ALTER TABLE public.family_invites ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.family_invites FROM anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Six characters, no look-alikes
+-- Eight characters, no look-alikes
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.family_invite_code()
 RETURNS TEXT
@@ -64,7 +66,7 @@ DECLARE
     generated TEXT := '';
     i INT;
 BEGIN
-    FOR i IN 1..6 LOOP
+    FOR i IN 1..8 LOOP
         generated := generated || substr(alphabet, 1 + floor(random() * length(alphabet))::INT, 1);
     END LOOP;
     RETURN generated;
@@ -116,7 +118,7 @@ BEGIN
         RETURN;
     END IF;
 
-    -- A six-character code can collide; the unique index is the judge, and the
+    -- An eight-character code can collide; the unique index is the judge, and the
     -- loop tries again rather than failing the guardian's tap.
     FOR attempt IN 1..8 LOOP
         BEGIN
@@ -177,7 +179,7 @@ BEGIN
         RAISE EXCEPTION 'This invite is not usable.' USING ERRCODE = '22023';
     END IF;
 
-    -- Either the six-character code or the UUID the invite was minted with, so
+    -- Either the code, at whatever length it was minted, or the UUID, so
     -- an invite sent before codes existed still works.
     SELECT * INTO v_invite
     FROM public.family_invites
@@ -249,8 +251,9 @@ GRANT EXECUTE ON FUNCTION public.create_family_invite(TEXT) TO authenticated;
 REVOKE ALL ON FUNCTION public.accept_family_invite(TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.accept_family_invite(TEXT) TO authenticated;
 
--- The invite code is six characters from a small alphabet; the unique index
--- above is what keeps two guardians from holding the same one.
+-- The invite code is eight characters from a small alphabet; the unique index
+-- above is what keeps two guardians from holding the same one. Codes minted
+-- before the change hold six and still accept.
 
 -- ---------------------------------------------------------------------------
 -- Check after running:

@@ -15,18 +15,24 @@ import { DANGER, DANGER_TEXT } from '../lib/neon-colors';
    really ran this week, and the label under the number says so.
 --------------------------------------------------------------------------- */
 
-const BG = '#050A12';
-const PANEL = 'rgba(255,255,255,0.07)';
-const PANEL_BORDER = 'rgba(255,255,255,0.16)';
-const TEXT = '#EAF2F2';
-const MUTED = 'rgba(234,242,242,0.72)';
-const FAINT = 'rgba(234,242,242,0.32)';
+const BG = 'var(--nb-bg)';
+const PANEL = 'var(--nb-panel)';
+const PANEL_BORDER = 'var(--nb-border)';
+const TEXT = 'var(--nb-text)';
+const MUTED = 'var(--nb-muted)';
+const FAINT = 'var(--nb-faint)';
+// The identity is navy and gold; green stays the word for safe. Gold is the
+// action colour (buttons, the active rail item, the rings) and the hairline
+// accent. It is deliberately far from the orange that means suspicious.
+const GOLD = 'var(--nb-accent)';
+const GOLD_BRIGHT = 'var(--nb-accent-bright)';
+const GOLD_DEEP = 'var(--nb-accent-deep)';
+const GOLD_SOFT = 'var(--nb-accent-soft)';
 const GREEN = '#22E07A';
-const TEAL = '#17C7C7';
 const BLUE = '#3E8BFF';
 const RED = DANGER;
 const RED_TEXT = DANGER_TEXT;
-const AMBER = '#F0B23C';
+const AMBER = '#FF8A3D';
 // Neither green nor red: a check that never reached a verdict has no risk colour.
 const UNVERIFIED = '#8FA6BC';
 
@@ -34,7 +40,7 @@ const VERDICT_GLOW = {
   dangerous: RED_TEXT,
   suspicious: AMBER,
   safe: GREEN,
-  unknown: 'rgba(234,242,242,0.5)',
+  unknown: 'var(--nb-faint)',
 } as const;
 
 interface NeonLabels {
@@ -55,10 +61,10 @@ interface NeonLabels {
 
 const LABELS: Record<string, NeonLabels> = {
   Arabic: {
-    title: 'سسبري', week: 'آخر سبعة أيام', checks: 'فحوصات', last: 'آخر فحص',
+    title: 'سوسبري', week: 'آخر سبعة أيام', checks: 'فحوصات', last: 'آخر فحص',
     sosEyebrow: 'طوارئ', sosTitle: 'زر الاستغاثة', sosFoot: 'يُرسل تنبيهاً إلى دائرتك',
     family: 'دائرة العائلة', add: 'أضف شخصاً', seeAll: 'عرض الكل', alerts: 'سجل التنبيهات', radar: 'رادار النصب',
-    nav: ['الرئيسية', 'افحص', 'العائلة', 'السجل', 'الإعدادات'],
+    nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],
   },
   English: {
     title: 'Sussbury', week: 'The last seven days', checks: 'checks', last: 'Last check',
@@ -92,7 +98,7 @@ const LABELS: Record<string, NeonLabels> = {
   },
 };
 
-function Shield({ size = 20, colour = GREEN }: { size?: number; colour?: string }) {
+function Shield({ size = 20, colour = GOLD }: { size?: number; colour?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke={colour} strokeWidth="1.7" strokeLinejoin="round" />
@@ -109,7 +115,7 @@ function Panel({ children, className = '', style }: { children: ReactNode; class
         borderRadius: 20,
         background: PANEL,
         border: `1px solid ${PANEL_BORDER}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(34,224,122,0.55), 0 18px 34px -28px rgba(0,0,0,0.9)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 34px -18px rgba(126,196,255,0.45), 0 18px 34px -28px rgba(0,0,0,0.9)',
         ...style,
       }}
     >
@@ -135,9 +141,9 @@ function NeonRing({ days, total, size = 200, innerLabel = '', innerFoot = '' }: 
       <svg width={size} height={size} role="img" aria-label={String(total)}>
         <defs>
           <linearGradient id="neonArc" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#5AA8FF" />
-            <stop offset="42%" stopColor="#14E8C8" />
-            <stop offset="100%" stopColor="#3DF08C" />
+            <stop offset="0%" stopColor={GOLD_BRIGHT} />
+            <stop offset="42%" stopColor={GOLD} />
+            <stop offset="100%" stopColor={GOLD_DEEP} />
           </linearGradient>
         </defs>
         {Array.from({ length: 28 }).map((_, i) => {
@@ -181,18 +187,18 @@ function NeonRing({ days, total, size = 200, innerLabel = '', innerFoot = '' }: 
         })()}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-        <span className="text-[12px]" style={{ color: 'rgba(234,242,242,0.55)' }}>{innerLabel}</span>
+        <span className="text-[12px]" style={{ color: 'var(--nb-muted)' }}>{innerLabel}</span>
         <span className="tabular-nums leading-none" style={{ fontSize: 46, color: '#FFFFFF', fontWeight: 600 }}>
           {total}
         </span>
-        <span className="text-[11.5px]" style={{ color: 'rgba(234,242,242,0.42)' }}>{innerFoot}</span>
+        <span className="text-[11.5px]" style={{ color: 'var(--nb-faint)' }}>{innerFoot}</span>
       </div>
     </div>
   );
 }
 
 export function NavIcon({ index, active }: { index: number; active: boolean }) {
-  const colour = active ? GREEN : 'rgba(234,242,242,0.42)';
+  const colour = active ? GOLD : 'var(--nb-faint)';
   const paths = [
     'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8Z',
     'M12 3.5 5 6.2v5.9c0 4.3 2.9 7.8 7 9.1 4.1-1.3 7-4.8 7-9.1V6.2L12 3.5Z',
@@ -201,7 +207,7 @@ export function NavIcon({ index, active }: { index: number; active: boolean }) {
     'M12 15.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8Zm7.43-2.46c.04-.31.07-.62.07-.94s-.03-.63-.08-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.31-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58Z',
   ];
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={active ? { filter: `drop-shadow(0 0 6px ${GREEN})` } : undefined}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={active ? { filter: `drop-shadow(0 0 6px ${GOLD})` } : undefined}>
       <path d={paths[index] ?? paths[0]} stroke={colour} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -232,7 +238,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
   const unverified = numbers.unverified ?? 0;
   const chips = [
     { value: numbers.dangerous, label: copy.dangerous, colour: RED },
-    { value: numbers.unconfirmed, label: copy.unconfirmed, colour: AMBER },
+    { value: numbers.unconfirmed, label: copy.unconfirmed, colour: UNVERIFIED },
     // A check that could not be verified is its own state: folding it into
     // "suspicious" says the engine found something when it found nothing.
     ...(unverified > 0 ? [{ value: unverified, label: copy.unverified ?? verdictWord('unknown', language), colour: UNVERIFIED }] : []),
@@ -241,15 +247,19 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
 
   const topBar = (
     <div className="flex items-center justify-between">
-      <span
-        className="inline-flex items-center justify-center"
-        style={{ width: 32, height: 32, borderRadius: 11, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
-      >
-        <Shield size={18} />
-      </span>
-      <h1 className="text-[20px]" style={{ color: TEXT, fontWeight: 600 }}>{labels.title}</h1>
+      {/* The mark and the name are one sign, at the start of the bar, not a mark
+          at one end and a title in the middle. The mark alone, no plate: the
+          logo's navy would vanish on this ground, so the dark theme uses the
+          knockout of the same artwork. */}
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center justify-center" style={{ width: 30, height: 30 }}>
+          <img src="/brand/v2/mark.png" alt="" width={24} height={25} className="select-none dark:hidden" style={{ width: 24, height: 'auto' }} />
+          <img src="/brand/v2/mark-light.png" alt="" width={24} height={25} className="hidden select-none dark:block" style={{ width: 24, height: 'auto' }} />
+        </span>
+        <h1 className="text-[19px]" style={{ color: TEXT, fontWeight: 600, letterSpacing: 0 }}>{labels.title}</h1>
+      </div>
       <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px]" style={{ background: 'rgba(255,255,255,0.06)', border: `1px solid ${PANEL_BORDER}`, color: MUTED }}>
-        <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GREEN }} />
+        <span className="inline-block rounded-full" style={{ width: 5, height: 5, background: GOLD }} />
         {labels.last} {lastCheck}
       </span>
     </div>
@@ -284,14 +294,14 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
     <button type="button" className="flex items-center justify-between px-1 py-1 text-start">
       <span className="flex items-center gap-2 text-[13px]" style={{ color: MUTED }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke="rgba(234,242,242,0.5)" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M12 2.6 4.6 5.3v6.3c0 4.6 3.1 8.4 7.4 9.8 4.3-1.4 7.4-5.2 7.4-9.8V5.3L12 2.6Z" stroke="var(--nb-faint)" strokeWidth="1.7" strokeLinejoin="round" />
         </svg>
         {labels.family}
       </span>
       <span className="flex items-center gap-1.5 text-[12px]" style={{ color: FAINT }}>
         <span className="tabular-nums">{numbers.circle}</span>
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M14.5 5.5 8 12l6.5 6.5" stroke="rgba(234,242,242,0.34)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M14.5 5.5 8 12l6.5 6.5" stroke="var(--nb-faint)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
     </button>
@@ -306,8 +316,8 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
       <ul className="mt-2 space-y-1.5">
         {radarItems.slice(0, 2).map((item) => (
           <li key={item.id} className="flex items-center gap-2">
-            <span className="inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: TEAL }} />
-            <span dir="auto" className="min-w-0 flex-1 truncate text-[13px]" style={{ color: 'rgba(234,242,242,0.86)' }}>{item.title}</span>
+            <span className="inline-block shrink-0 rounded-full" style={{ width: 5, height: 5, background: GOLD }} />
+            <span dir="auto" className="min-w-0 flex-1 truncate text-[13px]" style={{ color: 'var(--nb-text)' }}>{item.title}</span>
             <span className="shrink-0 text-[11px]" style={{ color: FAINT }}>{item.meta}</span>
           </li>
         ))}
@@ -339,7 +349,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
             <span
               dir="auto"
               className="min-w-0 flex-1 text-[13px] leading-[1.45]"
-              style={{ color: 'rgba(234,242,242,0.86)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+              style={{ color: 'var(--nb-text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
             >{row.label}</span>
             <span className="shrink-0 text-[11.5px]" style={{ color: VERDICT_GLOW[row.verdict] }}>{row.word}</span>
             <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: FAINT }}>{row.time}</span>
@@ -354,7 +364,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
       {labels.nav.map((label, index) => (
         <button key={label} type="button" onClick={() => onNav?.(index)} className="flex flex-1 flex-col items-center gap-1" style={{ background: 'transparent' }}>
           <NavIcon index={index} active={index === 0} />
-          <span className="text-[11.5px]" style={{ color: index === 0 ? GREEN : FAINT }}>{label}</span>
+          <span className="text-[11.5px]" style={{ color: index === 0 ? GOLD : FAINT }}>{label}</span>
         </button>
       ))}
     </div>
@@ -367,7 +377,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
     >
       <span
         className="inline-flex items-center justify-center"
-        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(34,224,122,0.10)', border: '1px solid rgba(34,224,122,0.35)', boxShadow: '0 0 18px rgba(34,224,122,0.35)' }}
+        style={{ width: 40, height: 40, borderRadius: 14, background: 'rgba(126,196,255,0.12)', border: '1px solid rgba(126,196,255,0.38)', boxShadow: '0 0 18px rgba(126,196,255,0.38)' }}
       >
         <Shield size={20} />
       </span>
@@ -380,13 +390,13 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
                 width: 40,
                 height: 40,
                 borderRadius: 13,
-                background: index === 0 ? 'rgba(34,224,122,0.14)' : 'transparent',
+                background: index === 0 ? 'rgba(126,196,255,0.16)' : 'transparent',
                 border: `1px solid ${index === 0 ? 'rgba(34,224,122,0.45)' : 'transparent'}`,
               }}
             >
               <NavIcon index={index} active={index === 0} />
             </span>
-            <span className="text-[11px]" style={{ color: index === 0 ? GREEN : FAINT }}>{label}</span>
+            <span className="text-[11px]" style={{ color: index === 0 ? GOLD : FAINT }}>{label}</span>
           </button>
         ))}
       </div>
@@ -402,7 +412,7 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0"
-        style={{ height: 460, background: `radial-gradient(62% 58% at 50% 32%, rgba(34,224,122,0.46), rgba(23,199,199,0.20) 46%, transparent 76%)` }}
+        style={{ height: 460, background: `radial-gradient(62% 58% at 50% 32%, rgba(126,196,255,0.40), rgba(126,196,255,0.18) 46%, transparent 76%)` }}
       />
       {/* One light streak across the field, the way his splash carries it. */}
       <div

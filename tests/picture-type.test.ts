@@ -23,7 +23,7 @@ test('the three existing types keep the values they always had', () => {
   assert.equal(recordedContentType('wallet', false), 'crypto_wallet');
 });
 
-test('a picture row is labelled image and still carries no text', () => {
+test('a picture row is labelled image and carries no preview word', () => {
   const row = buildMessageHistoryRow({
     userId: 'user-test',
     source: 'user',
@@ -35,7 +35,9 @@ test('a picture row is labelled image and still carries no text', () => {
     fromPicture: true,
   });
   assert.equal(row.content_type, 'image');
-  assert.equal(row.content_preview, 'رسالة');
+  // The chip says «صورة». A preview reading «رسالة» next to it said the opposite,
+  // and the text read out of a picture is not kept either, so the row has none.
+  assert.equal(row.content_preview, '');
 });
 
 test('the table already allows image, so no migration is needed', () => {
@@ -54,7 +56,14 @@ test('the analyze path reads the flag and writes the type through one function',
   // value, so the reply and the row cannot tell different stories.
   // Two row writes, four replies and the two family-alert calls all go through
   // the one function, so no two of them can disagree about what was checked.
-  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 8);
+  // Twelve now: the dead-domain answer writes a row of its own and echoes it,
+  // and the named-impersonation answer does the same, so four row/reply pairs
+  // past the message path all go through the one function as every other row.
+  // Thirteen: the phone check answers with the same function, so a number row
+  // and a number reply cannot disagree either.
+  // Fourteen: the phone row is written now, so the check is in the history like
+  // every other one, and its row uses the same function as its reply.
+  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 14);
   assert.match(appSource, /buildMessageHistoryRow\(\{[\s\S]{0,400}?fromPicture,/, 'the message row does not carry the picture flag');
   // No response may hardcode a type again.
   assert.equal(/contentType: "/.test(appSource), false, 'a response still hardcodes a contentType');

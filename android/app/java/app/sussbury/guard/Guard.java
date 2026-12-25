@@ -47,6 +47,8 @@ public final class Guard {
         public int devices;
         public String category = "";
         public String why = "";
+        /** The contact name, when the number is in the address book. */
+        public String name = "";
         /** Who carries a Moroccan number, when the plan places it. Never a name. */
         public NetworkTable.Label label;
         /** A number that parsed but is not Moroccan. */
@@ -164,7 +166,9 @@ public final class Guard {
             d.why = "official";
             return d;
         }
-        if (inContacts(c, d.e164)) {
+        String contact = contactName(c, d.e164);
+        if (contact != null) {
+            d.name = contact;
             d.why = "contact";
             return d;
         }
@@ -177,20 +181,32 @@ public final class Guard {
         d.category = e.category;
         d.reports = e.reports;
         d.devices = e.devices;
-        d.action = e.severity >= 3 ? BLOCK : WARN;
-        d.why = "listed";
+        // Only a confirmed number blocks. Confirmed means the evidence is in the
+        // row itself - three separate phones, or ten reports - and not only a
+        // severity field that a bad import could set by mistake. A prefix match
+        // never blocks: a prefix can catch an honest number behind it.
+        boolean confirmed = !e.byPrefix
+                && (e.severity >= 5 || (e.severity >= 3 && (e.devices >= 3 || e.reports >= 10)));
+        d.action = confirmed ? BLOCK : WARN;
+        d.why = e.byPrefix ? "listed_prefix" : "listed";
         return d;
     }
 
-    private static boolean inContacts(Context c, String number) {
-        if (c.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return false;
+    /** The name in the address book, or null when the number is not a contact. */
+    private static String contactName(Context c, String number) {
+        if (c.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null;
         Cursor cur = null;
         try {
             Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
-            cur = c.getContentResolver().query(uri, new String[]{ContactsContract.PhoneLookup._ID}, null, null, null);
-            return cur != null && cur.moveToFirst();
+            cur = c.getContentResolver().query(uri,
+                    new String[]{ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null);
+            if (cur != null && cur.moveToFirst()) {
+                String n = cur.getString(0);
+                return n == null ? "" : n;
+            }
+            return null;
         } catch (Exception e) {
-            return false;
+            return null;
         } finally {
             if (cur != null) cur.close();
         }
