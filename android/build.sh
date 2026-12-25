@@ -78,16 +78,23 @@ PY
 "$BT/zipalign" -f 4 "$BUILD/app-unsigned.apk" "$BUILD/app-aligned.apk"
 
 echo "== sign"
-KS="${KEYSTORE_PATH:-$ROOT/keystore/sussbury-release.jks}"
+# The key is never in the tree. It comes from KEYSTORE_PATH (a file the runner
+# wrote from a secret) or from KEYSTORE_BASE64; with neither, the build stops
+# instead of signing with something that is not the app's identity.
+KS="${KEYSTORE_PATH:-$ROOT/keystore/release.jks}"
 if [ -n "${KEYSTORE_BASE64:-}" ]; then
   mkdir -p "$(dirname "$KS")"
   printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
 fi
 KS_PASS="${KEYSTORE_PASSWORD:-}"
-KEY_ALIAS="${KEY_ALIAS:-sussbury}"
+KEY_ALIAS="${KEY_ALIAS:?set KEY_ALIAS to the key alias, tersok}"
 KEY_PASS="${KEY_PASSWORD:-$KS_PASS}"
 if [ ! -f "$KS" ]; then
   echo "no keystore at $KS: the APK cannot be signed for updates" >&2
+  exit 1
+fi
+if [ -z "$KS_PASS" ]; then
+  echo "KEYSTORE_PASSWORD is not set: the APK cannot be signed" >&2
   exit 1
 fi
 "$BT/apksigner" sign \

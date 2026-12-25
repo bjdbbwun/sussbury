@@ -12,3 +12,9 @@ coverage/
 
 # local bench harness
 .bench/
+
+# The signing key is a secret: it lives in the repository secrets, never here.
+android/keystore/
+*.jks
+*.keystore
+keystore.properties
