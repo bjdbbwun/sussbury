@@ -191,6 +191,13 @@ export function ScanNeonScreen({
         }),
       });
       const payload = await response.json().catch(() => ({}));
+      // A 5xx is our failure, not a verdict about the person's link. Saying
+      // "we could not verify" inside a result card reads as a judgement on the
+      // link, which is the one thing this screen must never do by accident.
+      if (response.status >= 500) {
+        setError(copy.serviceDown);
+        return;
+      }
       if (!response.ok) {
         console.error('[Sussbury Scan]:', payload?.message || 'no message', payload?.code || '');
         // Name the cause instead of blaming the moment. An address that does

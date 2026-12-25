@@ -168,28 +168,17 @@ const LINK_STAGE: Record<LinkSignalCode, PlaybookStage> = {
   PAGE_DOMAIN_FOR_SALE: 'hook',
 };
 
-const LINK_CONSEQUENCE: Record<LinkSignalCode, ConsequenceCode> = {
+const LINK_CONSEQUENCE: Partial<Record<LinkSignalCode, ConsequenceCode>> = {
   CONTENT_BRAND_TITLE: 'link_harvest',
   NEW_AND_IMITATING: 'link_harvest',
-  LISTED_CANDIDATE: 'link_harvest',
-  LISTED_LEAD: 'link_harvest',
   LISTED_BLOCKLIST: 'link_harvest',
-  CONTENT_URGENCY_DEMAND: 'link_harvest',
-  CERT_AGE_NEW: 'link_harvest',
-  CONTENT_FREE_HOST: 'link_harvest',
   CONTENT_FREE_HOST_CREDENTIALS: 'account_taken',
-  CONTENT_HIDDEN_EMBED: 'link_harvest',
   CONTENT_FORM_OFFSITE: 'account_taken',
   CONTENT_FORM_OFFSITE_BRAND: 'account_taken',
   CONTENT_OFFSITE_PAYMENT: 'money_taken',
   CONTENT_WALLET_DEPOSIT: 'money_taken',
   CONTENT_WALLET_ADDRESS: 'money_taken',
   CONTENT_TECH_SUPPORT: 'money_taken',
-  REDIRECT_THROUGH_SHORTENER: 'link_harvest',
-  REDIRECT_TO_FREE_HOST: 'link_harvest',
-  HTTPS_DOWNGRADE: 'account_taken',
-  HTTPS_DOWNGRADE_OFFSITE: 'account_taken',
-  HOSTING_DISPOSABLE: 'link_harvest',
   PAGE_DOMAIN_FOR_SALE: 'link_harvest',
 };
 
@@ -228,6 +217,11 @@ function stageOf(codes: Array<MessageSignalCode | LinkSignalCode>): PlaybookStag
 }
 
 function consequenceOf(codes: Array<MessageSignalCode | LinkSignalCode>, verdict: string): ConsequenceCode {
+  // A clean or unknown verdict has no consequence to describe. Saying "this will
+  // steal what you type" under «لم نجد دليلًا» is the one mistake a trust product
+  // cannot explain away, and it came from treating a measurement (a certificate's
+  // age) as an accusation.
+  if (verdict !== 'dangerous' && verdict !== 'suspicious') return 'nothing_found';
   for (const [code, consequence] of CONSEQUENCE_SIGNALS) {
     if (codes.includes(code)) return consequence;
   }

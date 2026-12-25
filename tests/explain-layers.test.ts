@@ -110,3 +110,33 @@ test('a credential ask says the account is what is at stake, not the money', () 
   assert.ok(explained.next.includes('keep_the_code'));
   assert.equal(explained.playbook.family, 'bank');
 });
+
+test('a safe link never gets a consequence, whatever its signals measured', () => {
+  const report: MessageReport = {
+    verdict: 'clean',
+    riskScore: 15,
+    link: 'https://example.com',
+    language: 'en',
+    phone: null,
+    signals: [
+      { code: 'CERT_AGE_NEW', severity: 'low', params: { days: 20, issuer: 'X' } },
+      { code: 'CONTENT_FREE_HOST', severity: 'low', params: { host: 'h' } },
+    ] as unknown as MessageReport['signals'],
+  };
+  const explained = explain({ report });
+  assert.equal(explained.consequence, 'nothing_found');
+  assert.equal(explained.next.includes('keep_the_code'), false);
+});
+
+test('a certificate age on a dangerous page is still not evidence of theft', () => {
+  const report: MessageReport = {
+    verdict: 'dangerous',
+    riskScore: 90,
+    link: 'https://x.test',
+    language: 'en',
+    phone: null,
+    signals: [{ code: 'CERT_AGE_NEW', severity: 'low' }] as unknown as MessageReport['signals'],
+  };
+  const explained = explain({ report });
+  assert.equal(explained.consequence, 'nothing_found');
+});

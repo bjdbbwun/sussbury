@@ -5,7 +5,8 @@
 
 export const inputCopy = {
   "English": {
-    "pasteEmpty": "There is nothing in the clipboard. Copy a message or a link, then try again.",
+    "serviceDown": "The check service is down on our side. Nothing was judged about what you sent. Try again in a moment.",
+        "pasteEmpty": "There is nothing in the clipboard. Copy a message or a link, then try again.",
     "shareCopied": "Copied. Paste it wherever you want.",
     "shareFailed": "Could not copy. Select the text and copy it yourself.",
     "messageLabel": "The message",
@@ -33,7 +34,8 @@ export const inputCopy = {
     "imageLimit": "We read the file itself before anything opens it. No app can stop a flaw in the phone’s own image reader, so this refuses a program dressed as a picture, and says what the file really is. A picture you send is read once and never stored."
   },
   "Arabic": {
-    "pasteEmpty": "لا يوجد نص في الحافظة. انسخ رسالة أو رابطًا ثم أعد المحاولة.",
+    "serviceDown": "خدمة الفحص متوقفة عندنا الآن. لم يصدر أي حكم على ما أرسلته. أعد المحاولة بعد قليل.",
+        "pasteEmpty": "لا يوجد نص في الحافظة. انسخ رسالة أو رابطًا ثم أعد المحاولة.",
     "shareCopied": "نُسخ النص. الصقه حيث تريد.",
     "shareFailed": "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
     "messageLabel": "الرسالة",
@@ -61,7 +63,8 @@ export const inputCopy = {
     "imageLimit": "نفحص الملف نفسه قبل أن يُفتح. لا يستطيع أي تطبيق أن يمنع خللاً في قارئ الصور داخل الهاتف، لذلك نرفض ملفاً يتنكّر في صورة، ونقول ما هو الملف فعلاً. الصورة التي ترسلها تُقرأ مرة واحدة ولا تُخزَّن."
   },
   "French": {
-    "pasteEmpty": "Le presse-papiers est vide. Copiez un message ou un lien, puis réessayez.",
+    "serviceDown": "Le service de vérification est en panne de notre côté. Rien n’a été jugé sur ce que vous avez envoyé. Réessayez dans un instant.",
+        "pasteEmpty": "Le presse-papiers est vide. Copiez un message ou un lien, puis réessayez.",
     "shareCopied": "Copié. Collez-le où vous voulez.",
     "shareFailed": "La copie a échoué. Sélectionnez le texte et copiez-le vous-même.",
     "messageLabel": "Le message",
@@ -89,7 +92,8 @@ export const inputCopy = {
     "imageLimit": "Nous lisons le fichier lui-même avant qu’il ne soit ouvert. Aucune application ne peut empêcher un défaut du lecteur d’images du téléphone : nous refusons donc un programme déguisé en photo, et nous disons ce qu’est le fichier. Une image envoyée est lue une fois et n’est pas conservée."
   },
   "Spanish": {
-    "pasteEmpty": "No hay nada en el portapapeles. Copia un mensaje o un enlace e inténtalo de nuevo.",
+    "serviceDown": "El servicio de comprobación está caído por nuestra parte. No se ha juzgado nada de lo que enviaste. Inténtalo de nuevo en un momento.",
+        "pasteEmpty": "No hay nada en el portapapeles. Copia un mensaje o un enlace e inténtalo de nuevo.",
     "shareCopied": "Copiado. Pégalo donde quieras.",
     "shareFailed": "No se pudo copiar. Selecciona el texto y cópialo tú.",
     "messageLabel": "El mensaje",
@@ -117,7 +121,8 @@ export const inputCopy = {
     "imageLimit": "Leemos el archivo antes de que se abra. Ninguna aplicación puede evitar un fallo del lector de imágenes del teléfono, así que rechazamos un programa disfrazado de foto y decimos qué es el archivo. La imagen que envías se lee una vez y no se guarda."
   },
   "German": {
-    "pasteEmpty": "Die Zwischenablage ist leer. Kopiere eine Nachricht oder einen Link und versuch es erneut.",
+    "serviceDown": "Der Prüfdienst ist auf unserer Seite ausgefallen. Über das Gesendete wurde nichts geurteilt. Versuch es gleich noch einmal.",
+        "pasteEmpty": "Die Zwischenablage ist leer. Kopiere eine Nachricht oder einen Link und versuch es erneut.",
     "shareCopied": "Kopiert. Füge es ein, wo du willst.",
     "shareFailed": "Kopieren war nicht möglich. Markiere den Text und kopiere ihn selbst.",
     "messageLabel": "Die Nachricht",
@@ -145,7 +150,8 @@ export const inputCopy = {
     "imageLimit": "Wir lesen die Datei selbst, bevor etwas sie öffnet. Keine App kann einen Fehler im Bildbetrachter des Telefons verhindern, deshalb lehnen wir ein Programm im Foto-Gewand ab und sagen, was die Datei wirklich ist. Ein gesendetes Bild wird einmal gelesen und nicht gespeichert."
   },
   "Dutch": {
-    "pasteEmpty": "Er staat niets in het klembord. Kopieer een bericht of een link en probeer het opnieuw.",
+    "serviceDown": "De controledienst ligt aan onze kant plat. Er is niets geoordeeld over wat je stuurde. Probeer het zo opnieuw.",
+        "pasteEmpty": "Er staat niets in het klembord. Kopieer een bericht of een link en probeer het opnieuw.",
     "shareCopied": "Gekopieerd. Plak het waar je wilt.",
     "shareFailed": "Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.",
     "messageLabel": "Het bericht",
