@@ -814,34 +814,68 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   });
 
   // The offline copy: every known-bad host, packed into a Bloom filter so a
-  // phone can keep it. Built once per feed version per running instance.
-  let offlineFilter: { version: string; count: number; bytes: Uint8Array } | null = null;
+  // phone can keep it. Built once per snapshot per running instance.
+  let offlineFilter: { snapshot: string; count: number; bytes: Uint8Array } | null = null;
+
+  // How old the snapshot may be before this answer says so out loud. The feeds
+  // run daily and the snapshot is rebuilt after the last pull, so a snapshot
+  // older than a day and a half means a rebuild was missed. A stale list that
+  // presents itself as current is worse than one that admits it: the phone
+  // keeps a filter it believes is today's and quietly stops catching anything
+  // new, which is the one failure this feature exists to prevent.
+  const FILTER_STALE_AFTER_HOURS = 36;
 
   app.get("/api/v1/threat-filter", async (_req, res) => {
     try {
       const supabase = getSupabaseAdmin();
-      const { data: run } = await supabase
-        .from("threat_feed_runs")
-        .select("finished_at")
-        .eq("ok", true)
-        .order("finished_at", { ascending: false })
+
+      // The snapshot's own build time is the only honest label. This used to be
+      // the newest feed run's date, which said "yesterday" about a list that
+      // could be days old: the feeds ran, the rebuild died, and the file looked
+      // fresh because a feed had finished.
+      const { data: head, error: headError } = await supabase
+        .from("threat_hosts_cache")
+        .select("version,built_at,host_count")
+        .order("built_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-      const version = (run?.finished_at ?? "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+      if (headError) throw new Error(headError.message);
 
-      if (!offlineFilter || offlineFilter.version !== version) {
+      const rawBuiltAt = head?.built_at ? new Date(String(head.built_at)) : null;
+      const builtAt = rawBuiltAt && Number.isFinite(rawBuiltAt.getTime()) ? rawBuiltAt : null;
+      const ageHours = builtAt ? (Date.now() - builtAt.getTime()) / 3_600_000 : null;
+      const stale = ageHours === null || ageHours > FILTER_STALE_AFTER_HOURS;
+      const version = (builtAt ?? new Date()).toISOString().slice(0, 10);
+      const snapshot = builtAt ? builtAt.toISOString() : "never-built";
+
+      if (!offlineFilter || offlineFilter.snapshot !== snapshot) {
+        // A database that has never built the snapshot still answers, from the
+        // entries themselves. It is the slow path, and it says so in the
+        // headers rather than pretending it has a build time.
         const { data: hosts, error } = await supabase.rpc("threat_hosts");
         if (error) throw new Error(error.message);
         const list = String(hosts ?? "").split("\n").filter(Boolean);
         if (list.length === 0) throw new Error("empty threat table");
         const filter = buildBloom(list, 0.01);
-        offlineFilter = { version, count: filter.count, bytes: serializeBloom(filter) };
+        offlineFilter = { snapshot, count: filter.count, bytes: serializeBloom(filter) };
       }
 
       res.setHeader("Content-Type", "application/octet-stream");
-      res.setHeader("Cache-Control", "public, max-age=3600");
-      res.setHeader("X-Filter-Version", offlineFilter.version);
+      // A stale list should not sit in a cache for an hour after it is fixed.
+      res.setHeader("Cache-Control", stale ? "public, max-age=300" : "public, max-age=3600");
+      res.setHeader("X-Filter-Version", version);
       res.setHeader("X-Filter-Count", String(offlineFilter.count));
+      res.setHeader("X-Filter-Built-At", builtAt ? builtAt.toISOString() : "");
+      res.setHeader("X-Filter-Age-Hours", ageHours === null ? "" : String(Math.floor(ageHours)));
+      res.setHeader("X-Filter-Stale", stale ? "true" : "false");
+      if (stale) {
+        console.warn(
+          "[Sussbury Offline Filter] serving a stale snapshot:",
+          builtAt ? builtAt.toISOString() : "never built",
+          "age hours:",
+          ageHours === null ? "unknown" : Math.floor(ageHours),
+        );
+      }
       return res.send(Buffer.from(offlineFilter.bytes));
     } catch (error: any) {
       console.error("[Sussbury Offline Filter]:", error?.message || error);
@@ -2250,6 +2284,51 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   app.all("/api/v1/internal/ingest", ingestHandler);
   app.all("/api/v1/internal/ingest/:source", ingestHandler);
 
+  // Rebuild the offline snapshot from the entries the feeds just wrote. Its own
+  // cron, after the last pull of the day, so the aggregate never competes with
+  // an ingest call for the function's sixty seconds.
+  //
+  // It exists because nothing called the rebuild: the feeds ran every night and
+  // the snapshot kept its old build time, and the filter served that old list
+  // as if it were current. A failure here is written to feed_alerts as well as
+  // the log, so a rebuild that dies every night shows up on the dashboard
+  // instead of looking like a quiet success.
+  app.all("/api/v1/internal/refresh-hosts", async (req, res) => {
+    const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
+    const presented = String(req.headers.authorization ?? "");
+    if (!secret || presented !== `Bearer ${secret}`) {
+      return res.status(401).json({ success: false, message: "Not authorized." });
+    }
+    const startedAt = Date.now();
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: version, error } = await supabase.rpc("refresh_threat_hosts_cache");
+      if (error) throw new Error(error.message);
+      const { data: row } = await supabase
+        .from("threat_hosts_cache")
+        .select("version,host_count,built_at")
+        .order("built_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return res.json({
+        success: true,
+        version: version ?? row?.version ?? null,
+        hosts: row?.host_count ?? null,
+        built_at: row?.built_at ?? null,
+        ms: Date.now() - startedAt,
+      });
+    } catch (error: any) {
+      const message = error?.message || "The snapshot could not be rebuilt.";
+      console.error("[Sussbury Hosts Refresh]:", message);
+      try {
+        await getSupabaseAdmin().from("feed_alerts").insert({ source: "threat_hosts_cache", message });
+      } catch (alertError: any) {
+        console.error("[Sussbury Hosts Refresh] the failure could not be recorded:", alertError?.message || alertError);
+      }
+      return res.status(503).json({ success: false, message });
+    }
+  });
+
   // The scam radar, on the same clock as the feed jobs.
   //
   // It reads public Moroccan sources once a day and writes what is new to
@@ -2496,6 +2575,169 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       return res.status(503).json({ success: false, message: "The SOS could not be sent. Try again." });
     }
   };
+
+  // Family invites: the ones this person sent, and the one waiting for them.
+  //
+  // The screen read family_invites itself, and the table is closed to the
+  // browser (RLS on, no policy, no grant), so the list was always empty and
+  // nobody noticed, because an empty list looks like "no invites yet". The
+  // filter comes from the token: an invite is visible to the guardian who sent
+  // it, and to the person whose own address it names. Nothing here can be used
+  // to ask whether somebody else's address has an invite.
+  app.get("/api/v1/family/invites", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: sent, error } = await supabase
+        .from("family_invites")
+        .select("token, code, invitee_phone, invitee_email, relationship, share_level, expires_at, accepted_at, created_at")
+        .eq("guardian_id", user.id)
+        .is("accepted_at", null)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (error) throw new Error(error.message);
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("phone")
+        .eq("id", user.id)
+        .maybeSingle();
+      const email = String(user.email ?? "").trim().toLowerCase();
+      const phone = String((profile as { phone?: string | null } | null)?.phone ?? "").trim();
+      const nowIso = new Date().toISOString();
+
+      const incoming: Array<Record<string, unknown>> = [];
+      const collect = async (column: "invitee_email" | "invitee_phone", value: string) => {
+        if (!value) return;
+        const { data } = await supabase
+          .from("family_invites")
+          .select("token, code, relationship, share_level, expires_at, created_at")
+          .eq(column, value)
+          .is("accepted_at", null)
+          .gt("expires_at", nowIso)
+          .limit(5);
+        for (const row of (data ?? []) as Array<Record<string, unknown>>) {
+          if (!incoming.some((seen) => seen.token === row.token)) incoming.push(row);
+        }
+      };
+      await collect("invitee_email", email);
+      await collect("invitee_phone", phone);
+
+      return res.json({ success: true, sent: sent ?? [], incoming });
+    } catch (error: any) {
+      console.error("[Sussbury Family Invites]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "invites_failed", message: "The invites could not be read." });
+    }
+  });
+
+  // Blocked senders: the list a guardian keeps for someone they watch.
+  //
+  // The table has been in the schema since the first migration and nothing has
+  // ever written it. The block feature will, and when it does it must not hit
+  // the wall clear-history hit, where the browser was expected to write a table
+  // that is closed to it. So the write lives here from the start, with the two
+  // checks the table cannot make for itself: the caller guards this person, and
+  // the value is a phone number, an address or a domain.
+  const BLOCKED_TYPES = new Set(["phone", "email", "domain"]);
+
+  const mayManageSenior = async (userId: string, seniorId: string): Promise<boolean> => {
+    if (!seniorId) return false;
+    if (seniorId === userId) return true;
+    const { data } = await getSupabaseAdmin()
+      .from("profiles")
+      .select("guardian_id")
+      .eq("id", seniorId)
+      .maybeSingle();
+    return (data as { guardian_id?: string | null } | null)?.guardian_id === userId;
+  };
+
+  app.get("/api/v1/family/blocked", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    const seniorId = String(req.query.senior ?? user.id);
+    if (!(await mayManageSenior(user.id, seniorId))) {
+      return res.status(403).json({ success: false, code: "not_your_circle", message: "That account is not in your circle." });
+    }
+    try {
+      const { data, error } = await getSupabaseAdmin()
+        .from("blocked_senders")
+        .select("id, senior_id, sender_value, sender_type, reason, created_at")
+        .eq("senior_id", seniorId)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, blocked: data ?? [] });
+    } catch (error: any) {
+      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The blocked list could not be read." });
+    }
+  });
+
+  app.post("/api/v1/family/blocked", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const seniorId = String(req.body?.seniorId ?? user.id);
+    const senderType = String(req.body?.type ?? "phone").trim().toLowerCase();
+    // A pasted link is the host that matters, and an address is case-blind.
+    const senderValue = String(req.body?.value ?? "")
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/.*$/, "");
+    const reason = String(req.body?.reason ?? "").trim().slice(0, 200) || null;
+
+    if (!BLOCKED_TYPES.has(senderType)) {
+      return res.status(400).json({ success: false, code: "bad_type", message: "Block a phone number, an address or a domain." });
+    }
+    if (senderValue.length < 3 || senderValue.length > 200) {
+      return res.status(400).json({ success: false, code: "bad_value", message: "That does not look like something to block." });
+    }
+    if (!(await mayManageSenior(user.id, seniorId))) {
+      return res.status(403).json({ success: false, code: "not_your_circle", message: "That account is not in your circle." });
+    }
+
+    try {
+      const { data, error } = await getSupabaseAdmin()
+        .from("blocked_senders")
+        .insert({ senior_id: seniorId, blocked_by: user.id, sender_value: senderValue, sender_type: senderType, reason })
+        .select("id, senior_id, sender_value, sender_type, reason, created_at")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, blocked: data });
+    } catch (error: any) {
+      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "That could not be blocked right now." });
+    }
+  });
+
+  app.delete("/api/v1/family/blocked/:id", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: row } = await supabase
+        .from("blocked_senders")
+        .select("id, senior_id")
+        .eq("id", String(req.params.id))
+        .maybeSingle();
+      if (!row) {
+        return res.status(404).json({ success: false, code: "not_found", message: "That block is not here any more." });
+      }
+      if (!(await mayManageSenior(user.id, String((row as { senior_id?: string }).senior_id ?? "")))) {
+        return res.status(403).json({ success: false, code: "not_your_circle", message: "That account is not in your circle." });
+      }
+      const { error } = await supabase.from("blocked_senders").delete().eq("id", String(req.params.id));
+      if (error) throw new Error(error.message);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "That block could not be lifted right now." });
+    }
+  });
 
   app.post("/api/v1/sos", sosHandler);
   // The same act, under the family path the web and the Android app both use,
@@ -2950,6 +3192,52 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (error: any) {
       console.error("[Sussbury Learning Export]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The export could not be built right now." });
+    }
+  });
+
+  // Clearing history: the person's own rows, deleted by the server.
+  //
+  // The client used to delete them itself, and that stopped working the day the
+  // hardening migration took the DELETE grant off scan_history: the button
+  // answered with an error and removed nothing. The delete belongs here for the
+  // same reason the rest of the write path does: the table stays closed to the
+  // browser, and the removal leaves an audit row that says it happened.
+  app.post("/api/v1/history/clear", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error, count } = await supabase
+        .from("scan_history")
+        .delete({ count: "exact" })
+        .eq("user_id", user.id);
+      if (error) throw new Error(error.message);
+
+      // scan_evidence follows through its cascade; nothing else points at a
+      // scan row.
+      try {
+        const ip = clientIp(req);
+        await supabase.from("audit_logs").insert({
+          user_id: user.id,
+          action: "history.clear",
+          resource: "scan_history",
+          resource_id: null,
+          // inet refuses a word, and the header is not always there.
+          ip_address: /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : null,
+          user_agent: String(req.headers["user-agent"] ?? "").slice(0, 300) || null,
+          success: true,
+        });
+      } catch (auditError: any) {
+        // The rows are gone. A missing audit row must not turn a success into an
+        // error the person sees.
+        console.error("[Sussbury History] the clear could not be recorded:", auditError?.message || auditError);
+      }
+
+      return res.json({ success: true, deleted: count ?? null });
+    } catch (error: any) {
+      console.error("[Sussbury History]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The checks could not be cleared right now." });
     }
   });
 

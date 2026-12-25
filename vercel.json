@@ -75,6 +75,10 @@
     {
       "path": "/api/v1/internal/radar",
       "schedule": "20 3 * * *"
+    },
+    {
+      "path": "/api/v1/internal/refresh-hosts",
+      "schedule": "7 7 * * *"
     }
   ],
   "headers": [

@@ -364,15 +364,22 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
   }, [activeTab, fetchHistory]);
 
   const clearHistory = async () => {
-    const { error } = await (supabase.from('scan_history') as any).delete().eq('user_id', user.id);
-    if (error) {
-      // The list is only emptied when the rows are actually gone: a screen that
-      // says "cleared" over rows that are still there is a lie the person acts on.
+    // The server clears it. The client used to delete its own rows, and that
+    // stopped working when the table was closed to the browser: the button
+    // showed an error and nothing went away.
+    try {
+      const response = await fetch('/api/v1/history/clear', { method: 'POST', headers: await getAuthHeaders() });
+      if (!response.ok) {
+        // The list is only emptied when the rows are actually gone: a screen that
+        // says "cleared" over rows that are still there is a lie the person acts on.
+        toast.show({ title: copy.serviceDown, tone: 'danger' });
+        return;
+      }
+      setHistory([]);
+      toast.show({ title: copy.clearHistory, tone: 'success' });
+    } catch {
       toast.show({ title: copy.serviceDown, tone: 'danger' });
-      return;
     }
-    setHistory([]);
-    toast.show({ title: copy.clearHistory, tone: 'success' });
   };
 
   const exportCsv = () => {

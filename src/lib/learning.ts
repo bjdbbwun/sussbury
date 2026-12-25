@@ -9,6 +9,12 @@
 // Darija scam messages with verdicts someone has checked. Every other source of
 // improvement is a guess about a language nobody has collected. This button is
 // the corpus.
+//
+// What a row keeps of the message is its shape, not its contents: the phrasing,
+// the order of the ask, the brand it names. Links lose their path, addresses
+// lose their mailbox, numbers lose their digits. The corpus is worth less that
+// way and it is still the corpus; a person's actual message, kept for training,
+// is not ours to hold.
 
 import { createHash } from "node:crypto";
 
@@ -63,6 +69,48 @@ export type Acceptance = { ok: true; row: LearningRow };
 
 const MAX_MESSAGE = 5000;
 const MAX_NOTE = 500;
+const MAX_REDACTED_MESSAGE = 400;
+
+/**
+ * What a learning row keeps of the message: its shape, not what it said.
+ *
+ * The corpus exists to teach phrasing, and phrasing survives redaction. What
+ * does not survive is anything that names a person, an account or an amount: a
+ * link keeps its host (the impersonated brand is the signal), an address keeps
+ * its domain, a run of digits becomes a marker. The row already carries no
+ * account id; this is the other half of the same promise.
+ */
+export function redactMessage(message: string, limit = MAX_REDACTED_MESSAGE): string {
+  let text = String(message ?? "");
+
+  // A link is a host and a path. The path is where the tokens and the tracking
+  // live, so only the host stays.
+  text = text.replace(/\bhttps?:\/\/[^\s<>"']+/gi, (raw) => {
+    try {
+      return new URL(raw).host;
+    } catch {
+      return "[link]";
+    }
+  });
+  text = text.replace(/\bwww\.[^\s<>"']+/gi, (raw) => raw.replace(/^www\./i, "").split(/[/?#]/)[0]);
+
+  // An address keeps its domain, which is often the brand being imitated. The
+  // mailbox is the person.
+  text = text.replace(
+    /\b[^\s@<>()]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi,
+    (_match, domain: string) => `…@${domain}`,
+  );
+
+  // Digits are amounts, phone numbers, card numbers, one-time codes and dates.
+  // Two or more in a row, in Western digits and in the Arabic-Indic and
+  // Eastern Arabic-Indic ranges the app refuses to display but a message can
+  // still contain. The ranges are written as escapes so this file carries no
+  // Arabic-Indic digit of its own (tests/latin-digits.test.ts).
+  text = text.replace(/[0-9\u0660-\u0669\u06F0-\u06F9]{2,}/g, "##");
+
+  text = text.replace(/\s+/g, " ").trim();
+  return text.slice(0, limit);
+}
 
 function asVerdict(value: unknown): LearningVerdict | null {
   const text = String(value ?? "").trim().toLowerCase();
@@ -155,7 +203,7 @@ export function buildLearningRow(
     ok: true,
     row: {
       subject_key: subjectKey,
-      message_text: message,
+      message_text: redactMessage(message),
       product_verdict: productVerdict,
       agreed: payload.agreed,
       corrected_verdict: corrected,
