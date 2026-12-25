@@ -202,6 +202,7 @@ import { whoisCreationDate } from "./domain-age.js";
 import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/signal-inputs.js";
 import { findHostFamily } from "./src/lib/family.js";
 import { explain } from "./src/lib/explain/layers.js";
+import { isPushEndpoint } from "./src/lib/push-endpoint.js";
 import { submissionRow } from "./src/lib/template/submission.js";
 import { scoreRisk } from "./src/lib/block/risk-score.js";
 import { decide, DEFAULT_BLOCKING_LEVEL } from "./src/lib/block/block-decision.js";
@@ -565,6 +566,21 @@ function parseRdapAge(domain: string, payload: any): DomainAgeLookup {
   return result;
 }
 
+/**
+ * Whether the URL a response came from is a different origin from the one that
+ * was checked before the request.
+ *
+ * A hop that stayed on the same origin was vetted by the caller; a hop that did
+ * not has to be vetted again, and a URL that cannot be parsed is never trusted.
+ */
+export function rdapHopNeedsRecheck(requested: string, landed: string): boolean {
+  try {
+    return new URL(requested).origin !== new URL(landed).origin;
+  } catch {
+    return true;
+  }
+}
+
 const RDAP_MAX_BYTES = 512 * 1024;
 const RDAP_MAX_REDIRECTS = 3;
 
@@ -592,6 +608,17 @@ async function fetchRdap(url: string, signal: AbortSignal): Promise<Response> {
       signal,
       redirect: "manual",
     });
+    // Where the answer really came from. redirect:"manual" should keep the
+    // response on the hop we checked, but the runtime is the one that decides,
+    // and a hop that landed somewhere else is a hop nobody vetted: the final URL
+    // is checked again before its body is read.
+    if (response.url && rdapHopNeedsRecheck(current, response.url)) {
+      const landed = new URL(response.url);
+      if (landed.protocol !== "https:" && landed.protocol !== "http:") {
+        throw new Error("RDAP answer came from a non-http(s) address");
+      }
+      await assertPublicHost(landed.hostname);
+    }
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
       if (!location) throw new Error(`RDAP redirected without a location (HTTP ${response.status})`);
@@ -825,8 +852,11 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     if (!endpoint || !p256dh || !auth) {
       return res.status(400).json({ success: false, message: "That subscription is incomplete." });
     }
-    // A push endpoint is a URL the browser's push service gave this device.
-    if (!/^https:\/\//i.test(endpoint) || endpoint.length > 1000) {
+    // A push endpoint is a URL the browser's push service gave this device, and
+    // only one of those: an endpoint on a server the caller runs would send a
+    // family alert - a name, a verdict - to that server. The same rule is a
+    // trigger on the table, because the client can write its own row directly.
+    if (!isPushEndpoint(endpoint)) {
       return res.status(400).json({ success: false, message: "That subscription is not a push endpoint." });
     }
 
