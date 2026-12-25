@@ -25,6 +25,7 @@ import {
 } from './data';
 import { matchesInCircle, type CircleMessage } from './template-fingerprint';
 import { FAMILY_REPORT_WEIGHT } from './trust-weight';
+import { staggerStyle } from '../../lib/motion';
 import { BlockingPanel } from './BlockingPanel';
 import { JoinCircle } from './JoinCircle';
 
@@ -135,13 +136,20 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
       <JoinCircle language={language} onJoined={() => void refresh()} />
 
       {/* The circle, with each member's week and level. */}
-      {members.map((member) => {
+      {members.map((member, index) => {
         const line = week[member.id];
         const label = member.isMe ? t.you : member.name || member.id.slice(0, 6);
         return (
-          <section key={member.id} className="rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+          <section
+            key={member.id}
+            className="enter rounded-[18px] p-4"
+            style={{ background: C.surface, border: `1px solid ${C.line}`, ...staggerStyle(index) }}
+          >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[15px] font-semibold" style={{ color: C.ink }}>{label}</p>
+              <p className="flex items-center gap-2 text-[15px] font-semibold" style={{ color: C.ink }}>
+                <span className="status-dot" data-running={loading ? 'true' : 'false'} aria-hidden />
+                {label}
+              </p>
               <span className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: 'var(--accent-soft)', color: C.green }}>
                 {member.shareLevel === 'location' ? t.levelLocation : member.shareLevel === 'alerts' ? t.levelAlerts : t.levelChecks}
               </span>
