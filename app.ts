@@ -71,6 +71,24 @@ function getSupabaseAdmin(): SupabaseClient {
  * server: the token is the one the caller already sent, and the browser is
  * never handed a key of its own.
  */
+/**
+ * A client that acts as the service role, for tables that hold no personal data.
+ *
+ * The template library is one of them: it stores shapes, not messages. A signed-in
+ * person may read it, but the write is the server's, because the row has to be
+ * built from the message on the server and the caller's own token must not be
+ * able to write anything a person typed into it.
+ */
+function serviceClient(): SupabaseClient {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!supabaseUrl || !serviceKey) {
+    throw new Error("Supabase service configuration is missing. Add SUPABASE_SERVICE_ROLE_KEY to the server environment.");
+  }
+  return createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
 function userScopedClient(accessToken: string): SupabaseClient {
   const anonKey = (process.env.VITE_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY ?? "").trim();
   if (!supabaseUrl || !anonKey) {
@@ -2790,20 +2808,20 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       return res.status(422).json({ success: false, code: "too_little_shape", message: "This message has too little shape to be a campaign." });
     }
     try {
-      const asUser = userScopedClient(bearerToken(req));
-      const { data: existing } = await asUser
+      const asService = serviceClient();
+      const { data: existing } = await asService
         .from("template_library")
         .select("fingerprint, seen")
         .eq("fingerprint", row.fingerprint)
         .maybeSingle();
       if (existing) {
-        await asUser
+        await asService
           .from("template_library")
           .update({ last_seen: new Date().toISOString(), seen: (existing.seen ?? 1) + 1 })
           .eq("fingerprint", row.fingerprint);
         return res.json({ success: true, strengthened: true, fingerprint: row.fingerprint });
       }
-      const { error } = await asUser.from("template_library").insert(row);
+      const { error } = await asService.from("template_library").insert(row);
       if (error) throw error;
       return res.json({ success: true, strengthened: false, fingerprint: row.fingerprint });
     } catch (error: any) {

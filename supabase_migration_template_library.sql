@@ -30,9 +30,16 @@ create index if not exists template_library_category_idx on public.template_libr
 
 alter table public.template_library enable row level security;
 
+-- Supabase grants ALL on a new table in public to anon and authenticated, so a
+-- table that means "signed-in read, server write" has to say so. RLS would
+-- refuse the writes, but a grant that contradicts the comment above is a bug
+-- waiting for someone to add one policy.
+revoke all on public.template_library from anon, authenticated;
+grant select on public.template_library to authenticated;
+
 -- Anyone signed in may read the library: it holds no personal data.
 drop policy if exists "template_library readable" on public.template_library;
 create policy "template_library readable" on public.template_library
-  for select using (auth.role() = 'authenticated');
+  for select to authenticated using (true);
 
 -- Writes go through the server, which holds the service key. No client policy.
