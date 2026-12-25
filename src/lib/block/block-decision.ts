@@ -16,7 +16,7 @@
 // untouched by all of this; the thresholds are read from LEVEL_RULES, so a
 // person changing their mind never moves a weight.
 
-import { applyCorrection, type Contribution, type RiskSignalCode } from './risk-score.js';
+import { applyCorrection, type Contribution, type RiskSignalCode, type RiskSignals } from './risk-score.js';
 
 export type BlockingLevel = 'conclusive' | 'strict' | 'warn_only';
 
@@ -43,6 +43,17 @@ export const LEVEL_RULES: Record<BlockingLevel, LevelRules> = {
 
 export const MIN_SIGNALS_TO_BLOCK = 2;
 
+/**
+ * What may stand behind conclusive evidence, besides the evidence itself.
+ *
+ * The engine verdict is not on this list because it is already part of what
+ * makes a template conclusive, and the template is not on it because the
+ * template is the conclusive evidence. What is left is a measured fact about
+ * this number or this link, which is the thing a person cannot argue with and
+ * cannot produce by accident.
+ */
+export const SUPPORTING_SIGNALS: RiskSignalCode[] = ['reports', 'network', 'domainAge', 'institution'];
+
 export type BlockBand = 'pass' | 'warn' | 'block';
 
 export type ConclusiveEvidence = 'impersonated_official' | 'known_template' | 'reported_network';
@@ -53,6 +64,8 @@ export interface DecisionInput {
   /** How many signals fired. */
   signalsUsed: number;
   evidence: ConclusiveEvidence[];
+  /** The signals themselves, so the decision can see which facts stand behind the evidence. */
+  signals?: RiskSignals;
   /** The person's own setting. Defaults to the conclusive level. */
   level?: BlockingLevel;
   /** The number is in the person's own contacts, or in their family circle. */
@@ -63,6 +76,8 @@ export interface DecisionInput {
 
 export type DecisionReason =
   | 'below_block'
+  | 'conclusive_supported'
+  | 'no_supporting_signal'
   | 'corrected'
   | 'trusted_contact'
   | 'no_conclusive_evidence'
@@ -117,6 +132,20 @@ export function decide(input: DecisionInput): BlockDecision {
   }
 
   const band = bandOf(input.score, level);
+
+  // At the default level, conclusive evidence plus one measured fact behind it
+  // blocks, and the score stops being the gate. The score was only ever meant to
+  // rank; a known campaign, the same claimed institution, a dangerous verdict
+  // and one real fact is not a guess, and the person can undo it in one tap.
+  if (rules.requiresEvidence && evidence.length > 0) {
+    const supporting = SUPPORTING_SIGNALS.filter((code) => (input.signals?.[code] ?? 0) > 0).length;
+    if (supporting >= 1) {
+      return { band: 'block', autoBlock: true, evidence, reason: 'conclusive_supported', level };
+    }
+    // Nothing measured stands behind it: the evidence alone is a warning.
+    return { band: band === 'block' ? 'warn' : band, autoBlock: false, evidence, reason: 'no_supporting_signal', level };
+  }
+
   if (band !== 'block') {
     return { band, autoBlock: false, evidence, reason: 'below_block', level };
   }

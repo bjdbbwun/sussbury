@@ -60,7 +60,8 @@ test('all six signals together reach 100 and can block', () => {
   const scored = scoreRisk({ engine: 1, reports: 1, template: 1, network: 1, institution: 1, domainAge: 1 });
   assert.equal(scored.score, 100);
   assert.equal(scored.signalsUsed, 6);
-  const decision = decide({ score: scored.score, signalsUsed: scored.signalsUsed, evidence: ['reported_network'] });
+  const signals = { engine: 1, reports: 1, template: 1, network: 1, institution: 1, domainAge: 1 };
+  const decision = decide({ score: scored.score, signalsUsed: scored.signalsUsed, evidence: ['reported_network'], signals });
   assert.equal(decision.band, 'block');
   assert.equal(decision.autoBlock, true);
 });
@@ -72,11 +73,32 @@ test('a high score without conclusive evidence only warns', () => {
   assert.equal(decision.reason, 'no_conclusive_evidence');
 });
 
-test('conclusive evidence on one signal is still not enough to block', () => {
-  const decision = decide({ score: 88, signalsUsed: 1, evidence: ['known_template'] });
+test('conclusive evidence with nothing measured behind it only warns', () => {
+  const decision = decide({ score: 88, signalsUsed: 1, evidence: ['known_template'], signals: { engine: 1 } });
   assert.equal(decision.band, 'warn');
   assert.equal(decision.autoBlock, false);
-  assert.equal(decision.reason, 'single_signal');
+  assert.equal(decision.reason, 'no_supporting_signal');
+});
+
+test('the boundary: conclusive plus one measured fact blocks, conclusive alone does not', () => {
+  // Zero supporting facts: the engine verdict and the template do not count.
+  const alone = decide({ score: 30, signalsUsed: 1, evidence: ['known_template'], signals: { engine: 1 } });
+  assert.equal(alone.autoBlock, false);
+  // One measured fact behind it: blocks without needing a high score.
+  for (const code of ['reports', 'network', 'domainAge', 'institution'] as const) {
+    const decision = decide({ score: 30, signalsUsed: 2, evidence: ['known_template'], signals: { engine: 1, [code]: 0.4 } });
+    assert.equal(decision.autoBlock, true, `${code} should stand behind the evidence`);
+    assert.equal(decision.reason, 'conclusive_supported');
+    assert.equal(decision.band, 'block');
+  }
+  // A different claimed institution never reaches the evidence at all.
+  const different = decide({
+    score: 90,
+    signalsUsed: 4,
+    evidence: [],
+    signals: { engine: 1, reports: 1, domainAge: 1, institution: 1 },
+  });
+  assert.equal(different.autoBlock, false);
 });
 
 test('the default bands sit exactly where they were set', () => {
@@ -93,9 +115,9 @@ test('the default bands sit exactly where they were set', () => {
 
 test('the person picks the level, and each level moves the line', () => {
   // Block only the conclusive: the default, and the strictest about evidence.
-  assert.equal(decide({ score: 85, signalsUsed: 3, evidence: ['known_template'] }).autoBlock, true);
+  assert.equal(decide({ score: 85, signalsUsed: 3, evidence: ['known_template'], signals: { engine: 1, template: 1, domainAge: 1 } }).autoBlock, true);
   // Block everything suspicious: 40 blocks, without evidence.
-  const strict = decide({ score: 45, signalsUsed: 2, evidence: [], level: 'strict' });
+  const strict = decide({ score: 45, signalsUsed: 2, evidence: [], level: 'strict', signals: { engine: 1, reports: 1 } });
   assert.equal(strict.band, 'block');
   assert.equal(strict.autoBlock, true);
   assert.equal(strict.reason, 'user_level');
@@ -113,7 +135,12 @@ test('the person picks the level, and each level moves the line', () => {
 
 test('a block is written with its number, category, score and signals', () => {
   const scored = scoreRisk({ engine: 1, reports: 1, template: 1, network: 0.8 });
-  const decision = decide({ score: scored.score, signalsUsed: scored.signalsUsed, evidence: ['known_template'] });
+  const decision = decide({
+    score: scored.score,
+    signalsUsed: scored.signalsUsed,
+    evidence: ['known_template'],
+    signals: { engine: 1, reports: 1, template: 1, network: 0.8 },
+  });
   const record = blockedFrom('+212600000000', scored.score, decision, '2026-12-25T00:00:00Z', {
     category: 'parcel_fee',
     signals: scored.contributions.map((row) => row.code),
@@ -147,7 +174,7 @@ test('an unblock corrects the signal that took the decision', () => {
 });
 
 test('a correction releases the number at once, whatever the score', () => {
-  const decision = decide({ score: 99, signalsUsed: 5, evidence: ['known_template'] });
+  const decision = decide({ score: 99, signalsUsed: 5, evidence: ['known_template'], signals: { engine: 1, reports: 1, template: 1 } });
   const record = blockedFrom('+212600000000', 99, decision, '2026-12-25T00:00:00Z');
   assert.ok(record);
   assert.equal(isBlocked(record), true);
@@ -330,6 +357,7 @@ test('the whole path: a fresh-domain parcel scam blocks, a doctor never does', (
     score: scamScore.score,
     signalsUsed: scamScore.signalsUsed,
     evidence: conclusiveEvidence(scamFacts),
+    signals: toSignals(scamFacts),
   });
   assert.equal(scamDecision.autoBlock, true, `scam scored ${scamScore.score} with ${scamScore.signalsUsed} signals`);
 

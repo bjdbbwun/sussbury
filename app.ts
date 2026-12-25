@@ -2092,6 +2092,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       score: blockScore.score,
       signalsUsed: blockScore.signalsUsed,
       evidence: conclusiveEvidence(blockFacts),
+      signals: blockSignals,
       level: DEFAULT_BLOCKING_LEVEL,
     });
 
