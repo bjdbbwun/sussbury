@@ -15,6 +15,7 @@ import { RadarScreen } from './components/RadarScreen';
 import { AboutScreen } from './components/AboutScreen';
 import { HistoryScreen } from './components/shell/HistoryScreen';
 import { FamilyCenterScreen } from './components/FamilyCenterScreen';
+import { FamilyCentre } from './components/family-v2/FamilyCentre';
 import { SettingsScreen } from './components/shell/SettingsScreen';
 import { resultTitle, shellCopy } from './components/shell/copy';
 import { ScanNeonScreen } from './components/ScanNeonScreen';
@@ -619,7 +620,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
             onCheck={() => setActiveTab('scan')}
           />
         ) : activeTab === 'family' ? (
-          <FamilyCenterScreen language={language} userId={user?.id ?? ''} />
+          <FamilyCentre language={language} userId={user?.id ?? ''} />
         ) : (
           <SettingsCenterScreen
             language={language}
