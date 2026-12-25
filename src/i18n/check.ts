@@ -5,6 +5,9 @@
 
 export const inputCopy = {
   "English": {
+    "pasteEmpty": "There is nothing in the clipboard. Copy a message or a link, then try again.",
+    "shareCopied": "Copied. Paste it wherever you want.",
+    "shareFailed": "Could not copy. Select the text and copy it yourself.",
     "messageLabel": "The message",
     "messagePlaceholder": "Paste the whole message as it arrived, from SMS, WhatsApp or email",
     "messagePrivacy": "The message goes to an external service to be judged when the rules cannot tell. We do not save the message text: the answer, its time and the kind of check are kept. Do not paste verification codes or card numbers.",
@@ -30,6 +33,9 @@ export const inputCopy = {
     "imageLimit": "We read the file itself before anything opens it. No app can stop a flaw in the phone’s own image reader, so this refuses a program dressed as a picture, and says what the file really is. A picture you send is read once and never stored."
   },
   "Arabic": {
+    "pasteEmpty": "لا يوجد نص في الحافظة. انسخ رسالة أو رابطًا ثم أعد المحاولة.",
+    "shareCopied": "نُسخ النص. الصقه حيث تريد.",
+    "shareFailed": "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
     "messageLabel": "الرسالة",
     "messagePlaceholder": "الصق الرسالة كاملة كما وصلت، من SMS أو WhatsApp أو البريد",
     "messagePrivacy": "تُرسل الرسالة إلى خدمة خارجية للحكم عليها عندما لا تكفي القواعد. لا نحفظ نص الرسالة: يبقى الحكم ووقته ونوع الفحص. لا تلصق هنا رموز التحقق أو أرقام البطاقات.",
@@ -55,6 +61,9 @@ export const inputCopy = {
     "imageLimit": "نفحص الملف نفسه قبل أن يُفتح. لا يستطيع أي تطبيق أن يمنع خللاً في قارئ الصور داخل الهاتف، لذلك نرفض ملفاً يتنكّر في صورة، ونقول ما هو الملف فعلاً. الصورة التي ترسلها تُقرأ مرة واحدة ولا تُخزَّن."
   },
   "French": {
+    "pasteEmpty": "Le presse-papiers est vide. Copiez un message ou un lien, puis réessayez.",
+    "shareCopied": "Copié. Collez-le où vous voulez.",
+    "shareFailed": "La copie a échoué. Sélectionnez le texte et copiez-le vous-même.",
     "messageLabel": "Le message",
     "messagePlaceholder": "Collez le message entier tel qu’il est arrivé, par SMS, WhatsApp ou e-mail",
     "messagePrivacy": "Le message est envoyé à un service externe pour être jugé quand les règles ne suffisent pas. Nous ne gardons pas le texte : le verdict, son heure et le type de vérification restent. Ne collez pas de codes de vérification ni de numéros de carte.",
@@ -80,6 +89,9 @@ export const inputCopy = {
     "imageLimit": "Nous lisons le fichier lui-même avant qu’il ne soit ouvert. Aucune application ne peut empêcher un défaut du lecteur d’images du téléphone : nous refusons donc un programme déguisé en photo, et nous disons ce qu’est le fichier. Une image envoyée est lue une fois et n’est pas conservée."
   },
   "Spanish": {
+    "pasteEmpty": "No hay nada en el portapapeles. Copia un mensaje o un enlace e inténtalo de nuevo.",
+    "shareCopied": "Copiado. Pégalo donde quieras.",
+    "shareFailed": "No se pudo copiar. Selecciona el texto y cópialo tú.",
     "messageLabel": "El mensaje",
     "messagePlaceholder": "Pega el mensaje completo tal como llegó, de SMS, WhatsApp o correo",
     "messagePrivacy": "El mensaje se envía a un servicio externo para juzgarlo cuando las reglas no bastan. No guardamos el texto: quedan el veredicto, su hora y el tipo de comprobación. No pegues códigos de verificación ni números de tarjeta.",
@@ -105,6 +117,9 @@ export const inputCopy = {
     "imageLimit": "Leemos el archivo antes de que se abra. Ninguna aplicación puede evitar un fallo del lector de imágenes del teléfono, así que rechazamos un programa disfrazado de foto y decimos qué es el archivo. La imagen que envías se lee una vez y no se guarda."
   },
   "German": {
+    "pasteEmpty": "Die Zwischenablage ist leer. Kopiere eine Nachricht oder einen Link und versuch es erneut.",
+    "shareCopied": "Kopiert. Füge es ein, wo du willst.",
+    "shareFailed": "Kopieren war nicht möglich. Markiere den Text und kopiere ihn selbst.",
     "messageLabel": "Die Nachricht",
     "messagePlaceholder": "Füge die ganze Nachricht ein, so wie sie kam, aus SMS, WhatsApp oder E-Mail",
     "messagePrivacy": "Die Nachricht geht zur Beurteilung an einen externen Dienst, wenn die Regeln nicht reichen. Den Text speichern wir nicht: gespeichert werden das Urteil, seine Zeit und die Art der Prüfung. Füge keine Bestätigungscodes oder Kartennummern ein.",
@@ -130,6 +145,9 @@ export const inputCopy = {
     "imageLimit": "Wir lesen die Datei selbst, bevor etwas sie öffnet. Keine App kann einen Fehler im Bildbetrachter des Telefons verhindern, deshalb lehnen wir ein Programm im Foto-Gewand ab und sagen, was die Datei wirklich ist. Ein gesendetes Bild wird einmal gelesen und nicht gespeichert."
   },
   "Dutch": {
+    "pasteEmpty": "Er staat niets in het klembord. Kopieer een bericht of een link en probeer het opnieuw.",
+    "shareCopied": "Gekopieerd. Plak het waar je wilt.",
+    "shareFailed": "Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.",
     "messageLabel": "Het bericht",
     "messagePlaceholder": "Plak het hele bericht zoals het aankwam, uit sms, WhatsApp of e-mail",
     "messagePrivacy": "Het bericht gaat naar een externe dienst om te beoordelen wanneer de regels niet genoeg zeggen. De tekst bewaren we niet: bewaard worden het oordeel, het tijdstip en het soort controle. Plak geen verificatiecodes of kaartnummers.",

@@ -570,6 +570,25 @@ function formatLossLocal(usd: number, language: string): string {
  * people over 60, then where the number comes from. An Arabic reader gets the
  * whole line in standard Arabic; the report's name stays as it is.
  */
+/**
+ * The category's name alone, in the reader's language.
+ *
+ * The figure stays out of this line on purpose. The IC3 total is measured over a
+ * whole category (phishing and spoofing for people over 60), not over the
+ * specific scheme a message belongs to, and a true number attached to the wrong
+ * noun is worse than no number: it reads as precision and is not.
+ */
+export function scamName(category: ScamCategory, language = 'English'): string {
+  if (language === 'Arabic') return NAME_AR[category.slug] ?? category.name;
+  const tables: Record<string, Record<string, string>> = {
+    French: NAME_FR,
+    Spanish: NAME_ES,
+    German: NAME_DE,
+    Dutch: NAME_NL,
+  };
+  return tables[language]?.[category.slug] ?? category.name;
+}
+
 export function scamLine(category: ScamCategory, language = 'English'): string {
   if (language === 'Arabic') {
     const name = NAME_AR[category.slug] ?? category.name;

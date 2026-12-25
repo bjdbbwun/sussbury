@@ -136,6 +136,9 @@ import { hasReportedNumberSpoofRisk, spoofRiskSignal } from "./src/lib/number-sp
 import { decideReportedNumber } from "./src/lib/number-decide.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
+import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/signal-inputs.js";
+import { scoreRisk } from "./src/lib/block/risk-score.js";
+import { decide, DEFAULT_BLOCKING_LEVEL } from "./src/lib/block/block-decision.js";
 import { runRadar } from "./radar-run.js";
 import { pullThreatSource } from "./threat-pull.js";
 import { createDestroyLeadCheck, DESTROY_CHECK_SOURCE } from "./destroy-lead.js";
@@ -2101,8 +2104,42 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       deliver: pushDeliverer(supabase),
     });
 
+    // The block decision, on the facts this route already measured: the RDAP
+    // domain age, the redirect chain the page walk followed, and the engine's
+    // own verdict. Nothing is measured twice and nothing is invented: a fact the
+    // scan could not get simply does not contribute.
+    const blockFacts = fromLinkScan({
+      domainAge,
+      redirects: report.redirects ?? [],
+      engineVerdict:
+        report.verdict === "dangerous"
+          ? "dangerous"
+          : report.verdict === "suspicious"
+            ? "suspicious"
+            : report.verdict === "safe"
+              ? "clean"
+              : "unknown",
+    });
+    const blockSignals = toSignals(blockFacts);
+    const blockScore = scoreRisk(blockSignals);
+    const blockDecision = decide({
+      score: blockScore.score,
+      signalsUsed: blockScore.signalsUsed,
+      evidence: conclusiveEvidence(blockFacts),
+      signals: blockSignals,
+      level: DEFAULT_BLOCKING_LEVEL,
+    });
+
     return res.json({
       success: true,
+      block: {
+        score: blockScore.score,
+        signals: blockScore.contributions.map((row) => ({ code: row.code, points: Math.round(row.points) })),
+        band: blockDecision.band,
+        autoBlock: blockDecision.autoBlock,
+        evidence: blockDecision.evidence,
+        level: blockDecision.level,
+      },
       scan: {
         id: scanId,
         contentType: recordedContentType("url", fromPicture),

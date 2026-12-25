@@ -138,6 +138,7 @@ export function ScanNeonScreen({
   // The row this result is stored as. Saving is a flag on that row, so the person
   // can come back to it without searching the whole history.
   const [savedScan, setSavedScan] = useState<{ id: string; saved: boolean } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const newest = history[0];
@@ -410,6 +411,32 @@ export function ScanNeonScreen({
     }
   };
 
+  /**
+   * Sharing a result.
+   *
+   * The share sheet can exist and still refuse: a cancelled share, a browser
+   * without a handler, a page that is not allowed to share. A control that does
+   * nothing in that case is the defect, so every refusal falls back to the
+   * clipboard and says which one happened.
+   */
+  const shareAnswer = async () => {
+    if (!answer) return;
+    const text = [answer.label, answer.line].filter(Boolean).join(' - ');
+    setNotice(null);
+    try {
+      if (!navigator.share) throw new Error('no-share');
+      await navigator.share({ title: answer.label, text });
+      return;
+    } catch {
+      try {
+        await navigator.clipboard.writeText(text);
+        setNotice(inputCopy[language].shareCopied);
+      } catch {
+        setNotice(inputCopy[language].shareFailed);
+      }
+    }
+  };
+
   // The check screen is the dark design now; the result still renders through
   // the existing card until its own screen is converted.
   if (!answer) {
@@ -422,9 +449,13 @@ export function ScanNeonScreen({
         busy={busy}
         error={error}
         onPaste={() => {
-          void navigator.clipboard?.readText?.().then((text) => {
-            if (text) setField(text);
-          }).catch(() => undefined);
+          setError(null);
+          void navigator.clipboard?.readText?.()
+            .then((text) => {
+              if (text && text.trim()) setField(text);
+              else setError(inputCopy[language].pasteEmpty);
+            })
+            .catch(() => setError(inputCopy[language].pasteEmpty));
         }}
         onPick={onPicture}
       />
@@ -454,15 +485,25 @@ export function ScanNeonScreen({
         saved={savedScan?.saved ?? false}
         canSave={Boolean(savedScan)}
         onToggleSaved={() => void toggleSaved()}
-        onShare={() => {
-          const text = [answer.label, answer.line].filter(Boolean).join(' - ');
-          if (navigator.share) {
-            void navigator.share({ title: answer.label, text }).catch(() => undefined);
-            return;
-          }
-          void navigator.clipboard?.writeText?.(text).catch(() => undefined);
-        }}
-      />
+        onShare={() => void shareAnswer()}
+        signals={answer.signalCodes ?? []}
+      >
+        <div className="mt-3 rounded-[18px] px-4 py-3" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+          <ResultFeedback
+            copy={copy}
+            language={language}
+            verdict={answer.tone === 'safe' || answer.tone === 'suspicious' || answer.tone === 'dangerous' ? answer.tone : 'unknown'}
+            content={answer.content}
+            kind={answer.kind ?? 'message'}
+            model={answer.model ?? 'rules-only'}
+            score={answer.score ?? null}
+            signals={answer.signalCodes ?? null}
+          />
+        </div>
+        {notice ? (
+          <p className="mt-2 text-center text-[12px]" style={{ color: 'var(--muted)' }}>{notice}</p>
+        ) : null}
+      </ResultScreen>
     );
   }
 
