@@ -90,6 +90,27 @@ function serviceClient(): SupabaseClient {
 }
 
 /**
+ * How many times a bucket has been hit in one window.
+ *
+ * rate_limit_hit adds one; reading has to be a plain select or every look at the
+ * door would count as a knock.
+ */
+async function readRateWindow(supabase: SupabaseClient, bucket: string, windowStart: string): Promise<number> {
+  try {
+    const { data } = await supabase
+      .from("rate_limit_windows")
+      .select("hits")
+      .eq("bucket", bucket)
+      .eq("window_start", windowStart)
+      .maybeSingle();
+    return Number((data as { hits?: number } | null)?.hits ?? 0) || 0;
+  } catch (error: any) {
+    console.warn("[Sussbury Rate Window]:", error?.message || error);
+    return 0;
+  }
+}
+
+/**
  * The client that speaks as nobody: the anon key, no session.
  *
  * Sign-in has to be attempted as the anonymous front door, because that is the
@@ -3222,7 +3243,27 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // the address or the phone it was written for, so a code that leaks into
       // the wrong hands is not enough to attach an account.
       if (code) {
+        // Guessing is counted here as well as inside the function, because the
+        // function's own counter was measured not to run in production: twelve
+        // wrong codes left the bucket at one hit. This one is the server's, it
+        // uses the same window table as the rest of the API, and it cannot be
+        // skipped by the database's search_path.
+        const hourWindow = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+        const inviteBucket = `family-invite:${user.id}`;
+        const attemptsSoFar = await readRateWindow(getSupabaseAdmin(), inviteBucket, hourWindow);
+        if (attemptsSoFar > 10) {
+          return res.status(429).json({ success: false, code: "too_many", message: "Too many tries. Wait an hour and try again." });
+        }
+        const countAttempt = async () => {
+          try {
+            await getSupabaseAdmin().rpc("rate_limit_hit", { p_bucket: inviteBucket, p_window_start: hourWindow });
+          } catch (countError: any) {
+            console.warn("[Sussbury Invite Counter]:", countError?.message || countError);
+          }
+        };
+
         const { data, error } = await asUser.rpc("accept_family_invite", { p_token: code });
+        if (error) await countAttempt();
         if (error) {
           // The database answers every way an invite can fail with one sentence,
           // on purpose: a stranger holding a guessed code must not learn from the
