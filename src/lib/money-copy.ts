@@ -25,6 +25,7 @@ export interface MoneyCopy {
   /** This person's own report on this value, which is the only one shown. */
   yourReport: string;
   yourReportNone: string;
+  officialLine: string;
   noReportsNote: string;
   noReportsNotePhone: string;
   noReportsNoteAccount: string;
@@ -68,6 +69,7 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     noReports: 'No reports found',
     yourReport: 'You reported this number',
     yourReportNone: 'You have not reported this number',
+    officialLine: 'A number {institution} publishes for its customers: {purpose}. A published number is not proof a call is genuine: if the caller asks for a code, a transfer or your card, hang up and call it yourself.',
     noReportsNote: 'Nobody has reported this number or account yet. That is not the same as safe.',
     noReportsNotePhone: 'Nobody has reported this number yet. That is not the same as safe.',
     noReportsNoteAccount: 'Nobody has reported this account yet. That is not the same as safe.',
@@ -98,6 +100,7 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     noReports: 'لا يوجد أي تبليغ',
     yourReport: 'أنت من بلّغ عن هذا الرقم',
     yourReportNone: 'لم تبلّغ أنت عن هذا الرقم',
+    officialLine: 'رقم تنشره ⁨{institution}⁩ لعملائها: ⁨{purpose}⁩. كون الرقم منشورًا لا يعني أن المتصل صادق: إن طلب منك رمزًا أو تحويلًا أو معطيات بطاقتك، أغلق واتصل بالرقم بنفسك.',
     noReportsNote: 'لم يبلّغ أحد عن هذا الرقم أو الحساب بعد. وهذا لا يعني أنه آمن.',
     noReportsNotePhone: 'لم يبلّغ أحد عن هذا الرقم بعد. وهذا لا يعني أنه آمن.',
     noReportsNoteAccount: 'لم يبلّغ أحد عن هذا الحساب بعد. وهذا لا يعني أنه آمن.',
@@ -135,6 +138,7 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     noReports: 'Aucun signalement',
     yourReport: 'Vous avez signalé ce numéro',
     yourReportNone: 'Vous n’avez pas signalé ce numéro',
+    officialLine: 'Un numéro que {institution} publie pour ses clients : {purpose}. Un numéro publié ne prouve pas que l’appel est authentique : si l’appelant demande un code, un virement ou votre carte, raccrochez et rappelez vous-même.',
     noReportsNote: "Personne n'a encore signalé ce numéro ni ce compte. Ce n'est pas la même chose que sûr.",
     noReportsNotePhone: "Personne n'a encore signalé ce numéro. Ce n'est pas la même chose que sûr.",
     noReportsNoteAccount: "Personne n'a encore signalé ce compte. Ce n'est pas la même chose que sûr.",
@@ -172,6 +176,7 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     noReports: 'No hay denuncias',
     yourReport: 'Tú denunciaste este número',
     yourReportNone: 'No has denunciado este número',
+    officialLine: 'Un número que {institution} publica para sus clientes: {purpose}. Que el número sea publicado no prueba que la llamada sea auténtica: si piden un código, una transferencia o tu tarjeta, cuelga y llama tú.',
     noReportsNote: 'Nadie ha denunciado todavía este número ni esta cuenta. Eso no significa que sea seguro.',
     noReportsNotePhone: 'Nadie ha denunciado todavía este número. Eso no significa que sea seguro.',
     noReportsNoteAccount: 'Nadie ha denunciado todavía esta cuenta. Eso no significa que sea seguro.',
@@ -209,6 +214,7 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     noReports: 'Keine Meldungen',
     yourReport: 'Du hast diese Nummer gemeldet',
     yourReportNone: 'Du hast diese Nummer nicht gemeldet',
+    officialLine: 'Eine Nummer, die {institution} für ihre Kunden veröffentlicht: {purpose}. Eine veröffentlichte Nummer beweist nicht, dass der Anruf echt ist: Wenn nach einem Code, einer Überweisung oder deiner Karte gefragt wird, leg auf und ruf selbst an.',
     noReportsNote: 'Niemand hat diese Nummer oder dieses Konto bisher gemeldet. Das ist nicht dasselbe wie sicher.',
     noReportsNotePhone: 'Niemand hat diese Nummer bisher gemeldet. Das ist nicht dasselbe wie sicher.',
     noReportsNoteAccount: 'Niemand hat dieses Konto bisher gemeldet. Das ist nicht dasselbe wie sicher.',
@@ -246,6 +252,7 @@ export const MONEY_COPY: Record<MoneyLang, Omit<MoneyCopy, 'linkLabel' | 'report
     noReports: 'Geen meldingen',
     yourReport: 'Jij hebt dit nummer gemeldet',
     yourReportNone: 'Jij hebt dit nummer niet gemeld',
+    officialLine: 'Een nummer dat {institution} voor zijn klanten publiceert: {purpose}. Een gepubliceerd nummer bewijst niet dat het gesprek echt is: vraagt de beller om een code, een overboeking of je kaart, hang op en bel zelf.',
     noReportsNote: 'Niemand heeft dit nummer of deze rekening gemeld. Dat is niet hetzelfde als veilig.',
     noReportsNotePhone: 'Niemand heeft dit nummer gemeld. Dat is niet hetzelfde als veilig.',
     noReportsNoteAccount: 'Niemand heeft deze rekening gemeld. Dat is niet hetzelfde als veilig.',

@@ -70,7 +70,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
   const [offlineCopy, setOfflineCopy] = useState<OfflineCopy | null>(storedCopy());
   const mc = moneyCopy(language);
   const reportedCopy = reportedNumberCopy(language);
-  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number>; reportedNumber: { report_count: number; category: string; score: number; active: boolean; multiple_reports: boolean; spoof_risk: boolean } | null; spoofRisk: boolean; spoofNote: string | null } | null>(null);
+  const [money, setMoney] = useState<{ target: MoneyTarget; display: string; count: number; firstAt: string | null; lastAt: string | null; reasons: Record<string, number>; reportedNumber: { report_count: number; category: string; score: number; active: boolean; multiple_reports: boolean; spoof_risk: boolean } | null; spoofRisk: boolean; spoofNote: string | null; official: { institution: string; institutionAr: string; purpose: string; purposeAr: string } | null } | null>(null);
   const [moneyError, setMoneyError] = useState<string | null>(null);
 
   // The public page sends people here with a value to report. It is the whole
@@ -103,6 +103,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           // line even when the count is zero and a client can log the code.
           spoofRisk: Boolean(data.spoofRisk ?? data.reportedNumber?.spoof_risk),
           spoofNote: data.spoofNote ?? (data.reportedNumber?.spoof_risk ? 'PHONE_SPOOF_RISK' : null),
+          official: data.official ?? null,
         });
         window.history.replaceState({}, '', window.location.pathname);
       } catch {
@@ -820,6 +821,17 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           <p style={{ unicodeBidi: 'plaintext' }} dir="ltr" className="break-all rounded-[var(--r-sm)] bg-surface-2 px-3 py-2 text-start text-[13px] text-muted">
             {money.display}
           </p>
+
+          {/* A number an institution publishes is the answer to "is this really
+              my bank?", and it is said before any report count: the registry
+              knows whose number it is, which no count can. */}
+          {money.official ? (
+            <p data-reason="OFFICIAL_SENDER" className="text-[12.5px] leading-relaxed text-muted">
+              {mc.officialLine
+                .replace('{institution}', language === 'Arabic' ? money.official.institutionAr : money.official.institution)
+                .replace('{purpose}', language === 'Arabic' ? money.official.purposeAr : money.official.purpose)}
+            </p>
+          ) : null}
 
           {money.target.kind === 'phone' && money.reportedNumber && money.reportedNumber.report_count > 0 ? (
             <div className="space-y-1">

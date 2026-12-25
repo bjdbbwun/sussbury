@@ -1457,8 +1457,18 @@ export function decideVerdict(
   const brandWithTrustWord = signals.some(
     (signal) => signal.code === "BRAND_IMPERSONATION" && Boolean(signal.params?.trust),
   );
+  // A page that asks for a password while its title claims a brand that does not
+  // own the domain is the shape of a credential-harvesting clone, and it is two
+  // independent facts about the same page. It used to need three content
+  // signals before it could reach dangerous, so a real "Sign in - Google
+  // Accounts" page on a host called owa.inboxadmin.org stopped at suspicious.
+  const passwordOnBrandPage =
+    signals.some((signal) => signal.code === "PAGE_PASSWORD_FIELD") &&
+    signals.some((signal) => signal.code === "CONTENT_BRAND_TITLE");
+
   const externalEvidence =
     confirmedHit ||
+    passwordOnBrandPage ||
     brandWithTrustWord ||
     // Only the confident version of a destination hit carries a verdict to
     // dangerous; a brand we know only through DNS stays a lead, the same way a

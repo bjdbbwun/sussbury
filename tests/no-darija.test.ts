@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { darijaInText } from './darija.js';
 
 // The app speaks Modern Standard Arabic. Not Moroccan Darija, not a mix.
 //
@@ -67,7 +68,13 @@ function strings(source: string): { text: string; line: number }[] {
 
 test('no Darija in any Arabic string', () => {
   const offenders: string[] = [];
-  for (const path of [...files(join(ROOT, 'src')), join(ROOT, 'server.ts')]) {
+  // app.ts, the api/ functions and the migrations are scanned too: the route
+  // strings, the error messages a person reads and the one Arabic message a
+  // database function returns were outside this guard, and the password-hook
+  // message in supabase_migration_reconcile_functions.sql sat in Darija for
+  // exactly that reason.
+  const sqlFiles = readdirSync(ROOT).filter((name) => /^supabase_migration.*\.sql$/.test(name)).map((name) => join(ROOT, name));
+  for (const path of [...files(join(ROOT, 'src')), ...files(join(ROOT, 'api')), join(ROOT, 'server.ts'), join(ROOT, 'app.ts'), join(ROOT, 'signals.ts'), ...sqlFiles]) {
     const source = readFileSync(path, 'utf8');
     for (const { text, line } of strings(source)) {
       if (!ARABIC.test(text)) continue;
@@ -81,7 +88,18 @@ test('no Darija in any Arabic string', () => {
           offenders.push(`${path.replace(ROOT, '')}:${line}  «${word}»  ${text.slice(0, 80)}`);
         }
       }
+      // The shared detector carries the markers this file's own list does not:
+      // «اللي», the «ما …ش» shape of a negated verb, and the rest of the
+      // Darija vocabulary the app's copy could reach for. Two Darija sentences
+      // survived the list above (the scan-failure sentences and the academy
+      // line), which is why the two lists run together.
+      if (!(path.replace(ROOT, '') in EXEMPT)) {
+        for (const word of darijaInText(text)) {
+          offenders.push(`${path.replace(ROOT, '')}:${line}  «${word}»  ${text.slice(0, 80)}`);
+        }
+      }
     }
   }
-  assert.deepEqual(offenders, [], `Darija found in ${offenders.length} string(s):\n${offenders.join('\n')}`);
+  const unique = [...new Set(offenders)];
+  assert.deepEqual(unique, [], `Darija found in ${unique.length} string(s):\n${unique.join('\n')}`);
 });
