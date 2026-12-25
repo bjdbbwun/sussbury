@@ -8,7 +8,7 @@ import supabase from '../lib/supabase';
 import { renderReasons } from '../lib/reasons';
 import { productLine } from '../constants/product-line';
 import { isLabelOnlyPreview } from '../../scan-history';
-import { hasCredentialOrLogin, matchScam, scamLine, SCAM_SOURCE } from '../lib/scam-taxonomy';
+import { hasCredentialOrLogin, matchScam, scamName, SCAM_SOURCE } from '../lib/scam-taxonomy';
 import { readImage, type ImageRead } from '../lib/image-read';
 import { identifyFile } from '../lib/file-identity';
 import { detectWalletDemand, firstWalletAddress } from '../lib/wallet';
@@ -991,7 +991,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
 
             {scam ? (
               <div className="space-y-1">
-                <p className="text-[13.5px] leading-relaxed text-ink">{scamLine(scam, language)}</p>
+                <p className="text-[13.5px] leading-relaxed text-ink">{scamName(scam, language)}</p>
                 <p dir="ltr" className="text-[11px] leading-relaxed text-faint">{SCAM_SOURCE}</p>
               </div>
             ) : null}

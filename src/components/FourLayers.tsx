@@ -12,7 +12,7 @@
 
 import type { MessageReport, MessageSignalCode } from '../lib/message-check';
 import { explain, type ConsequenceCode, type PlaybookStage } from '../lib/explain/layers';
-import { matchScam, scamLine } from '../lib/scam-taxonomy';
+import { matchScam, scamName } from '../lib/scam-taxonomy';
 
 const C = {
   ink: 'var(--ink)',
@@ -198,7 +198,7 @@ export function FourLayers({ language, verdict, signals }: FourLayersProps) {
         <h2 className="sys-section">{copy.playbook}</h2>
         <div style={{ border: `1px solid ${C.line}`, borderRadius: 'var(--r-card)', padding: 'var(--sp-4)' }}>
           {category ? (
-            <p className="text-[13.5px] leading-[1.75]" style={{ color: C.ink }}>{scamLine(category, language)}</p>
+            <p className="text-[13.5px] leading-[1.75]" style={{ color: C.ink }}>{scamName(category, language)}</p>
           ) : null}
           {explained.playbook.stage ? (
             <p className="mt-1 text-[13px] leading-[1.75]" style={{ color: C.ink2 }}>
