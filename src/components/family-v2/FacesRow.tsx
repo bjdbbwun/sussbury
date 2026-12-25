@@ -47,12 +47,14 @@ export function FacesRow({
   week,
   unread,
   onInvite,
+  onSelect,
 }: {
   language: Language;
   members: Member[];
   week: Record<string, WeekLine>;
   unread: Record<string, number>;
   onInvite: () => void;
+  onSelect: (memberId: string) => void;
 }) {
   const t = familyCopy(language);
   const rows: FaceRow[] = members.map((member) => ({
@@ -74,6 +76,7 @@ export function FacesRow({
           const initial = (name || '?').trim().slice(0, 1);
           return (
             <li key={member.id} className="flex w-[68px] flex-col items-center gap-1 text-center">
+              <button type="button" onClick={() => onSelect(member.id)} className="flex flex-col items-center gap-1" aria-label={name}>
               <span
                 className="relative flex h-12 w-12 items-center justify-center rounded-full text-[16px] font-semibold"
                 style={{ background: 'var(--accent-soft)', color: C.green }}
@@ -87,6 +90,7 @@ export function FacesRow({
               </span>
               <span className="text-[11.5px] leading-tight" style={{ color: C.ink }}>{name}</span>
               <span className="text-[10.5px] leading-tight" style={{ color: color(state) }}>{label(state)}</span>
+              </button>
             </li>
           );
         })}

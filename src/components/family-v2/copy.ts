@@ -65,6 +65,7 @@ export interface FamilyCopy {
   statusAttention: string;
   statusNotSet: string;
   facesInvite: string;
+  sheetClose: string;
   checkWithMeTitle: string;
   checkWithMeSub: string;
   checkWithMePick: string;
@@ -90,6 +91,7 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    sheetClose: 'إغلاق',
     statusProtected: 'محمي',
     statusAttention: 'يحتاج انتباهك',
     statusNotSet: 'لم يُضبط بعد',
@@ -171,6 +173,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    sheetClose: 'Close',
     statusProtected: 'Protected',
     statusAttention: 'Needs attention',
     statusNotSet: 'Not set up',
@@ -252,6 +255,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    sheetClose: 'Fermer',
     statusProtected: 'Protégé',
     statusAttention: 'À vérifier',
     statusNotSet: 'Pas encore configuré',
@@ -333,6 +337,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    sheetClose: 'Cerrar',
     statusProtected: 'Protegido',
     statusAttention: 'Necesita atención',
     statusNotSet: 'Sin configurar',
@@ -414,6 +419,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    sheetClose: 'Schließen',
     statusProtected: 'Geschützt',
     statusAttention: 'Braucht Aufmerksamkeit',
     statusNotSet: 'Noch nicht eingerichtet',
@@ -495,6 +501,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    sheetClose: 'Sluiten',
     statusProtected: 'Beschermd',
     statusAttention: 'Vraagt aandacht',
     statusNotSet: 'Nog niet ingesteld',

@@ -29,6 +29,7 @@ import { staggerStyle } from '../../lib/motion';
 import { BlockingPanel } from './BlockingPanel';
 import { JoinCircle } from './JoinCircle';
 import { FacesRow } from './FacesRow';
+import { MemberSheet } from './MemberSheet';
 
 const C = {
   surface: 'var(--surface)',
@@ -66,6 +67,7 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
   const [templates, setTemplates] = useState<Array<{ preview: string; memberId: string; similarity: number }>>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [openMember, setOpenMember] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!userId) return;
@@ -142,6 +144,7 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
           acc[alert.memberId] = (acc[alert.memberId] ?? 0) + 1;
           return acc;
         }, {})}
+        onSelect={(memberId) => setOpenMember(memberId)}
         onInvite={() => {
           const field = document.querySelector<HTMLInputElement>('input[placeholder="' + t.joinPlaceholder + '"]');
           field?.scrollIntoView({ block: 'center' });
@@ -253,6 +256,20 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
       <p className="text-[11.5px] leading-relaxed" style={{ color: C.ink3 }}>
         {t.trustLine.replace('{weight}', String(FAMILY_REPORT_WEIGHT))}
       </p>
+
+      {openMember ? (() => {
+        const member = members.find((row) => row.id === openMember);
+        if (!member) return null;
+        return (
+          <MemberSheet
+            language={language}
+            member={member}
+            line={week[member.id]}
+            alerts={alerts.filter((alert) => alert.memberId === member.id)}
+            onClose={() => setOpenMember(null)}
+          />
+        );
+      })() : null}
     </div>
   );
 }
