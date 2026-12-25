@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import supabase from '../lib/supabase';
+import { getAuthHeaders } from '../lib/api';
 import { Dialog } from '../ui';
 
 const C = {
@@ -267,14 +268,16 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
       .eq('guardian_id', userId);
     setMembers((people ?? []) as Member[]);
 
-    const { data: pending } = await (supabase as any)
-      .from('family_invites')
-      .select('token, code, invitee_phone, relationship, expires_at')
-      .eq('guardian_id', userId)
-      .is('accepted_at', null)
-      .order('created_at', { ascending: false })
-      .limit(10);
-    setInvites((pending ?? []) as PendingInvite[]);
+    // The invites come from the server. The table is closed to the browser, so
+    // reading it here returned an empty list every time, which looks exactly
+    // like "no invites yet".
+    try {
+      const response = await fetch('/api/v1/family/invites', { headers: await getAuthHeaders() });
+      const payload = await response.json().catch(() => ({}));
+      setInvites((response.ok && Array.isArray(payload?.sent) ? payload.sent : []) as PendingInvite[]);
+    } catch {
+      setInvites([]);
+    }
   }, [userId]);
 
   useEffect(() => {

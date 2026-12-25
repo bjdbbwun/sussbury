@@ -2539,6 +2539,169 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   };
 
+  // Family invites: the ones this person sent, and the one waiting for them.
+  //
+  // The screen read family_invites itself, and the table is closed to the
+  // browser (RLS on, no policy, no grant), so the list was always empty and
+  // nobody noticed, because an empty list looks like "no invites yet". The
+  // filter comes from the token: an invite is visible to the guardian who sent
+  // it, and to the person whose own address it names. Nothing here can be used
+  // to ask whether somebody else's address has an invite.
+  app.get("/api/v1/family/invites", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: sent, error } = await supabase
+        .from("family_invites")
+        .select("token, code, invitee_phone, invitee_email, relationship, share_level, expires_at, accepted_at, created_at")
+        .eq("guardian_id", user.id)
+        .is("accepted_at", null)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (error) throw new Error(error.message);
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("phone")
+        .eq("id", user.id)
+        .maybeSingle();
+      const email = String(user.email ?? "").trim().toLowerCase();
+      const phone = String((profile as { phone?: string | null } | null)?.phone ?? "").trim();
+      const nowIso = new Date().toISOString();
+
+      const incoming: Array<Record<string, unknown>> = [];
+      const collect = async (column: "invitee_email" | "invitee_phone", value: string) => {
+        if (!value) return;
+        const { data } = await supabase
+          .from("family_invites")
+          .select("token, code, relationship, share_level, expires_at, created_at")
+          .eq(column, value)
+          .is("accepted_at", null)
+          .gt("expires_at", nowIso)
+          .limit(5);
+        for (const row of (data ?? []) as Array<Record<string, unknown>>) {
+          if (!incoming.some((seen) => seen.token === row.token)) incoming.push(row);
+        }
+      };
+      await collect("invitee_email", email);
+      await collect("invitee_phone", phone);
+
+      return res.json({ success: true, sent: sent ?? [], incoming });
+    } catch (error: any) {
+      console.error("[Sussbury Family Invites]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "invites_failed", message: "The invites could not be read." });
+    }
+  });
+
+  // Blocked senders: the list a guardian keeps for someone they watch.
+  //
+  // The table has been in the schema since the first migration and nothing has
+  // ever written it. The block feature will, and when it does it must not hit
+  // the wall clear-history hit, where the browser was expected to write a table
+  // that is closed to it. So the write lives here from the start, with the two
+  // checks the table cannot make for itself: the caller guards this person, and
+  // the value is a phone number, an address or a domain.
+  const BLOCKED_TYPES = new Set(["phone", "email", "domain"]);
+
+  const mayManageSenior = async (userId: string, seniorId: string): Promise<boolean> => {
+    if (!seniorId) return false;
+    if (seniorId === userId) return true;
+    const { data } = await getSupabaseAdmin()
+      .from("profiles")
+      .select("guardian_id")
+      .eq("id", seniorId)
+      .maybeSingle();
+    return (data as { guardian_id?: string | null } | null)?.guardian_id === userId;
+  };
+
+  app.get("/api/v1/family/blocked", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    const seniorId = String(req.query.senior ?? user.id);
+    if (!(await mayManageSenior(user.id, seniorId))) {
+      return res.status(403).json({ success: false, code: "not_your_circle", message: "That account is not in your circle." });
+    }
+    try {
+      const { data, error } = await getSupabaseAdmin()
+        .from("blocked_senders")
+        .select("id, senior_id, sender_value, sender_type, reason, created_at")
+        .eq("senior_id", seniorId)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, blocked: data ?? [] });
+    } catch (error: any) {
+      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The blocked list could not be read." });
+    }
+  });
+
+  app.post("/api/v1/family/blocked", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const seniorId = String(req.body?.seniorId ?? user.id);
+    const senderType = String(req.body?.type ?? "phone").trim().toLowerCase();
+    // A pasted link is the host that matters, and an address is case-blind.
+    const senderValue = String(req.body?.value ?? "")
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/.*$/, "");
+    const reason = String(req.body?.reason ?? "").trim().slice(0, 200) || null;
+
+    if (!BLOCKED_TYPES.has(senderType)) {
+      return res.status(400).json({ success: false, code: "bad_type", message: "Block a phone number, an address or a domain." });
+    }
+    if (senderValue.length < 3 || senderValue.length > 200) {
+      return res.status(400).json({ success: false, code: "bad_value", message: "That does not look like something to block." });
+    }
+    if (!(await mayManageSenior(user.id, seniorId))) {
+      return res.status(403).json({ success: false, code: "not_your_circle", message: "That account is not in your circle." });
+    }
+
+    try {
+      const { data, error } = await getSupabaseAdmin()
+        .from("blocked_senders")
+        .insert({ senior_id: seniorId, blocked_by: user.id, sender_value: senderValue, sender_type: senderType, reason })
+        .select("id, senior_id, sender_value, sender_type, reason, created_at")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return res.json({ success: true, blocked: data });
+    } catch (error: any) {
+      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "That could not be blocked right now." });
+    }
+  });
+
+  app.delete("/api/v1/family/blocked/:id", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: row } = await supabase
+        .from("blocked_senders")
+        .select("id, senior_id")
+        .eq("id", String(req.params.id))
+        .maybeSingle();
+      if (!row) {
+        return res.status(404).json({ success: false, code: "not_found", message: "That block is not here any more." });
+      }
+      if (!(await mayManageSenior(user.id, String((row as { senior_id?: string }).senior_id ?? "")))) {
+        return res.status(403).json({ success: false, code: "not_your_circle", message: "That account is not in your circle." });
+      }
+      const { error } = await supabase.from("blocked_senders").delete().eq("id", String(req.params.id));
+      if (error) throw new Error(error.message);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "That block could not be lifted right now." });
+    }
+  });
+
   app.post("/api/v1/sos", sosHandler);
   // The same act, under the family path the web and the Android app both use,
   // so there is one place a family write can come from.
