@@ -8,7 +8,7 @@
 // own. A fact nobody measured stays absent and adds nothing; it is never
 // replaced by a guess.
 
-import { weightedScore, type WeightedReport } from '../../components/family-v2/trust-weight.ts';
+import { weightedScore, type WeightedReport } from './family-weight.js';
 import type { ConclusiveEvidence } from './block-decision.js';
 import type { RiskSignals } from './risk-score.js';
 
