@@ -43,9 +43,34 @@ export type ActionCode =
   | 'nothing_to_do';
 
 /** A line of the explanation: what it is about, never the sentence itself. */
+/** The codes the link scan emits, which the message path does not. */
+export type LinkSignalCode =
+  | 'LISTED_BLOCKLIST'
+  | 'LISTED_CANDIDATE'
+  | 'LISTED_LEAD'
+  | 'CONTENT_BRAND_TITLE'
+  | 'NEW_AND_IMITATING'
+  | 'CONTENT_URGENCY_DEMAND'
+  | 'CONTENT_FREE_HOST'
+  | 'CONTENT_FREE_HOST_CREDENTIALS'
+  | 'CONTENT_HIDDEN_EMBED'
+  | 'CONTENT_FORM_OFFSITE'
+  | 'CONTENT_FORM_OFFSITE_BRAND'
+  | 'CONTENT_OFFSITE_PAYMENT'
+  | 'CONTENT_WALLET_DEPOSIT'
+  | 'CONTENT_WALLET_ADDRESS'
+  | 'CONTENT_TECH_SUPPORT'
+  | 'REDIRECT_THROUGH_SHORTENER'
+  | 'REDIRECT_TO_FREE_HOST'
+  | 'HTTPS_DOWNGRADE'
+  | 'HTTPS_DOWNGRADE_OFFSITE'
+  | 'CERT_AGE_NEW'
+  | 'HOSTING_DISPOSABLE'
+  | 'PAGE_DOMAIN_FOR_SALE';
+
 export interface ExplanationLine {
   /** Which signal, or which measured fact, this line stands on. */
-  source: MessageSignalCode | 'template' | 'domain_age' | 'reports';
+  source: MessageSignalCode | LinkSignalCode | 'template' | 'domain_age' | 'reports';
   /** Values the sentence interpolates, e.g. { brand: 'CIH' }. */
   params: Record<string, string | number>;
 }
@@ -117,6 +142,57 @@ const STAGE_OF_SIGNAL: Partial<Record<MessageSignalCode, PlaybookStage>> = {
   PROOF_CARD_PIN: 'take',
 };
 
+/** The link path's own codes, in the same three layers. */
+const LINK_STAGE: Record<LinkSignalCode, PlaybookStage> = {
+  CONTENT_BRAND_TITLE: 'hook',
+  NEW_AND_IMITATING: 'hook',
+  LISTED_CANDIDATE: 'hook',
+  LISTED_LEAD: 'hook',
+  LISTED_BLOCKLIST: 'hook',
+  CONTENT_URGENCY_DEMAND: 'fear',
+  CERT_AGE_NEW: 'fear',
+  CONTENT_FREE_HOST: 'ask',
+  CONTENT_FREE_HOST_CREDENTIALS: 'ask',
+  CONTENT_HIDDEN_EMBED: 'ask',
+  CONTENT_FORM_OFFSITE: 'ask',
+  CONTENT_FORM_OFFSITE_BRAND: 'ask',
+  REDIRECT_THROUGH_SHORTENER: 'ask',
+  REDIRECT_TO_FREE_HOST: 'ask',
+  HTTPS_DOWNGRADE: 'ask',
+  HTTPS_DOWNGRADE_OFFSITE: 'ask',
+  HOSTING_DISPOSABLE: 'ask',
+  CONTENT_OFFSITE_PAYMENT: 'take',
+  CONTENT_WALLET_DEPOSIT: 'take',
+  CONTENT_WALLET_ADDRESS: 'take',
+  CONTENT_TECH_SUPPORT: 'take',
+  PAGE_DOMAIN_FOR_SALE: 'hook',
+};
+
+const LINK_CONSEQUENCE: Record<LinkSignalCode, ConsequenceCode> = {
+  CONTENT_BRAND_TITLE: 'link_harvest',
+  NEW_AND_IMITATING: 'link_harvest',
+  LISTED_CANDIDATE: 'link_harvest',
+  LISTED_LEAD: 'link_harvest',
+  LISTED_BLOCKLIST: 'link_harvest',
+  CONTENT_URGENCY_DEMAND: 'link_harvest',
+  CERT_AGE_NEW: 'link_harvest',
+  CONTENT_FREE_HOST: 'link_harvest',
+  CONTENT_FREE_HOST_CREDENTIALS: 'account_taken',
+  CONTENT_HIDDEN_EMBED: 'link_harvest',
+  CONTENT_FORM_OFFSITE: 'account_taken',
+  CONTENT_FORM_OFFSITE_BRAND: 'account_taken',
+  CONTENT_OFFSITE_PAYMENT: 'money_taken',
+  CONTENT_WALLET_DEPOSIT: 'money_taken',
+  CONTENT_WALLET_ADDRESS: 'money_taken',
+  CONTENT_TECH_SUPPORT: 'money_taken',
+  REDIRECT_THROUGH_SHORTENER: 'link_harvest',
+  REDIRECT_TO_FREE_HOST: 'link_harvest',
+  HTTPS_DOWNGRADE: 'account_taken',
+  HTTPS_DOWNGRADE_OFFSITE: 'account_taken',
+  HOSTING_DISPOSABLE: 'link_harvest',
+  PAGE_DOMAIN_FOR_SALE: 'link_harvest',
+};
+
 const CONSEQUENCE_SIGNALS: Array<[MessageSignalCode, ConsequenceCode]> = [
   ['PROOF_GIFT_CARD_PAYMENT', 'money_taken'],
   ['PROOF_CRYPTO_PAYMENT', 'money_taken'],
@@ -132,30 +208,39 @@ const CONSEQUENCE_SIGNALS: Array<[MessageSignalCode, ConsequenceCode]> = [
   ['MSG_SHORTENER', 'link_harvest'],
 ];
 
-function familyOf(codes: MessageSignalCode[], template: ExplanationFacts['template']): PlaybookFamily {
+function familyOf(codes: Array<MessageSignalCode | LinkSignalCode>, template: ExplanationFacts['template']): PlaybookFamily {
   if (template && template.family) return template.family;
   for (const code of codes) {
-    const family = FAMILY_OF_SIGNAL[code];
+    const family = FAMILY_OF_SIGNAL[code as MessageSignalCode];
     if (family) return family;
   }
   return 'generic';
 }
 
-function stageOf(codes: MessageSignalCode[]): PlaybookStage | null {
+function stageOf(codes: Array<MessageSignalCode | LinkSignalCode>): PlaybookStage | null {
   let furthest: PlaybookStage | null = null;
   for (const code of codes) {
-    const stage = STAGE_OF_SIGNAL[code];
+    const stage = STAGE_OF_SIGNAL[code as MessageSignalCode] ?? LINK_STAGE[code as LinkSignalCode];
     if (!stage) continue;
     if (!furthest || PLAYBOOK_STAGES.indexOf(stage) > PLAYBOOK_STAGES.indexOf(furthest)) furthest = stage;
   }
   return furthest;
 }
 
-function consequenceOf(codes: MessageSignalCode[], verdict: string): ConsequenceCode {
+function consequenceOf(codes: Array<MessageSignalCode | LinkSignalCode>, verdict: string): ConsequenceCode {
   for (const [code, consequence] of CONSEQUENCE_SIGNALS) {
     if (codes.includes(code)) return consequence;
   }
-  return verdict === 'clean' ? 'nothing_found' : 'nothing_found';
+  // The link path names the outcome with its own codes; the furthest one wins,
+  // because money leaving is worse than a page that only harvests a form.
+  let found: ConsequenceCode = 'nothing_found';
+  for (const code of codes) {
+    const consequence = LINK_CONSEQUENCE[code as LinkSignalCode];
+    if (!consequence) continue;
+    if (consequence === 'money_taken') return 'money_taken';
+    if (consequence === 'account_taken' || found === 'nothing_found') found = consequence;
+  }
+  return found;
 }
 
 function nextOf(verdict: string, consequence: ConsequenceCode, family: PlaybookFamily): ActionCode[] {
@@ -177,7 +262,7 @@ function nextOf(verdict: string, consequence: ConsequenceCode, family: PlaybookF
 export function explain(facts: ExplanationFacts): Explanation {
   const report = facts.report;
   const codes = report.signals
-    .map((signal) => signal.code)
+    .map((signal) => signal.code as MessageSignalCode | LinkSignalCode)
     .filter((code) => code !== 'MSG_NOTHING_FOUND');
   const nothingFound = report.signals.some((signal) => signal.code === 'MSG_NOTHING_FOUND');
 

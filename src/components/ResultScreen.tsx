@@ -7,6 +7,7 @@
 
 import type { ReactNode } from 'react';
 import { Icon } from './system/Icon';
+import { FourLayers } from './FourLayers';
 import { linkForDisplay, looksLikeAddress } from '../lib/host-display';
 
 const C = {
@@ -147,12 +148,14 @@ export interface ResultScreenProps {
   saved?: boolean;
   canSave?: boolean;
   onToggleSaved?: () => void;
+  /** The signals the engine fired, so the playbook and the outcome can be read. */
+  signals?: Array<{ code: string; severity?: string; params?: Record<string, string | number> }>;
   children?: ReactNode;
 }
 
 export function ResultScreen({
   language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview,
-  onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved, children,
+  onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved, signals = [], children,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
   const skin = TONE[(tone as Tone) ?? 'unknown'] ?? TONE.unknown;
@@ -242,6 +245,10 @@ export function ResultScreen({
             ))}
           </div>
         </section>
+      ) : null}
+
+      {signals.length > 0 ? (
+        <FourLayers language={language} verdict={String(tone ?? 'unknown')} signals={signals} />
       ) : null}
 
       {steps.length > 0 ? (

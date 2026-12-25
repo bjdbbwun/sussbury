@@ -486,6 +486,7 @@ export function ScanNeonScreen({
         canSave={Boolean(savedScan)}
         onToggleSaved={() => void toggleSaved()}
         onShare={() => void shareAnswer()}
+        signals={answer.signalCodes ?? []}
       >
         <div className="mt-3 rounded-[18px] px-4 py-3" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
           <ResultFeedback
