@@ -9,8 +9,8 @@
 // replaced by a guess.
 
 import { weightedScore, type WeightedReport } from '../../components/family-v2/trust-weight.ts';
-import type { ConclusiveEvidence } from './block-decision';
-import type { RiskSignals } from './risk-score';
+import type { ConclusiveEvidence } from './block-decision.js';
+import type { RiskSignals } from './risk-score.js';
 
 /** Weighted reports that mean "everybody has met this number". */
 export const REPORT_SATURATION = 24;

@@ -16,7 +16,7 @@
 // untouched by all of this; the thresholds are read from LEVEL_RULES, so a
 // person changing their mind never moves a weight.
 
-import { applyCorrection, type Contribution, type RiskSignalCode } from './risk-score.ts';
+import { applyCorrection, type Contribution, type RiskSignalCode } from './risk-score.js';
 
 export type BlockingLevel = 'conclusive' | 'strict' | 'warn_only';
 
