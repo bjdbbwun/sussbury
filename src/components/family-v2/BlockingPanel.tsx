@@ -118,6 +118,11 @@ export function BlockingPanel({ language }: { language: Language }) {
 
       <div>
         <p className="text-[12.5px] font-medium" style={{ color: C.ink }}>{t.blockListTitle}</p>
+        {/* A guardian must not read «الحجب» here and believe the family's calls
+            are being stopped: on the web this list is a record, and the phone
+            app is what actually blocks. Saying it once, plainly, is the honest
+            version of shipping it. */}
+        <p className="mt-0.5 text-[11px]" style={{ color: C.ink3 }}>{t.blockingWhereNote}</p>
         {active.length === 0 ? (
           <p className="mt-1 text-[12px]" style={{ color: C.ink2 }}>{t.noBlocks}</p>
         ) : (

@@ -5,7 +5,7 @@
 // /api/v1/family/link, and the screen says what happened, including the three
 // ways it can fail for a reason the person can act on.
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { Language } from '../../i18n';
 import { getAuthHeaders } from '../../lib/api';
 import { familyCopy } from './copy';
@@ -30,13 +30,18 @@ export function JoinCircle({ language, onJoined }: { language: Language; onJoine
   const t = familyCopy(language);
   const [code, setCode] = useState('');
   const [state, setState] = useState<JoinState>({ kind: 'idle' });
+  // A ref, not the state: two taps in the same tick both read the old state, and
+  // the audit saw two POSTs to the same route in one second.
+  const inFlight = useRef(false);
 
   const join = useCallback(async () => {
+    if (inFlight.current) return;
     const value = code.trim();
     if (value.length < 4) {
       setState({ kind: 'error', message: t.joinWrong });
       return;
     }
+    inFlight.current = true;
     setState({ kind: 'working' });
     try {
       const response = await fetch('/api/v1/family/link', {
@@ -61,6 +66,8 @@ export function JoinCircle({ language, onJoined }: { language: Language; onJoine
       setState({ kind: 'error', message });
     } catch {
       setState({ kind: 'error', message: t.joinFailed });
+    } finally {
+      inFlight.current = false;
     }
   }, [code, onJoined, t]);
 

@@ -298,8 +298,8 @@ export function ResultScreen({
           <button
             type="button"
             onClick={onShare}
-            className="mt-2.5 w-full text-[13px]"
-            style={{ background: 'transparent', color: 'var(--nb-muted)', height: 40 }}
+            className="mt-2.5 w-full text-[13px] font-medium"
+            style={{ background: 'transparent', border: '1px solid var(--nb-border)', color: 'var(--nb-text)', height: 44, borderRadius: 'var(--r-field)' }}
           >
             {t.share}
           </button>

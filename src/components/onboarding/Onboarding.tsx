@@ -25,6 +25,7 @@ import { Icon } from '../system/Icon';
 /** The few sentences this flow needs that are not part of the shared table. */
 const LOCAL = {
   Arabic: {
+        nameMissing: 'اكتب اسمك أولًا.',
     of: 'من',
     skip: 'تخطٍّ الآن',
     nameLabel: 'الاسم',
@@ -36,6 +37,7 @@ const LOCAL = {
     agree: 'أوافق على شروط الاستخدام وسياسة الخصوصية',
   },
   English: {
+        nameMissing: 'Write your name first.',
     of: 'of',
     skip: 'Skip for now',
     nameLabel: 'Name',
@@ -47,6 +49,7 @@ const LOCAL = {
     agree: 'I agree to the terms of use and the privacy policy',
   },
   French: {
+        nameMissing: 'Écrivez d’abord votre nom.',
     of: 'sur',
     skip: 'Passer pour l’instant',
     nameLabel: 'Nom',
@@ -58,6 +61,7 @@ const LOCAL = {
     agree: 'J’accepte les conditions d’utilisation et la politique de confidentialité',
   },
   Spanish: {
+        nameMissing: 'Escribe primero tu nombre.',
     of: 'de',
     skip: 'Omitir por ahora',
     nameLabel: 'Nombre',
@@ -69,6 +73,7 @@ const LOCAL = {
     agree: 'Acepto las condiciones de uso y la política de privacidad',
   },
   German: {
+        nameMissing: 'Schreib zuerst deinen Namen.',
     of: 'von',
     skip: 'Erst einmal überspringen',
     nameLabel: 'Name',
@@ -80,6 +85,7 @@ const LOCAL = {
     agree: 'Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung zu',
   },
   Dutch: {
+        nameMissing: 'Schrijf eerst je naam.',
     of: 'van',
     skip: 'Nu overslaan',
     nameLabel: 'Naam',
@@ -133,7 +139,9 @@ export function Onboarding({ language, onLanguageChange, onDone, initialName = '
   const saveProfile = async () => {
     setError(null);
     if (!name.trim()) {
-      setError(t.profileError);
+      // Nothing was attempted, so nothing failed: say what to do, not that the
+      // service let them down.
+      setError(t.nameMissing);
       return;
     }
     setBusy(true);

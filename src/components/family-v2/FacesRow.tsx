@@ -24,7 +24,7 @@ const C = {
   danger: 'var(--danger-ink)',
 };
 
-export type MemberState = 'attention' | 'protected' | 'notset';
+export type MemberState = 'attention' | 'protected' | 'notset' | 'joined';
 
 export interface FaceRow {
   member: Member;
@@ -33,13 +33,31 @@ export interface FaceRow {
 
 export function faceState(member: Member, line: WeekLine | undefined, unreadAlerts: number): MemberState {
   if (unreadAlerts > 0) return 'attention';
-  if (!line) return 'notset';
+  // A member who has just joined has not failed to set anything up: it has not
+  // had its first scan yet. Saying «لم يُضبط بعد» about them reads as a fault.
+  if (!line) return member.isMe ? 'notset' : 'joined';
   if (line.dangerous > 0 || line.suspicious > 0) return 'attention';
-  if (!line.lastCheck) return 'notset';
+  if (!line.lastCheck) return member.isMe ? 'notset' : 'joined';
   return 'protected';
 }
 
-const ORDER: MemberState[] = ['attention', 'protected', 'notset'];
+/**
+ * A name in the reader's own line.
+ *
+ * A Latin name inside an Arabic sentence moves the direction of the whole line,
+ * which the product already solves elsewhere with an isolate: U+2066 around the
+ * run, U+2069 after it. Only applied when the name is not Arabic, so an Arabic
+ * name is left exactly as it is.
+ */
+export function isolate(name: string): string {
+  if (!name) return name;
+  const hasArabic = /[\u0600-\u06FF]/.test(name);
+  const hasLatin = /[A-Za-z]/.test(name);
+  if (hasArabic || !hasLatin) return name;
+  return `\u2066${name}\u2069`;
+}
+
+const ORDER: MemberState[] = ['attention', 'protected', 'joined', 'notset'];
 
 export function FacesRow({
   language,
@@ -64,15 +82,18 @@ export function FacesRow({
   rows.sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state));
 
   const label = (state: MemberState): string =>
-    state === 'attention' ? t.statusAttention : state === 'protected' ? t.statusProtected : t.statusNotSet;
+    state === 'attention' ? t.statusAttention
+      : state === 'protected' ? t.statusProtected
+        : state === 'joined' ? t.statusJoined
+          : t.statusNotSet;
   const color = (state: MemberState): string =>
-    state === 'attention' ? C.warn : state === 'protected' ? C.green : C.ink2;
+    state === 'attention' ? C.warn : state === 'protected' ? C.green : state === 'joined' ? C.ink2 : C.ink2;
 
   return (
     <section className="rounded-[18px] p-4" style={{ background: C.surface, boxShadow: 'var(--shadow-card)' }}>
       <ul className="flex flex-wrap items-start gap-3">
         {rows.map(({ member, state }) => {
-          const name = member.isMe ? t.you : member.name || member.id.slice(0, 4);
+          const name = member.isMe ? t.you : isolate(member.name || member.id.slice(0, 4));
           const initial = (name || '?').trim().slice(0, 1);
           return (
             <li key={member.id} className="flex w-[68px] flex-col items-center gap-1 text-center">

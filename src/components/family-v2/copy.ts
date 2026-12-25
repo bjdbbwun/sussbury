@@ -64,6 +64,9 @@ export interface FamilyCopy {
   statusProtected: string;
   statusAttention: string;
   statusNotSet: string;
+  statusJoined: string;
+  membersOfHint: string;
+  blockingWhereNote: string;
   facesInvite: string;
   sheetClose: string;
   stateRetry: string;
@@ -106,6 +109,9 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    blockingWhereNote: 'هذه اللائحة سجل على الويب. الحجب الفعلي للمكالمات والرسائل يجري في تطبيق الهاتف.',
+    statusJoined: 'انضم حديثًا',
+    membersOfHint: 'الحد الأقصى خمسة أفراد في الدائرة.',
     inviteTitle: 'دعوة فرد إلى الدائرة',
     inviteSub: 'اكتب رقم هاتفه أو بريده، وسيصلك رمز تعطيه له ليقبل الدعوة.',
     invitePlaceholder: 'رقم الهاتف أو البريد',
@@ -203,6 +209,9 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    blockingWhereNote: 'This list is the record on the web. Calls and messages are actually blocked in the phone app.',
+    statusJoined: 'Just joined',
+    membersOfHint: 'A circle holds up to five people.',
     inviteTitle: 'Invite someone to the circle',
     inviteSub: 'Enter their number or address, and you will get a code to give them.',
     invitePlaceholder: 'Phone number or email',
@@ -300,6 +309,9 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    blockingWhereNote: 'Cette liste est le registre sur le web. Le blocage réel des appels et des messages se fait dans l’application du téléphone.',
+    statusJoined: 'Vient de rejoindre',
+    membersOfHint: 'Un cercle compte jusqu’à cinq personnes.',
     inviteTitle: 'Inviter quelqu’un dans le cercle',
     inviteSub: 'Saisissez son numéro ou son adresse, et vous recevrez un code à lui donner.',
     invitePlaceholder: 'Numéro ou adresse e-mail',
@@ -397,6 +409,9 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    blockingWhereNote: 'Esta lista es el registro en la web. El bloqueo real de llamadas y mensajes ocurre en la aplicación del teléfono.',
+    statusJoined: 'Se acaba de unir',
+    membersOfHint: 'Un círculo admite hasta cinco personas.',
     inviteTitle: 'Invitar a alguien al círculo',
     inviteSub: 'Escribe su número o su correo, y recibirás un código para dárselo.',
     invitePlaceholder: 'Número o correo',
@@ -494,6 +509,9 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    blockingWhereNote: 'Diese Liste ist der Nachweis im Web. Blockiert werden Anrufe und Nachrichten in der App auf dem Telefon.',
+    statusJoined: 'Gerade beigetreten',
+    membersOfHint: 'Ein Kreis fasst bis zu fünf Personen.',
     inviteTitle: 'Jemanden in den Kreis einladen',
     inviteSub: 'Gib die Nummer oder die Adresse ein, und du bekommst einen Code, den du weitergibst.',
     invitePlaceholder: 'Nummer oder E-Mail',
@@ -591,6 +609,9 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    blockingWhereNote: 'Deze lijst is het overzicht op het web. Het blokkeren van oproepen en berichten gebeurt in de app op de telefoon.',
+    statusJoined: 'Net toegetreden',
+    membersOfHint: 'Een kring heeft plaats voor vijf personen.',
     inviteTitle: 'Iemand uitnodigen voor de kring',
     inviteSub: 'Voer het nummer of het adres in, en je krijgt een code om door te geven.',
     invitePlaceholder: 'Nummer of e-mailadres',

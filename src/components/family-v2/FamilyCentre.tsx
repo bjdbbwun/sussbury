@@ -125,6 +125,8 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
         <p className="text-[13px]" style={{ color: C.ink2 }}>{t.sub}</p>
         <p className="text-[12px]" style={{ color: C.ink3 }}>
           {t.membersOf.replace('{count}', String(members.length)).replace('{max}', String(FAMILY_MAX_MEMBERS))}
+          {' · '}
+          {t.membersOfHint}
         </p>
       </header>
 
