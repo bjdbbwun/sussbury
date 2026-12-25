@@ -132,7 +132,7 @@ import {
   type ReportedNumberSummary,
 } from "./src/lib/number-registry.js";
 import { normalizeReportedPhone } from "./src/lib/number-normalize.js";
-import { hasReportedNumberSpoofRisk } from "./src/lib/number-spoof.js";
+import { hasReportedNumberSpoofRisk, spoofRiskSignal } from "./src/lib/number-spoof.js";
 import { decideReportedNumber } from "./src/lib/number-decide.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
@@ -916,6 +916,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (sharedLookup?.status === "unavailable") {
         throw new Error("The shared number registry could not be checked.");
       }
+      // A burst of reports followed by a month of silence is context, not proof.
+      // It is named on its own so the card can show it even when nothing else
+      // was found, and so a client can log the code it acted on.
+      const spoof = spoofRiskSignal(
+        sharedLookup?.status === "found" ? sharedLookup.summary : null,
+      );
       // This person's report only. The shared spam count is a separate result,
       // sourced from existing report references and their time-decayed weights.
       const { data, error } = await supabase
@@ -942,6 +948,8 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           lastAt: mine.length ? mine[0].created_at ?? null : null,
           reasons,
         },
+        spoofRisk: Boolean(spoof),
+        spoofNote: spoof ? spoof.code : null,
         reportedNumber: sharedLookup?.status === "found"
           ? {
               report_count: sharedLookup.summary.report_count,

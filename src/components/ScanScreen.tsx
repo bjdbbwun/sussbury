@@ -13,12 +13,12 @@ import { Icon } from './system/Icon';
 
 const C = {
   bg: '#0E1211',
-  surface: '#202423',
-  line: '#2B2E2D',
-  ink: '#F2F5F3',
-  ink2: '#AEB7B3',
-  ink3: '#939C98',
-  green: '#3DDC97',
+  surface: 'var(--surface)',
+  line: 'var(--line)',
+  ink: 'var(--ink)',
+  ink2: 'var(--muted)',
+  ink3: 'var(--faint)',
+  green: 'var(--accent)',
   greenSoft: 'rgba(61,220,151,0.14)',
 };
 

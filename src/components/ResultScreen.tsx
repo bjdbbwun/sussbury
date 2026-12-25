@@ -11,15 +11,15 @@ import { linkForDisplay, looksLikeAddress } from '../lib/host-display';
 
 const C = {
   bg: '#0E1211',
-  surface: '#202423',
-  line: '#2B2E2D',
-  ink: '#F2F5F3',
-  ink2: '#AEB7B3',
-  ink3: '#939C98',
-  green: '#3DDC97',
-  safe: '#4FDDA0',
-  warn: '#F0B24A',
-  danger: '#FF7A6B',
+  surface: 'var(--surface)',
+  line: 'var(--line)',
+  ink: 'var(--ink)',
+  ink2: 'var(--muted)',
+  ink3: 'var(--faint)',
+  green: 'var(--accent)',
+  safe: 'var(--safe-ink)',
+  warn: 'var(--warn-ink)',
+  danger: 'var(--danger-ink)',
 };
 
 type Tone = 'safe' | 'suspicious' | 'dangerous' | 'unknown';

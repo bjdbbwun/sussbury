@@ -199,7 +199,7 @@ export function RadarScreen({ language, onCheck }: { language: Language; onCheck
               className="sys-row w-full"
               style={{ borderTop: index > 0 ? '1px solid var(--nb-border)' : undefined, background: 'transparent' }}
             >
-              <span className="sys-avatar" style={{ background: 'rgba(240,178,74,0.12)', color: '#F0B24A' }}>
+              <span className="sys-avatar" style={{ background: 'var(--warn-soft)', color: 'var(--warn-ink)' }}>
                 <Icon name={row.icon as never} size={22} />
               </span>
               <span className="sys-row-text">

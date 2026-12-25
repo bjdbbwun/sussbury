@@ -48,10 +48,10 @@ const KIND_ICON = { url: 'link', message: 'chat', wallet: 'wallet', image: 'imag
 
 // The icon wears the verdict's colour, the same three tones used everywhere.
 const ROW_SKIN: Record<string, { ink: string; soft: string }> = {
-  dangerous: { ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)' },
-  suspicious: { ink: '#F0B24A', soft: 'rgba(240,178,74,0.12)' },
-  safe: { ink: '#4FDDA0', soft: 'rgba(79,221,160,0.12)' },
-  unknown: { ink: '#AEB7B3', soft: 'rgba(174,183,179,0.10)' },
+  dangerous: { ink: 'var(--danger-ink)', soft: 'var(--danger-soft)' },
+  suspicious: { ink: 'var(--warn-ink)', soft: 'var(--warn-soft)' },
+  safe: { ink: 'var(--safe-ink)', soft: 'var(--safe-soft)' },
+  unknown: { ink: 'var(--muted)', soft: 'var(--surface-2)' },
 };
 type Filter = 'all' | 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 

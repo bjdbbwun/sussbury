@@ -12,14 +12,14 @@ import supabase from '../lib/supabase';
 import { Dialog } from '../ui';
 
 const C = {
-  surface: '#202423',
-  line: '#2B2E2D',
-  ink: '#F2F5F3',
-  ink2: '#AEB7B3',
-  ink3: '#939C98',
-  green: '#3DDC97',
-  warn: '#F0B24A',
-  danger: '#FF7A6B',
+  surface: 'var(--surface)',
+  line: 'var(--line)',
+  ink: 'var(--ink)',
+  ink2: 'var(--muted)',
+  ink3: 'var(--faint)',
+  green: 'var(--accent)',
+  warn: 'var(--warn-ink)',
+  danger: 'var(--danger-ink)',
 };
 
 type Lang = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
@@ -402,14 +402,14 @@ export function FamilyCenterScreen({ language, userId }: FamilyCenterProps) {
             placeholder={t.phone}
             dir="ltr"
             className="w-full rounded-[12px] px-3 py-2.5 text-[14px] outline-none"
-            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.line}`, color: C.ink }}
+            style={{ background: 'var(--surface-2)', border: `1px solid ${C.line}`, color: C.ink }}
           />
           <input
             value={draft.relationship}
             onChange={(event) => setDraft({ ...draft, relationship: event.target.value })}
             placeholder={t.relationship}
             className="w-full rounded-[12px] px-3 py-2.5 text-[14px] outline-none"
-            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.line}`, color: C.ink }}
+            style={{ background: 'var(--surface-2)', border: `1px solid ${C.line}`, color: C.ink }}
           />
           <div className="flex gap-2">
             <button type="button" onClick={() => void invite()} disabled={busy} className="flex-1 rounded-[12px] py-2.5 text-[14px] font-semibold" style={{ background: C.green, color: '#0E1211' }}>

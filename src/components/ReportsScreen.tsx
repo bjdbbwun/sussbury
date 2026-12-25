@@ -9,10 +9,10 @@ import type { ScanRow } from '../lib/types';
 import { dotColour } from './shell/AppFrame';
 
 const TONE_SKIN: Record<string, { ink: string; soft: string; border: string }> = {
-  dangerous: { ink: '#FF7A6B', soft: 'rgba(255,122,107,0.12)', border: 'rgba(255,122,107,0.30)' },
-  suspicious: { ink: '#F0B24A', soft: 'rgba(240,178,74,0.12)', border: 'rgba(240,178,74,0.30)' },
-  safe: { ink: '#4FDDA0', soft: 'rgba(79,221,160,0.12)', border: 'rgba(79,221,160,0.30)' },
-  unknown: { ink: '#AEB7B3', soft: 'rgba(174,183,179,0.10)', border: 'rgba(174,183,179,0.26)' },
+  dangerous: { ink: 'var(--danger-ink)', soft: 'var(--danger-soft)', border: 'var(--danger-ink)' },
+  suspicious: { ink: 'var(--warn-ink)', soft: 'var(--warn-soft)', border: 'var(--warn-ink)' },
+  safe: { ink: 'var(--safe-ink)', soft: 'var(--safe-soft)', border: 'var(--safe-ink)' },
+  unknown: { ink: 'var(--muted)', soft: 'var(--surface-2)', border: 'var(--line-strong)' },
 };
 
 type Lang = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
