@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { normalizeReportedPhone } from '../src/lib/number-normalize.js';
+import { readMoneyTarget } from '../src/lib/money-target.js';
 import { reportedNumberWeight, summarizeReportedNumberEvents, type ReportedNumberEvent, type ReportedNumberSummary } from '../src/lib/number-registry.js';
 import { phoneNumberPatternContext, phonePatternSignal } from '../src/lib/number-pattern.js';
 import { hasReportedNumberSpoofRisk } from '../src/lib/number-spoof.js';
@@ -168,4 +169,19 @@ test('number logic is split into the required source modules', () => {
   for (const filename of ['number-normalize.ts', 'number-registry.ts', 'number-pattern.ts', 'number-spoof.ts', 'number-decide.ts']) {
     assert.ok(readFileSync(path.resolve('src/lib', filename), 'utf8').length > 0, `${filename} is missing`);
   }
+});
+
+test('a landline is checkable, even though only mobiles are reportable', () => {
+  // A bank publishes its customer-service line as a landline. The check has to
+  // take it, or the registry can never answer for the numbers it exists to
+  // name; reporting stays mobile-only, which is where the spam is.
+  assert.deepEqual(readMoneyTarget('+212522588888'), { kind: 'phone', value: '+212522588888' });
+  assert.deepEqual(readMoneyTarget('05 22 58 88 88'), { kind: 'phone', value: '+212522588888' });
+  assert.equal(normalizeReportedPhone('+212522588888'), null);
+});
+
+test('something that is not a Moroccan number is still refused', () => {
+  assert.equal(readMoneyTarget('+33612345678'), null);
+  assert.equal(readMoneyTarget('hello'), null);
+  assert.equal(normalizeReportedPhone('+21252258888'), null);
 });

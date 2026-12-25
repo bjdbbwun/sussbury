@@ -13,6 +13,7 @@ import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
 import { ScanScreen } from './ScanScreen';
 import { ResultScreen } from './ResultScreen';
+import { moneyCardFromResponse, type OfficialNumber } from '../lib/money-card';
 import { unknownReasonLine } from '../lib/unknown-reason';
 import { ResultFeedback } from './ResultFeedback';
 
@@ -135,6 +136,9 @@ export function ScanNeonScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  // Whose number this is, when the person pasted a phone number: the registry
+  // of numbers institutions publish, which the money route already reads.
+  const [official, setOfficial] = useState<OfficialNumber | null>(null);
   // The row this result is stored as. Saving is a flag on that row, so the person
   // can come back to it without searching the whole history.
   const [savedScan, setSavedScan] = useState<{ id: string; saved: boolean } | null>(null);
@@ -171,6 +175,7 @@ export function ScanNeonScreen({
     const { isUrl, fromPicture } = options;
     setBusy(true);
     setError(null);
+    setOfficial(null);
     try {
       const headers = await getAuthHeaders();
       if (!headers.Authorization) {
@@ -276,6 +281,27 @@ export function ScanNeonScreen({
         nextCodes: Array.isArray(payload?.explain?.next) ? payload.explain.next : null,
         verified: isVerifiedDomain(signals),
       });
+      // A phone number has an answer the analyze route cannot give: whose
+      // number it is, from the registry of numbers institutions publish for
+      // their own customers. It is fetched after the verdict so a slow registry
+      // never delays the card, and a failure leaves the card as it was.
+      if (kind === 'phone') {
+        void (async () => {
+          try {
+            const moneyResponse = await fetch('/api/v1/money/check', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ value }),
+            });
+            const moneyData = await moneyResponse.json().catch(() => ({}));
+            if (moneyResponse.ok && moneyData?.reports) {
+              setOfficial(moneyCardFromResponse(moneyData, { kind: 'phone', value }, value).official);
+            }
+          } catch {
+            // No registry line; the verdict stands on its own.
+          }
+        })();
+      }
       setField('');
       onScanned?.();
     } catch {
@@ -487,6 +513,7 @@ export function ScanNeonScreen({
         notes={answer.notes}
         meta={answer.meta}
         preview={answer.content || answer.preview}
+        official={official}
         onBack={onBack}
         onAgain={() => {
           setAnswer(null);

@@ -9,6 +9,8 @@ import type { ReactNode } from 'react';
 import { Icon } from './system/Icon';
 import { FourLayers } from './FourLayers';
 import { linkForDisplay, looksLikeAddress } from '../lib/host-display';
+import { OfficialLine } from './OfficialLine';
+import type { OfficialNumber } from '../lib/money-card';
 
 const C = {
   bg: '#0E1211',
@@ -147,6 +149,8 @@ export interface ResultScreenProps {
   notes?: string[];
   meta?: string[];
   preview?: string;
+  /** A number an institution publishes for its customers, when the check found one. */
+  official?: OfficialNumber | null;
   onBack?: () => void;
   onAgain?: () => void;
   onShare?: () => void;
@@ -159,7 +163,7 @@ export interface ResultScreenProps {
 }
 
 export function ResultScreen({
-  language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview, nextCodes = null,
+  language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview, official = null, nextCodes = null,
   onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved, signals = [], children,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
@@ -223,6 +227,9 @@ export function ResultScreen({
                 {looksLikeAddress(preview) ? linkForDisplay(preview) : preview}
               </p>
             ) : null}
+            {/* Whose number this is, before anything about reports: the registry
+                answers "is this really my bank?" and no count can. */}
+            <OfficialLine language={language} official={official} />
             {/* Two facts, two elements: a middle dot between a type word and a
                 clock is a neutral character, and it lands on either side
                 depending on the paragraph. */}

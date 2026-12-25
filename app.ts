@@ -1690,8 +1690,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // that: what the reports say, or that nothing is on file, which is not the
       // same as safe. The number itself is never stored.
       const typed = String(content ?? "").trim();
-      const normalized = normalizeReportedPhone(typed);
-      if (!normalized) {
+      // Checking a number and reporting one are not the same act. Reporting
+      // stays mobile-only, because that is where the spam is; checking has to
+      // take every Moroccan number, landlines included, or a bank's published
+      // customer-service line is refused before the registry can name it.
+      const checkable = readMoneyTarget(typed);
+      if (checkable?.kind !== "phone") {
         return res.status(400).json({ success: false, code: "bad_phone", message: "That does not look like a phone number." });
       }
       const supabase = getSupabaseAdmin();

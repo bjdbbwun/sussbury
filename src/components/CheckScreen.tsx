@@ -15,6 +15,8 @@ import { detectWalletDemand, firstWalletAddress } from '../lib/wallet';
 import { checkOffline, copyDateLabel, refreshOfflineCopy, storedCopy, type OfflineCopy } from '../lib/offline-filter';
 import { REPORT_REASONS, formatMoneyTarget, looksLikeMoneyTarget, readMoneyTarget, type MoneyTarget } from '../lib/money-target';
 import { moneyCopy } from '../lib/money-copy';
+import { moneyCardFromResponse } from '../lib/money-card';
+import { OfficialLine } from './OfficialLine';
 import { reportedNumberCopy } from '../lib/reported-number-copy';
 import { formatDay, formatWhen } from '../lib/when';
 import { verdictMeta, type CheckResult, type ScanRow, type ScanSignal, type Verdict } from '../lib/types';
@@ -91,20 +93,10 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         });
         const data = await response.json().catch(() => ({}));
         if (cancelled || !response.ok || !data?.reports) return;
-        setMoney({
-          target: { kind: data.kind, value: data.value },
-          display: data.display,
-          count: Number(data.reports.count ?? 0),
-          firstAt: data.reports.firstAt ?? null,
-          lastAt: data.reports.lastAt ?? null,
-          reasons: data.reports.reasons ?? {},
-          reportedNumber: data.reportedNumber ?? null,
-          // The server names the spoof risk on its own, so the card shows the
-          // line even when the count is zero and a client can log the code.
-          spoofRisk: Boolean(data.spoofRisk ?? data.reportedNumber?.spoof_risk),
-          spoofNote: data.spoofNote ?? (data.reportedNumber?.spoof_risk ? 'PHONE_SPOOF_RISK' : null),
-          official: data.official ?? null,
-        });
+        // One mapping for every place the card is built, so a field cannot be
+        // carried here and forgotten there: that is how `official` reached the
+        // API and never reached the screen.
+        setMoney(moneyCardFromResponse(data, { kind: data.kind, value: data.value }, data.display ?? formatMoneyTarget({ kind: data.kind, value: data.value })));
         window.history.replaceState({}, '', window.location.pathname);
       } catch {
         // The page still works without the card.
@@ -304,15 +296,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           });
           if (response.ok) {
             const data = await response.json();
-            setMoney({
-              target: moneyTarget,
-              display: data?.display ?? formatMoneyTarget(moneyTarget),
-              count: Number(data?.reports?.count ?? 0),
-              firstAt: data?.reports?.firstAt ?? null,
-              lastAt: data?.reports?.lastAt ?? null,
-              reasons: data?.reports?.reasons ?? {},
-              reportedNumber: data?.reportedNumber ?? null,
-            });
+            setMoney(moneyCardFromResponse(data, moneyTarget, formatMoneyTarget(moneyTarget)));
             // A link still gets its scan: the report count is what people
             // said about it, the verdict is what the check found.
             handled = moneyTarget.kind !== 'link';
@@ -515,15 +499,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           });
           const reportData = await reportResponse.json().catch(() => ({}));
           if (reportResponse.ok && reportData?.reports) {
-            setMoney({
-              target: { kind: reportData.kind, value: reportData.value },
-              display: reportData.display,
-              count: Number(reportData.reports.count ?? 0),
-              firstAt: reportData.reports.firstAt ?? null,
-              lastAt: reportData.reports.lastAt ?? null,
-              reasons: reportData.reports.reasons ?? {},
-              reportedNumber: reportData.reportedNumber ?? null,
-            });
+            setMoney(moneyCardFromResponse(reportData, { kind: reportData.kind, value: reportData.value }, reportData.display ?? formatMoneyTarget({ kind: reportData.kind, value: reportData.value })));
           }
         } catch {
           // A report card that cannot be built is left out; the verdict stands.
@@ -825,13 +801,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
           {/* A number an institution publishes is the answer to "is this really
               my bank?", and it is said before any report count: the registry
               knows whose number it is, which no count can. */}
-          {money.official ? (
-            <p data-reason="OFFICIAL_SENDER" className="text-[12.5px] leading-relaxed text-muted">
-              {mc.officialLine
-                .replace('{institution}', language === 'Arabic' ? money.official.institutionAr : money.official.institution)
-                .replace('{purpose}', language === 'Arabic' ? money.official.purposeAr : money.official.purpose)}
-            </p>
-          ) : null}
+          <OfficialLine language={language} official={money.official} />
 
           {money.target.kind === 'phone' && money.reportedNumber && money.reportedNumber.report_count > 0 ? (
             <div className="space-y-1">
