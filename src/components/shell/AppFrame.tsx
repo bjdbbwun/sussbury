@@ -49,8 +49,8 @@ export function AppFrame({
           className="sticky top-0 hidden h-[100dvh] w-[92px] shrink-0 flex-col items-center gap-1 py-6 lg:flex"
           style={{ borderInlineEnd: '1px solid var(--nb-border)' }}
         >
-          <img src="/brand/v2/mark.png" alt="" className="mb-6 h-7 w-auto select-none dark:hidden" />
-          <img src="/brand/v2/mark-light.png" alt="" className="mb-6 hidden h-7 w-auto select-none dark:block" />
+          <img src="/brand/tersok/mark.svg" alt="" className="mb-6 h-7 w-auto select-none" />
+          
           {labels.map((label, index) => (
             <RailItem key={label} label={label} index={index as TabIndex} active={active} onNav={onNav} side />
           ))}
@@ -78,8 +78,8 @@ export function AppFrame({
                   </svg>
                 </button>
               ) : null}
-              <img src="/brand/v2/mark.png" alt="" className="h-6 w-auto select-none dark:hidden" />
-              <img src="/brand/v2/mark-light.png" alt="" className="hidden h-6 w-auto select-none dark:block" />
+              <img src="/brand/tersok/mark.svg" alt="" className="h-6 w-auto select-none" />
+              
               <h1 className="truncate text-[17px] font-semibold leading-tight" style={{ letterSpacing: 0 }}>
                 {title}
               </h1>

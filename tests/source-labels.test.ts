@@ -10,13 +10,13 @@ const hit = (source: string) => [{ code: 'LISTED_BLOCKLIST', severity: 'high' as
 
 test('the Arabic sentence names the list, not the table key', () => {
   const [line] = renderReasons(hit('ma_brand_sweep'), 'ar');
-  assert.ok(line.includes('قائمة سوسبري'), line);
+  assert.ok(line.includes('قائمة ترسوك'), line);
   assert.ok(!line.includes('ma_brand_sweep'), line);
 });
 
 test('the English sentence says whose list it is', () => {
   const [line] = renderReasons(hit('bank_sweep_2026-12-19'), 'en');
-  assert.ok(line.includes("Sussbury's own list"), line);
+  assert.ok(line.includes("Tersok's own list"), line);
   assert.ok(!line.includes('bank_sweep'), line);
 });
 
@@ -56,7 +56,7 @@ test('a source we have no name for keeps its own name', () => {
 
 test('the stored-explanation path maps the source too', () => {
   const text = renderStoredExplanation('LISTED_BLOCKLIST {"source":"ma_brand_sweep"}', 'en');
-  assert.ok(text.includes("Sussbury's own list"), text);
+  assert.ok(text.includes("Tersok's own list"), text);
   assert.ok(!text.includes('ma_brand_sweep'), text);
 });
 

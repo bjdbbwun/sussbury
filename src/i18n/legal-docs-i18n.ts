@@ -12,7 +12,7 @@
 import { CONTACT_EMAIL } from '../lib/operator';
 import type { LegalSection } from './legal-docs';
 
-const OPERATOR = 'Sussbury';
+const OPERATOR = 'Tersok';
 const MAIL = CONTACT_EMAIL;
 
 const LAW_EN = 'the Kingdom of Morocco';
@@ -25,7 +25,7 @@ export const TERMS_EN: LegalSection[] = [
   {
     heading: 'Who we are, and what the service is',
     body: [
-      `Sussbury is a service run by an operator named ${OPERATOR}, established in ${LAW_EN}.`,
+      `Tersok is a service run by an operator named ${OPERATOR}, established in ${LAW_EN}.`,
       'The service checks a link, a message or a picture before you open it, and tells you what it found: known signs of fraud, a recently registered domain, or a name that resembles a well-known one. It also has a family layer: a small circle that is alerted when a check on one of its members comes back dangerous.',
       'The service is free today: no subscription and no payment. If that changes in the future, it will be announced before it takes effect, and nothing will be charged without your agreement.',
     ],
@@ -87,7 +87,7 @@ export const PRIVACY_EN: LegalSection[] = [
   {
     heading: 'Who we are',
     body: [
-      `Sussbury is a service run by an operator named ${OPERATOR}, established in ${LAW_EN}.`,
+      `Tersok is a service run by an operator named ${OPERATOR}, established in ${LAW_EN}.`,
       `For any request about your data: ${MAIL}`,
     ],
   },
@@ -166,7 +166,7 @@ export const TERMS_FR: LegalSection[] = [
   {
     heading: 'Qui nous sommes, et ce qu’est le service',
     body: [
-      `Sussbury est un service exploité par un opérateur du nom de ${OPERATOR}, établi au ${LAW_FR}.`,
+      `Tersok est un service exploité par un opérateur du nom de ${OPERATOR}, établi au ${LAW_FR}.`,
       'Le service vérifie un lien, un message ou une image avant que vous ne l’ouvriez, et vous dit ce qu’il a trouvé : des signes de fraude connus, un domaine récemment enregistré, ou un nom qui ressemble à un nom connu. Il comporte aussi une couche familiale : un petit cercle qui est alerté lorsqu’une vérification sur l’un de ses membres revient comme dangereuse.',
       'Le service est gratuit aujourd’hui : ni abonnement ni paiement. Si cela change à l’avenir, ce sera annoncé avant son entrée en vigueur, et rien ne sera débité sans votre accord.',
     ],
@@ -228,7 +228,7 @@ export const PRIVACY_FR: LegalSection[] = [
   {
     heading: 'Qui nous sommes',
     body: [
-      `Sussbury est un service exploité par un opérateur du nom de ${OPERATOR}, établi au ${LAW_FR}.`,
+      `Tersok est un service exploité par un opérateur du nom de ${OPERATOR}, établi au ${LAW_FR}.`,
       `Pour toute demande concernant vos données : ${MAIL}`,
     ],
   },
@@ -307,7 +307,7 @@ export const TERMS_ES: LegalSection[] = [
   {
     heading: 'Quiénes somos y qué es el servicio',
     body: [
-      `Sussbury es un servicio gestionado por un operador llamado ${OPERATOR}, establecido en ${LAW_ES}.`,
+      `Tersok es un servicio gestionado por un operador llamado ${OPERATOR}, establecido en ${LAW_ES}.`,
       'El servicio comprueba un enlace, un mensaje o una imagen antes de que los abras, y te dice lo que ha encontrado: señales de fraude conocidas, un dominio registrado hace poco o un nombre que se parece a uno conocido. También tiene una capa familiar: un círculo pequeño al que se avisa cuando una comprobación sobre uno de sus miembros resulta peligrosa.',
       'El servicio es gratuito hoy: ni suscripción ni pago. Si eso cambia en el futuro, se anunciará antes de que entre en vigor, y no se cobrará nada sin tu acuerdo.',
     ],
@@ -369,7 +369,7 @@ export const PRIVACY_ES: LegalSection[] = [
   {
     heading: 'Quiénes somos',
     body: [
-      `Sussbury es un servicio gestionado por un operador llamado ${OPERATOR}, establecido en ${LAW_ES}.`,
+      `Tersok es un servicio gestionado por un operador llamado ${OPERATOR}, establecido en ${LAW_ES}.`,
       `Para cualquier solicitud relativa a tus datos: ${MAIL}`,
     ],
   },
@@ -448,7 +448,7 @@ export const TERMS_DE: LegalSection[] = [
   {
     heading: 'Wer wir sind und was der Dienst ist',
     body: [
-      `Sussbury ist ein Dienst eines Betreibers namens ${OPERATOR} mit Sitz in ${LAW_DE}.`,
+      `Tersok ist ein Dienst eines Betreibers namens ${OPERATOR} mit Sitz in ${LAW_DE}.`,
       'Der Dienst prüft einen Link, eine Nachricht oder ein Bild, bevor du es öffnest, und sagt dir, was er gefunden hat: bekannte Betrugsmerkmale, eine frisch registrierte Domain oder einen Namen, der einem bekannten ähnelt. Dazu kommt eine Familienebene: ein kleiner Kreis, der alarmiert wird, wenn eine Prüfung auf eines seiner Mitglieder gefährlich ausfällt.',
       'Der Dienst ist heute kostenlos: kein Abonnement und keine Zahlung. Ändert sich das künftig, wird es vor dem Inkrafttreten angekündigt, und nichts wird ohne deine Zustimmung abgebucht.',
     ],
@@ -510,7 +510,7 @@ export const PRIVACY_DE: LegalSection[] = [
   {
     heading: 'Wer wir sind',
     body: [
-      `Sussbury ist ein Dienst eines Betreibers namens ${OPERATOR} mit Sitz in ${LAW_DE}.`,
+      `Tersok ist ein Dienst eines Betreibers namens ${OPERATOR} mit Sitz in ${LAW_DE}.`,
       `Für jedes Anliegen zu deinen Daten: ${MAIL}`,
     ],
   },
@@ -589,7 +589,7 @@ export const TERMS_NL: LegalSection[] = [
   {
     heading: 'Wie we zijn en wat de dienst is',
     body: [
-      `Sussbury is een dienst van een beheerder met de naam ${OPERATOR}, gevestigd in ${LAW_NL}.`,
+      `Tersok is een dienst van een beheerder met de naam ${OPERATOR}, gevestigd in ${LAW_NL}.`,
       'De dienst controleert een link, een bericht of een afbeelding voordat je die opent, en vertelt je wat hij heeft gevonden: bekende tekenen van fraude, een pas geregistreerd domein, of een naam die op een bekende lijkt. Er is ook een familielaag: een kleine kring die een melding krijgt wanneer een controle op een van haar leden gevaarlijk uitvalt.',
       'De dienst is vandaag gratis: geen abonnement en geen betaling. Verandert dat in de toekomst, dan wordt het aangekondigd voordat het ingaat, en er wordt niets afgeschreven zonder jouw instemming.',
     ],
@@ -651,7 +651,7 @@ export const PRIVACY_NL: LegalSection[] = [
   {
     heading: 'Wie we zijn',
     body: [
-      `Sussbury is een dienst van een beheerder met de naam ${OPERATOR}, gevestigd in ${LAW_NL}.`,
+      `Tersok is een dienst van een beheerder met de naam ${OPERATOR}, gevestigd in ${LAW_NL}.`,
       `Voor elk verzoek over je gegevens: ${MAIL}`,
     ],
   },

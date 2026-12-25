@@ -127,7 +127,7 @@ export const NotificationSystem = ({ language, theme, onViewAll }: NotificationS
           }
         ).subscribe((status: string) => {
           if (status === 'SUBSCRIBED') {
-            console.log(`Sussbury: Notifications channel active [${channelName}]`);
+            console.log(`Tersok: Notifications channel active [${channelName}]`);
           }
         });
       } catch (error) {
@@ -155,7 +155,7 @@ export const NotificationSystem = ({ language, theme, onViewAll }: NotificationS
   }, []); // Run only once on mount
 
   const showBrowserNotification = (alert: AlertWithSenior) => {
- const title =  'Sussbury';
+ const title =  'Tersok';
     const body = `${alert.senior_name}: وصلت رسالة خطيرة. ${alert.message || alert.alert_type}`;
     
     const notification = new Notification(title, {

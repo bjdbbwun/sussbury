@@ -8,7 +8,7 @@
 // purpose. Every screen that prints an address reads it from here, so a change
 // of mailbox is this one line and nothing else.
 
-export const OPERATOR_NAME = 'Sussbury';
+export const OPERATOR_NAME = 'Tersok';
 
 /** The one mailbox a person writes to, and the one the documents print. */
 export const CONTACT_EMAIL = 'sussbury@gmail.com';

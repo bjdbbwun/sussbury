@@ -210,7 +210,7 @@ export function ScanNeonScreen({
         return;
       }
       if (!response.ok) {
-        console.error('[Sussbury Scan]:', payload?.message || 'no message', payload?.code || '');
+        console.error('[Tersok Scan]:', payload?.message || 'no message', payload?.code || '');
         // Name the cause instead of blaming the moment. An address that does
         // not resolve, one that did not answer, and a check that fell over on
         // our side are three different things to a person holding a phone.
@@ -457,7 +457,7 @@ export function ScanNeonScreen({
       setField('');
       await runCheck(read.text, { isUrl: false, fromPicture: true });
     } catch (err) {
-      console.error('[Sussbury Image]:', err);
+      console.error('[Tersok Image]:', err);
       setError(inputCopy[language].imageUnreadable);
     } finally {
       setBusy(false);

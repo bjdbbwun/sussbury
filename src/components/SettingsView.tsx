@@ -130,7 +130,7 @@ export const SettingsView = ({ language, setLanguage, theme, setTheme, user, pro
         </div>
       </section>
 
-      <p className="pb-6 text-center text-[10px] text-[var(--sussbury-text-muted)]">Sussbury v1.1.0</p>
+      <p className="pb-6 text-center text-[10px] text-[var(--sussbury-text-muted)]">Tersok v1.1.0</p>
     </div>
   );
 };

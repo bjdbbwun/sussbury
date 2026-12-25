@@ -87,11 +87,11 @@ export function renderReportPage(input: {
   const last = arabicDate(summary.lastAt);
 
   const title =
-    count > 0 ? `${count} بلاغاً عن ${display} | سوسبري` : `${display}: لا بلاغات بعد | سوسبري`;
+    count > 0 ? `${count} بلاغاً عن ${display} | ترسوك` : `${display}: لا بلاغات بعد | ترسوك`;
   const description =
     count > 0
-      ? `${count} شخصاً أبلغوا عن هذا ${kindLabel} في قاعدة سوسبري. آخر بلاغ بتاريخ ${last}. البلاغات إشارات من أشخاص وليست حكماً على أحد.`
-      : `لا يوجد أي بلاغ عن هذا ${kindLabel} في قاعدة سوسبري حتى الآن.`;
+      ? `${count} شخصاً أبلغوا عن هذا ${kindLabel} في قاعدة ترسوك. آخر بلاغ بتاريخ ${last}. البلاغات إشارات من أشخاص وليست حكماً على أحد.`
+      : `لا يوجد أي بلاغ عن هذا ${kindLabel} في قاعدة ترسوك حتى الآن.`;
 
   const social = indexable
     ? `<link rel="canonical" href="${escapeHtml(canonical)}">
@@ -155,17 +155,17 @@ footer{max-width:640px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font
 </style>
 </head>
 <body>
-<header><a href="${escapeHtml(origin)}">Sussbury</a></header>
+<header><a href="${escapeHtml(origin)}">Tersok</a></header>
 <main>
 <span class="kind">${escapeHtml(kindLabel)}</span>
 <h1><bdi dir="ltr">${shown}</bdi></h1>
 ${body}
 ${banner}
-<div class="note">سوسبري لا تحكم على أحد. ما تراه هنا هو ما قاله أشخاص، وليس دليلاً. لا تدفع ولا تعطِ أي كود قبل أن تتحقق بنفسك من الرقم أو الموقع الذي تعرفه.</div>
+<div class="note">ترسوك لا تحكم على أحد. ما تراه هنا هو ما قاله أشخاص، وليس دليلاً. لا تدفع ولا تعطِ أي كود قبل أن تتحقق بنفسك من الرقم أو الموقع الذي تعرفه.</div>
 <a class="cta" href="${escapeHtml(`${origin}/?report=${encodeURIComponent(value)}`)}">${escapeHtml(REPORT_CTA[kind] ?? REPORT_CTA.link)}</a>
 <a class="cta secondary" href="${escapeHtml(origin)}">افحص رابطاً أو رقماً</a>
 </main>
-<footer>سوسبري · قاعدة بلاغات عامة · تُحدَّث مع كل بلاغ جديد</footer>
+<footer>ترسوك · قاعدة بلاغات عامة · تُحدَّث مع كل بلاغ جديد</footer>
 </body>
 </html>`;
 }

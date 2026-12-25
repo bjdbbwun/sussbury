@@ -500,7 +500,7 @@ interface Feed {
 // and only used when URLHAUS_AUTH_KEY is set.
 // No live feed queries. OpenPhish forbids commercial use and spam404 carries no
 // licence at all, so both were removed from the scan path; abuse.ch requires a
-// paid subscription for commercial use. Threat data now comes from Sussbury's
+// paid subscription for commercial use. Threat data now comes from Tersok's
 // own table (see ingest.ts and the threat_entries table), which the ingest job
 // fills from sources whose terms permit it. An empty list here means a scan
 // never calls a third party for blocklists.
@@ -1514,7 +1514,7 @@ export function decideVerdict(
 export interface AnalyzeOptions {
   /** Registration age in days, or null when neither RDAP nor WHOIS could answer. */
   domainAgeDays: number | null;
-  /** What Sussbury's own threat table said about this host, if it was asked. */
+  /** What Tersok's own threat table said about this host, if it was asked. */
   threatTable?: { status: "hit" | "clean" | "stale" | "unavailable"; source?: string; evidence?: "confirmed" | "candidate" };
   /**
    * Live list answers for this host, one per list that was asked. A listing is
@@ -1668,7 +1668,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   signals.push(...addressSignals(url));
 
   // 1. Blocklists ---------------------------------------------------------
-  // Sussbury's own table first: it is a single indexed lookup and it does not
+  // Tersok's own table first: it is a single indexed lookup and it does not
   // depend on a third party being up. A stale table is not trusted, and a scan
   // that could not consult one is reported as unverified rather than safe.
   const normalized = normalizeUrl(url);
@@ -1754,7 +1754,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
   }
   const feedHit = signals.some((signal) => signal.code === "LISTED_BLOCKLIST");
   if (ownedBrand && feedHit) {
-    console.error(`[Sussbury Feed Error] blocklist listed ${host}, which belongs to ${ownedBrand}`);
+    console.error(`[Tersok Feed Error] blocklist listed ${host}, which belongs to ${ownedBrand}`);
     signals.push({ code: "FEED_ERROR_BRAND_OWNED", severity: "info", params: { brand: ownedBrand } });
   }
 
@@ -1958,7 +1958,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
     } catch (error: any) {
       // The destination check failing is worth a log, but it must not turn a
       // page that was read into an unknown one.
-      console.warn("[Sussbury Destination Check Failed]:", error?.message || error);
+      console.warn("[Tersok Destination Check Failed]:", error?.message || error);
     }
   }
 
@@ -2013,7 +2013,7 @@ export async function analyzeUrlSignals(url: string, options: AnalyzeOptions): P
       severity: "medium",
       params: { brand: provenMoroccan ? provenMoroccan.name : ownedBrand, source: String(hit?.params?.source ?? "a blocklist") },
     });
-    console.error(`[Sussbury Feed Error] a blocklist names ${host}, which is proven to belong to ${ownedBrand}`);
+    console.error(`[Tersok Feed Error] a blocklist names ${host}, which is proven to belong to ${ownedBrand}`);
   }
   // The feed says this is bad and the page could not be opened where it was
   // stored: we cannot check it, so we say that instead of calling it clean.

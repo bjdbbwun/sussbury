@@ -133,9 +133,9 @@ export function LangPill({ language, onLanguageChange, tone = 'glass' }: { langu
 export function Wordmark({ language }: { language: Language }) {
   return (
     <div className="flex items-center gap-2">
-      <img src="/brand/v2/mark-light.png" alt="" className="h-7 w-auto select-none" />
+      <img src="/brand/tersok/mark.svg" alt="" className="h-7 w-auto select-none" />
       <span className="text-[15px] font-semibold" style={{ color: INK, letterSpacing: 0 }}>
-        {language === 'Arabic' ? 'سوسبري' : 'Sussbury'}
+        {language === 'Arabic' ? 'ترسوك' : 'Tersok'}
       </span>
     </div>
   );

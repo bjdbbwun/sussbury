@@ -376,7 +376,7 @@ export async function readImage(
     );
   } catch (error) {
     const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    console.error('[Sussbury Reader]:', detail);
+    console.error('[Tersok Reader]:', detail);
     // A request that never reached the server is the connection, not the reader:
     // the two tell the person different things about what to do next.
     if (error instanceof ReadError) return { kind: 'empty', reason: error.reason };

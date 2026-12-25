@@ -184,7 +184,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         if (!response.ok) {
           // The server's sentence is written for an operator and arrives in
           // one language only; the screen gets the one written for the person.
-          console.error('[Sussbury Scan]:', payload?.message || 'no message');
+          console.error('[Tersok Scan]:', payload?.message || 'no message');
           setError(copy.serviceDown);
           // The card still has to know this was a message, so a failed call
           // renders the unsure card rather than a green one.
@@ -250,7 +250,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
         if (!response.ok) {
           // The server's sentence is written for an operator and arrives in
           // one language only; the screen gets the one written for the person.
-          console.error('[Sussbury Scan]:', payload?.message || 'no message');
+          console.error('[Tersok Scan]:', payload?.message || 'no message');
           setError(copy.serviceDown);
           setResult({ verdict: 'unknown', riskScore: null, reasons: [], notes: [], checkedAt: new Date(), url: submitted });
           return;
@@ -587,7 +587,7 @@ export function CheckScreen({ language, history, onChecked, onOpenHistory, profi
       setMessage(read.text);
       await handleCheck({ preventDefault() {} } as FormEvent, { message: read.text, fromPicture: true });
     } catch (err) {
-      console.error('[Sussbury Image]:', err);
+      console.error('[Tersok Image]:', err);
       setError(fields.imageUnreadable);
     } finally {
       setImageBusy(false);
