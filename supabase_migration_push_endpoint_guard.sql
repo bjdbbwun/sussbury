@@ -30,6 +30,14 @@ BEGIN
     IF v_host = '' THEN
         v_host := split_part(substring(v_url from '^https://([^/]+)'), ':', 1);
     END IF;
+    -- An endpoint with no host at all - https:///x, https:// - leaves the
+    -- substring NULL, and every comparison below is then NULL rather than false,
+    -- so the allowlist is skipped and the row lands. It was measured live: the
+    -- trigger accepted https:///x. An empty host is a host that is on no list.
+    v_host := coalesce(v_host, '');
+    IF v_host = '' THEN
+        RAISE EXCEPTION 'A push endpoint must name a host.' USING ERRCODE = '22023';
+    END IF;
 
     -- The services a browser's push implementation actually uses. A subdomain is
     -- allowed because several of them hand out per-region names.

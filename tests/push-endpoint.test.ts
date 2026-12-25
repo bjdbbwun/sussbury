@@ -8,6 +8,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isPushEndpoint, PUSH_ENDPOINT_HOSTS } from '../src/lib/push-endpoint.ts';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 test('the real push services are accepted', () => {
   assert.equal(isPushEndpoint('https://fcm.googleapis.com/fcm/send/abc123'), true);
@@ -22,10 +24,20 @@ test('an endpoint that is not a push service is refused', () => {
   assert.equal(isPushEndpoint('https://notfcm.googleapis.com/send'), false);
   assert.equal(isPushEndpoint('http://fcm.googleapis.com/fcm/send/abc'), false);
   assert.equal(isPushEndpoint('https://user:pass@fcm.googleapis.com/send'), false);
+  // No host at all. The SQL trigger let this through because a NULL comparison
+  // is not false; the API refuses it, and the trigger now refuses it too.
+  assert.equal(isPushEndpoint('https:///x'), false);
+  assert.equal(isPushEndpoint('https://'), false);
   assert.equal(isPushEndpoint('https://fcm.googleapis.com:8443/send'), false);
   assert.equal(isPushEndpoint(''), false);
   assert.equal(isPushEndpoint(null), false);
   assert.equal(isPushEndpoint(`https://fcm.googleapis.com/${'a'.repeat(1200)}`), false);
+});
+
+test('the trigger refuses an endpoint with no host, and says why', () => {
+  const sql = readFileSync(fileURLToPath(new URL('../supabase_migration_push_endpoint_guard.sql', import.meta.url)), 'utf8');
+  assert.match(sql, /v_host := coalesce\(v_host, ''\)/, 'a NULL host must become an empty string, not skip the allowlist');
+  assert.match(sql, /IF v_host = '' THEN/, 'an empty host must raise on its own');
 });
 
 test('every allowed host is a name, never a wildcard or a bare suffix', () => {
