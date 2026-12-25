@@ -199,3 +199,26 @@ test('a quick reason is kept only on a disagreement', () => {
   const other = submit({ agreed: false, correction: 'safe', reason: 'something_else' });
   assert.equal((other as any).row.reason, null);
 });
+
+test('the row keeps the shape of the message, not what it said', () => {
+  const row = (submit() as any).row;
+
+  // The host is the impersonated brand, which is the whole signal. The path is
+  // where a token would live, so it does not survive.
+  assert.ok(row.message_text.includes('cih-secure-verify.xyz'), 'the host stays');
+  assert.ok(!row.message_text.includes('/login'), 'the path does not');
+  assert.ok(!row.message_text.includes('http'), 'no scheme');
+  // Nothing that could name a person or an amount.
+  assert.ok(!/[0-9\u0660-\u0669\u06F0-\u06F9]{2,}/.test(row.message_text), 'no run of digits survives');
+  assert.ok(row.message_text.length <= 400);
+
+  // And the phrasing the corpus exists for is still there.
+  assert.ok(row.message_text.includes('دخل لهاد الرابط'));
+});
+
+test('a mailbox keeps its domain and loses the person', () => {
+  const row = (submit({ message: 'راسلنا على yassine.bouglal+scam@gmail.com أو 0612345678' }) as any).row;
+  assert.ok(row.message_text.includes('@gmail.com'), 'the domain stays');
+  assert.ok(!row.message_text.includes('yassine'), 'the mailbox does not');
+  assert.ok(!row.message_text.includes('0612345678'), 'the number does not');
+});

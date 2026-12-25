@@ -811,34 +811,68 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   });
 
   // The offline copy: every known-bad host, packed into a Bloom filter so a
-  // phone can keep it. Built once per feed version per running instance.
-  let offlineFilter: { version: string; count: number; bytes: Uint8Array } | null = null;
+  // phone can keep it. Built once per snapshot per running instance.
+  let offlineFilter: { snapshot: string; count: number; bytes: Uint8Array } | null = null;
+
+  // How old the snapshot may be before this answer says so out loud. The feeds
+  // run daily and the snapshot is rebuilt after the last pull, so a snapshot
+  // older than a day and a half means a rebuild was missed. A stale list that
+  // presents itself as current is worse than one that admits it: the phone
+  // keeps a filter it believes is today's and quietly stops catching anything
+  // new, which is the one failure this feature exists to prevent.
+  const FILTER_STALE_AFTER_HOURS = 36;
 
   app.get("/api/v1/threat-filter", async (_req, res) => {
     try {
       const supabase = getSupabaseAdmin();
-      const { data: run } = await supabase
-        .from("threat_feed_runs")
-        .select("finished_at")
-        .eq("ok", true)
-        .order("finished_at", { ascending: false })
+
+      // The snapshot's own build time is the only honest label. This used to be
+      // the newest feed run's date, which said "yesterday" about a list that
+      // could be days old: the feeds ran, the rebuild died, and the file looked
+      // fresh because a feed had finished.
+      const { data: head, error: headError } = await supabase
+        .from("threat_hosts_cache")
+        .select("version,built_at,host_count")
+        .order("built_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-      const version = (run?.finished_at ?? "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+      if (headError) throw new Error(headError.message);
 
-      if (!offlineFilter || offlineFilter.version !== version) {
+      const rawBuiltAt = head?.built_at ? new Date(String(head.built_at)) : null;
+      const builtAt = rawBuiltAt && Number.isFinite(rawBuiltAt.getTime()) ? rawBuiltAt : null;
+      const ageHours = builtAt ? (Date.now() - builtAt.getTime()) / 3_600_000 : null;
+      const stale = ageHours === null || ageHours > FILTER_STALE_AFTER_HOURS;
+      const version = (builtAt ?? new Date()).toISOString().slice(0, 10);
+      const snapshot = builtAt ? builtAt.toISOString() : "never-built";
+
+      if (!offlineFilter || offlineFilter.snapshot !== snapshot) {
+        // A database that has never built the snapshot still answers, from the
+        // entries themselves. It is the slow path, and it says so in the
+        // headers rather than pretending it has a build time.
         const { data: hosts, error } = await supabase.rpc("threat_hosts");
         if (error) throw new Error(error.message);
         const list = String(hosts ?? "").split("\n").filter(Boolean);
         if (list.length === 0) throw new Error("empty threat table");
         const filter = buildBloom(list, 0.01);
-        offlineFilter = { version, count: filter.count, bytes: serializeBloom(filter) };
+        offlineFilter = { snapshot, count: filter.count, bytes: serializeBloom(filter) };
       }
 
       res.setHeader("Content-Type", "application/octet-stream");
-      res.setHeader("Cache-Control", "public, max-age=3600");
-      res.setHeader("X-Filter-Version", offlineFilter.version);
+      // A stale list should not sit in a cache for an hour after it is fixed.
+      res.setHeader("Cache-Control", stale ? "public, max-age=300" : "public, max-age=3600");
+      res.setHeader("X-Filter-Version", version);
       res.setHeader("X-Filter-Count", String(offlineFilter.count));
+      res.setHeader("X-Filter-Built-At", builtAt ? builtAt.toISOString() : "");
+      res.setHeader("X-Filter-Age-Hours", ageHours === null ? "" : String(Math.floor(ageHours)));
+      res.setHeader("X-Filter-Stale", stale ? "true" : "false");
+      if (stale) {
+        console.warn(
+          "[Sussbury Offline Filter] serving a stale snapshot:",
+          builtAt ? builtAt.toISOString() : "never built",
+          "age hours:",
+          ageHours === null ? "unknown" : Math.floor(ageHours),
+        );
+      }
       return res.send(Buffer.from(offlineFilter.bytes));
     } catch (error: any) {
       console.error("[Sussbury Offline Filter]:", error?.message || error);
@@ -2212,6 +2246,51 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
   app.all("/api/v1/internal/ingest", ingestHandler);
   app.all("/api/v1/internal/ingest/:source", ingestHandler);
+
+  // Rebuild the offline snapshot from the entries the feeds just wrote. Its own
+  // cron, after the last pull of the day, so the aggregate never competes with
+  // an ingest call for the function's sixty seconds.
+  //
+  // It exists because nothing called the rebuild: the feeds ran every night and
+  // the snapshot kept its old build time, and the filter served that old list
+  // as if it were current. A failure here is written to feed_alerts as well as
+  // the log, so a rebuild that dies every night shows up on the dashboard
+  // instead of looking like a quiet success.
+  app.all("/api/v1/internal/refresh-hosts", async (req, res) => {
+    const secret = (process.env.CRON_SECRET ?? process.env.INGEST_SECRET)?.trim();
+    const presented = String(req.headers.authorization ?? "");
+    if (!secret || presented !== `Bearer ${secret}`) {
+      return res.status(401).json({ success: false, message: "Not authorized." });
+    }
+    const startedAt = Date.now();
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: version, error } = await supabase.rpc("refresh_threat_hosts_cache");
+      if (error) throw new Error(error.message);
+      const { data: row } = await supabase
+        .from("threat_hosts_cache")
+        .select("version,host_count,built_at")
+        .order("built_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return res.json({
+        success: true,
+        version: version ?? row?.version ?? null,
+        hosts: row?.host_count ?? null,
+        built_at: row?.built_at ?? null,
+        ms: Date.now() - startedAt,
+      });
+    } catch (error: any) {
+      const message = error?.message || "The snapshot could not be rebuilt.";
+      console.error("[Sussbury Hosts Refresh]:", message);
+      try {
+        await getSupabaseAdmin().from("feed_alerts").insert({ source: "threat_hosts_cache", message });
+      } catch (alertError: any) {
+        console.error("[Sussbury Hosts Refresh] the failure could not be recorded:", alertError?.message || alertError);
+      }
+      return res.status(503).json({ success: false, message });
+    }
+  });
 
   // The scam radar, on the same clock as the feed jobs.
   //
