@@ -1820,6 +1820,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // the server decided instead of each rebuilding it.
       const messageExplain = explain({
         report,
+        kind: "message",
         domainAgeDays: null,
         reports: numberSummary?.report_count ?? null,
       });

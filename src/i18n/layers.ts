@@ -148,6 +148,7 @@ export const nextLabels: Record<string, Record<ActionCode, string>> = {
     verify_official_channel: 'تحقق من الجهة عبر قناتها الرسمية.',
     keep_the_code: 'لا تشارك أي رمز يصلك.',
     report_and_block: 'أبلغ عن المرسل واحجبه.',
+    delete_the_message: 'امسح الرسالة.',
     nothing_to_do: 'لا شيء تفعله الآن.',
   },
   English: {
@@ -157,6 +158,7 @@ export const nextLabels: Record<string, Record<ActionCode, string>> = {
     verify_official_channel: 'Check with them through their official channel.',
     keep_the_code: 'Do not share any code you receive.',
     report_and_block: 'Report the sender and block them.',
+    delete_the_message: 'Delete the message.',
     nothing_to_do: 'Nothing to do right now.',
   },
   French: {
@@ -166,6 +168,7 @@ export const nextLabels: Record<string, Record<ActionCode, string>> = {
     verify_official_channel: 'Vérifiez auprès d’eux par leur canal officiel.',
     keep_the_code: 'Ne partagez aucun code reçu.',
     report_and_block: 'Signalez l’expéditeur et bloquez-le.',
+    delete_the_message: 'Supprimez le message.',
     nothing_to_do: 'Rien à faire pour l’instant.',
   },
   Spanish: {
@@ -175,6 +178,7 @@ export const nextLabels: Record<string, Record<ActionCode, string>> = {
     verify_official_channel: 'Compruébalo por su canal oficial.',
     keep_the_code: 'No compartas ningún código que recibas.',
     report_and_block: 'Denuncia al remitente y bloquéalo.',
+    delete_the_message: 'Borra el mensaje.',
     nothing_to_do: 'No hay nada que hacer ahora.',
   },
   German: {
@@ -184,6 +188,7 @@ export const nextLabels: Record<string, Record<ActionCode, string>> = {
     verify_official_channel: 'Prüfe es über den offiziellen Kanal.',
     keep_the_code: 'Teile keinen Code, den du bekommst.',
     report_and_block: 'Melde den Absender und blockiere ihn.',
+    delete_the_message: 'Lösche die Nachricht.',
     nothing_to_do: 'Gerade ist nichts zu tun.',
   },
   Dutch: {
@@ -193,6 +198,7 @@ export const nextLabels: Record<string, Record<ActionCode, string>> = {
     verify_official_channel: 'Controleer het via hun officiële kanaal.',
     keep_the_code: 'Deel geen code die je krijgt.',
     report_and_block: 'Meld de afzender en blokkeer hem.',
+    delete_the_message: 'Verwijder het bericht.',
     nothing_to_do: 'Er is nu niets te doen.',
   },
 };
