@@ -68,6 +68,19 @@ export interface FamilyCopy {
   sheetClose: string;
   stateRetry: string;
   stateOffline: string;
+  inviteTitle: string;
+  inviteSub: string;
+  invitePlaceholder: string;
+  inviteAction: string;
+  inviteWorking: string;
+  inviteMissing: string;
+  inviteFailed: string;
+  inviteOwnAccount: string;
+  inviteCodeLabel: string;
+  inviteCopy: string;
+  inviteCopied: string;
+  invitePending: string;
+  inviteHintLine: string;
   checkWithMeTitle: string;
   checkWithMeSub: string;
   checkWithMePick: string;
@@ -93,6 +106,19 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    inviteTitle: 'دعوة فرد إلى الدائرة',
+    inviteSub: 'اكتب رقم هاتفه أو بريده، وسيصلك رمز تعطيه له ليقبل الدعوة.',
+    invitePlaceholder: 'رقم الهاتف أو البريد',
+    inviteAction: 'دعوة',
+    inviteWorking: 'جارٍ الإنشاء…',
+    inviteMissing: 'اكتب رقمًا أو بريدًا أولًا.',
+    inviteFailed: 'تعذّر إنشاء الدعوة الآن. أعد المحاولة.',
+    inviteOwnAccount: 'لا يمكنك دعوة حسابك نفسه.',
+    inviteCodeLabel: 'الرمز الذي تعطيه له',
+    inviteCopy: 'انسخ',
+    inviteCopied: 'نُسخ',
+    invitePending: 'دعوات لم تُقبل بعد',
+    inviteHintLine: 'الدعوة صالحة سبعة أيام، ويُقبل الرمز مرة واحدة من حساب صاحب الرقم أو البريد.',
     stateRetry: 'أعد المحاولة',
     stateOffline: 'لا يوجد اتصال الآن. آخر ما نعرفه معروض كما هو، والفحص لم يجرِ.',
     sheetClose: 'إغلاق',
@@ -177,6 +203,19 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    inviteTitle: 'Invite someone to the circle',
+    inviteSub: 'Enter their number or address, and you will get a code to give them.',
+    invitePlaceholder: 'Phone number or email',
+    inviteAction: 'Invite',
+    inviteWorking: 'Creating…',
+    inviteMissing: 'Enter a number or an address first.',
+    inviteFailed: 'The invitation could not be created. Try again.',
+    inviteOwnAccount: 'You cannot invite your own account.',
+    inviteCodeLabel: 'The code to give them',
+    inviteCopy: 'Copy',
+    inviteCopied: 'Copied',
+    invitePending: 'Invitations not accepted yet',
+    inviteHintLine: 'An invitation lasts seven days, and the code is accepted once, from the account that owns the number or address.',
     stateRetry: 'Try again',
     stateOffline: 'There is no connection now. What we last knew is shown as it was, and the check did not run.',
     sheetClose: 'Close',
@@ -261,6 +300,19 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    inviteTitle: 'Inviter quelqu’un dans le cercle',
+    inviteSub: 'Saisissez son numéro ou son adresse, et vous recevrez un code à lui donner.',
+    invitePlaceholder: 'Numéro ou adresse e-mail',
+    inviteAction: 'Inviter',
+    inviteWorking: 'Création…',
+    inviteMissing: 'Saisissez d’abord un numéro ou une adresse.',
+    inviteFailed: 'L’invitation n’a pas pu être créée. Réessayez.',
+    inviteOwnAccount: 'Vous ne pouvez pas inviter votre propre compte.',
+    inviteCodeLabel: 'Le code à lui donner',
+    inviteCopy: 'Copier',
+    inviteCopied: 'Copié',
+    invitePending: 'Invitations pas encore acceptées',
+    inviteHintLine: 'Une invitation dure sept jours, et le code n’est accepté qu’une fois, depuis le compte qui possède le numéro ou l’adresse.',
     stateRetry: 'Réessayer',
     stateOffline: 'Pas de connexion. Ce que nous savions est affiché tel quel, et la vérification n’a pas eu lieu.',
     sheetClose: 'Fermer',
@@ -345,6 +397,19 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    inviteTitle: 'Invitar a alguien al círculo',
+    inviteSub: 'Escribe su número o su correo, y recibirás un código para dárselo.',
+    invitePlaceholder: 'Número o correo',
+    inviteAction: 'Invitar',
+    inviteWorking: 'Creando…',
+    inviteMissing: 'Escribe primero un número o un correo.',
+    inviteFailed: 'No se pudo crear la invitación. Inténtalo de nuevo.',
+    inviteOwnAccount: 'No puedes invitar a tu propia cuenta.',
+    inviteCodeLabel: 'El código que debes darle',
+    inviteCopy: 'Copiar',
+    inviteCopied: 'Copiado',
+    invitePending: 'Invitaciones aún sin aceptar',
+    inviteHintLine: 'Una invitación dura siete días, y el código se acepta una sola vez, desde la cuenta dueña del número o del correo.',
     stateRetry: 'Reintentar',
     stateOffline: 'No hay conexión. Se muestra lo último que sabíamos y la comprobación no se hizo.',
     sheetClose: 'Cerrar',
@@ -429,6 +494,19 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    inviteTitle: 'Jemanden in den Kreis einladen',
+    inviteSub: 'Gib die Nummer oder die Adresse ein, und du bekommst einen Code, den du weitergibst.',
+    invitePlaceholder: 'Nummer oder E-Mail',
+    inviteAction: 'Einladen',
+    inviteWorking: 'Wird erstellt…',
+    inviteMissing: 'Gib zuerst eine Nummer oder eine Adresse ein.',
+    inviteFailed: 'Die Einladung konnte nicht erstellt werden. Versuch es erneut.',
+    inviteOwnAccount: 'Du kannst dein eigenes Konto nicht einladen.',
+    inviteCodeLabel: 'Der Code für die andere Person',
+    inviteCopy: 'Kopieren',
+    inviteCopied: 'Kopiert',
+    invitePending: 'Noch nicht angenommene Einladungen',
+    inviteHintLine: 'Eine Einladung gilt sieben Tage, und der Code wird einmal angenommen, von dem Konto, dem die Nummer oder die Adresse gehört.',
     stateRetry: 'Erneut versuchen',
     stateOffline: 'Keine Verbindung. Was wir zuletzt wussten, steht unverändert da, und die Prüfung lief nicht.',
     sheetClose: 'Schließen',
@@ -513,6 +591,19 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    inviteTitle: 'Iemand uitnodigen voor de kring',
+    inviteSub: 'Voer het nummer of het adres in, en je krijgt een code om door te geven.',
+    invitePlaceholder: 'Nummer of e-mailadres',
+    inviteAction: 'Uitnodigen',
+    inviteWorking: 'Bezig met maken…',
+    inviteMissing: 'Voer eerst een nummer of een adres in.',
+    inviteFailed: 'De uitnodiging kon niet worden gemaakt. Probeer het opnieuw.',
+    inviteOwnAccount: 'Je kunt je eigen account niet uitnodigen.',
+    inviteCodeLabel: 'De code die je doorgeeft',
+    inviteCopy: 'Kopiëren',
+    inviteCopied: 'Gekopieerd',
+    invitePending: 'Uitnodigingen die nog niet zijn aangenomen',
+    inviteHintLine: 'Een uitnodiging geldt zeven dagen, en de code wordt één keer aangenomen, door het account dat het nummer of het adres bezit.',
     stateRetry: 'Opnieuw proberen',
     stateOffline: 'Geen verbinding. Wat we laatst wisten staat er ongewijzigd, en de controle liep niet.',
     sheetClose: 'Sluiten',

@@ -2713,6 +2713,44 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   });
 
+  // Minting an invite.
+  //
+  // The database function does the work and decides who may call it, and it runs
+  // with the caller's own token so auth.uid() is the person inviting, not the
+  // service role. Two ways in, because two things identify a person: an address
+  // or a phone number, and invites are by number in the app that matters most.
+  app.post("/api/v1/family/invites", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    const email = String(req.body?.email ?? "").trim().toLowerCase();
+    const phone = String(req.body?.phone ?? "").trim();
+    if (!email && !phone) {
+      return res.status(400).json({ success: false, code: "missing_target", message: "Send an address or a phone number." });
+    }
+    try {
+      const asUser = userScopedClient(bearerToken(req));
+      const { data, error } = email
+        ? await asUser.rpc("create_family_invite", { p_email: email })
+        : await asUser.rpc("create_family_invite_by_phone", { p_phone: phone });
+      if (error) {
+        const message = String(error.message ?? "");
+        const code = /own account/i.test(message)
+          ? "own_account"
+          : /email address is required|phone/i.test(message)
+            ? "bad_target"
+            : "invite_failed";
+        return res.status(code === "invite_failed" ? 503 : 422).json({ success: false, code, message });
+      }
+      const row = (Array.isArray(data) ? data[0] : data) as { token?: string; code?: string; expires_at?: string } | null;
+      if (!row?.code) {
+        return res.status(503).json({ success: false, code: "invite_failed", message: "The invite was not created." });
+      }
+      return res.json({ success: true, invite: { code: row.code, expiresAt: row.expires_at ?? null } });
+    } catch (error: any) {
+      return res.status(503).json({ success: false, code: "invite_failed", message: error?.message ?? "The invite was not created." });
+    }
+  });
+
   // Blocked senders: the list a guardian keeps for someone they watch.
   //
   // The table has been in the schema since the first migration and nothing has
