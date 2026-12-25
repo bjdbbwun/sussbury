@@ -26,6 +26,7 @@ import {
 import { matchesInCircle, type CircleMessage } from './template-fingerprint';
 import { FAMILY_REPORT_WEIGHT } from './trust-weight';
 import { BlockingPanel } from './BlockingPanel';
+import { JoinCircle } from './JoinCircle';
 
 const C = {
   surface: 'var(--surface)',
@@ -129,6 +130,9 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
           <p className="text-[14px] font-medium" style={{ color: C.ink }}>{t.alertsEmpty}</p>
         </section>
       ) : null}
+
+      {/* Joining a circle: the accepting side of an invite, in this app. */}
+      <JoinCircle language={language} onJoined={() => void refresh()} />
 
       {/* The circle, with each member's week and level. */}
       {members.map((member) => {

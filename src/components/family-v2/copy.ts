@@ -49,6 +49,18 @@ export interface FamilyCopy {
   invalidNumber: string;
   levelRule: string;        // «يُحجب الرقم عندما تتجاوز درجته {score} من 100 مع دليل قاطع.»
   savedNote: string;
+  joinTitle: string;
+  joinSub: string;
+  joinPlaceholder: string;
+  joinAction: string;
+  joinWorking: string;
+  joinWrong: string;
+  joinAlready: string;
+  joinSelf: string;
+  joinNotGuardian: string;
+  joinDone: string;
+  joinFailed: string;
+  joinHint: string;
   checkWithMeTitle: string;
   checkWithMeSub: string;
   checkWithMePick: string;
@@ -74,6 +86,18 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    joinTitle: 'الانضمام إلى دائرة',
+    joinSub: 'أدخل الرمز الذي وصلك من فرد من عائلتك.',
+    joinPlaceholder: 'رمز الدعوة',
+    joinAction: 'انضم',
+    joinWorking: 'جارٍ التحقق…',
+    joinWrong: 'الرمز غير صحيح أو انتهت صلاحيته.',
+    joinAlready: 'هذا الحساب مرتبط بدائرة بالفعل.',
+    joinSelf: 'لا يمكن ربط حسابك بحسابك.',
+    joinNotGuardian: 'هذه الدعوة ليست دعوة وليّ.',
+    joinDone: 'تم الانضمام إلى الدائرة.',
+    joinFailed: 'تعذّر التحقق الآن. أعد المحاولة.',
+    joinHint: 'الدعوة صالحة سبعة أيام، والرمز يُستعمل مرة واحدة.',
     blockingTitle: 'الحجب',
     blockingSub: 'القرار قرارك: البرنامج يقترح المستوى، وأنت تختار.',
     levelConclusive: 'حجب المؤكد فقط',
@@ -139,6 +163,18 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    joinTitle: 'Join a circle',
+    joinSub: 'Enter the code someone in your family sent you.',
+    joinPlaceholder: 'Invitation code',
+    joinAction: 'Join',
+    joinWorking: 'Checking…',
+    joinWrong: 'That code is wrong or has expired.',
+    joinAlready: 'This account is already in a circle.',
+    joinSelf: 'You cannot link your account to itself.',
+    joinNotGuardian: 'This invitation is not a guardian invitation.',
+    joinDone: 'You have joined the circle.',
+    joinFailed: 'The check could not run. Try again.',
+    joinHint: 'An invitation lasts seven days and the code is used once.',
     blockingTitle: 'Blocking',
     blockingSub: 'The decision is yours: the app proposes a level, you pick it.',
     levelConclusive: 'Block only the conclusive',
@@ -204,6 +240,18 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    joinTitle: 'Rejoindre un cercle',
+    joinSub: 'Saisissez le code qu’un membre de votre famille vous a envoyé.',
+    joinPlaceholder: 'Code d’invitation',
+    joinAction: 'Rejoindre',
+    joinWorking: 'Vérification…',
+    joinWrong: 'Ce code est faux ou a expiré.',
+    joinAlready: 'Ce compte fait déjà partie d’un cercle.',
+    joinSelf: 'Vous ne pouvez pas lier votre compte à lui-même.',
+    joinNotGuardian: 'Cette invitation n’est pas une invitation de tuteur.',
+    joinDone: 'Vous avez rejoint le cercle.',
+    joinFailed: 'La vérification n’a pas pu aboutir. Réessayez.',
+    joinHint: 'Une invitation dure sept jours et le code ne sert qu’une fois.',
     blockingTitle: 'Blocage',
     blockingSub: 'La décision vous revient : l’application propose un niveau, vous le choisissez.',
     levelConclusive: 'Bloquer seulement le certain',
@@ -269,6 +317,18 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    joinTitle: 'Unirse a un círculo',
+    joinSub: 'Introduce el código que te envió alguien de tu familia.',
+    joinPlaceholder: 'Código de invitación',
+    joinAction: 'Unirse',
+    joinWorking: 'Comprobando…',
+    joinWrong: 'Ese código es incorrecto o ha caducado.',
+    joinAlready: 'Esta cuenta ya está en un círculo.',
+    joinSelf: 'No puedes vincular tu cuenta consigo misma.',
+    joinNotGuardian: 'Esta invitación no es una invitación de tutor.',
+    joinDone: 'Te has unido al círculo.',
+    joinFailed: 'No se pudo comprobar. Inténtalo de nuevo.',
+    joinHint: 'Una invitación dura siete días y el código se usa una sola vez.',
     blockingTitle: 'Bloqueo',
     blockingSub: 'La decisión es tuya: la aplicación propone un nivel y tú lo eliges.',
     levelConclusive: 'Bloquear solo lo concluyente',
@@ -334,6 +394,18 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    joinTitle: 'Einem Kreis beitreten',
+    joinSub: 'Gib den Code ein, den dir jemand aus deiner Familie geschickt hat.',
+    joinPlaceholder: 'Einladungscode',
+    joinAction: 'Beitreten',
+    joinWorking: 'Wird geprüft…',
+    joinWrong: 'Dieser Code ist falsch oder abgelaufen.',
+    joinAlready: 'Dieses Konto ist bereits in einem Kreis.',
+    joinSelf: 'Du kannst dein Konto nicht mit sich selbst verknüpfen.',
+    joinNotGuardian: 'Diese Einladung ist keine Einladung als Betreuer.',
+    joinDone: 'Du bist dem Kreis beigetreten.',
+    joinFailed: 'Die Prüfung konnte nicht laufen. Versuch es erneut.',
+    joinHint: 'Eine Einladung gilt sieben Tage, und der Code wird einmal verwendet.',
     blockingTitle: 'Blockieren',
     blockingSub: 'Du entscheidest: die App schlägt eine Stufe vor, du wählst sie.',
     levelConclusive: 'Nur Eindeutiges blockieren',
@@ -399,6 +471,18 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    joinTitle: 'Bij een kring komen',
+    joinSub: 'Voer de code in die iemand uit je familie je stuurde.',
+    joinPlaceholder: 'Uitnodigingscode',
+    joinAction: 'Deelnemen',
+    joinWorking: 'Bezig met controleren…',
+    joinWrong: 'Die code is onjuist of verlopen.',
+    joinAlready: 'Dit account zit al in een kring.',
+    joinSelf: 'Je kunt je account niet aan zichzelf koppelen.',
+    joinNotGuardian: 'Deze uitnodiging is geen uitnodiging als begeleider.',
+    joinDone: 'Je bent bij de kring aangesloten.',
+    joinFailed: 'De controle kon niet lopen. Probeer het opnieuw.',
+    joinHint: 'Een uitnodiging geldt zeven dagen en de code wordt één keer gebruikt.',
     blockingTitle: 'Blokkeren',
     blockingSub: 'Jij beslist: de app stelt een niveau voor, jij kiest het.',
     levelConclusive: 'Alleen het zekere blokkeren',
