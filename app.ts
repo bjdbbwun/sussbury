@@ -126,6 +126,51 @@ function familyErrorCode(message: string): { code: string; status: number } {
   return { code: "family_failed", status: 503 };
 }
 
+/**
+ * Why an invite was refused, for the sentence on the screen.
+ *
+ * accept_family_invite answers one sentence for every failure so a guessed code
+ * cannot be told apart from a real one. That leaves the person who was actually
+ * sent the code with nothing to act on, so this reads the invite row after the
+ * refusal and names the reason - but only for the code that was just tried, and
+ * only after the function has counted the attempt. Returns null when the row
+ * says nothing useful, which keeps the old single sentence.
+ */
+async function inviteFailureReason(
+  supabase: SupabaseClient,
+  rawCode: string,
+  callerEmail: string,
+): Promise<string | null> {
+  const code = rawCode.trim();
+  // The column is text and the query is a filter, so anything that is not a code
+  // character is not a code and never reaches the query.
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(code)) return "invite_not_found";
+  try {
+    const { data: byCode } = await supabase
+      .from("family_invites")
+      .select("guardian_id, invitee_email, expires_at, accepted_at")
+      .eq("code", code.toUpperCase())
+      .maybeSingle();
+    let invite = byCode as { guardian_id?: string; invitee_email?: string; expires_at?: string; accepted_at?: string | null } | null;
+    if (!invite) {
+      const { data: byToken } = await supabase
+        .from("family_invites")
+        .select("guardian_id, invitee_email, expires_at, accepted_at")
+        .eq("token", code.toLowerCase())
+        .maybeSingle();
+      invite = byToken as typeof invite;
+    }
+    if (!invite) return "invite_not_found";
+    if (invite.accepted_at) return "invite_used";
+    if (invite.expires_at && new Date(invite.expires_at).getTime() < Date.now()) return "invite_expired";
+    if (callerEmail && String(invite.invitee_email ?? "").toLowerCase() !== callerEmail) return "invite_other_account";
+    return null;
+  } catch (err: any) {
+    console.error("[Sussbury Invite Reason]:", err?.message || err);
+    return null;
+  }
+}
+
 import { checkMessage } from "./src/lib/message-check.js";
 import { judgeUndecidedMessage } from "./ai-judge-run.js";
 import { buildMessageHistoryRow, recordedContentType, recordedRiskLevel } from "./scan-history.js";
@@ -139,7 +184,7 @@ import { signalsForDecision } from "./ai-judge.js";
 import { chainsMatching, walletAddressIn } from "./src/lib/wallet.js";
 import { regressions, verifyBrandDomains } from "./src/lib/brand-verification.js";
 import { nameOnlyImpersonation } from "./moroccan-brands.js";
-import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, parentDomainKeys, registrableDomain, threatLookupKeys, type LeadEvidence, type Signal, type SignalReport } from "./signals.js";
+import { analyzeUrlSignals, assertPublicHost, detectWalletDemand, firstWalletAddress, isAuthoritativeFeed, parentDomainKeys, registrableDomain, threatLookupKeys, type LeadEvidence, type Signal, type SignalReport } from "./signals.js";
 import { buildBloom, serializeBloom } from "./src/lib/bloom.js";
 import { loadBrandTemplates, type TemplateStore } from "./src/lib/brand-template-store.js";
 import { canFileReport, formatMoneyTarget, isReportReason, readMoneyTarget } from "./src/lib/money-target.js";
@@ -1473,6 +1518,68 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       });
     }
 
+    if (contentType === "phone") {
+      // A number is checked as a number, not as a one-line message. The registry
+      // is the only thing we hold about a number, and the answer says exactly
+      // that: what the reports say, or that nothing is on file, which is not the
+      // same as safe. The number itself is never stored.
+      const typed = String(content ?? "").trim();
+      const normalized = normalizeReportedPhone(typed);
+      if (!normalized) {
+        return res.status(400).json({ success: false, code: "bad_phone", message: "That does not look like a phone number." });
+      }
+      const supabase = getSupabaseAdmin();
+      const lookup = await lookupReportedNumber(supabase, typed);
+      const summary = lookup.status === "found" ? lookup.summary : null;
+      const unavailable = lookup.status === "unavailable";
+      const reportCount = summary?.report_count ?? 0;
+      const verdict = unavailable
+        ? "unknown"
+        : summary?.active && reportCount >= 2
+          ? "dangerous"
+          : summary?.active
+            ? "suspicious"
+            : "unknown";
+      const phoneSignals: Array<{ code: string; severity: string; params?: Record<string, string | number> }> = [];
+      if (summary?.active) {
+        phoneSignals.push({ code: "PHONE_REPORTED_SPAM", severity: reportCount >= 2 ? "high" : "medium", params: { reports: reportCount } });
+        if (reportCount >= 2) phoneSignals.push({ code: "PHONE_MULTIPLE_REPORTS", severity: "high", params: { reports: reportCount } });
+        if (summary.spoof_risk) phoneSignals.push({ code: "PHONE_SPOOF_RISK", severity: "medium" });
+      } else if (!unavailable) {
+        // Looked up, nothing on file. Saying "safe" here would be a lie: nobody
+        // has reported it, which is not the same as nobody has been hurt.
+        phoneSignals.push({ code: "PHONE_NO_REPORTS", severity: "info" });
+      }
+      const phoneRiskLevel = verdict === "dangerous" ? "high" : verdict === "suspicious" ? "medium" : "low";
+      return res.json({
+        success: true,
+        scan: {
+          id: "",
+          contentType: recordedContentType("phone", fromPicture),
+          verdict,
+          threatType: verdict === "dangerous" || verdict === "suspicious" ? "spam_number" : "none",
+          riskLevel: phoneRiskLevel,
+          riskScore: summary?.active ? (reportCount >= 2 ? 85 : 45) : null,
+          familyNotified: false,
+          explanation: phoneSignals.map((signal) => signal.code).join("; ") || "PHONE_NO_REPORTS",
+          processingStatus: "completed",
+          processedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+        evidence: {
+          signals: phoneSignals,
+          sourcesChecked: ["registry"],
+          sourcesFailed: unavailable ? ["registry"] : [],
+          phone: {
+            code: summary?.active ? "PHONE_REPORTED_SPAM" : "PHONE_NOT_IN_REGISTRY",
+            params: { reports: reportCount },
+            raw: typed,
+            kind: "mobile",
+          },
+        },
+      });
+    }
+
     if (contentType === "message") {
       // A pasted message is read whole, so unlike a link there is nothing left
       // unverified: the answer is about what the words ask for.
@@ -2127,9 +2234,23 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     // domain age, the redirect chain the page walk followed, and the engine's
     // own verdict. Nothing is measured twice and nothing is invented: a fact the
     // scan could not get simply does not contribute.
+    // Which body listed this host, when the listing came from one whose finding
+    // stands on its own. A community feed sets nothing here, so it still only
+    // raises suspicion.
+    const authoritativeFeed =
+      report.signals
+        .filter(
+          (signal) =>
+            signal.code === "LISTED_BLOCKLIST" &&
+            signal.severity === "high" &&
+            isAuthoritativeFeed(String((signal.params as any)?.source ?? "")),
+        )
+        .map((signal) => String((signal.params as any)?.source))[0] ?? null;
+
     const blockFacts = fromLinkScan({
       domainAge,
       redirects: report.redirects ?? [],
+      authoritativeFeed,
       engineVerdict:
         report.verdict === "dangerous"
           ? "dangerous"
@@ -2157,6 +2278,9 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         band: blockDecision.band,
         autoBlock: blockDecision.autoBlock,
         evidence: blockDecision.evidence,
+        // The feed that made the finding, so the record names the body and not
+        // just "a list".
+        evidenceFeed: authoritativeFeed,
         level: blockDecision.level,
       },
       scan: {
@@ -2651,6 +2775,44 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   });
 
+  // Minting an invite.
+  //
+  // The database function does the work and decides who may call it, and it runs
+  // with the caller's own token so auth.uid() is the person inviting, not the
+  // service role. Two ways in, because two things identify a person: an address
+  // or a phone number, and invites are by number in the app that matters most.
+  app.post("/api/v1/family/invites", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    const email = String(req.body?.email ?? "").trim().toLowerCase();
+    const phone = String(req.body?.phone ?? "").trim();
+    if (!email && !phone) {
+      return res.status(400).json({ success: false, code: "missing_target", message: "Send an address or a phone number." });
+    }
+    try {
+      const asUser = userScopedClient(bearerToken(req));
+      const { data, error } = email
+        ? await asUser.rpc("create_family_invite", { p_email: email })
+        : await asUser.rpc("create_family_invite_by_phone", { p_phone: phone });
+      if (error) {
+        const message = String(error.message ?? "");
+        const code = /own account/i.test(message)
+          ? "own_account"
+          : /email address is required|phone/i.test(message)
+            ? "bad_target"
+            : "invite_failed";
+        return res.status(code === "invite_failed" ? 503 : 422).json({ success: false, code, message });
+      }
+      const row = (Array.isArray(data) ? data[0] : data) as { token?: string; code?: string; expires_at?: string } | null;
+      if (!row?.code) {
+        return res.status(503).json({ success: false, code: "invite_failed", message: "The invite was not created." });
+      }
+      return res.json({ success: true, invite: { code: row.code, expiresAt: row.expires_at ?? null } });
+    } catch (error: any) {
+      return res.status(503).json({ success: false, code: "invite_failed", message: error?.message ?? "The invite was not created." });
+    }
+  });
+
   // Blocked senders: the list a guardian keeps for someone they watch.
   //
   // The table has been in the schema since the first migration and nothing has
@@ -2850,7 +3012,21 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // the wrong hands is not enough to attach an account.
       if (code) {
         const { data, error } = await asUser.rpc("accept_family_invite", { p_token: code });
-        if (error) throw error;
+        if (error) {
+          // The database answers every way an invite can fail with one sentence,
+          // on purpose: a stranger holding a guessed code must not learn from the
+          // reply whether that code exists. The person who holds the code still
+          // needs to know what to do about it, so the reason is read here, from
+          // the invite itself, after the attempt has already been counted by the
+          // function's own limiter. Nothing is decided here - the link is still
+          // the database's call, and this only picks the sentence.
+          const reason = await inviteFailureReason(getSupabaseAdmin(), code, String((user as any)?.email ?? "").toLowerCase());
+          if (reason) {
+            console.error("[Sussbury Family Link]:", error.message, reason);
+            return res.status(422).json({ success: false, code: reason, message: "This invite is not usable." });
+          }
+          throw error;
+        }
         const row = (Array.isArray(data) ? data[0] : data) as { guardian_id?: string; guardian_name?: string } | null;
         return res.json({
           success: true,
@@ -3033,19 +3209,51 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     if (!user) return;
     const fullName = String(req.body?.fullName ?? "").trim().slice(0, 80);
     const phone = String(req.body?.phone ?? "").trim().slice(0, 24);
-    if (!fullName) {
+    // Agreeing to the terms is a fact about the account, so it is written by the
+    // server. The browser cannot write it: authenticated holds no table-level
+    // update on profiles, only the full_name column, and a write from the client
+    // fails without saying so.
+    const acceptTerms = req.body?.acceptTerms === true;
+    if (!fullName && !acceptTerms) {
       return res.status(400).json({ success: false, code: "name_required", message: "A name is required." });
     }
-    if (phone && !/^\+?[0-9\s().-]{6,24}$/.test(phone)) {
+    if (fullName && phone && !/^\+?[0-9\s().-]{6,24}$/.test(phone)) {
       return res.status(400).json({ success: false, code: "phone_invalid", message: "That phone number is not readable." });
     }
     try {
-      const { error } = await getSupabaseAdmin()
+      const supabase = getSupabaseAdmin();
+      const patch: Record<string, unknown> = {};
+      if (fullName) {
+        patch.full_name = fullName;
+        patch.phone = phone || null;
+      }
+      if (acceptTerms) {
+        // The first acceptance is the one that counts. A second tap, or the same
+        // person on another device, does not move the date.
+        const { data: current } = await supabase
+          .from("profiles")
+          .select("terms_accepted_at")
+          .eq("id", user.id)
+          .maybeSingle();
+        const already = (current as { terms_accepted_at?: string | null } | null)?.terms_accepted_at ?? null;
+        if (!already) patch.terms_accepted_at = new Date().toISOString();
+      }
+      if (Object.keys(patch).length) {
+        const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
+        if (error) throw new Error(error.message);
+      }
+      const { data: row } = await supabase
         .from("profiles")
-        .update({ full_name: fullName, phone: phone || null })
-        .eq("id", user.id);
-      if (error) throw new Error(error.message);
-      return res.json({ success: true, fullName, phone: phone || null });
+        .select("full_name, phone, terms_accepted_at")
+        .eq("id", user.id)
+        .maybeSingle();
+      const saved = (row ?? {}) as { full_name?: string | null; phone?: string | null; terms_accepted_at?: string | null };
+      return res.json({
+        success: true,
+        fullName: saved.full_name ?? (fullName || null),
+        phone: saved.phone ?? (phone || null),
+        termsAcceptedAt: saved.terms_accepted_at ?? null,
+      });
     } catch (error: any) {
       console.error("[Sussbury Profile]:", error?.message || error);
       return res.status(503).json({ success: false, code: "profile_failed", message: "The profile did not save." });

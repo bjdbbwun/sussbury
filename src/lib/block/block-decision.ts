@@ -56,7 +56,22 @@ export const SUPPORTING_SIGNALS: RiskSignalCode[] = ['reports', 'network', 'doma
 
 export type BlockBand = 'pass' | 'warn' | 'block';
 
-export type ConclusiveEvidence = 'impersonated_official' | 'known_template' | 'reported_network';
+export type ConclusiveEvidence =
+  | 'impersonated_official'
+  | 'known_template'
+  | 'reported_network'
+  | 'authoritative_listing';
+
+/**
+ * Evidence that blocks without anything else agreeing.
+ *
+ * A listing by a body that investigates and publishes what it found is not a
+ * measurement and not a resemblance: it is a finding, and waiting for a second
+ * signal would mean a host a national CERT has published stays reachable
+ * because its certificate happened to be old. The person still sees the reason
+ * and can still undo it, and a correction or a saved contact still wins.
+ */
+export const AUTHORITATIVE_EVIDENCE: ConclusiveEvidence[] = ['authoritative_listing'];
 
 export interface DecisionInput {
   /** The 0..100 from scoreRisk. */
@@ -83,6 +98,7 @@ export type DecisionReason =
   | 'no_conclusive_evidence'
   | 'single_signal'
   | 'conclusive'
+  | 'authoritative_listing'
   | 'user_level';
 
 export interface BlockDecision {
@@ -131,6 +147,12 @@ export function decide(input: DecisionInput): BlockDecision {
     };
   }
 
+  // A finding by an authoritative body blocks at any level except the person's
+  // own "never block" setting, which is theirs to make.
+  if (rules.blockAt !== null && evidence.some((item) => AUTHORITATIVE_EVIDENCE.includes(item))) {
+    return { band: 'block', autoBlock: true, evidence, reason: 'authoritative_listing', level };
+  }
+
   const band = bandOf(input.score, level);
 
   // At the default level, conclusive evidence plus one measured fact behind it
@@ -175,6 +197,8 @@ export interface BlockRecord {
   evidence: ConclusiveEvidence[];
   signals: RiskSignalCode[];
   level: BlockingLevel;
+  /** The feed that made the finding, when the evidence came from one. */
+  evidenceSource?: string | null;
   /** Whether the algorithm blocked it or the person did. */
   source: 'algorithm' | 'manual';
   blockedAt: string;
@@ -187,7 +211,7 @@ export function blockedFrom(
   score: number,
   decision: BlockDecision,
   at: string,
-  details: { category?: string | null; signals?: RiskSignalCode[] } = {},
+  details: { category?: string | null; signals?: RiskSignalCode[]; evidenceSource?: string | null } = {},
 ): BlockRecord | null {
   if (!decision.autoBlock) return null;
   return {
@@ -195,6 +219,7 @@ export function blockedFrom(
     score: clampScore(score),
     category: details.category ?? null,
     evidence: decision.evidence,
+    evidenceSource: details.evidenceSource ?? null,
     signals: details.signals ?? [],
     level: decision.level,
     source: 'algorithm',

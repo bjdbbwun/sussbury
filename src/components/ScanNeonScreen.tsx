@@ -61,13 +61,13 @@ interface Answer {
 // The word under the preview: what was checked. A wallet address is not a
 // message, and a picture is not a message either: the server records both, and
 // the card says the same word the history row says.
-const KIND_WORD: Record<string, { url: string; message: string; file: string; wallet: string; image: string }> = {
-  Arabic: { url: 'رابط', message: 'رسالة', file: 'ملف', wallet: 'محفظة', image: 'صورة' },
-  English: { url: 'Link', message: 'Message', file: 'File', wallet: 'Wallet', image: 'Picture' },
-  French: { url: 'Lien', message: 'Message', file: 'Fichier', wallet: 'Portefeuille', image: 'Image' },
-  German: { url: 'Link', message: 'Nachricht', file: 'Datei', wallet: 'Wallet', image: 'Bild' },
-  Spanish: { url: 'Enlace', message: 'Mensaje', file: 'Archivo', wallet: 'Cartera', image: 'Imagen' },
-  Dutch: { url: 'Link', message: 'Bericht', file: 'Bestand', wallet: 'Wallet', image: 'Afbeelding' },
+const KIND_WORD: Record<string, { url: string; message: string; file: string; wallet: string; image: string; phone: string }> = {
+  Arabic: { url: 'رابط', message: 'رسالة', file: 'ملف', wallet: 'محفظة', image: 'صورة', phone: 'رقم' },
+  English: { url: 'Link', message: 'Message', file: 'File', wallet: 'Wallet', image: 'Picture', phone: 'Number' },
+  French: { url: 'Lien', message: 'Message', file: 'Fichier', wallet: 'Portefeuille', image: 'Image', phone: 'Numéro' },
+  German: { url: 'Link', message: 'Nachricht', file: 'Datei', wallet: 'Wallet', image: 'Bild', phone: 'Nummer' },
+  Spanish: { url: 'Enlace', message: 'Mensaje', file: 'Archivo', wallet: 'Cartera', image: 'Imagen', phone: 'Número' },
+  Dutch: { url: 'Link', message: 'Bericht', file: 'Bestand', wallet: 'Wallet', image: 'Afbeelding', phone: 'Nummer' },
 };
 
 const LANG_CODE: Record<string, string> = { English: 'en', Arabic: 'ar', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
@@ -86,16 +86,16 @@ function looksLikeUrl(value: string): boolean {
 }
 
 /** The type word the card shows, taken from what the server recorded. */
-function metaKindOf(contentType: unknown, fallback: 'url' | 'message' | 'wallet' | 'image'): 'url' | 'message' | 'wallet' | 'image' {
-  if (contentType === 'url' || contentType === 'message' || contentType === 'image') return contentType;
+function metaKindOf(contentType: unknown, fallback: 'url' | 'message' | 'wallet' | 'image' | 'phone'): 'url' | 'message' | 'wallet' | 'image' | 'phone' {
+  if (contentType === 'url' || contentType === 'message' || contentType === 'image' || contentType === 'phone') return contentType;
   if (contentType === 'crypto_wallet') return 'wallet';
   return fallback;
 }
 
 // The sentence under the verdict names what was checked. A message read as a
 // link told its reader «هذا الرابط» about a text message.
-const lineTable = (kind: 'url' | 'wallet' | 'message' | 'image' | 'file', language: Language) =>
-  kind === 'message' ? messageVerdictLine[language] : verdictLine[language];
+const lineTable = (kind: 'url' | 'wallet' | 'message' | 'image' | 'file' | 'phone', language: Language) =>
+  kind === 'message' || kind === 'phone' ? messageVerdictLine[language] : verdictLine[language];
 
 export function ScanNeonScreen({
   language,
@@ -127,7 +127,7 @@ export function ScanNeonScreen({
 }) {
   const copy = copyFor(language);
   // The word under the preview: a link, a message, a wallet or a picture.
-  const word = (kind: 'url' | 'message' | 'file' | 'wallet' | 'image') => (KIND_WORD[language] ?? KIND_WORD.English)[kind];
+  const word = (kind: 'url' | 'message' | 'file' | 'wallet' | 'image' | 'phone') => (KIND_WORD[language] ?? KIND_WORD.English)[kind];
   const [field, setField] = useState('');
   // Optional, and it never leaves the request: the server keeps the verdict and
   // the signals, never this.
@@ -177,7 +177,10 @@ export function ScanNeonScreen({
         setError(copy.needAuth);
         return;
       }
-      const kind = isUrl ? 'url' : firstWalletAddress(value) ? 'wallet' : 'message';
+      // A bare phone number is a number check, not a one-line message: the
+      // registry is what we hold about it, and the card must say «رقم».
+      const looksLikeNumber = /^[+]?[\d\s()-]{6,20}$/.test(value.trim()) && (value.replace(/\D/g, '').length >= 6);
+      const kind = isUrl ? 'url' : firstWalletAddress(value) ? 'wallet' : looksLikeNumber ? 'phone' : 'message';
       const response = await fetch('/api/v1/scans/analyze', {
         method: 'POST',
         headers,
@@ -267,7 +270,7 @@ export function ScanNeonScreen({
         riskLevel,
         score,
         content: value,
-        kind: isUrl ? 'url' : kind === 'wallet' ? 'wallet' : 'message',
+        kind: isUrl ? 'url' : kind === 'wallet' ? 'wallet' : kind === 'phone' ? 'phone' : 'message',
         model: typeof payload?.scan?.aiModel === 'string' ? payload.scan.aiModel : 'rules-only',
         signalCodes: signals.map((signal: { code?: string }) => String(signal?.code ?? '')).filter(Boolean),
         verified: isVerifiedDomain(signals),

@@ -29,6 +29,7 @@ import { staggerStyle } from '../../lib/motion';
 import { BlockingPanel } from './BlockingPanel';
 import { JoinCircle } from './JoinCircle';
 import { FacesRow } from './FacesRow';
+import { InviteCard } from './InviteCard';
 import { MemberSheet } from './MemberSheet';
 import { EmptyState, ErrorState, OfflineState, SkeletonCard, isOffline } from './States';
 
@@ -124,6 +125,8 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
         <p className="text-[13px]" style={{ color: C.ink2 }}>{t.sub}</p>
         <p className="text-[12px]" style={{ color: C.ink3 }}>
           {t.membersOf.replace('{count}', String(members.length)).replace('{max}', String(FAMILY_MAX_MEMBERS))}
+          {' · '}
+          {t.membersOfHint}
         </p>
       </header>
 
@@ -147,11 +150,14 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
         }, {})}
         onSelect={(memberId) => setOpenMember(memberId)}
         onInvite={() => {
-          const field = document.querySelector<HTMLInputElement>('input[placeholder="' + t.joinPlaceholder + '"]');
+          const field = document.querySelector<HTMLInputElement>('input[placeholder="' + t.invitePlaceholder + '"]');
           field?.scrollIntoView({ block: 'center' });
           field?.focus();
         }}
       />
+
+      {/* Inviting someone: the sending side, and the codes that are still open. */}
+      <InviteCard language={language} onInvited={() => void refresh()} />
 
       {/* Joining a circle: the accepting side of an invite, in this app. */}
       <JoinCircle language={language} onJoined={() => void refresh()} />

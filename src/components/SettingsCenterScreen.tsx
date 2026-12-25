@@ -5,6 +5,7 @@
 // control that looks pressable and does nothing is worse than a line of text.
 
 import { useState, type ReactNode } from 'react';
+import { getAuthHeaders } from '../lib/api';
 import { Icon } from './system/Icon';
 import { isRtl, LANGUAGES, type Language } from '../i18n';
 
@@ -22,6 +23,13 @@ const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en', French: 'fr', 
 
 const COPY: Record<Lang, Record<string, string>> = {
   ar: {
+    editProfile: 'تعديل الاسم والهاتف',
+    nameLabel: 'الاسم',
+    phoneLabel: 'الهاتف',
+    saveProfile: 'حفظ',
+    savedProfile: 'حُفظ',
+    nameMissing: 'اكتب اسمك أولًا.',
+    saveFailed: 'تعذّر الحفظ. أعد المحاولة.',
     account: 'الحساب',
     language: 'اللغة',
     appearance: 'المظهر',
@@ -44,9 +52,17 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'تم التغيير.',
     failed: 'لم يتم التغيير. تحقق من كلمة المرور الجديدة.',
     deleteAccount: 'حذف الحساب',
+    termsAcceptedOn: 'وافقت على الشروط في',
     exportCsv: 'تصدير السجل CSV',
   },
   en: {
+    editProfile: 'Edit name and phone',
+    nameLabel: 'Name',
+    phoneLabel: 'Phone',
+    saveProfile: 'Save',
+    savedProfile: 'Saved',
+    nameMissing: 'Write your name first.',
+    saveFailed: 'Could not save. Try again.',
     account: 'Account',
     language: 'Language',
     appearance: 'Appearance',
@@ -69,9 +85,17 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Changed.',
     failed: 'Not changed. Check the new password.',
     deleteAccount: 'Delete account',
+    termsAcceptedOn: 'Accepted the terms on',
     exportCsv: 'Export history as CSV',
   },
   fr: {
+    editProfile: 'Modifier le nom et le téléphone',
+    nameLabel: 'Nom',
+    phoneLabel: 'Téléphone',
+    saveProfile: 'Enregistrer',
+    savedProfile: 'Enregistré',
+    nameMissing: 'Écrivez d’abord votre nom.',
+    saveFailed: 'L’enregistrement a échoué. Réessayez.',
     account: 'Compte',
     language: 'Langue',
     appearance: 'Apparence',
@@ -94,9 +118,17 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Modifié.',
     failed: 'Non modifié. Vérifiez le nouveau mot de passe.',
     deleteAccount: 'Supprimer le compte',
+    termsAcceptedOn: 'Conditions acceptées le',
     exportCsv: 'Exporter l’historique en CSV',
   },
   es: {
+    editProfile: 'Editar nombre y teléfono',
+    nameLabel: 'Nombre',
+    phoneLabel: 'Teléfono',
+    saveProfile: 'Guardar',
+    savedProfile: 'Guardado',
+    nameMissing: 'Escribe primero tu nombre.',
+    saveFailed: 'No se pudo guardar. Inténtalo de nuevo.',
     account: 'Cuenta',
     language: 'Idioma',
     appearance: 'Apariencia',
@@ -119,9 +151,17 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Cambiado.',
     failed: 'No se cambió. Revisa la contraseña nueva.',
     deleteAccount: 'Eliminar la cuenta',
+    termsAcceptedOn: 'Términos aceptados el',
     exportCsv: 'Exportar el historial en CSV',
   },
   de: {
+    editProfile: 'Name und Telefon ändern',
+    nameLabel: 'Name',
+    phoneLabel: 'Telefon',
+    saveProfile: 'Speichern',
+    savedProfile: 'Gespeichert',
+    nameMissing: 'Schreib zuerst deinen Namen.',
+    saveFailed: 'Speichern war nicht möglich. Versuch es erneut.',
     account: 'Konto',
     language: 'Sprache',
     appearance: 'Darstellung',
@@ -144,9 +184,17 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Geändert.',
     failed: 'Nicht geändert. Prüf das neue Passwort.',
     deleteAccount: 'Konto löschen',
+    termsAcceptedOn: 'Bedingungen akzeptiert am',
     exportCsv: 'Verlauf als CSV exportieren',
   },
   nl: {
+    editProfile: 'Naam en telefoon wijzigen',
+    nameLabel: 'Naam',
+    phoneLabel: 'Telefoon',
+    saveProfile: 'Opslaan',
+    savedProfile: 'Opgeslagen',
+    nameMissing: 'Schrijf eerst je naam.',
+    saveFailed: 'Opslaan lukte niet. Probeer het opnieuw.',
     account: 'Account',
     language: 'Taal',
     appearance: 'Weergave',
@@ -169,6 +217,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     saved: 'Gewijzigd.',
     failed: 'Niet gewijzigd. Controleer het nieuwe wachtwoord.',
     deleteAccount: 'Account verwijderen',
+    termsAcceptedOn: 'Voorwaarden geaccepteerd op',
     exportCsv: 'Geschiedenis als CSV exporteren',
   },
 };
@@ -178,13 +227,15 @@ export interface SettingsCenterProps {
   theme: 'light' | 'dark';
   onTheme: (theme: 'light' | 'dark') => void;
   onLanguage: (language: Language) => void;
-  profile: { full_name?: string | null } | null;
+  profile: { full_name?: string | null; phone?: string | null; terms_accepted_at?: string | null } | null;
   email: string;
   onNotifications: () => void;
   onFamily: () => void;
   onReports: () => void;
   onAbout: () => void;
   onRadar: () => void;
+  /** Called after the name or the phone is saved, so the shell can refresh it. */
+  onProfileSaved?: () => void;
   onExport: () => void;
   onSignOut: () => void;
   onChangePassword: (next: string) => Promise<boolean>;
@@ -193,9 +244,45 @@ export interface SettingsCenterProps {
 
 export function SettingsCenterScreen({
   language, theme, onTheme, onLanguage, profile, email, onNotifications, onFamily, onReports, onAbout,
-  onExport, onSignOut, onChangePassword, onDeleteAccount, onRadar,
+  onExport, onSignOut, onChangePassword, onDeleteAccount, onRadar, onProfileSaved,
 }: SettingsCenterProps) {
   const t = COPY[LANG[language] ?? 'ar'];
+  const [editing, setEditing] = useState(false);
+  const [draftName, setDraftName] = useState(profile?.full_name ?? '');
+  const [draftPhone, setDraftPhone] = useState((profile as { phone?: string | null } | null)?.phone ?? '');
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  // The name and the phone are the person's own, and onboarding was the only
+  // place they existed. A phone matters twice over: invites are by number.
+  const saveProfile = async () => {
+    setProblem(null);
+    setNotice(null);
+    if (!draftName.trim()) {
+      setProblem(t.nameMissing);
+      return;
+    }
+    setSaving(true);
+    try {
+      const response = await fetch('/api/v1/profile', {
+        method: 'POST',
+        headers: { ...(await getAuthHeaders()), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: draftName.trim(), phone: draftPhone.trim() }),
+      });
+      if (!response.ok) {
+        setProblem(t.saveFailed);
+        return;
+      }
+      setNotice(t.savedProfile);
+      setEditing(false);
+      onProfileSaved?.();
+    } catch {
+      setProblem(t.saveFailed);
+    } finally {
+      setSaving(false);
+    }
+  };
   const rtl = isRtl(language);
   const chevronName = rtl ? 'chevron_left' : 'arrow_forward';
   // What the notifications row says about itself: the browser's own answer, not
@@ -231,6 +318,21 @@ export function SettingsCenterScreen({
     </button>
   );
 
+  // The date the person agreed to the terms, read back from the server. A second
+  // device sees the same date, which is the whole point of keeping it there.
+  const acceptedAt = (profile as { terms_accepted_at?: string | null } | null)?.terms_accepted_at ?? null;
+  let acceptedOn: string | null = null;
+  if (acceptedAt) {
+    const when = new Date(acceptedAt);
+    if (!Number.isNaN(when.getTime())) {
+      try {
+        acceptedOn = new Intl.DateTimeFormat(LANG[language] ?? 'ar', { dateStyle: 'medium' }).format(when);
+      } catch {
+        acceptedOn = when.toISOString().slice(0, 10);
+      }
+    }
+  }
+
   return (
     <div className="space-y-4 pb-6" style={{ color: C.ink }}>
       <section className="flex items-center gap-3 rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
@@ -241,6 +343,49 @@ export function SettingsCenterScreen({
           <span className="block truncate text-[15px] font-semibold">{profile?.full_name ?? t.account}</span>
           <span className="block truncate text-[12px]" style={{ color: C.ink3 }} dir="ltr">{email}</span>
         </span>
+      </section>
+
+      {acceptedOn ? (
+        <p className="-mt-1 px-1 text-[11.5px]" style={{ color: C.ink3 }}>
+          {t.termsAcceptedOn} <span>{acceptedOn}</span>
+        </p>
+      ) : null}
+
+      <section className="rounded-[20px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+        <button type="button" onClick={() => setEditing((open) => !open)} className="flex w-full items-center justify-between gap-2 text-start">
+          <span className="text-[14px]" style={{ color: C.ink }}>{t.editProfile}</span>
+          <Icon name={editing ? 'close' : 'edit'} size={16} color={C.ink3} />
+        </button>
+        {editing ? (
+          <div className="mt-3 space-y-2">
+            <input
+              value={draftName}
+              onChange={(event) => setDraftName(event.target.value)}
+              placeholder={t.nameLabel}
+              className="w-full rounded-[12px] px-3 py-2 text-[13px] outline-none"
+              style={{ background: 'var(--surface-2)', border: `1px solid ${C.line}`, color: C.ink }}
+            />
+            <input
+              dir="ltr"
+              value={draftPhone}
+              onChange={(event) => setDraftPhone(event.target.value)}
+              placeholder={t.phoneLabel}
+              className="w-full rounded-[12px] px-3 py-2 text-[13px] outline-none"
+              style={{ background: 'var(--surface-2)', border: `1px solid ${C.line}`, color: C.ink }}
+            />
+            <button
+              type="button"
+              onClick={() => void saveProfile()}
+              disabled={saving}
+              className="w-full rounded-[12px] py-2 text-[13px] font-medium"
+              style={{ background: 'var(--accent)', color: 'var(--on-accent, #fff)', opacity: saving ? 0.6 : 1 }}
+            >
+              {t.saveProfile}
+            </button>
+          </div>
+        ) : null}
+        {problem ? <p className="mt-1 text-[11.5px]" style={{ color: 'var(--danger-ink)' }}>{problem}</p> : null}
+        {notice ? <p className="mt-1 text-[11.5px]" style={{ color: 'var(--accent)' }}>{notice}</p> : null}
       </section>
 
       <section className="overflow-hidden rounded-[20px]" style={{ background: C.surface, border: `1px solid ${C.line}` }}>

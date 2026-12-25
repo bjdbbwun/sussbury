@@ -59,7 +59,9 @@ test('the analyze path reads the flag and writes the type through one function',
   // Twelve now: the dead-domain answer writes a row of its own and echoes it,
   // and the named-impersonation answer does the same, so four row/reply pairs
   // past the message path all go through the one function as every other row.
-  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 12);
+  // Thirteen: the phone check answers with the same function, so a number row
+  // and a number reply cannot disagree either.
+  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 13);
   assert.match(appSource, /buildMessageHistoryRow\(\{[\s\S]{0,400}?fromPicture,/, 'the message row does not carry the picture flag');
   // No response may hardcode a type again.
   assert.equal(/contentType: "/.test(appSource), false, 'a response still hardcodes a contentType');

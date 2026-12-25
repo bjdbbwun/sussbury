@@ -843,15 +843,39 @@ export default function App() {
   // this device: a person who has been through it lands in the app, and a new
   // account on the same device still meets it.
   const [onboarded, setOnboarded] = useState(true);
+  // The server is the record of the agreement, so a second device does not ask
+  // again: the profile row carries terms_accepted_at, and its presence is the
+  // answer. The device flag stays as the local memory of everything else.
+  const termsAccepted = Boolean((profile as { terms_accepted_at?: string | null } | null)?.terms_accepted_at);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   useEffect(() => {
     if (!user?.id) return setOnboarded(true);
+    // Wait for the row before deciding, or a second device meets the onboarding
+    // for the moment the request takes and then loses it again.
+    if (!profileLoaded) return;
+    if (termsAccepted) return setOnboarded(true);
     try {
       setOnboarded(window.localStorage.getItem(`sussbury_onboarding_v1_${user.id}`) === 'done');
     } catch {
       setOnboarded(true);
     }
-  }, [user?.id]);
+  }, [user?.id, termsAccepted, profileLoaded]);
+  const refreshProfile = () => {
+    if (!user?.id) return;
+    supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .single()
+      .then(({ data }) => {
+        setProfile(data);
+        setProfileLoaded(true);
+      });
+  };
   const finishOnboarding = () => {
+    // The agreement was just written by the server, so the row is read again:
+    // the profile screen shows the date without a reload.
+    refreshProfile();
     if (user?.id) {
       try {
         window.localStorage.setItem(`sussbury_onboarding_v1_${user.id}`, 'done');
@@ -883,9 +907,13 @@ export default function App() {
         .select('*')
         .eq('id', user.id)
         .single()
-        .then(({ data }) => setProfile(data));
+        .then(({ data }) => {
+          setProfile(data);
+          setProfileLoaded(true);
+        });
     } else {
       setProfile(null);
+      setProfileLoaded(false);
     }
   }, [user]);
 

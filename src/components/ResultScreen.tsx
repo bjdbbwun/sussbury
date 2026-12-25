@@ -44,7 +44,7 @@ const WORD: Record<string, { title: string; reasons: string; actions: string; ag
 // What to do next follows the thing that was checked, from the same kind the
 // server recorded. A message read as a link told its reader «لا تفتح الرابط»
 // about a text that had no link in it.
-type Kind = 'url' | 'message' | 'wallet' | 'image';
+type Kind = 'url' | 'message' | 'wallet' | 'image' | 'phone';
 const ACTIONS: Record<'url' | 'message', Record<string, Record<Tone, string[]>>> = {
   url: {
     ar: {
@@ -298,8 +298,8 @@ export function ResultScreen({
           <button
             type="button"
             onClick={onShare}
-            className="mt-2.5 w-full text-[13px]"
-            style={{ background: 'transparent', color: 'var(--nb-muted)', height: 40 }}
+            className="mt-2.5 w-full text-[13px] font-medium"
+            style={{ background: 'transparent', border: '1px solid var(--nb-border)', color: 'var(--nb-text)', height: 44, borderRadius: 'var(--r-field)' }}
           >
             {t.share}
           </button>

@@ -70,6 +70,11 @@ export interface SignalFacts {
   officialChannel?: boolean | null;
   /** Age of the domain the message carries, in days. */
   domainAgeDays?: number | null;
+  /**
+   * The authoritative feed that listed this host, when one did. The name is kept
+   * so the block can say which body made the finding instead of "a list".
+   */
+  authoritativeFeed?: string | null;
 }
 
 function unit(value: unknown): number {
@@ -167,6 +172,12 @@ export function conclusiveEvidence(facts: SignalFacts): ConclusiveEvidence[] {
   if (facts.claimsInstitution === true && facts.officialChannel === false) {
     evidence.push('impersonated_official');
   }
+  // A CERT listing a host is a finding by the body whose job it is to make it,
+  // so it is evidence in its own right. A community feed never reaches here:
+  // the route only sets this from an authoritative feed.
+  if (facts.authoritativeFeed) {
+    evidence.push('authoritative_listing');
+  }
   return evidence;
 }
 
@@ -195,6 +206,11 @@ export interface LinkScanFacts {
   officialChannel?: boolean | null;
   campaignSize?: number | null;
   feedHit?: boolean | null;
+  /**
+   * The authoritative feed that listed this host, when one did. The name is kept
+   * so the block can say which body made the finding instead of "a list".
+   */
+  authoritativeFeed?: string | null;
 }
 
 export function fromLinkScan(facts: LinkScanFacts): SignalFacts {
@@ -204,6 +220,7 @@ export function fromLinkScan(facts: LinkScanFacts): SignalFacts {
     officialChannel: facts.officialChannel ?? null,
     networkSize: facts.campaignSize ?? null,
     feedHit: facts.feedHit ?? null,
+    authoritativeFeed: facts.authoritativeFeed ?? null,
   };
 
   if (facts.domainAge && facts.domainAge.status === 'known' && typeof facts.domainAge.ageDays === 'number') {

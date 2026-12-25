@@ -19,6 +19,14 @@ export const LATIN_MODEL = 'fra+eng';
 /** A reading this confident does not need the other model tried. */
 export const GOOD_ENOUGH = 70;
 
+/**
+ * How far ahead the Latin reading has to be before the Arabic one is treated as
+ * a misread. Measured: an Arabic message reads 82 against 48, a French one 45
+ * against 94, a Latin parcel message 42 against 95. Twenty points separates the
+ * misreads from the readings.
+ */
+export const LATIN_WINS_BY = 20;
+
 export interface ReadResult {
   text: string;
   model: string;
@@ -205,7 +213,20 @@ export function mergeReadings(arabic: ReadResult, latin: ReadResult): ReadResult
   const arabicText = dropMangledLines(cleanOcrText(arabic.text));
   const latinText = cleanOcrText(latin.text);
   const arabicWords = arabicText.split(/\s+/).filter(Boolean).length;
+  const latinWords = latinText.split(/\s+/).filter(Boolean).length;
   if (arabicWords < 2) return { ...latin, text: latinText };
+
+  // A Latin message read by the Arabic model comes back as Arabic-looking
+  // gibberish, and the merge used to keep it because the gibberish was still
+  // "words": a parcel message measured 42 for the Arabic model against 95 for
+  // the Latin one, and the card showed the gibberish with the link underneath.
+  // When one model is this much more sure of itself, the other reading is a
+  // misread and the whole reading is the confident one. The gap is wide on
+  // purpose: an Arabic message reads 82 against 48 for the Latin model, so the
+  // Arabic side keeps its own messages with room to spare.
+  if (latinWords >= 2 && latin.confidence >= arabic.confidence + LATIN_WINS_BY) {
+    return { ...latin, text: latinText };
+  }
 
   const have = arabicText.toLowerCase().replace(/[\s\u200e\u200f]/g, '');
   const add: string[] = [];

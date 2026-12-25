@@ -46,6 +46,7 @@ export interface FamilyCopy {
   evTemplate: string;
   evNetwork: string;
   evOfficial: string;
+  evAuthoritative: string;   // «مُدرج على قائمة {feed}»
   invalidNumber: string;
   levelRule: string;        // «يُحجب الرقم عندما تتجاوز درجته {score} من 100 مع دليل قاطع.»
   savedNote: string;
@@ -55,6 +56,10 @@ export interface FamilyCopy {
   joinAction: string;
   joinWorking: string;
   joinWrong: string;
+  joinNotFound: string;
+  joinUsed: string;
+  joinExpired: string;
+  joinOtherAccount: string;
   joinAlready: string;
   joinSelf: string;
   joinNotGuardian: string;
@@ -64,10 +69,26 @@ export interface FamilyCopy {
   statusProtected: string;
   statusAttention: string;
   statusNotSet: string;
+  statusJoined: string;
+  membersOfHint: string;
+  blockingWhereNote: string;
   facesInvite: string;
   sheetClose: string;
   stateRetry: string;
   stateOffline: string;
+  inviteTitle: string;
+  inviteSub: string;
+  invitePlaceholder: string;
+  inviteAction: string;
+  inviteWorking: string;
+  inviteMissing: string;
+  inviteFailed: string;
+  inviteOwnAccount: string;
+  inviteCodeLabel: string;
+  inviteCopy: string;
+  inviteCopied: string;
+  invitePending: string;
+  inviteHintLine: string;
   checkWithMeTitle: string;
   checkWithMeSub: string;
   checkWithMePick: string;
@@ -93,6 +114,22 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    blockingWhereNote: 'هذه اللائحة سجل على الويب. الحجب الفعلي للمكالمات والرسائل يجري في تطبيق الهاتف.',
+    statusJoined: 'انضم حديثًا',
+    membersOfHint: 'الحد الأقصى خمسة أفراد في الدائرة.',
+    inviteTitle: 'دعوة فرد إلى الدائرة',
+    inviteSub: 'اكتب رقم هاتفه أو بريده، وسيصلك رمز تعطيه له ليقبل الدعوة.',
+    invitePlaceholder: 'رقم الهاتف أو البريد',
+    inviteAction: 'دعوة',
+    inviteWorking: 'جارٍ الإنشاء…',
+    inviteMissing: 'اكتب رقمًا أو بريدًا أولًا.',
+    inviteFailed: 'تعذّر إنشاء الدعوة الآن. أعد المحاولة.',
+    inviteOwnAccount: 'لا يمكنك دعوة حسابك نفسه.',
+    inviteCodeLabel: 'الرمز الذي تعطيه له',
+    inviteCopy: 'انسخ',
+    inviteCopied: 'نُسخ',
+    invitePending: 'دعوات لم تُقبل بعد',
+    inviteHintLine: 'الدعوة صالحة سبعة أيام، ويُقبل الرمز مرة واحدة من حساب صاحب الرقم أو البريد.',
     stateRetry: 'أعد المحاولة',
     stateOffline: 'لا يوجد اتصال الآن. آخر ما نعرفه معروض كما هو، والفحص لم يجرِ.',
     sheetClose: 'إغلاق',
@@ -106,6 +143,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'انضم',
     joinWorking: 'جارٍ التحقق…',
     joinWrong: 'الرمز غير صحيح أو انتهت صلاحيته.',
+    joinNotFound: 'لا يوجد رمز بهذا الشكل. تحقّق من الحروف ثم أعد المحاولة.',
+    joinUsed: 'هذا الرمز استُخدم من قبل. اطلب رمزًا جديدًا ممّن أرسله.',
+    joinExpired: 'انتهت صلاحية هذا الرمز. اطلب رمزًا جديدًا ممّن أرسله.',
+    joinOtherAccount: 'هذا الرمز أُرسل إلى حساب آخر. سجّل الدخول بالحساب الذي وصل إليه الرمز.',
     joinAlready: 'هذا الحساب مرتبط بدائرة بالفعل.',
     joinSelf: 'لا يمكن ربط حسابك بحسابك.',
     joinNotGuardian: 'هذه الدعوة ليست دعوة وليّ.',
@@ -132,6 +173,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'قالب معروف',
     evNetwork: 'شبكة أرقام مبلَّغ عنها',
     evOfficial: 'انتحال مؤسسة',
+    evAuthoritative: 'مُدرج على قائمة {feed}',
     invalidNumber: 'أدخل رقمًا صحيحًا.',
     levelRule: 'يُحجب الرقم عندما تتجاوز درجته {score} من 100، مع دليل قاطع.',
     savedNote: 'الحجب محفوظ على هذا الجهاز.',
@@ -177,6 +219,22 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    blockingWhereNote: 'This list is the record on the web. Calls and messages are actually blocked in the phone app.',
+    statusJoined: 'Just joined',
+    membersOfHint: 'A circle holds up to five people.',
+    inviteTitle: 'Invite someone to the circle',
+    inviteSub: 'Enter their number or address, and you will get a code to give them.',
+    invitePlaceholder: 'Phone number or email',
+    inviteAction: 'Invite',
+    inviteWorking: 'Creating…',
+    inviteMissing: 'Enter a number or an address first.',
+    inviteFailed: 'The invitation could not be created. Try again.',
+    inviteOwnAccount: 'You cannot invite your own account.',
+    inviteCodeLabel: 'The code to give them',
+    inviteCopy: 'Copy',
+    inviteCopied: 'Copied',
+    invitePending: 'Invitations not accepted yet',
+    inviteHintLine: 'An invitation lasts seven days, and the code is accepted once, from the account that owns the number or address.',
     stateRetry: 'Try again',
     stateOffline: 'There is no connection now. What we last knew is shown as it was, and the check did not run.',
     sheetClose: 'Close',
@@ -190,6 +248,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Join',
     joinWorking: 'Checking…',
     joinWrong: 'That code is wrong or has expired.',
+    joinNotFound: 'No code looks like that. Check the letters and try again.',
+    joinUsed: 'That code has already been used. Ask for a new one.',
+    joinExpired: 'That code has expired. Ask for a new one.',
+    joinOtherAccount: 'That code was sent to a different account. Sign in with the account that received it.',
     joinAlready: 'This account is already in a circle.',
     joinSelf: 'You cannot link your account to itself.',
     joinNotGuardian: 'This invitation is not a guardian invitation.',
@@ -216,6 +278,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Known template',
     evNetwork: 'Reported number network',
     evOfficial: 'Impersonating an institution',
+    evAuthoritative: 'Listed by {feed}',
     invalidNumber: 'Enter a valid number.',
     levelRule: 'A number is blocked when its score passes {score} of 100 with conclusive evidence.',
     savedNote: 'Blocks are kept on this device.',
@@ -261,6 +324,22 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    blockingWhereNote: 'Cette liste est le registre sur le web. Le blocage réel des appels et des messages se fait dans l’application du téléphone.',
+    statusJoined: 'Vient de rejoindre',
+    membersOfHint: 'Un cercle compte jusqu’à cinq personnes.',
+    inviteTitle: 'Inviter quelqu’un dans le cercle',
+    inviteSub: 'Saisissez son numéro ou son adresse, et vous recevrez un code à lui donner.',
+    invitePlaceholder: 'Numéro ou adresse e-mail',
+    inviteAction: 'Inviter',
+    inviteWorking: 'Création…',
+    inviteMissing: 'Saisissez d’abord un numéro ou une adresse.',
+    inviteFailed: 'L’invitation n’a pas pu être créée. Réessayez.',
+    inviteOwnAccount: 'Vous ne pouvez pas inviter votre propre compte.',
+    inviteCodeLabel: 'Le code à lui donner',
+    inviteCopy: 'Copier',
+    inviteCopied: 'Copié',
+    invitePending: 'Invitations pas encore acceptées',
+    inviteHintLine: 'Une invitation dure sept jours, et le code n’est accepté qu’une fois, depuis le compte qui possède le numéro ou l’adresse.',
     stateRetry: 'Réessayer',
     stateOffline: 'Pas de connexion. Ce que nous savions est affiché tel quel, et la vérification n’a pas eu lieu.',
     sheetClose: 'Fermer',
@@ -274,6 +353,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Rejoindre',
     joinWorking: 'Vérification…',
     joinWrong: 'Ce code est faux ou a expiré.',
+    joinNotFound: 'Aucun code ne ressemble à cela. Vérifiez les lettres et réessayez.',
+    joinUsed: 'Ce code a déjà été utilisé. Demandez-en un nouveau.',
+    joinExpired: 'Ce code a expiré. Demandez-en un nouveau.',
+    joinOtherAccount: 'Ce code a été envoyé à un autre compte. Connectez-vous avec le compte qui l’a reçu.',
     joinAlready: 'Ce compte fait déjà partie d’un cercle.',
     joinSelf: 'Vous ne pouvez pas lier votre compte à lui-même.',
     joinNotGuardian: 'Cette invitation n’est pas une invitation de tuteur.',
@@ -300,6 +383,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Modèle connu',
     evNetwork: 'Réseau de numéros signalés',
     evOfficial: 'Usurpation d’une institution',
+    evAuthoritative: 'Inscrit sur la liste de {feed}',
     invalidNumber: 'Saisissez un numéro valide.',
     levelRule: 'Un numéro est bloqué quand son score dépasse {score} sur 100 avec une preuve concluante.',
     savedNote: 'Les blocages sont conservés sur cet appareil.',
@@ -345,6 +429,22 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    blockingWhereNote: 'Esta lista es el registro en la web. El bloqueo real de llamadas y mensajes ocurre en la aplicación del teléfono.',
+    statusJoined: 'Se acaba de unir',
+    membersOfHint: 'Un círculo admite hasta cinco personas.',
+    inviteTitle: 'Invitar a alguien al círculo',
+    inviteSub: 'Escribe su número o su correo, y recibirás un código para dárselo.',
+    invitePlaceholder: 'Número o correo',
+    inviteAction: 'Invitar',
+    inviteWorking: 'Creando…',
+    inviteMissing: 'Escribe primero un número o un correo.',
+    inviteFailed: 'No se pudo crear la invitación. Inténtalo de nuevo.',
+    inviteOwnAccount: 'No puedes invitar a tu propia cuenta.',
+    inviteCodeLabel: 'El código que debes darle',
+    inviteCopy: 'Copiar',
+    inviteCopied: 'Copiado',
+    invitePending: 'Invitaciones aún sin aceptar',
+    inviteHintLine: 'Una invitación dura siete días, y el código se acepta una sola vez, desde la cuenta dueña del número o del correo.',
     stateRetry: 'Reintentar',
     stateOffline: 'No hay conexión. Se muestra lo último que sabíamos y la comprobación no se hizo.',
     sheetClose: 'Cerrar',
@@ -358,6 +458,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Unirse',
     joinWorking: 'Comprobando…',
     joinWrong: 'Ese código es incorrecto o ha caducado.',
+    joinNotFound: 'Ningún código es así. Revisa las letras e inténtalo otra vez.',
+    joinUsed: 'Ese código ya se usó. Pide uno nuevo.',
+    joinExpired: 'Ese código ha caducado. Pide uno nuevo.',
+    joinOtherAccount: 'Ese código se envió a otra cuenta. Entra con la cuenta que lo recibió.',
     joinAlready: 'Esta cuenta ya está en un círculo.',
     joinSelf: 'No puedes vincular tu cuenta consigo misma.',
     joinNotGuardian: 'Esta invitación no es una invitación de tutor.',
@@ -384,6 +488,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Plantilla conocida',
     evNetwork: 'Red de números denunciados',
     evOfficial: 'Suplantación de una institución',
+    evAuthoritative: 'Incluido en la lista de {feed}',
     invalidNumber: 'Introduce un número válido.',
     levelRule: 'El número se bloquea cuando su puntuación supera {score} de 100 con prueba concluyente.',
     savedNote: 'Los bloqueos se guardan en este dispositivo.',
@@ -429,6 +534,22 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    blockingWhereNote: 'Diese Liste ist der Nachweis im Web. Blockiert werden Anrufe und Nachrichten in der App auf dem Telefon.',
+    statusJoined: 'Gerade beigetreten',
+    membersOfHint: 'Ein Kreis fasst bis zu fünf Personen.',
+    inviteTitle: 'Jemanden in den Kreis einladen',
+    inviteSub: 'Gib die Nummer oder die Adresse ein, und du bekommst einen Code, den du weitergibst.',
+    invitePlaceholder: 'Nummer oder E-Mail',
+    inviteAction: 'Einladen',
+    inviteWorking: 'Wird erstellt…',
+    inviteMissing: 'Gib zuerst eine Nummer oder eine Adresse ein.',
+    inviteFailed: 'Die Einladung konnte nicht erstellt werden. Versuch es erneut.',
+    inviteOwnAccount: 'Du kannst dein eigenes Konto nicht einladen.',
+    inviteCodeLabel: 'Der Code für die andere Person',
+    inviteCopy: 'Kopieren',
+    inviteCopied: 'Kopiert',
+    invitePending: 'Noch nicht angenommene Einladungen',
+    inviteHintLine: 'Eine Einladung gilt sieben Tage, und der Code wird einmal angenommen, von dem Konto, dem die Nummer oder die Adresse gehört.',
     stateRetry: 'Erneut versuchen',
     stateOffline: 'Keine Verbindung. Was wir zuletzt wussten, steht unverändert da, und die Prüfung lief nicht.',
     sheetClose: 'Schließen',
@@ -442,6 +563,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Beitreten',
     joinWorking: 'Wird geprüft…',
     joinWrong: 'Dieser Code ist falsch oder abgelaufen.',
+    joinNotFound: 'So sieht kein Code aus. Prüfe die Buchstaben und versuche es erneut.',
+    joinUsed: 'Dieser Code wurde schon benutzt. Bitte um einen neuen.',
+    joinExpired: 'Dieser Code ist abgelaufen. Bitte um einen neuen.',
+    joinOtherAccount: 'Dieser Code wurde an ein anderes Konto geschickt. Melde dich mit dem Konto an, das ihn bekommen hat.',
     joinAlready: 'Dieses Konto ist bereits in einem Kreis.',
     joinSelf: 'Du kannst dein Konto nicht mit sich selbst verknüpfen.',
     joinNotGuardian: 'Diese Einladung ist keine Einladung als Betreuer.',
@@ -468,6 +593,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Bekannte Vorlage',
     evNetwork: 'Netz gemeldeter Nummern',
     evOfficial: 'Vortäuschen einer Institution',
+    evAuthoritative: 'Gelistet bei {feed}',
     invalidNumber: 'Gib eine gültige Nummer ein.',
     levelRule: 'Eine Nummer wird blockiert, wenn ihr Wert {score} von 100 überschreitet und ein eindeutiger Beleg vorliegt.',
     savedNote: 'Blockierungen bleiben auf diesem Gerät.',
@@ -513,6 +639,22 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    blockingWhereNote: 'Deze lijst is het overzicht op het web. Het blokkeren van oproepen en berichten gebeurt in de app op de telefoon.',
+    statusJoined: 'Net toegetreden',
+    membersOfHint: 'Een kring heeft plaats voor vijf personen.',
+    inviteTitle: 'Iemand uitnodigen voor de kring',
+    inviteSub: 'Voer het nummer of het adres in, en je krijgt een code om door te geven.',
+    invitePlaceholder: 'Nummer of e-mailadres',
+    inviteAction: 'Uitnodigen',
+    inviteWorking: 'Bezig met maken…',
+    inviteMissing: 'Voer eerst een nummer of een adres in.',
+    inviteFailed: 'De uitnodiging kon niet worden gemaakt. Probeer het opnieuw.',
+    inviteOwnAccount: 'Je kunt je eigen account niet uitnodigen.',
+    inviteCodeLabel: 'De code die je doorgeeft',
+    inviteCopy: 'Kopiëren',
+    inviteCopied: 'Gekopieerd',
+    invitePending: 'Uitnodigingen die nog niet zijn aangenomen',
+    inviteHintLine: 'Een uitnodiging geldt zeven dagen, en de code wordt één keer aangenomen, door het account dat het nummer of het adres bezit.',
     stateRetry: 'Opnieuw proberen',
     stateOffline: 'Geen verbinding. Wat we laatst wisten staat er ongewijzigd, en de controle liep niet.',
     sheetClose: 'Sluiten',
@@ -526,6 +668,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     joinAction: 'Deelnemen',
     joinWorking: 'Bezig met controleren…',
     joinWrong: 'Die code is onjuist of verlopen.',
+    joinNotFound: 'Zo ziet geen code eruit. Controleer de letters en probeer het opnieuw.',
+    joinUsed: 'Deze code is al gebruikt. Vraag een nieuwe.',
+    joinExpired: 'Deze code is verlopen. Vraag een nieuwe.',
+    joinOtherAccount: 'Deze code is naar een ander account gestuurd. Log in met het account dat hem heeft gekregen.',
     joinAlready: 'Dit account zit al in een kring.',
     joinSelf: 'Je kunt je account niet aan zichzelf koppelen.',
     joinNotGuardian: 'Deze uitnodiging is geen uitnodiging als begeleider.',
@@ -552,6 +698,7 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     evTemplate: 'Bekende sjabloon',
     evNetwork: 'Netwerk van gemelde nummers',
     evOfficial: 'Nabootsing van een instelling',
+    evAuthoritative: 'Vermeld door {feed}',
     invalidNumber: 'Voer een geldig nummer in.',
     levelRule: 'Een nummer wordt geblokkeerd als de score boven {score} van 100 komt met sluitend bewijs.',
     savedNote: 'Blokkades blijven op dit apparaat.',

@@ -378,3 +378,60 @@ test('the whole path: a fresh-domain parcel scam blocks, a doctor never does', (
   assert.equal(doctorDecision.autoBlock, false);
   assert.notEqual(doctorDecision.band, 'block');
 });
+
+// A host on a CERT's published list is a finding, not a hint. The score stays
+// where it was - a feed hit and a two-day certificate add up to 33 - so the test
+// is that the decision no longer depends on the score for this one case, and
+// that a community feed does not get the same treatment.
+test('an authoritative listing blocks on its own, under the score', () => {
+  const signals = { reports: 1, domainAge: 1 };
+  const scored = scoreRisk(signals);
+  assert.ok(scored.score < LEVEL_RULES.conclusive.blockAt!, 'the score is below the block band on purpose');
+  const decision = decide({
+    score: scored.score,
+    signalsUsed: scored.signalsUsed,
+    evidence: ['authoritative_listing'],
+    signals,
+  });
+  assert.equal(decision.band, 'block');
+  assert.equal(decision.autoBlock, true);
+  assert.equal(decision.reason, 'authoritative_listing');
+});
+
+test('a community feed hit alone still passes, and still only warns when it adds up', () => {
+  const signals = { reports: 1, domainAge: 1 };
+  const scored = scoreRisk(signals);
+  const decision = decide({ score: scored.score, signalsUsed: scored.signalsUsed, evidence: [], signals });
+  assert.equal(decision.autoBlock, false);
+  assert.equal(decision.band, 'pass');
+});
+
+test('the person can still say no to an authoritative listing', () => {
+  const corrected = decide({ score: 33, signalsUsed: 2, evidence: ['authoritative_listing'], corrected: true });
+  assert.equal(corrected.autoBlock, false);
+  assert.equal(corrected.reason, 'corrected');
+  const trusted = decide({ score: 33, signalsUsed: 2, evidence: ['authoritative_listing'], trustedContact: true });
+  assert.equal(trusted.autoBlock, false);
+  const never = decide({ score: 33, signalsUsed: 2, evidence: ['authoritative_listing'], level: 'warn_only' });
+  assert.equal(never.autoBlock, false);
+});
+
+test('only a named authoritative feed becomes conclusive evidence', () => {
+  const cert = conclusiveEvidence({ authoritativeFeed: 'cert_polska', feedHit: true });
+  assert.ok(cert.includes('authoritative_listing'));
+  const community = conclusiveEvidence({ authoritativeFeed: null, feedHit: true });
+  assert.equal(community.includes('authoritative_listing'), false);
+  // A community hit is still a report: it fills the reports signal and nothing more.
+  const signals = toSignals({ feedHit: true });
+  assert.equal(signals.reports, 1);
+});
+
+test('the block record keeps the feed that made the finding', () => {
+  const decision = decide({ score: 33, signalsUsed: 2, evidence: ['authoritative_listing'] });
+  const record = blockedFrom('frtkarahan.com', 33, decision, '2026-12-25T00:00:00.000Z', {
+    category: 'phishing',
+    evidenceSource: 'cert_polska',
+  });
+  assert.equal(record?.evidenceSource, 'cert_polska');
+  assert.deepEqual(record?.evidence, ['authoritative_listing']);
+});

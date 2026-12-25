@@ -45,10 +45,16 @@ export function BlockingPanel({ language }: { language: Language }) {
     saveBlockStore(next);
   }, []);
 
-  const evidenceWord = (evidence: ConclusiveEvidence): string =>
+  // A listing names the body that made it: "a list" is not a reason a person can
+  // weigh. The feed id comes from the block record, and the labels here are the
+  // same names the verdict card uses for those sources.
+  const FEED_NAME: Record<string, string> = { cert_polska: 'CERT Polska' };
+  const evidenceWord = (evidence: ConclusiveEvidence, feed?: string | null): string =>
     evidence === 'known_template' ? t.evTemplate
       : evidence === 'reported_network' ? t.evNetwork
-        : t.evOfficial;
+        : evidence === 'authoritative_listing'
+          ? t.evAuthoritative.replace('{feed}', FEED_NAME[String(feed ?? '')] ?? 'CERT Polska')
+          : t.evOfficial;
 
   const levelLabel = (level: BlockingLevel): string =>
     level === 'conclusive' ? t.levelConclusive : level === 'strict' ? t.levelStrict : t.levelWarnOnly;
@@ -118,6 +124,11 @@ export function BlockingPanel({ language }: { language: Language }) {
 
       <div>
         <p className="text-[12.5px] font-medium" style={{ color: C.ink }}>{t.blockListTitle}</p>
+        {/* A guardian must not read «الحجب» here and believe the family's calls
+            are being stopped: on the web this list is a record, and the phone
+            app is what actually blocks. Saying it once, plainly, is the honest
+            version of shipping it. */}
+        <p className="mt-0.5 text-[11px]" style={{ color: C.ink3 }}>{t.blockingWhereNote}</p>
         {active.length === 0 ? (
           <p className="mt-1 text-[12px]" style={{ color: C.ink2 }}>{t.noBlocks}</p>
         ) : (
@@ -141,7 +152,7 @@ export function BlockingPanel({ language }: { language: Language }) {
                 </p>
                 {record.evidence.length > 0 ? (
                   <p className="text-[11px]" style={{ color: C.ink3 }}>
-                    {t.evidenceLabel}: {record.evidence.map(evidenceWord).join('، ')}
+                    {t.evidenceLabel}: {record.evidence.map((item) => evidenceWord(item, record.evidenceSource)).join('، ')}
                   </p>
                 ) : null}
               </li>
