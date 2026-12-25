@@ -49,8 +49,8 @@
     <string name="check_messageverdictline__unknown">No pudimos leer este mensaje. No respondas y no compartas ningún código.</string>
     <string name="check_messageverdictline__unsure">No pudimos confirmar este mensaje. Trátalo como peligroso hasta que puedas comprobarlo tú mismo.</string>
     <string name="check_messageverdictline__noKnownSign">Leímos este mensaje y no encontramos ninguna señal de peligro conocida. Sigue con cuidado ante cualquier petición repentina.</string>
-    <string name="check_parentshare__dangerous">Papá, este enlace es una estafa. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Sussbury</string>
-    <string name="check_parentshare__suspicious">Papá, este enlace parece sospechoso. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Sussbury</string>
+    <string name="check_parentshare__dangerous">Papá, este enlace es una estafa. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Tersok</string>
+    <string name="check_parentshare__suspicious">Papá, este enlace parece sospechoso. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Tersok</string>
     <string name="check_parentshare__button">Enviárselo a papá</string>
     <string name="check_parentshare__hint">WhatsApp se abre con el texto escrito. Puedes cambiarlo antes de enviarlo.</string>
     <string name="check_redirectline__line">El enlace pasa por <xliff:g id="from">%1$s</xliff:g> y llega a <xliff:g id="to">%2$s</xliff:g>.</string>
@@ -87,8 +87,8 @@
     <string name="copy_copy__alertEnable">Activar los avisos</string>
     <string name="copy_copy__alertOn">Los avisos están activados en este teléfono.</string>
     <string name="copy_copy__alertTurnOff">Desactivar los avisos</string>
-    <string name="copy_copy__alertBlocked">Tu navegador está bloqueando las notificaciones de Sussbury. Permítelas en sus ajustes y vuelve a intentarlo.</string>
-    <string name="copy_copy__alertUnsupported">Este navegador no recibe avisos. En iPhone, añade primero Sussbury a la pantalla de inicio y ábrela desde ahí.</string>
+    <string name="copy_copy__alertBlocked">Tu navegador está bloqueando las notificaciones de Tersok. Permítelas en sus ajustes y vuelve a intentarlo.</string>
+    <string name="copy_copy__alertUnsupported">Este navegador no recibe avisos. En iPhone, añade primero Tersok a la pantalla de inicio y ábrela desde ahí.</string>
     <string name="copy_copy__alertFailed">No funcionó. Inténtalo otra vez en un momento.</string>
     <string name="copy_copy__deleteButton">Eliminar todo</string>
     <string name="copy_copy__deleteCancel">Mantener mi cuenta</string>
@@ -204,12 +204,12 @@
     <string name="notifications_notificationscopy__daysAgo">hace <xliff:g id="n">%1$s</xliff:g> d</string>
     <string name="notifications_notificationscopy__member">Miembro de la familia</string>
     <string name="notifications_notificationscopy__critical">Se registró una alerta crítica</string>
-    <string name="onboarding_onboardingcopy__welcomeTitle">Bienvenido a Sussbury</string>
+    <string name="onboarding_onboardingcopy__welcomeTitle">Bienvenido a Tersok</string>
     <string name="onboarding_onboardingcopy__welcomeBody">Comprueba enlaces y mensajes antes de abrirlos y protege a quienes quieres.</string>
     <string name="onboarding_onboardingcopy__onboardingContinue">Continuar</string>
     <string name="onboarding_onboardingcopy__permissionTitle">Permisos</string>
     <string name="onboarding_onboardingcopy__permissionCallsTitle">Filtrado de llamadas</string>
-    <string name="onboarding_onboardingcopy__permissionCallsBody">Sussbury comprueba el número antes de que suene la llamada y te avisa si es sospechoso. No se graba ninguna llamada.</string>
+    <string name="onboarding_onboardingcopy__permissionCallsBody">Tersok comprueba el número antes de que suene la llamada y te avisa si es sospechoso. No se graba ninguna llamada.</string>
     <string name="onboarding_onboardingcopy__permissionSmsTitle">Lectura de mensajes</string>
     <string name="onboarding_onboardingcopy__permissionSmsBody">Comprobamos el mensaje recibido y solo guardamos el veredicto y su hora. El texto del mensaje, o un texto leído de una imagen, puede enviarse a un servicio de análisis externo (Cloudflare) para leerlo automáticamente cuando las reglas no bastan, y no lo guardamos.</string>
     <string name="onboarding_onboardingcopy__permissionNotificationsTitle">Notificaciones</string>

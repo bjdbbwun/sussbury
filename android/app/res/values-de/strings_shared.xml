@@ -49,8 +49,8 @@
     <string name="check_messageverdictline__unknown">Wir konnten diese Nachricht nicht lesen. Antworte nicht und gib keinen Code weiter.</string>
     <string name="check_messageverdictline__unsure">Wir konnten diese Nachricht nicht bestätigen. Behandle sie als unsicher, bis du sie selbst prüfen kannst.</string>
     <string name="check_messageverdictline__noKnownSign">Wir haben die Nachricht gelesen und kein bekanntes Warnzeichen gefunden. Bleib vorsichtig bei jeder plötzlichen Aufforderung.</string>
-    <string name="check_parentshare__dangerous">Papa, dieser Link ist Betrug. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Sussbury</string>
-    <string name="check_parentshare__suspicious">Papa, dieser Link sieht verdächtig aus. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Sussbury</string>
+    <string name="check_parentshare__dangerous">Papa, dieser Link ist Betrug. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Tersok</string>
+    <string name="check_parentshare__suspicious">Papa, dieser Link sieht verdächtig aus. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Tersok</string>
     <string name="check_parentshare__button">An Papa senden</string>
     <string name="check_parentshare__hint">WhatsApp öffnet sich mit dem Text. Du kannst ihn vor dem Senden ändern.</string>
     <string name="check_redirectline__line">Der Link läuft über <xliff:g id="from">%1$s</xliff:g> und landet bei <xliff:g id="to">%2$s</xliff:g>.</string>
@@ -87,8 +87,8 @@
     <string name="copy_copy__alertEnable">Hinweise einschalten</string>
     <string name="copy_copy__alertOn">Die Hinweise sind auf diesem Telefon an.</string>
     <string name="copy_copy__alertTurnOff">Hinweise ausschalten</string>
-    <string name="copy_copy__alertBlocked">Dein Browser blockiert die Mitteilungen von Sussbury. Erlaube sie in den Browsereinstellungen und versuch es erneut.</string>
-    <string name="copy_copy__alertUnsupported">Dieser Browser kann keine Hinweise empfangen. Auf dem iPhone füge Sussbury zuerst zum Home-Bildschirm hinzu und öffne es von dort.</string>
+    <string name="copy_copy__alertBlocked">Dein Browser blockiert die Mitteilungen von Tersok. Erlaube sie in den Browsereinstellungen und versuch es erneut.</string>
+    <string name="copy_copy__alertUnsupported">Dieser Browser kann keine Hinweise empfangen. Auf dem iPhone füge Tersok zuerst zum Home-Bildschirm hinzu und öffne es von dort.</string>
     <string name="copy_copy__alertFailed">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
     <string name="copy_copy__deleteButton">Alles löschen</string>
     <string name="copy_copy__deleteCancel">Konto behalten</string>
@@ -204,12 +204,12 @@
     <string name="notifications_notificationscopy__daysAgo">vor <xliff:g id="n">%1$s</xliff:g> T.</string>
     <string name="notifications_notificationscopy__member">Familienmitglied</string>
     <string name="notifications_notificationscopy__critical">Ein kritischer Hinweis wurde erfasst</string>
-    <string name="onboarding_onboardingcopy__welcomeTitle">Willkommen bei Sussbury</string>
+    <string name="onboarding_onboardingcopy__welcomeTitle">Willkommen bei Tersok</string>
     <string name="onboarding_onboardingcopy__welcomeBody">Prüfen Sie Links und Nachrichten, bevor Sie sie öffnen, und schützen Sie Ihre Liebsten.</string>
     <string name="onboarding_onboardingcopy__onboardingContinue">Weiter</string>
     <string name="onboarding_onboardingcopy__permissionTitle">Berechtigungen</string>
     <string name="onboarding_onboardingcopy__permissionCallsTitle">Anruffilter</string>
-    <string name="onboarding_onboardingcopy__permissionCallsBody">Sussbury prüft die Nummer, bevor das Gespräch angenommen wird, und warnt Sie bei Verdacht. Kein Anruf wird aufgezeichnet.</string>
+    <string name="onboarding_onboardingcopy__permissionCallsBody">Tersok prüft die Nummer, bevor das Gespräch angenommen wird, und warnt Sie bei Verdacht. Kein Anruf wird aufgezeichnet.</string>
     <string name="onboarding_onboardingcopy__permissionSmsTitle">Nachrichten lesen</string>
     <string name="onboarding_onboardingcopy__permissionSmsBody">Wir prüfen die eingehende Nachricht und speichern nur das Urteil und seine Zeit. Der Text der Nachricht oder ein aus einem Bild gelesener Text kann zur automatischen Prüfung an einen externen Analysedienst (Cloudflare) gesendet werden, wenn die Regeln nicht ausreichen; wir speichern ihn nicht.</string>
     <string name="onboarding_onboardingcopy__permissionNotificationsTitle">Benachrichtigungen</string>

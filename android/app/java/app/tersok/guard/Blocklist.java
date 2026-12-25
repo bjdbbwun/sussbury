@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 import android.content.Context;
 
@@ -19,7 +19,7 @@ import java.util.List;
  * The number list, on the device.
  *
  * One file, `number,severity,category,report_count,distinct_installations,sources`,
- * published by Sussbury and downloaded from GitHub. It is read here, on the
+ * published by Tersok and downloaded from GitHub. It is read here, on the
  * phone, and never through our API: the point is that a call is screened when
  * the server is down. A failed download changes nothing, because the last copy
  * on disk stays where it is.
@@ -235,7 +235,7 @@ public final class Blocklist {
             conn = (HttpURLConnection) new URL(URL).openConnection();
             conn.setConnectTimeout(10000);
             conn.setReadTimeout(30000);
-            conn.setRequestProperty("User-Agent", "Sussbury-Android/1.0");
+            conn.setRequestProperty("User-Agent", "Tersok-Android/1.0");
             if (conn.getResponseCode() != 200) return -1;
             InputStream is = conn.getInputStream();
             ByteArrayOutputStream bo = new ByteArrayOutputStream();

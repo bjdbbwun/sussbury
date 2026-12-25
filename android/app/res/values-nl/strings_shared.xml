@@ -49,8 +49,8 @@
     <string name="check_messageverdictline__unknown">We konden dit bericht niet lezen. Reageer niet en deel geen code.</string>
     <string name="check_messageverdictline__unsure">We konden dit bericht niet bevestigen. Behandel het als onveilig tot je het zelf kunt controleren.</string>
     <string name="check_messageverdictline__noKnownSign">We hebben het bericht gelezen en geen bekend waarschuwingssignaal gevonden. Blijf voorzichtig bij elk plotseling verzoek.</string>
-    <string name="check_parentshare__dangerous">Pap, deze link is oplichting. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Sussbury</string>
-    <string name="check_parentshare__suspicious">Pap, deze link lijkt verdacht. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Sussbury</string>
+    <string name="check_parentshare__dangerous">Pap, deze link is oplichting. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Tersok</string>
+    <string name="check_parentshare__suspicious">Pap, deze link lijkt verdacht. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Tersok</string>
     <string name="check_parentshare__button">Naar pap sturen</string>
     <string name="check_parentshare__hint">WhatsApp opent met de tekst erin. Je kunt die nog aanpassen voordat je verstuurt.</string>
     <string name="check_redirectline__line">De link gaat via <xliff:g id="from">%1$s</xliff:g> naar <xliff:g id="to">%2$s</xliff:g>.</string>
@@ -88,8 +88,8 @@
     <string name="copy_copy__alertEnable">Meldingen aanzetten</string>
     <string name="copy_copy__alertOn">De meldingen staan aan op deze telefoon.</string>
     <string name="copy_copy__alertTurnOff">Meldingen uitzetten</string>
-    <string name="copy_copy__alertBlocked">Je browser blokkeert de meldingen van Sussbury. Sta ze toe in de browserinstellingen en probeer het opnieuw.</string>
-    <string name="copy_copy__alertUnsupported">Deze browser kan geen meldingen ontvangen. Zet Sussbury op de iPhone eerst op het beginscherm en open het daar.</string>
+    <string name="copy_copy__alertBlocked">Je browser blokkeert de meldingen van Tersok. Sta ze toe in de browserinstellingen en probeer het opnieuw.</string>
+    <string name="copy_copy__alertUnsupported">Deze browser kan geen meldingen ontvangen. Zet Tersok op de iPhone eerst op het beginscherm en open het daar.</string>
     <string name="copy_copy__alertFailed">Dat lukte niet. Probeer het zo opnieuw.</string>
     <string name="copy_copy__deleteButton">Alles verwijderen</string>
     <string name="copy_copy__deleteCancel">Mijn account houden</string>
@@ -204,12 +204,12 @@
     <string name="notifications_notificationscopy__daysAgo"><xliff:g id="n">%1$s</xliff:g> d geleden</string>
     <string name="notifications_notificationscopy__member">Familielid</string>
     <string name="notifications_notificationscopy__critical">Er is een kritieke melding vastgelegd</string>
-    <string name="onboarding_onboardingcopy__welcomeTitle">Welkom bij Sussbury</string>
+    <string name="onboarding_onboardingcopy__welcomeTitle">Welkom bij Tersok</string>
     <string name="onboarding_onboardingcopy__welcomeBody">Controleer links en berichten voordat je ze opent, en bescherm de mensen om wie je geeft.</string>
     <string name="onboarding_onboardingcopy__onboardingContinue">Doorgaan</string>
     <string name="onboarding_onboardingcopy__permissionTitle">Machtigingen</string>
     <string name="onboarding_onboardingcopy__permissionCallsTitle">Oproepfilter</string>
-    <string name="onboarding_onboardingcopy__permissionCallsBody">Sussbury controleert het nummer voordat de oproep doorkomt en waarschuwt je bij twijfel. Er wordt geen gesprek opgenomen.</string>
+    <string name="onboarding_onboardingcopy__permissionCallsBody">Tersok controleert het nummer voordat de oproep doorkomt en waarschuwt je bij twijfel. Er wordt geen gesprek opgenomen.</string>
     <string name="onboarding_onboardingcopy__permissionSmsTitle">Berichten lezen</string>
     <string name="onboarding_onboardingcopy__permissionSmsBody">We controleren het binnenkomende bericht en bewaren alleen het oordeel en de tijd. De tekst van het bericht, of tekst die uit een afbeelding is gelezen, kan naar een externe analysedienst (Cloudflare) worden gestuurd om automatisch te worden gelezen wanneer de regels niet genoeg zijn, en wij bewaren die niet.</string>
     <string name="onboarding_onboardingcopy__permissionNotificationsTitle">Meldingen</string>

@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 import android.Manifest;
 import android.app.Activity;
@@ -1467,7 +1467,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Api.GOOGLE_AUTH)));
                 } catch (Exception e) {
-                    android.util.Log.w("Sussbury", "google: " + e.getClass().getSimpleName());
+                    android.util.Log.w("Tersok", "google: " + e.getClass().getSimpleName());
                     Toast.makeText(MainActivity.this, R.string.err_other, Toast.LENGTH_SHORT).show();
                 }
             }
@@ -1691,7 +1691,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Api.RESET_REDIRECT)));
         } catch (Exception e) {
-            android.util.Log.w("Sussbury", "reset page: " + e.getClass().getSimpleName());
+            android.util.Log.w("Tersok", "reset page: " + e.getClass().getSimpleName());
             Toast.makeText(this, R.string.err_other, Toast.LENGTH_SHORT).show();
         }
     }
@@ -2461,7 +2461,7 @@ public class MainActivity extends Activity {
             in.close();
             radarEntries = new org.json.JSONArray(new String(bo.toByteArray(), "UTF-8"));
         } catch (Exception e) {
-            android.util.Log.w("Sussbury", "radar: " + e.getClass().getSimpleName());
+            android.util.Log.w("Tersok", "radar: " + e.getClass().getSimpleName());
             radarEntries = new org.json.JSONArray();
         }
     }

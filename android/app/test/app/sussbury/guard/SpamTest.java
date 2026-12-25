@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 /**
  * The registry rules, tested without a phone: what makes a card "spam", which

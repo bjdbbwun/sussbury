@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 import android.Manifest;
 import android.content.Context;

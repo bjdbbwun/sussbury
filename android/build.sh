@@ -93,6 +93,6 @@ fi
 "$BT/apksigner" sign \
   --ks "$KS" --ks-pass "pass:$KS_PASS" \
   --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASS" \
-  --out "$BUILD/sussbury-$VERSION_NAME.apk" "$BUILD/app-aligned.apk"
-"$BT/apksigner" verify --print-certs "$BUILD/sussbury-$VERSION_NAME.apk" | head -5
-echo "APK: $BUILD/sussbury-$VERSION_NAME.apk"
+  --out "$BUILD/tersok-$VERSION_NAME.apk" "$BUILD/app-aligned.apk"
+"$BT/apksigner" verify --print-certs "$BUILD/tersok-$VERSION_NAME.apk" | head -5
+echo "APK: $BUILD/tersok-$VERSION_NAME.apk"

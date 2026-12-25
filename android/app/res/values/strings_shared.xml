@@ -49,8 +49,8 @@
     <string name="check_messageverdictline__unknown">تعذر قراءة هذه الرسالة. لا تُجب ولا تشارك أي رمز.</string>
     <string name="check_messageverdictline__unsure">لم نتمكن من التأكد. تعامل مع هذه الرسالة بحذر حتى تتحقق منها بنفسك.</string>
     <string name="check_messageverdictline__noKnownSign">قرأنا هذه الرسالة ولم نجد أي علامة خطر معروفة. ابق حذراً من أي طلب مفاجئ.</string>
-    <string name="check_parentshare__dangerous">بابا، هذا الرابط احتيالي. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري</string>
-    <string name="check_parentshare__suspicious">بابا، هذا الرابط مشبوه. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري</string>
+    <string name="check_parentshare__dangerous">بابا، هذا الرابط احتيالي. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من ترسوك</string>
+    <string name="check_parentshare__suspicious">بابا، هذا الرابط مشبوه. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من ترسوك</string>
     <string name="check_parentshare__button">أرسل التحذير إلى والدك</string>
     <string name="check_parentshare__hint">يفتح واتساب والنص جاهز، ويمكنك تعديله قبل الإرسال.</string>
     <string name="check_redirectline__line">يمر الرابط عبر ⁨<xliff:g id="from">%1$s</xliff:g>⁩ ويصل إلى ⁨<xliff:g id="to">%2$s</xliff:g>⁩.</string>
@@ -88,8 +88,8 @@
     <string name="copy_copy__alertEnable">شغّل التنبيهات</string>
     <string name="copy_copy__alertOn">التنبيهات مشغّلة على هذا الهاتف.</string>
     <string name="copy_copy__alertTurnOff">أوقف التنبيهات</string>
-    <string name="copy_copy__alertBlocked">متصفحك يمنع تنبيهات سوسبري. اسمح بها من إعدادات المتصفح ثم أعد المحاولة.</string>
-    <string name="copy_copy__alertUnsupported">هذا المتصفح لا يستقبل التنبيهات. على iPhone، أضف سوسبري إلى الشاشة الرئيسية أولاً ثم افتحها من هناك.</string>
+    <string name="copy_copy__alertBlocked">متصفحك يمنع تنبيهات ترسوك. اسمح بها من إعدادات المتصفح ثم أعد المحاولة.</string>
+    <string name="copy_copy__alertUnsupported">هذا المتصفح لا يستقبل التنبيهات. على iPhone، أضف ترسوك إلى الشاشة الرئيسية أولاً ثم افتحها من هناك.</string>
     <string name="copy_copy__alertFailed">لم ينجح ذلك. أعد المحاولة بعد لحظة.</string>
     <string name="copy_copy__deleteButton">احذف كل شيء</string>
     <string name="copy_copy__deleteCancel">أبقِ حسابي</string>
@@ -204,12 +204,12 @@
     <string name="notifications_notificationscopy__daysAgo">منذ <xliff:g id="n">%1$s</xliff:g> ي</string>
     <string name="notifications_notificationscopy__member">فرد من العائلة</string>
     <string name="notifications_notificationscopy__critical">سُجّل تنبيه خطير</string>
-    <string name="onboarding_onboardingcopy__welcomeTitle">مرحبًا بك في سوسبري</string>
+    <string name="onboarding_onboardingcopy__welcomeTitle">مرحبًا بك في ترسوك</string>
     <string name="onboarding_onboardingcopy__welcomeBody">افحص الروابط والرسائل قبل فتحها، وابقَ مطمئنًا على من تحب.</string>
     <string name="onboarding_onboardingcopy__onboardingContinue">متابعة</string>
     <string name="onboarding_onboardingcopy__permissionTitle">الأذونات</string>
     <string name="onboarding_onboardingcopy__permissionCallsTitle">فحص المكالمات</string>
-    <string name="onboarding_onboardingcopy__permissionCallsBody">يفحص سوسبري الرقم قبل أن تُفتح المكالمة، وينبهك إن كان مشبوهًا. لا تُسجَّل أي مكالمة.</string>
+    <string name="onboarding_onboardingcopy__permissionCallsBody">يفحص ترسوك الرقم قبل أن تُفتح المكالمة، وينبهك إن كان مشبوهًا. لا تُسجَّل أي مكالمة.</string>
     <string name="onboarding_onboardingcopy__permissionSmsTitle">قراءة الرسائل</string>
     <string name="onboarding_onboardingcopy__permissionSmsBody">نفحص الرسالة الواردة، ونحفظ الحكم ووقته فقط. قد يُرسَل نصُّ الرسالة أو نصٌّ مقروءٌ من صورة إلى خدمة تحليل خارجية (Cloudflare) لقراءته آليًا عندما لا تكفي القواعد، ولا نخزّنه عندنا.</string>
     <string name="onboarding_onboardingcopy__permissionNotificationsTitle">التنبيهات</string>

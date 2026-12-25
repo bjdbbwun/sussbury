@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 import android.content.Context;
 import android.util.Log;
@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
  * The only place the app talks to the network.
  *
  * Sign-in goes to Supabase with the same public client key the web app uses;
- * the message check goes to the Sussbury engine with the token that came back.
+ * the message check goes to the Tersok engine with the token that came back.
  * Nothing here decides a verdict: the engine answers, and the app repeats it.
  */
 public final class Api {
@@ -72,25 +72,25 @@ public final class Api {
     private static String causeOf(Exception e, String where) {
         String name = e == null ? "null" : e.getClass().getSimpleName();
         if (e instanceof java.net.SocketTimeoutException) {
-            Log.w("Sussbury", where + ": timeout (" + name + ")");
+            Log.w("Tersok", where + ": timeout (" + name + ")");
             return Result.TIMEOUT;
         }
         if (e instanceof java.net.UnknownHostException || e instanceof java.net.ConnectException) {
-            Log.w("Sussbury", where + ": no network (" + name + ")");
+            Log.w("Tersok", where + ": no network (" + name + ")");
             return Result.NO_NETWORK;
         }
         if (e instanceof java.io.IOException || e instanceof java.net.SocketException) {
             // "Network is unreachable", a dropped VPN, a dead DNS server: the
             // person is offline, and must be told that and not that their
             // password is wrong.
-            Log.w("Sussbury", where + ": no network (" + name + ": " + e.getMessage() + ")");
+            Log.w("Tersok", where + ": no network (" + name + ": " + e.getMessage() + ")");
             return Result.NO_NETWORK;
         }
         if (e instanceof javax.net.ssl.SSLException) {
-            Log.w("Sussbury", where + ": tls (" + name + ")");
+            Log.w("Tersok", where + ": tls (" + name + ")");
             return Result.NO_NETWORK;
         }
-        Log.w("Sussbury", where + ": failed (" + name + ": " + e.getMessage() + ")");
+        Log.w("Tersok", where + ": failed (" + name + ": " + e.getMessage() + ")");
         return Result.OTHER;
     }
 
@@ -98,14 +98,14 @@ public final class Api {
     private static String causeOf(int code, String where, String body) {
         if (code >= 200 && code < 300) return Result.OK;
         if (code == 429) {
-            Log.w("Sussbury", where + ": HTTP 429 rate limited");
+            Log.w("Tersok", where + ": HTTP 429 rate limited");
             return Result.RATE_LIMITED;
         }
         if (code == 400 || code == 401 || code == 403 || code == 422) {
-            Log.w("Sussbury", where + ": HTTP " + code + " " + trim(body));
+            Log.w("Tersok", where + ": HTTP " + code + " " + trim(body));
             return Result.BAD_CREDENTIALS;
         }
-        Log.w("Sussbury", where + ": HTTP " + code + " " + trim(body));
+        Log.w("Tersok", where + ": HTTP " + code + " " + trim(body));
         return Result.SERVER;
     }
 
@@ -120,7 +120,7 @@ public final class Api {
         c.setReadTimeout(15000);
         c.setRequestMethod(method);
         c.setRequestProperty("Accept", "application/json");
-        c.setRequestProperty("User-Agent", "Sussbury-Android/1.0");
+        c.setRequestProperty("User-Agent", "Tersok-Android/1.0");
         if (bearer != null) c.setRequestProperty("Authorization", "Bearer " + bearer);
         if (apiKey != null) c.setRequestProperty("apikey", apiKey);
         if (body != null) {
@@ -208,7 +208,7 @@ public final class Api {
             JSONObject b = new JSONObject().put("email", email).put("password", password);
             Resp r = request(SUPABASE + "/auth/v1/signup", "POST", b.toString(), null, ANON_KEY);
             if (r.code == 422) {
-                Log.w("Sussbury", "signup: HTTP 422 " + trim(r.body));
+                Log.w("Tersok", "signup: HTTP 422 " + trim(r.body));
                 lastSignUpCause = Result.EXISTS;
                 return false;
             }
@@ -234,7 +234,7 @@ public final class Api {
      *
      * The link in that mail lands on the web reset page, which exists and can
      * take a new password. The app has no deep-link handler for its own scheme,
-     * so pointing the mail at app.sussbury.guard:// would open nothing; this is
+     * so pointing the mail at app.tersok.guard:// would open nothing; this is
      * the path that actually works today.
      *
      * The caller must not promise that a mail arrives: Supabase's built-in
@@ -342,7 +342,7 @@ public final class Api {
             }
             if (r.code != 200) {
                 f.error = "http-" + r.code;
-                Log.w("Sussbury", "family: HTTP " + r.code + " " + trim(r.body));
+                Log.w("Tersok", "family: HTTP " + r.code + " " + trim(r.body));
                 return f;
             }
             JSONObject root = new JSONObject(r.body);
@@ -374,7 +374,7 @@ public final class Api {
             f.ok = true;
         } catch (Exception e) {
             f.error = "parse";
-            Log.w("Sussbury", "family: " + e.getClass().getSimpleName());
+            Log.w("Tersok", "family: " + e.getClass().getSimpleName());
         }
         return f;
     }
@@ -389,7 +389,7 @@ public final class Api {
             Resp r = request(SUPABASE + "/rest/v1/rpc/create_family_invite", "POST",
                     body.toString(), t, ANON_KEY);
             if (r.code != 200 && r.code != 201) {
-                Log.w("Sussbury", "invite: HTTP " + r.code + " " + trim(r.body));
+                Log.w("Tersok", "invite: HTTP " + r.code + " " + trim(r.body));
                 return null;
             }
             Object parsed = new JSONArray(r.body).opt(0);
@@ -398,7 +398,7 @@ public final class Api {
             if (tok.isEmpty()) return null;
             return new String[]{tok, row.optString("code", "")};
         } catch (Exception e) {
-            Log.w("Sussbury", "invite: " + e.getClass().getSimpleName());
+            Log.w("Tersok", "invite: " + e.getClass().getSimpleName());
             return null;
         }
     }
@@ -512,7 +512,7 @@ public final class Api {
                             + "&order=created_at.desc&limit=" + limit,
                     "GET", null, t, ANON_KEY);
             if (r.code != 200) {
-                Log.w("Sussbury", "history: HTTP " + r.code + " " + trim(r.body));
+                Log.w("Tersok", "history: HTTP " + r.code + " " + trim(r.body));
                 return out;
             }
             JSONArray arr = new JSONArray(r.body);
@@ -528,7 +528,7 @@ public final class Api {
                 out.add(row);
             }
         } catch (Exception e) {
-            Log.w("Sussbury", "history: " + e.getClass().getSimpleName());
+            Log.w("Tersok", "history: " + e.getClass().getSimpleName());
         }
         return out;
     }
@@ -561,7 +561,7 @@ public final class Api {
             c.setFixedLengthStreamingMode(jpeg.length);
             c.setRequestProperty("Content-Type", "image/jpeg");
             c.setRequestProperty("Accept", "application/json");
-            c.setRequestProperty("User-Agent", "Sussbury-Android/1.0");
+            c.setRequestProperty("User-Agent", "Tersok-Android/1.0");
             c.setRequestProperty("Authorization", "Bearer " + t);
             OutputStream os = c.getOutputStream();
             os.write(jpeg);
@@ -578,7 +578,7 @@ public final class Api {
             String body = new String(bo.toByteArray(), StandardCharsets.UTF_8);
             if (code != 200) {
                 lastImageError = code == 401 ? "auth" : code == 413 ? "large" : "server";
-                Log.w("Sussbury", "read-image: HTTP " + code + " " + trim(body));
+                Log.w("Tersok", "read-image: HTTP " + code + " " + trim(body));
                 return null;
             }
             JSONObject o = new JSONObject(body);
@@ -594,7 +594,7 @@ public final class Api {
             return text;
         } catch (Exception e) {
             lastImageError = "network";
-            Log.w("Sussbury", "read-image: " + e.getClass().getSimpleName());
+            Log.w("Tersok", "read-image: " + e.getClass().getSimpleName());
             return null;
         }
     }
@@ -640,7 +640,7 @@ public final class Api {
             if ("PHONE_SPOOF_RISK".equals(o.optString("spoofNote", ""))) reg.spoof = true;
             return reg;
         } catch (Throwable t) {
-            Log.i("Sussbury", "money check: " + t.getClass().getSimpleName());
+            Log.i("Tersok", "money check: " + t.getClass().getSimpleName());
             return null;
         }
     }
@@ -695,7 +695,7 @@ public final class Api {
                     if (one != null) codes.append(one.optString("code", "?")).append("/")
                             .append(one.optString("severity", "?")).append(" ");
                 }
-                Log.i("Sussbury", "scan: verdict=" + s.verdict + " signals=" + s.signals.length()
+                Log.i("Tersok", "scan: verdict=" + s.verdict + " signals=" + s.signals.length()
                         + " [" + codes + "]");
                 s.ok = true;
                 return s;

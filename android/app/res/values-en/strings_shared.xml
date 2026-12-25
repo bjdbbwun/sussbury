@@ -49,8 +49,8 @@
     <string name="check_messageverdictline__unknown">We could not read this message. Do not reply and do not share any code.</string>
     <string name="check_messageverdictline__unsure">We could not confirm this message. Treat it as unsafe until you can check it yourself.</string>
     <string name="check_messageverdictline__noKnownSign">We read this message and found no known sign of danger. Stay careful with any sudden request.</string>
-    <string name="check_parentshare__dangerous">Dad, this link is a scam. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Sussbury</string>
-    <string name="check_parentshare__suspicious">Dad, this link looks suspicious. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Sussbury</string>
+    <string name="check_parentshare__dangerous">Dad, this link is a scam. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Tersok</string>
+    <string name="check_parentshare__suspicious">Dad, this link looks suspicious. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Tersok</string>
     <string name="check_parentshare__button">Send it to Dad</string>
     <string name="check_parentshare__hint">WhatsApp opens with the text in it. You can change it before sending.</string>
     <string name="check_redirectline__line">The link goes through <xliff:g id="from">%1$s</xliff:g> and arrives at <xliff:g id="to">%2$s</xliff:g>.</string>
@@ -87,8 +87,8 @@
     <string name="copy_copy__alertEnable">Turn on alerts</string>
     <string name="copy_copy__alertOn">Alerts are on for this phone.</string>
     <string name="copy_copy__alertTurnOff">Turn off alerts</string>
-    <string name="copy_copy__alertBlocked">Your browser is blocking notifications for Sussbury. Allow them in the browser settings, then try again.</string>
-    <string name="copy_copy__alertUnsupported">This browser cannot receive alerts. On an iPhone, add Sussbury to the Home Screen first, then open it from there.</string>
+    <string name="copy_copy__alertBlocked">Your browser is blocking notifications for Tersok. Allow them in the browser settings, then try again.</string>
+    <string name="copy_copy__alertUnsupported">This browser cannot receive alerts. On an iPhone, add Tersok to the Home Screen first, then open it from there.</string>
     <string name="copy_copy__alertFailed">That did not work. Try again in a moment.</string>
     <string name="copy_copy__deleteButton">Delete everything</string>
     <string name="copy_copy__deleteCancel">Keep my account</string>
@@ -204,12 +204,12 @@
     <string name="notifications_notificationscopy__daysAgo"><xliff:g id="n">%1$s</xliff:g> d ago</string>
     <string name="notifications_notificationscopy__member">Family member</string>
     <string name="notifications_notificationscopy__critical">A critical alert was recorded</string>
-    <string name="onboarding_onboardingcopy__welcomeTitle">Welcome to Sussbury</string>
+    <string name="onboarding_onboardingcopy__welcomeTitle">Welcome to Tersok</string>
     <string name="onboarding_onboardingcopy__welcomeBody">Check links and messages before you open them, and keep the people you care about safe.</string>
     <string name="onboarding_onboardingcopy__onboardingContinue">Continue</string>
     <string name="onboarding_onboardingcopy__permissionTitle">Permissions</string>
     <string name="onboarding_onboardingcopy__permissionCallsTitle">Call screening</string>
-    <string name="onboarding_onboardingcopy__permissionCallsBody">Sussbury checks the number before the call opens and warns you if it looks wrong. No call is recorded.</string>
+    <string name="onboarding_onboardingcopy__permissionCallsBody">Tersok checks the number before the call opens and warns you if it looks wrong. No call is recorded.</string>
     <string name="onboarding_onboardingcopy__permissionSmsTitle">Reading messages</string>
     <string name="onboarding_onboardingcopy__permissionSmsBody">We check the message that arrives and keep only the verdict and its time. The text of the message, or text read from a picture, may be sent to an outside analysis service (Cloudflare) to be read automatically when the rules are not enough, and we do not store it.</string>
     <string name="onboarding_onboardingcopy__permissionNotificationsTitle">Notifications</string>

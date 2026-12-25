@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -7,7 +7,7 @@ import android.provider.Telephony;
 import android.telephony.SmsMessage;
 
 /**
- * Reads an arriving message, sends it to the Sussbury engine, and puts the
+ * Reads an arriving message, sends it to the Tersok engine, and puts the
  * answer on screen as a notification.
  *
  * Android does not let an app stop a message unless it becomes the default SMS

@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;

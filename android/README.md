@@ -1,14 +1,14 @@
-# Sussbury for Android
+# Tersok for Android
 
 A thin app: it screens calls and warns about messages, and nothing else.
 
 - **Calls.** A `CallScreeningService` stops a call before the phone rings when the
-  number is on the Sussbury list at severity 3 or 5.
-- **Messages.** Every arriving SMS is sent to the Sussbury engine, and the answer
+  number is on the Tersok list at severity 3 or 5.
+- **Messages.** Every arriving SMS is sent to the Tersok engine, and the answer
   comes back as a notification with the verdict and the reason, in the reader's
   language. Android does not let an app stop an SMS unless it becomes the default
   SMS app, and this app does not do that.
-- **Sign-in.** One sign-in with the Sussbury account. The token stays on the phone.
+- **Sign-in.** One sign-in with the Tersok account. The token stays on the phone.
 - **The list.** Downloaded from
   `https://raw.githubusercontent.com/bjdbbwun/sussbury/main/blocklist/list.csv`
   every six hours, and checked on the phone. When GitHub or the network is

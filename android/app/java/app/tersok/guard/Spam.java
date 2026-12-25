@@ -1,4 +1,4 @@
-package app.sussbury.guard;
+package app.tersok.guard;
 
 /**
  * What the shared reports registry says about a number, and the only claims the
