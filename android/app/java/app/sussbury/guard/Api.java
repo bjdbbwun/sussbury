@@ -334,6 +334,12 @@ public final class Api {
         }
         try {
             Resp r = request(BASE + "/api/v1/family/alerts", "GET", null, t, null);
+            if (r.code == 401) {
+                // The stored token can expire between two launches: refresh once and ask
+                // again, so an expired session does not read as a broken family.
+                String nt = refresh(ctx);
+                if (nt != null) r = request(BASE + "/api/v1/family/alerts", "GET", null, nt, null);
+            }
             if (r.code != 200) {
                 f.error = "http-" + r.code;
                 Log.w("Sussbury", "family: HTTP " + r.code + " " + trim(r.body));

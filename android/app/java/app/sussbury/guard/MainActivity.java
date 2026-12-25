@@ -78,6 +78,8 @@ public class MainActivity extends Activity {
     private String checkKind = "link";
     private EditText checkBox;
     private boolean showingSettings = false;
+    /** What the person typed in the search on home; filters the checks under it. */
+    private String homeQuery = "";
     private boolean imageBusy = false;
     private String imageStatus = "";
     /** The last checks, or null until they have been read once. */
@@ -401,14 +403,27 @@ public class MainActivity extends Activity {
         }));
         page.addView(bar);
 
-        page.addView(Ui.searchField(this, getString(R.string.home_search_hint),
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        tab = 1;
-                        render();
-                    }
-                }));
+        // A real field: it filters the checks under it as the person types.
+        LinearLayout search = Ui.row(this);
+        search.setPadding(dp(16), 0, dp(16), 0);
+        search.setBackground(Ui.shape(Ui.CARD, Ui.STROKE, 1, this, 16));
+        search.setMinimumHeight(dp(54));
+        search.addView(Ui.icon(this, "search", 24, Ui.MUTED));
+        final EditText query = new EditText(this);
+        query.setHint(getString(R.string.home_search_hint));
+        query.setText(homeQuery);
+        query.setSingleLine(true);
+        query.setTextSize(15);
+        query.setTextColor(Ui.INK);
+        query.setHintTextColor(Ui.MUTED);
+        query.setBackground(null);
+        query.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        qlp.rightMargin = dp(12);
+        query.setLayoutParams(qlp);
+        search.addView(query);
+        page.addView(search);
 
         sortHistory();
         page.addView(Ui.sectionCaption(this, getString(R.string.copy_copy__recent)));
@@ -417,13 +432,55 @@ public class MainActivity extends Activity {
         } else if (historyRows.isEmpty()) {
             page.addView(Ui.label(this, getString(R.string.history_empty), Ui.T_CHIP, Ui.MUTED, false));
         } else {
+            final java.util.List<View> rows = new java.util.ArrayList<View>();
+            final java.util.List<String> keys = new java.util.ArrayList<String>();
             int n = 0;
             for (Api.Row r : historyRows) {
-                if (n++ >= 5) break;
-                page.addView(homeRow(r));
+                if (n++ >= 40) break;
+                View v = homeRow(r);
+                rows.add(v);
+                keys.add(searchText(r));
+                page.addView(v);
             }
+            applyHomeFilter(rows, keys);
+            query.addTextChangedListener(new android.text.TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+
+                @Override
+                public void onTextChanged(CharSequence s, int a, int b, int c) {
+                    homeQuery = s == null ? "" : s.toString();
+                    applyHomeFilter(rows, keys);
+                }
+
+                @Override
+                public void afterTextChanged(android.text.Editable s) { }
+            });
         }
         root.addView(page);
+    }
+
+
+    /** Everything a row can be found by: what it says, its verdict and the line under it. */
+    private String searchText(Api.Row r) {
+        String title = Words.threat(this, r.threat);
+        if (title.isEmpty()) title = Words.kind(this, r.type);
+        return (title + " " + Words.kind(this, r.type) + " " + verdictLabel(r.verdict) + " "
+                + (r.preview == null ? "" : r.preview)).toLowerCase(Locale.getDefault());
+    }
+
+    /**
+     * Five rows when nothing is typed, and every match when something is. A row that
+     * does not match is hidden, not removed, so the list keeps its scroll position.
+     */
+    private void applyHomeFilter(java.util.List<View> rows, java.util.List<String> keys) {
+        String q = homeQuery == null ? "" : homeQuery.trim().toLowerCase(Locale.getDefault());
+        int shown = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            boolean match = q.isEmpty() ? shown < 5 : keys.get(i).contains(q);
+            rows.get(i).setVisibility(match ? View.VISIBLE : View.GONE);
+            if (match) shown++;
+        }
     }
 
     /** Newest first: the server order is not trusted for what the person reads. */
@@ -1046,6 +1103,23 @@ public class MainActivity extends Activity {
             page.addView(Ui.label(this, getString(R.string.family_loading), Ui.T_CHIP, Ui.MUTED, false));
         } else if (!family.ok) {
             page.addView(Ui.label(this, getString(R.string.family_failed), Ui.T_CHIP, Ui.MUTED, false));
+            if (family.error != null && !family.error.isEmpty()) {
+                page.addView(Ui.label(this, family.error, Ui.T_CHIP, Ui.MUTED, false));
+            }
+            TextView retry = Ui.button(this, getString(R.string.copy_copy__retry), false,
+                    new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            family = null;
+                            render();
+                            loadFamily();
+                        }
+                    });
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.topMargin = dp(10);
+            retry.setLayoutParams(rlp);
+            page.addView(retry);
         } else {
             page.addView(Ui.sectionCaption(this, getString(R.string.family_circle)));
             if (family.circle.isEmpty()) {
