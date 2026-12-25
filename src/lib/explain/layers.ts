@@ -12,7 +12,7 @@
 //   3. consequence what happens if the reader does what the message asks
 //   4. next        two or three ordered steps
 
-import type { MessageReport, MessageSignalCode } from '../message-check';
+import type { MessageReport, MessageSignalCode } from '../message-check.js';
 
 export type PlaybookFamily =
   | 'parcel'
@@ -40,6 +40,7 @@ export type ActionCode =
   | 'verify_official_channel'
   | 'keep_the_code'
   | 'report_and_block'
+  | 'delete_the_message'
   | 'nothing_to_do';
 
 /** A line of the explanation: what it is about, never the sentence itself. */
@@ -87,6 +88,12 @@ export interface Explanation {
 
 export interface ExplanationFacts {
   report: MessageReport;
+  /**
+   * What was checked. One step belongs to a message and to nothing else: a
+   * message that is a scam is a message to delete, and there is nothing to
+   * delete on a page.
+   */
+  kind?: 'message' | 'url';
   /** How many times this template has been seen, and what kind it is. */
   template?: { seen: number; family: PlaybookFamily | null } | null;
   /** Age of the first link's domain in days, when it was measured. */
@@ -237,7 +244,12 @@ function consequenceOf(codes: Array<MessageSignalCode | LinkSignalCode>, verdict
   return found;
 }
 
-function nextOf(verdict: string, consequence: ConsequenceCode, family: PlaybookFamily): ActionCode[] {
+function nextOf(
+  verdict: string,
+  consequence: ConsequenceCode,
+  family: PlaybookFamily,
+  kind: 'message' | 'url' = 'url',
+): ActionCode[] {
   if (verdict === 'clean') return ['nothing_to_do'];
   const steps: ActionCode[] = ['do_not_reply'];
   if (consequence === 'account_taken') steps.push('keep_the_code');
@@ -245,7 +257,12 @@ function nextOf(verdict: string, consequence: ConsequenceCode, family: PlaybookF
   if (consequence === 'link_harvest') steps.push('do_not_click');
   if (family === 'bank' || family === 'parcel') steps.push('verify_official_channel');
   steps.push('report_and_block');
-  return steps.slice(0, 3);
+  const ordered = steps.slice(0, 3);
+  // The one instruction the old card had that the codes did not: a scam message
+  // is also a message to delete. It goes last, because it is the cleanup after
+  // the warning, and it only exists where there is a message to delete.
+  if (kind === 'message' && !ordered.includes('delete_the_message')) ordered.push('delete_the_message');
+  return ordered;
 }
 
 /**
@@ -292,7 +309,7 @@ export function explain(facts: ExplanationFacts): Explanation {
     logic,
     playbook: { family, stage, steps: PLAYBOOK_STAGES },
     consequence,
-    next: nextOf(report.verdict, consequence, family),
+    next: nextOf(report.verdict, consequence, family, facts.kind ?? 'url'),
     noEvidence: noEvidence && (nothingFound || report.verdict === 'clean'),
   };
 }

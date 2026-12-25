@@ -89,6 +89,43 @@ function serviceClient(): SupabaseClient {
   });
 }
 
+/**
+ * How many times a bucket has been hit in one window.
+ *
+ * rate_limit_hit adds one; reading has to be a plain select or every look at the
+ * door would count as a knock.
+ */
+async function readRateWindow(supabase: SupabaseClient, bucket: string, windowStart: string): Promise<number> {
+  try {
+    const { data } = await supabase
+      .from("rate_limit_windows")
+      .select("hits")
+      .eq("bucket", bucket)
+      .eq("window_start", windowStart)
+      .maybeSingle();
+    return Number((data as { hits?: number } | null)?.hits ?? 0) || 0;
+  } catch (error: any) {
+    console.warn("[Sussbury Rate Window]:", error?.message || error);
+    return 0;
+  }
+}
+
+/**
+ * The client that speaks as nobody: the anon key, no session.
+ *
+ * Sign-in has to be attempted as the anonymous front door, because that is the
+ * only identity that may ask for a password.
+ */
+function getSupabaseAnon(): SupabaseClient {
+  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY ?? "").trim();
+  if (!supabaseUrl || !anonKey) {
+    throw new Error("Supabase anon configuration is missing. Add VITE_SUPABASE_ANON_KEY to the server environment.");
+  }
+  return createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
 function userScopedClient(accessToken: string): SupabaseClient {
   const anonKey = (process.env.VITE_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY ?? "").trim();
   if (!supabaseUrl || !anonKey) {
@@ -200,6 +237,10 @@ import { decideReportedNumber } from "./src/lib/number-decide.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/signal-inputs.js";
+import { findHostFamily } from "./src/lib/family.js";
+import { explain } from "./src/lib/explain/layers.js";
+import { isPushEndpoint } from "./src/lib/push-endpoint.js";
+import { LOGIN_RETRY_MINUTES, LOGIN_WINDOW_MINUTES, loginLocked } from "./src/lib/login-lock.js";
 import { submissionRow } from "./src/lib/template/submission.js";
 import { scoreRisk } from "./src/lib/block/risk-score.js";
 import { decide, DEFAULT_BLOCKING_LEVEL } from "./src/lib/block/block-decision.js";
@@ -563,6 +604,21 @@ function parseRdapAge(domain: string, payload: any): DomainAgeLookup {
   return result;
 }
 
+/**
+ * Whether the URL a response came from is a different origin from the one that
+ * was checked before the request.
+ *
+ * A hop that stayed on the same origin was vetted by the caller; a hop that did
+ * not has to be vetted again, and a URL that cannot be parsed is never trusted.
+ */
+export function rdapHopNeedsRecheck(requested: string, landed: string): boolean {
+  try {
+    return new URL(requested).origin !== new URL(landed).origin;
+  } catch {
+    return true;
+  }
+}
+
 const RDAP_MAX_BYTES = 512 * 1024;
 const RDAP_MAX_REDIRECTS = 3;
 
@@ -590,6 +646,17 @@ async function fetchRdap(url: string, signal: AbortSignal): Promise<Response> {
       signal,
       redirect: "manual",
     });
+    // Where the answer really came from. redirect:"manual" should keep the
+    // response on the hop we checked, but the runtime is the one that decides,
+    // and a hop that landed somewhere else is a hop nobody vetted: the final URL
+    // is checked again before its body is read.
+    if (response.url && rdapHopNeedsRecheck(current, response.url)) {
+      const landed = new URL(response.url);
+      if (landed.protocol !== "https:" && landed.protocol !== "http:") {
+        throw new Error("RDAP answer came from a non-http(s) address");
+      }
+      await assertPublicHost(landed.hostname);
+    }
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
       if (!location) throw new Error(`RDAP redirected without a location (HTTP ${response.status})`);
@@ -812,6 +879,80 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     return res.json({ success: true, key });
   });
 
+  // Signing in, through the server.
+  //
+  // The browser used to call the auth provider directly, so a wrong password was
+  // invisible to this app and nothing could count it: a password could be tried
+  // at whatever rate the network allowed. The attempt now goes through here, it
+  // is counted in the same rate limiter the rest of the API uses, and an address
+  // that has failed too often is held for the length of the window.
+  app.post("/api/v1/auth/sign-in", async (req, res) => {
+    const email = String(req.body?.email ?? "").trim().toLowerCase().slice(0, 200);
+    const password = String(req.body?.password ?? "");
+    if (!email || !password) {
+      return res.status(400).json({ success: false, code: "missing_credentials", message: "An email and a password are needed." });
+    }
+    const ip = clientIp(req);
+    const windowStart = new Date(Math.floor(Date.now() / (LOGIN_WINDOW_MINUTES * 60000)) * LOGIN_WINDOW_MINUTES * 60000).toISOString();
+
+    // A read and a bump are different acts: rate_limit_hit adds one, so reading
+    // the count with it would make every look at the door count as a knock and
+    // lock a person out in two attempts instead of five.
+    const countOf = async (bucket: string) => {
+      try {
+        const { data } = await getSupabaseAdmin()
+          .from("rate_limit_windows")
+          .select("hits")
+          .eq("bucket", bucket)
+          .eq("window_start", windowStart)
+          .maybeSingle();
+        return Number((data as { hits?: number } | null)?.hits ?? 0) || 0;
+      } catch (error: any) {
+        // A counter that cannot be read must not lock everyone out: the attempt
+        // is allowed and the failure is logged.
+        console.warn("[Sussbury Login Counter]:", error?.message || error);
+        return 0;
+      }
+    };
+    const bump = async (bucket: string) => {
+      try {
+        await getSupabaseAdmin().rpc("rate_limit_hit", { p_bucket: bucket, p_window_start: windowStart });
+      } catch (error: any) {
+        console.warn("[Sussbury Login Bump]:", error?.message || error);
+      }
+    };
+
+    // Reading the count first and only then bumping it keeps a refused attempt
+    // from extending its own lock, which would make the wait unbounded.
+    const before = { email: await countOf(`login:${email}`), ip: await countOf(`login-ip:${ip}`) };
+    if (loginLocked(before)) {
+      return res.status(429).json({
+        success: false,
+        code: "locked",
+        retryAfterMinutes: LOGIN_RETRY_MINUTES,
+        message: "Too many attempts. Wait a few minutes and try again.",
+      });
+    }
+
+    try {
+      const { data, error } = await getSupabaseAnon().auth.signInWithPassword({ email, password });
+      if (error || !data?.session) {
+        // The failure is counted, never described: which half was wrong is not
+        // something the front door tells anyone.
+        await bump(`login:${email}`);
+        await bump(`login-ip:${ip}`);
+        return res.status(401).json({ success: false, code: "bad_credentials", message: "The email or the password is wrong." });
+      }
+      return res.json({
+        success: true,
+        session: { access_token: data.session.access_token, refresh_token: data.session.refresh_token },
+      });
+    } catch (error: any) {
+      console.error("[Sussbury Login]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "login_failed", message: "The sign-in did not go through. Try again." });
+    }
+  });
+
   app.post("/api/v1/push/subscribe", async (req, res) => {
     const user = await authenticateUser(req, res);
     if (!user) return;
@@ -823,8 +964,11 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     if (!endpoint || !p256dh || !auth) {
       return res.status(400).json({ success: false, message: "That subscription is incomplete." });
     }
-    // A push endpoint is a URL the browser's push service gave this device.
-    if (!/^https:\/\//i.test(endpoint) || endpoint.length > 1000) {
+    // A push endpoint is a URL the browser's push service gave this device, and
+    // only one of those: an endpoint on a server the caller runs would send a
+    // family alert - a name, a verdict - to that server. The same rule is a
+    // trigger on the table, because the client can write its own row directly.
+    if (!isPushEndpoint(endpoint)) {
       return res.status(400).json({ success: false, message: "That subscription is not a push endpoint." });
     }
 
@@ -1812,8 +1956,23 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         deliver: pushDeliverer(supabase),
       });
 
+      // The layers the card draws - the playbook family and stage, the
+      // consequence and the next step - computed here, from the same signals the
+      // verdict came from. One source of truth: the app and the web render what
+      // the server decided instead of each rebuilding it.
+      const messageExplain = explain({
+        report,
+        kind: "message",
+        domainAgeDays: null,
+        reports: numberSummary?.report_count ?? null,
+      });
       return res.json({
         success: true,
+        explain: {
+          playbook: messageExplain.playbook,
+          consequence: messageExplain.consequence,
+          next: messageExplain.next,
+        },
         scan: {
           id: scanId,
           contentType: recordedContentType("message", fromPicture),
@@ -2279,9 +2438,26 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         )
         .map((signal) => String((signal.params as any)?.source))[0] ?? null;
 
+    // The company this host keeps, read from the feeds: a registration that
+    // carries a whole set of listed addresses is one campaign. It is evidence
+    // about the host and a supporting signal; it never blocks on its own.
+    const hostFamily = await findHostFamily(supabase, hostname);
+    if (hostFamily) {
+      report.signals.push({
+        code: "CAMPAIGN_NETWORK",
+        severity: "info",
+        params: {
+          count: hostFamily.size,
+          source: hostFamily.source,
+          others: hostFamily.others.join("، "),
+        },
+      });
+    }
+
     const blockFacts = fromLinkScan({
       domainAge,
       redirects: report.redirects ?? [],
+      campaignNetwork: hostFamily ? hostFamily.size : null,
       authoritativeFeed,
       engineVerdict:
         report.verdict === "dangerous"
@@ -2302,8 +2478,28 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       level: DEFAULT_BLOCKING_LEVEL,
     });
 
+    // The same layers the message path sends, built from the link's own signals:
+    // the playbook family and stage, the consequence and the next step.
+    const linkExplain = explain({
+      report: {
+        verdict: report.verdict === "dangerous" ? "dangerous" : report.verdict === "suspicious" ? "suspicious" : "clean",
+        riskScore: report.riskScore,
+        signals: report.signals as never,
+        link: scanUrl,
+        language,
+        phone: null,
+      },
+      domainAgeDays: domainAge.status === "known" && typeof domainAge.ageDays === "number" ? domainAge.ageDays : null,
+      reports: null,
+    });
+
     return res.json({
       success: true,
+      explain: {
+        playbook: linkExplain.playbook,
+        consequence: linkExplain.consequence,
+        next: linkExplain.next,
+      },
       block: {
         score: blockScore.score,
         signals: blockScore.contributions.map((row) => ({ code: row.code, points: Math.round(row.points) })),
@@ -2313,6 +2509,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         // The feed that made the finding, so the record names the body and not
         // just "a list".
         evidenceFeed: authoritativeFeed,
+        // The family the host belongs to, when a feed lists one. Named here and
+        // never inside `evidence`, because a family is not conclusive evidence
+        // and must not be able to block a host on its own.
+        family: hostFamily,
         level: blockDecision.level,
       },
       scan: {
@@ -3043,7 +3243,27 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // the address or the phone it was written for, so a code that leaks into
       // the wrong hands is not enough to attach an account.
       if (code) {
+        // Guessing is counted here as well as inside the function, because the
+        // function's own counter was measured not to run in production: twelve
+        // wrong codes left the bucket at one hit. This one is the server's, it
+        // uses the same window table as the rest of the API, and it cannot be
+        // skipped by the database's search_path.
+        const hourWindow = new Date(Math.floor(Date.now() / 3600000) * 3600000).toISOString();
+        const inviteBucket = `family-invite:${user.id}`;
+        const attemptsSoFar = await readRateWindow(getSupabaseAdmin(), inviteBucket, hourWindow);
+        if (attemptsSoFar > 10) {
+          return res.status(429).json({ success: false, code: "too_many", message: "Too many tries. Wait an hour and try again." });
+        }
+        const countAttempt = async () => {
+          try {
+            await getSupabaseAdmin().rpc("rate_limit_hit", { p_bucket: inviteBucket, p_window_start: hourWindow });
+          } catch (countError: any) {
+            console.warn("[Sussbury Invite Counter]:", countError?.message || countError);
+          }
+        };
+
         const { data, error } = await asUser.rpc("accept_family_invite", { p_token: code });
+        if (error) await countAttempt();
         if (error) {
           // The database answers every way an invite can fail with one sentence,
           // on purpose: a stranger holding a guessed code must not learn from the

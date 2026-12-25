@@ -140,3 +140,34 @@ test('a certificate age on a dangerous page is still not evidence of theft', () 
   const explained = explain({ report });
   assert.equal(explained.consequence, 'nothing_found');
 });
+
+// The one instruction a message carries and a page does not: a scam message is
+// also a message to delete. It goes last, and it exists only for a message.
+test('a message to delete is a step for a message, never for a link', () => {
+  const message = explain({
+    kind: 'message',
+    report: {
+      verdict: 'dangerous',
+      riskScore: 80,
+      signals: [{ code: 'MSG_OTP_ASK', severity: 'high', params: {} }],
+      link: null,
+      language: 'en',
+      phone: null,
+    } as never,
+  });
+  assert.equal(message.next.includes('delete_the_message'), true);
+  assert.equal(message.next[message.next.length - 1], 'delete_the_message');
+
+  const link = explain({
+    kind: 'url',
+    report: {
+      verdict: 'dangerous',
+      riskScore: 80,
+      signals: [{ code: 'LISTED_BLOCKLIST', severity: 'high', params: { source: 'cert_polska' } }],
+      link: 'https://example.test/',
+      language: 'en',
+      phone: null,
+    } as never,
+  });
+  assert.equal(link.next.includes('delete_the_message'), false);
+});

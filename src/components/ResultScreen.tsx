@@ -32,6 +32,9 @@ const TONE: Record<Tone, { ink: string; soft: string; border: string }> = {
   unknown: { ink: C.ink2, soft: 'rgba(174,183,179,0.08)', border: 'rgba(174,183,179,0.24)' },
 };
 
+import { nextLabels } from '../i18n/layers';
+import type { ActionCode } from '../lib/explain/layers';
+
 const WORD: Record<string, { title: string; reasons: string; actions: string; again: string; save: string; saved: string; share: string }> = {
   ar: { title: 'نتيجة الفحص', reasons: 'الأسباب الرئيسية', actions: 'ماذا تفعل الآن', again: 'فحص آخر', save: 'حفظ النتيجة', saved: 'محفوظة ✓', share: 'مشاركة النتيجة' },
   en: { title: 'Check result', reasons: 'Main reasons', actions: 'What to do now', again: 'Check something else', save: 'Save result', saved: 'Saved ✓', share: 'Share the result' },
@@ -132,6 +135,8 @@ export interface ResultScreenProps {
   language: string;
   /** What was checked, as the server recorded it: the next steps follow it. */
   kind?: Kind;
+  /** The server's own next steps, as codes, so the words come from one table. */
+  nextCodes?: ActionCode[] | null;
   tone: Tone | string | null;
   label: string;
   line?: string;
@@ -154,7 +159,7 @@ export interface ResultScreenProps {
 }
 
 export function ResultScreen({
-  language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview,
+  language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview, nextCodes = null,
   onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved, signals = [], children,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
@@ -164,7 +169,14 @@ export function ResultScreen({
   // The actions section carries things a person can do. The engine's notes are
   // what it could and could not check, which is a reason, not an instruction:
   // they are read with the reasons and never replace the steps.
-  const steps = (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
+  // The server sends the next steps as codes; this table is the only place the
+  // words live, so the web and the app read the same sentence for the same code.
+  // A code with no label shows as the code in brackets: a gap must look like a
+  // gap, never like advice that silently disappeared.
+  const labelFor = (code: ActionCode): string => nextLabels[language]?.[code] ?? nextLabels.English?.[code] ?? `[${code}]`;
+  const steps = Array.isArray(nextCodes) && nextCodes.length > 0
+    ? nextCodes.map(labelFor)
+    : (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
   const reasonsWithNotes = [...reasons, ...notes.filter((note) => note.trim().length > 0)];
 
   return (
@@ -225,7 +237,10 @@ export function ResultScreen({
         ) : null}
       </div>
 
-      {reasons.length > 0 ? (
+      {/* The section opens for a note as well as a reason: a measured fact that
+          did not decide the verdict is still the thing the person came for, and
+          a family the host belongs to is exactly that kind of fact. */}
+      {reasonsWithNotes.length > 0 ? (
         <section className="mt-5">
           <h2 className="sys-section">{t.reasons}</h2>
           <div style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', borderRadius: 'var(--r-card)', overflow: 'hidden' }}>
