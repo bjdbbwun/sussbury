@@ -273,6 +273,7 @@ export function ScanNeonScreen({
         kind: isUrl ? 'url' : kind === 'wallet' ? 'wallet' : kind === 'phone' ? 'phone' : 'message',
         model: typeof payload?.scan?.aiModel === 'string' ? payload.scan.aiModel : 'rules-only',
         signalCodes: signals.map((signal: { code?: string }) => String(signal?.code ?? '')).filter(Boolean),
+        nextCodes: Array.isArray(payload?.explain?.next) ? payload.explain.next : null,
         verified: isVerifiedDomain(signals),
       });
       setField('');
@@ -497,6 +498,7 @@ export function ScanNeonScreen({
         onToggleSaved={() => void toggleSaved()}
         onShare={() => void shareAnswer()}
         signals={answer.signalCodes ?? []}
+        nextCodes={answer.nextCodes ?? null}
       >
         <div className="mt-3 rounded-[18px] px-4 py-3" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
           <ResultFeedback

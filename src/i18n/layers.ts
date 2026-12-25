@@ -5,7 +5,7 @@
 // step, so they read from the same place. The web renders them exactly as it did
 // when they lived inside FourLayers.tsx; this is a move, not a rewrite.
 
-import type { ConsequenceCode, PlaybookStage } from '../lib/explain/layers';
+import type { ActionCode, ConsequenceCode, PlaybookStage } from '../lib/explain/layers';
 
 export interface LayerCopy {
   playbook: string;
@@ -124,5 +124,75 @@ export const layerCopy: Record<string, LayerCopy> = {
       nothing_found: 'We vonden niets bedreigends in dit bericht.',
     },
     noEvidence: 'We vonden geen teken van oplichting in dit bericht.',
+  },
+};
+
+/**
+ * What to do, one label per code.
+ *
+ * `explain.next` travels as codes (`do_not_reply`, `keep_the_code`, …) because
+ * that is what a server can promise: the order and the set are the engine's
+ * decision, and the words are the product's. This table is the words, so the web
+ * and the app show the same sentence for the same code instead of each writing
+ * its own list.
+ *
+ * A code with no label is rendered as the code itself, in brackets, on purpose:
+ * a missing translation has to look like a gap on the screen, not like advice
+ * that quietly vanished.
+ */
+export const nextLabels: Record<string, Record<ActionCode, string>> = {
+  Arabic: {
+    do_not_reply: 'لا تُجب على الرسالة.',
+    do_not_click: 'لا تفتح الرابط.',
+    do_not_pay: 'لا ترسل مالًا.',
+    verify_official_channel: 'تحقق من الجهة عبر قناتها الرسمية.',
+    keep_the_code: 'لا تشارك أي رمز يصلك.',
+    report_and_block: 'أبلغ عن المرسل واحجبه.',
+    nothing_to_do: 'لا شيء تفعله الآن.',
+  },
+  English: {
+    do_not_reply: 'Do not reply to the message.',
+    do_not_click: 'Do not open the link.',
+    do_not_pay: 'Do not send money.',
+    verify_official_channel: 'Check with them through their official channel.',
+    keep_the_code: 'Do not share any code you receive.',
+    report_and_block: 'Report the sender and block them.',
+    nothing_to_do: 'Nothing to do right now.',
+  },
+  French: {
+    do_not_reply: 'Ne répondez pas au message.',
+    do_not_click: 'N’ouvrez pas le lien.',
+    do_not_pay: 'N’envoyez pas d’argent.',
+    verify_official_channel: 'Vérifiez auprès d’eux par leur canal officiel.',
+    keep_the_code: 'Ne partagez aucun code reçu.',
+    report_and_block: 'Signalez l’expéditeur et bloquez-le.',
+    nothing_to_do: 'Rien à faire pour l’instant.',
+  },
+  Spanish: {
+    do_not_reply: 'No respondas al mensaje.',
+    do_not_click: 'No abras el enlace.',
+    do_not_pay: 'No envíes dinero.',
+    verify_official_channel: 'Compruébalo por su canal oficial.',
+    keep_the_code: 'No compartas ningún código que recibas.',
+    report_and_block: 'Denuncia al remitente y bloquéalo.',
+    nothing_to_do: 'No hay nada que hacer ahora.',
+  },
+  German: {
+    do_not_reply: 'Antworte nicht auf die Nachricht.',
+    do_not_click: 'Öffne den Link nicht.',
+    do_not_pay: 'Sende kein Geld.',
+    verify_official_channel: 'Prüfe es über den offiziellen Kanal.',
+    keep_the_code: 'Teile keinen Code, den du bekommst.',
+    report_and_block: 'Melde den Absender und blockiere ihn.',
+    nothing_to_do: 'Gerade ist nichts zu tun.',
+  },
+  Dutch: {
+    do_not_reply: 'Antwoord niet op het bericht.',
+    do_not_click: 'Open de link niet.',
+    do_not_pay: 'Stuur geen geld.',
+    verify_official_channel: 'Controleer het via hun officiële kanaal.',
+    keep_the_code: 'Deel geen code die je krijgt.',
+    report_and_block: 'Meld de afzender en blokkeer hem.',
+    nothing_to_do: 'Er is nu niets te doen.',
   },
 };
