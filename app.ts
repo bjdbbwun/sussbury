@@ -137,6 +137,7 @@ import { decideReportedNumber } from "./src/lib/number-decide.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/signal-inputs.js";
+import { submissionRow } from "./src/lib/template/submission.js";
 import { scoreRisk } from "./src/lib/block/risk-score.js";
 import { decide, DEFAULT_BLOCKING_LEVEL } from "./src/lib/block/block-decision.js";
 import { runRadar } from "./radar-run.js";
@@ -2755,6 +2756,61 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   // self-link, no taking a senior from another guardian, an invite bound to
   // its address - still decide what is allowed.
   // ---------------------------------------------------------------------
+  // The template library: what the product learns, and what it refuses to keep.
+  //
+  // A submission leaves its shape behind and nothing else (see
+  // src/lib/template/submission.ts): the seven canonical slots and a fingerprint
+  // of them. No message text, no sender, no number, no account. A second
+  // sighting of the same shape strengthens the campaign instead of adding a row.
+  app.get("/api/v1/templates", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    try {
+      const asUser = userScopedClient(bearerToken(req));
+      const { data, error } = await asUser
+        .from("template_library")
+        .select("fingerprint, slots, source, category, first_seen")
+        .limit(2000);
+      if (error) throw error;
+      return res.json({ success: true, campaigns: (data ?? []).length, templates: data ?? [] });
+    } catch (error: any) {
+      // The table is a migration that may not have run yet. Saying so is better
+      // than an empty library that looks like an empty world.
+      return res.status(503).json({ success: false, code: "library_unavailable", message: error?.message ?? "template library unavailable" });
+    }
+  });
+
+  app.post("/api/v1/templates/submit", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+    const text = String(req.body?.text ?? "");
+    const category = req.body?.category ? String(req.body.category) : null;
+    const row = submissionRow({ text, source: "submitted", category, at: new Date().toISOString() });
+    if (!row) {
+      return res.status(422).json({ success: false, code: "too_little_shape", message: "This message has too little shape to be a campaign." });
+    }
+    try {
+      const asUser = userScopedClient(bearerToken(req));
+      const { data: existing } = await asUser
+        .from("template_library")
+        .select("fingerprint, seen")
+        .eq("fingerprint", row.fingerprint)
+        .maybeSingle();
+      if (existing) {
+        await asUser
+          .from("template_library")
+          .update({ last_seen: new Date().toISOString(), seen: (existing.seen ?? 1) + 1 })
+          .eq("fingerprint", row.fingerprint);
+        return res.json({ success: true, strengthened: true, fingerprint: row.fingerprint });
+      }
+      const { error } = await asUser.from("template_library").insert(row);
+      if (error) throw error;
+      return res.json({ success: true, strengthened: false, fingerprint: row.fingerprint });
+    } catch (error: any) {
+      return res.status(503).json({ success: false, code: "library_unavailable", message: error?.message ?? "template library unavailable" });
+    }
+  });
+
   app.post("/api/v1/family/link", async (req, res) => {
     const user = await authenticateUser(req, res);
     if (!user) return;

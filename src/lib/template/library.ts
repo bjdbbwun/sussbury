@@ -47,6 +47,28 @@ export function buildLibrary(messages: SeedMessage[]): TemplateEntry[] {
   return library;
 }
 
+/**
+ * The library as the matcher reads it, from the rows the database holds.
+ *
+ * One direction only: rows in, entries out. The matcher never sees a message
+ * text from the table, because the table never stores one.
+ */
+export function libraryFromRows(rows: Array<{ fingerprint: string; slots: TemplateEntry['shape']['slots']; source: TemplateEntry['source']; category: string | null; first_seen: string }>): TemplateEntry[] {
+  const entries: TemplateEntry[] = [];
+  for (const row of rows) {
+    if (!row?.fingerprint || !row?.slots) continue;
+    const filled = Object.values(row.slots).filter((value) => value && value !== 'none').length;
+    entries.push({
+      fingerprint: row.fingerprint,
+      shape: { slots: row.slots, filled },
+      source: row.source,
+      category: row.category ?? null,
+      firstSeen: row.first_seen,
+    });
+  }
+  return entries;
+}
+
 /** How many distinct campaigns a library holds. */
 export function librarySize(library: TemplateEntry[]): number {
   return new Set(library.map((entry) => entry.fingerprint)).size;
