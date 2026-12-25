@@ -43,6 +43,7 @@ export interface AuthCopy {
   /** The three doors in the footer: the two documents and the contact page. */
   contact: string;
   errFill: string;
+  errLocked: string;
   errName: string;
   errMismatchPass: string;
   errTerms: string;
@@ -97,6 +98,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     privacyNote: 'يُسجَّل الفحص بنتيجته ووقته، ولا نحفظ نص رسالتك. التفاصيل في سياسة الخصوصية.',
     contact: 'تواصل معنا',
     errFill: 'املأ البريد وكلمة المرور.',
+    errLocked: 'محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.',
     errName: 'اكتب اسمك الكامل.',
     errMismatchPass: 'كلمتا المرور غير متطابقتين.',
     errTerms: 'وافق على الشروط والخصوصية.',
@@ -149,6 +151,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     privacyNote: 'Each check is kept with its result and time, and the text of your message is not kept. The details are in the privacy policy.',
     contact: 'Contact us',
     errFill: 'Fill in the email and the password.',
+    errLocked: 'Too many attempts. Wait a few minutes and try again.',
     errName: 'Enter your full name.',
     errMismatchPass: 'The two passwords do not match.',
     errTerms: 'Agree to the terms and the privacy note.',
@@ -201,6 +204,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     privacyNote: 'Chaque vérification est conservée avec son résultat et son heure, et le texte de votre message ne l’est pas. Les détails sont dans la politique de confidentialité.',
     contact: 'Nous écrire',
     errFill: 'Remplissez l’e-mail et le mot de passe.',
+    errLocked: 'Trop de tentatives. Attendez quelques minutes et réessayez.',
     errName: 'Entrez votre nom complet.',
     errMismatchPass: 'Les deux mots de passe ne correspondent pas.',
     errTerms: 'Acceptez les conditions et la confidentialité.',
@@ -253,6 +257,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     privacyNote: 'Cada verificación se guarda con su resultado y su hora, y el texto de tu mensaje no se guarda. Los detalles están en la política de privacidad.',
     contact: 'Schreib uns',
     errFill: 'E-Mail und Passwort ausfüllen.',
+    errLocked: 'Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.',
     errName: 'Gib deinen vollständigen Namen ein.',
     errMismatchPass: 'Die beiden Passwörter stimmen nicht überein.',
     errTerms: 'Stimme den Bedingungen und dem Datenschutz zu.',
@@ -305,6 +310,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     privacyNote: 'Jede Prüfung bleibt mit Ergebnis und Uhrzeit gespeichert, der Text Ihrer Nachricht nicht. Die Einzelheiten stehen in der Datenschutzerklärung.',
     contact: 'Escríbenos',
     errFill: 'Rellena el correo y la contraseña.',
+    errLocked: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
     errName: 'Escribe tu nombre completo.',
     errMismatchPass: 'Las dos contraseñas no coinciden.',
     errTerms: 'Acepta los términos y la privacidad.',
@@ -357,6 +363,7 @@ export const AUTH: Record<Language, AuthCopy> = {
     privacyNote: 'Elke controle wordt met uitslag en tijd bewaard, de tekst van je bericht niet. De details staan in het privacybeleid.',
     contact: 'Schrijf ons',
     errFill: 'Vul het e-mailadres en het wachtwoord in.',
+    errLocked: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.',
     errName: 'Vul je volledige naam in.',
     errMismatchPass: 'De twee wachtwoorden zijn niet gelijk.',
     errTerms: 'Ga akkoord met de voorwaarden en het privacybeleid.',

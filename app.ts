@@ -89,6 +89,22 @@ function serviceClient(): SupabaseClient {
   });
 }
 
+/**
+ * The client that speaks as nobody: the anon key, no session.
+ *
+ * Sign-in has to be attempted as the anonymous front door, because that is the
+ * only identity that may ask for a password.
+ */
+function getSupabaseAnon(): SupabaseClient {
+  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY ?? "").trim();
+  if (!supabaseUrl || !anonKey) {
+    throw new Error("Supabase anon configuration is missing. Add VITE_SUPABASE_ANON_KEY to the server environment.");
+  }
+  return createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
 function userScopedClient(accessToken: string): SupabaseClient {
   const anonKey = (process.env.VITE_SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY ?? "").trim();
   if (!supabaseUrl || !anonKey) {
@@ -203,6 +219,7 @@ import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/sig
 import { findHostFamily } from "./src/lib/family.js";
 import { explain } from "./src/lib/explain/layers.js";
 import { isPushEndpoint } from "./src/lib/push-endpoint.js";
+import { LOGIN_RETRY_MINUTES, LOGIN_WINDOW_MINUTES, loginLocked } from "./src/lib/login-lock.js";
 import { submissionRow } from "./src/lib/template/submission.js";
 import { scoreRisk } from "./src/lib/block/risk-score.js";
 import { decide, DEFAULT_BLOCKING_LEVEL } from "./src/lib/block/block-decision.js";
@@ -839,6 +856,80 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       return res.status(503).json({ success: false, message: "Notifications are not set up yet." });
     }
     return res.json({ success: true, key });
+  });
+
+  // Signing in, through the server.
+  //
+  // The browser used to call the auth provider directly, so a wrong password was
+  // invisible to this app and nothing could count it: a password could be tried
+  // at whatever rate the network allowed. The attempt now goes through here, it
+  // is counted in the same rate limiter the rest of the API uses, and an address
+  // that has failed too often is held for the length of the window.
+  app.post("/api/v1/auth/sign-in", async (req, res) => {
+    const email = String(req.body?.email ?? "").trim().toLowerCase().slice(0, 200);
+    const password = String(req.body?.password ?? "");
+    if (!email || !password) {
+      return res.status(400).json({ success: false, code: "missing_credentials", message: "An email and a password are needed." });
+    }
+    const ip = clientIp(req);
+    const windowStart = new Date(Math.floor(Date.now() / (LOGIN_WINDOW_MINUTES * 60000)) * LOGIN_WINDOW_MINUTES * 60000).toISOString();
+
+    // A read and a bump are different acts: rate_limit_hit adds one, so reading
+    // the count with it would make every look at the door count as a knock and
+    // lock a person out in two attempts instead of five.
+    const countOf = async (bucket: string) => {
+      try {
+        const { data } = await getSupabaseAdmin()
+          .from("rate_limit_windows")
+          .select("hits")
+          .eq("bucket", bucket)
+          .eq("window_start", windowStart)
+          .maybeSingle();
+        return Number((data as { hits?: number } | null)?.hits ?? 0) || 0;
+      } catch (error: any) {
+        // A counter that cannot be read must not lock everyone out: the attempt
+        // is allowed and the failure is logged.
+        console.warn("[Sussbury Login Counter]:", error?.message || error);
+        return 0;
+      }
+    };
+    const bump = async (bucket: string) => {
+      try {
+        await getSupabaseAdmin().rpc("rate_limit_hit", { p_bucket: bucket, p_window_start: windowStart });
+      } catch (error: any) {
+        console.warn("[Sussbury Login Bump]:", error?.message || error);
+      }
+    };
+
+    // Reading the count first and only then bumping it keeps a refused attempt
+    // from extending its own lock, which would make the wait unbounded.
+    const before = { email: await countOf(`login:${email}`), ip: await countOf(`login-ip:${ip}`) };
+    if (loginLocked(before)) {
+      return res.status(429).json({
+        success: false,
+        code: "locked",
+        retryAfterMinutes: LOGIN_RETRY_MINUTES,
+        message: "Too many attempts. Wait a few minutes and try again.",
+      });
+    }
+
+    try {
+      const { data, error } = await getSupabaseAnon().auth.signInWithPassword({ email, password });
+      if (error || !data?.session) {
+        // The failure is counted, never described: which half was wrong is not
+        // something the front door tells anyone.
+        await bump(`login:${email}`);
+        await bump(`login-ip:${ip}`);
+        return res.status(401).json({ success: false, code: "bad_credentials", message: "The email or the password is wrong." });
+      }
+      return res.json({
+        success: true,
+        session: { access_token: data.session.access_token, refresh_token: data.session.refresh_token },
+      });
+    } catch (error: any) {
+      console.error("[Sussbury Login]:", error?.message || error);
+      return res.status(503).json({ success: false, code: "login_failed", message: "The sign-in did not go through. Try again." });
+    }
   });
 
   app.post("/api/v1/push/subscribe", async (req, res) => {

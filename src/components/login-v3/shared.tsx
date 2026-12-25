@@ -57,8 +57,25 @@ export function useLoginForm() {
     if (!email.trim() || !password) return fail(c.errFill);
     setBusy(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (authError) throw authError;
+      // The attempt goes through the server, which counts failures and holds the
+      // door after too many of them. The browser keeps the session, the server
+      // never does: it hands back the tokens and forgets them.
+      const response = await fetch('/api/v1/auth/sign-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 429 || body?.code === 'locked') {
+        fail(c.errLocked);
+        return;
+      }
+      if (!response.ok || !body?.success) throw new Error(String(body?.code ?? 'bad_credentials'));
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: String(body.session?.access_token ?? ''),
+        refresh_token: String(body.session?.refresh_token ?? ''),
+      });
+      if (sessionError) throw sessionError;
       onSuccess();
     } catch (err: any) {
       fail(authErrorCopy(err, c));
