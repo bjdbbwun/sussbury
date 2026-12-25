@@ -64,6 +64,8 @@ export interface SignalFacts {
   templateInstitution?: { matched: string; message: string } | null;
   /** How many distinct numbers share this campaign, this one included. */
   networkSize?: number | null;
+  /** How many hosts one feed lists under this host's registration. */
+  campaignNetwork?: number | null;
   /** The message says it comes from a bank, a carrier, a ministry, a courier. */
   claimsInstitution?: boolean;
   /** It is that institution's own published channel, when we know it. */
@@ -137,6 +139,13 @@ export function toSignals(facts: SignalFacts): RiskSignals {
     signals.network = unit((network - 1) / (NETWORK_SATURATION - 1));
   }
 
+  // A host one feed lists with many others under one registration is company,
+  // not a finding: it moves the network signal and nothing else.
+  const campaign = facts.campaignNetwork;
+  if (typeof campaign === 'number' && Number.isFinite(campaign) && campaign > 1) {
+    signals.network = Math.max(signals.network ?? 0, unit((campaign - 1) / (NETWORK_SATURATION - 1)));
+  }
+
   if (facts.claimsInstitution === true) signals.institution = 1;
 
   if (typeof facts.domainAgeDays === 'number' && Number.isFinite(facts.domainAgeDays)) {
@@ -204,7 +213,12 @@ export interface LinkScanFacts {
   familyReports?: WeightedReport[] | null;
   claimsInstitution?: boolean;
   officialChannel?: boolean | null;
-  campaignSize?: number | null;
+  /**
+   * How many hosts one feed lists under this host's registration. It feeds the
+   * network signal, which is a supporting fact, and it is deliberately kept out
+   * of `networkSize`: that one is conclusive evidence, and a family is not.
+   */
+  campaignNetwork?: number | null;
   feedHit?: boolean | null;
   /**
    * The authoritative feed that listed this host, when one did. The name is kept
@@ -218,7 +232,7 @@ export function fromLinkScan(facts: LinkScanFacts): SignalFacts {
     engineVerdict: facts.engineVerdict ?? null,
     claimsInstitution: facts.claimsInstitution === true,
     officialChannel: facts.officialChannel ?? null,
-    networkSize: facts.campaignSize ?? null,
+    campaignNetwork: facts.campaignNetwork ?? null,
     feedHit: facts.feedHit ?? null,
     authoritativeFeed: facts.authoritativeFeed ?? null,
   };

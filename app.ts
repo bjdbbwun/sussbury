@@ -200,6 +200,7 @@ import { decideReportedNumber } from "./src/lib/number-decide.js";
 import { renderReportPage } from "./src/lib/public-report-page.js";
 import { whoisCreationDate } from "./domain-age.js";
 import { fromLinkScan, toSignals, conclusiveEvidence } from "./src/lib/block/signal-inputs.js";
+import { findHostFamily } from "./src/lib/family.js";
 import { submissionRow } from "./src/lib/template/submission.js";
 import { scoreRisk } from "./src/lib/block/risk-score.js";
 import { decide, DEFAULT_BLOCKING_LEVEL } from "./src/lib/block/block-decision.js";
@@ -2279,9 +2280,26 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         )
         .map((signal) => String((signal.params as any)?.source))[0] ?? null;
 
+    // The company this host keeps, read from the feeds: a registration that
+    // carries a whole set of listed addresses is one campaign. It is evidence
+    // about the host and a supporting signal; it never blocks on its own.
+    const hostFamily = await findHostFamily(supabase, hostname);
+    if (hostFamily) {
+      report.signals.push({
+        code: "CAMPAIGN_NETWORK",
+        severity: "info",
+        params: {
+          count: hostFamily.size,
+          source: hostFamily.source,
+          others: hostFamily.others.join("، "),
+        },
+      });
+    }
+
     const blockFacts = fromLinkScan({
       domainAge,
       redirects: report.redirects ?? [],
+      campaignNetwork: hostFamily ? hostFamily.size : null,
       authoritativeFeed,
       engineVerdict:
         report.verdict === "dangerous"
@@ -2313,6 +2331,10 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         // The feed that made the finding, so the record names the body and not
         // just "a list".
         evidenceFeed: authoritativeFeed,
+        // The family the host belongs to, when a feed lists one. Named here and
+        // never inside `evidence`, because a family is not conclusive evidence
+        // and must not be able to block a host on its own.
+        family: hostFamily,
         level: blockDecision.level,
       },
       scan: {

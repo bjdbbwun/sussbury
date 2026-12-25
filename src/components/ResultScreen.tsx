@@ -225,7 +225,10 @@ export function ResultScreen({
         ) : null}
       </div>
 
-      {reasons.length > 0 ? (
+      {/* The section opens for a note as well as a reason: a measured fact that
+          did not decide the verdict is still the thing the person came for, and
+          a family the host belongs to is exactly that kind of fact. */}
+      {reasonsWithNotes.length > 0 ? (
         <section className="mt-5">
           <h2 className="sys-section">{t.reasons}</h2>
           <div style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', borderRadius: 'var(--r-card)', overflow: 'hidden' }}>
