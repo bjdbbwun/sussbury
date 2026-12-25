@@ -61,6 +61,10 @@ export interface FamilyCopy {
   joinDone: string;
   joinFailed: string;
   joinHint: string;
+  statusProtected: string;
+  statusAttention: string;
+  statusNotSet: string;
+  facesInvite: string;
   checkWithMeTitle: string;
   checkWithMeSub: string;
   checkWithMePick: string;
@@ -86,6 +90,10 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    statusProtected: 'محمي',
+    statusAttention: 'يحتاج انتباهك',
+    statusNotSet: 'لم يُضبط بعد',
+    facesInvite: 'دعوة فرد جديد',
     joinTitle: 'الانضمام إلى دائرة',
     joinSub: 'أدخل الرمز الذي وصلك من فرد من عائلتك.',
     joinPlaceholder: 'رمز الدعوة',
@@ -163,6 +171,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    statusProtected: 'Protected',
+    statusAttention: 'Needs attention',
+    statusNotSet: 'Not set up',
+    facesInvite: 'Invite someone',
     joinTitle: 'Join a circle',
     joinSub: 'Enter the code someone in your family sent you.',
     joinPlaceholder: 'Invitation code',
@@ -240,6 +252,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    statusProtected: 'Protégé',
+    statusAttention: 'À vérifier',
+    statusNotSet: 'Pas encore configuré',
+    facesInvite: 'Inviter quelqu’un',
     joinTitle: 'Rejoindre un cercle',
     joinSub: 'Saisissez le code qu’un membre de votre famille vous a envoyé.',
     joinPlaceholder: 'Code d’invitation',
@@ -317,6 +333,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    statusProtected: 'Protegido',
+    statusAttention: 'Necesita atención',
+    statusNotSet: 'Sin configurar',
+    facesInvite: 'Invitar a alguien',
     joinTitle: 'Unirse a un círculo',
     joinSub: 'Introduce el código que te envió alguien de tu familia.',
     joinPlaceholder: 'Código de invitación',
@@ -394,6 +414,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    statusProtected: 'Geschützt',
+    statusAttention: 'Braucht Aufmerksamkeit',
+    statusNotSet: 'Noch nicht eingerichtet',
+    facesInvite: 'Jemanden einladen',
     joinTitle: 'Einem Kreis beitreten',
     joinSub: 'Gib den Code ein, den dir jemand aus deiner Familie geschickt hat.',
     joinPlaceholder: 'Einladungscode',
@@ -471,6 +495,10 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    statusProtected: 'Beschermd',
+    statusAttention: 'Vraagt aandacht',
+    statusNotSet: 'Nog niet ingesteld',
+    facesInvite: 'Iemand uitnodigen',
     joinTitle: 'Bij een kring komen',
     joinSub: 'Voer de code in die iemand uit je familie je stuurde.',
     joinPlaceholder: 'Uitnodigingscode',

@@ -28,6 +28,7 @@ import { FAMILY_REPORT_WEIGHT } from './trust-weight';
 import { staggerStyle } from '../../lib/motion';
 import { BlockingPanel } from './BlockingPanel';
 import { JoinCircle } from './JoinCircle';
+import { FacesRow } from './FacesRow';
 
 const C = {
   surface: 'var(--surface)',
@@ -131,6 +132,22 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
           <p className="text-[14px] font-medium" style={{ color: C.ink }}>{t.alertsEmpty}</p>
         </section>
       ) : null}
+
+      {/* The circle as faces: who is protected, who needs attention, who is not set up. */}
+      <FacesRow
+        language={language}
+        members={members}
+        week={week}
+        unread={alerts.reduce<Record<string, number>>((acc, alert) => {
+          acc[alert.memberId] = (acc[alert.memberId] ?? 0) + 1;
+          return acc;
+        }, {})}
+        onInvite={() => {
+          const field = document.querySelector<HTMLInputElement>('input[placeholder="' + t.joinPlaceholder + '"]');
+          field?.scrollIntoView({ block: 'center' });
+          field?.focus();
+        }}
+      />
 
       {/* Joining a circle: the accepting side of an invite, in this app. */}
       <JoinCircle language={language} onJoined={() => void refresh()} />
