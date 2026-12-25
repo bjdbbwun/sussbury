@@ -45,6 +45,7 @@ export interface ShellCopy {
     kindMessage: string;
     kindWallet: string;
     kindImage: string;
+    kindPhone: string;
     empty: string;
     emptyBody: string;
     goCheck: string;
@@ -142,6 +143,7 @@ const AR: ShellCopy = {
     kindMessage: 'رسالة',
     kindWallet: 'محفظة',
     kindImage: 'صورة',
+    kindPhone: 'رقم',
     empty: 'لا سجل بعد',
     emptyBody: 'كل فحص تقوم به يُحفظ هنا بنتيجته ووقته.',
     goCheck: 'افحص الآن',
@@ -237,6 +239,7 @@ const EN: ShellCopy = {
     kindMessage: 'Message',
     kindWallet: 'Wallet',
     kindImage: 'Picture',
+    kindPhone: 'Number',
     empty: 'No history yet',
     emptyBody: 'Every check you run is kept here with its result and time.',
     goCheck: 'Check now',
@@ -332,6 +335,7 @@ const FR: ShellCopy = {
     kindMessage: 'Message',
     kindWallet: 'Portefeuille',
     kindImage: 'Image',
+    kindPhone: 'Numéro',
     empty: 'Aucun historique',
     emptyBody: 'Chaque vérification est gardée ici avec son résultat et son heure.',
     goCheck: 'Vérifier',
@@ -427,6 +431,7 @@ const DE: ShellCopy = {
     kindMessage: 'Nachricht',
     kindWallet: 'Wallet',
     kindImage: 'Bild',
+    kindPhone: 'Nummer',
     empty: 'Noch kein Verlauf',
     emptyBody: 'Jede Prüfung wird hier mit Ergebnis und Zeit aufbewahrt.',
     goCheck: 'Jetzt prüfen',
@@ -522,6 +527,7 @@ const ES: ShellCopy = {
     kindMessage: 'Mensaje',
     kindWallet: 'Cartera',
     kindImage: 'Imagen',
+    kindPhone: 'Número',
     empty: 'Aún no hay historial',
     emptyBody: 'Cada comprobación se guarda aquí con su resultado y su hora.',
     goCheck: 'Comprobar ahora',
@@ -617,6 +623,7 @@ const NL: ShellCopy = {
     kindMessage: 'Bericht',
     kindWallet: 'Wallet',
     kindImage: 'Afbeelding',
+    kindPhone: 'Nummer',
     empty: 'Nog geen geschiedenis',
     emptyBody: 'Elke controle wordt hier bewaard met resultaat en tijd.',
     goCheck: 'Nu controleren',

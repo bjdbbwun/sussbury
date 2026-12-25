@@ -21,7 +21,7 @@ export interface HistoryItem {
   tone: Tone;
   label: string;
   time: string;
-  kind: 'url' | 'message' | 'wallet' | 'image';
+  kind: 'url' | 'message' | 'wallet' | 'image' | 'phone';
 }
 
 export interface HistoryProps {
@@ -44,7 +44,7 @@ const DETAIL_TITLE: Record<string, string> = {
   Dutch: 'Details',
 };
 
-const KIND_ICON = { url: 'link', message: 'chat', wallet: 'wallet', image: 'image' } as const;
+const KIND_ICON = { url: 'link', message: 'chat', wallet: 'wallet', image: 'image', phone: 'call' } as const;
 
 // The icon wears the verdict's colour, the same three tones used everywhere.
 const ROW_SKIN: Record<string, { ink: string; soft: string }> = {
@@ -105,7 +105,11 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
   };
   const shown = filter === 'all' ? rows : rows.filter((row) => row.tone === filter);
   const kindLabelOf = (kind: HistoryItem['kind']) =>
-    kind === 'url' ? copy.history.kindUrl : kind === 'wallet' ? copy.history.kindWallet : kind === 'image' ? copy.history.kindImage : copy.history.kindMessage;
+    kind === 'url' ? copy.history.kindUrl
+      : kind === 'wallet' ? copy.history.kindWallet
+        : kind === 'image' ? copy.history.kindImage
+          : kind === 'phone' ? copy.history.kindPhone
+            : copy.history.kindMessage;
 
   const filters: { id: Filter; label: string }[] = [
     { id: 'all', label: copy.history.all },
@@ -240,7 +244,9 @@ export function HistoryScreen({ language, words, rows, onExport, onClear, onChec
                     ? copy.history.kindWallet
                     : row.kind === 'image'
                       ? copy.history.kindImage
-                      : copy.history.kindMessage;
+                      : row.kind === 'phone'
+                        ? copy.history.kindPhone
+                        : copy.history.kindMessage;
               const previewText = (row.preview || '').trim();
               // The title is the identity of the thing that was checked, never a
               // sentence about it: a host reads as a host, and two rows can only

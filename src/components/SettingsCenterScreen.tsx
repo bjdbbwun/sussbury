@@ -4,7 +4,7 @@
 // not take a press, because the app is dark and there is nothing to switch: a
 // control that looks pressable and does nothing is worse than a line of text.
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { getAuthHeaders } from '../lib/api';
 import { Icon } from './system/Icon';
 import { isRtl, LANGUAGES, type Language } from '../i18n';
@@ -38,6 +38,11 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOn: 'مفعّلة',
     notifOff: 'متوقفة',
     notifUnsupported: 'غير مدعومة',
+    notifDenied: 'مرفوضة',
+    notifDeniedHow: 'المتصفح رفض الإذن، ولا يمكن للتطبيق أن يسأل مرة أخرى. غيّره من إعدادات الموقع في المتصفح: القفل بجانب العنوان ← الإشعارات ← السماح.',
+    notifWorking: 'جارٍ التشغيل…',
+    notifFailed: 'تعذّر التشغيل. أعد المحاولة بعد قليل.',
+    notifTurnOn: 'شغّل التنبيهات لتصلك تنبيهات العائلة.',
     notifications: 'الإشعارات',
     radar: 'الرادار',
     security: 'أمان الحساب',
@@ -71,6 +76,11 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOn: 'On',
     notifOff: 'Off',
     notifUnsupported: 'Not supported',
+    notifDenied: 'Refused',
+    notifDeniedHow: 'The browser refused the permission and the app cannot ask again. Change it in the site settings: the lock next to the address, Notifications, Allow.',
+    notifWorking: 'Turning on…',
+    notifFailed: 'Could not turn them on. Try again in a moment.',
+    notifTurnOn: 'Turn alerts on so the family alerts reach you.',
     notifications: 'Notifications',
     radar: 'Radar',
     security: 'Account security',
@@ -104,6 +114,11 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOn: 'Activées',
     notifOff: 'Désactivées',
     notifUnsupported: 'Non prises en charge',
+    notifDenied: 'Refusées',
+    notifDeniedHow: 'Le navigateur a refusé l’autorisation et l’application ne peut plus la demander. Changez-la dans les réglages du site : le cadenas à côté de l’adresse, Notifications, Autoriser.',
+    notifWorking: 'Activation…',
+    notifFailed: 'Impossible de les activer. Réessayez dans un instant.',
+    notifTurnOn: 'Activez les alertes pour recevoir celles de la famille.',
     notifications: 'Notifications',
     radar: 'Radar',
     security: 'Sécurité du compte',
@@ -137,6 +152,11 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOn: 'Activados',
     notifOff: 'Desactivados',
     notifUnsupported: 'No disponibles',
+    notifDenied: 'Rechazadas',
+    notifDeniedHow: 'El navegador rechazó el permiso y la aplicación ya no puede pedirlo. Cámbialo en los ajustes del sitio: el candado junto a la dirección, Notificaciones, Permitir.',
+    notifWorking: 'Activando…',
+    notifFailed: 'No se pudieron activar. Inténtalo de nuevo en un momento.',
+    notifTurnOn: 'Activa las alertas para que te lleguen las de la familia.',
     notifications: 'Notificaciones',
     radar: 'Radar',
     security: 'Seguridad de la cuenta',
@@ -170,6 +190,11 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOn: 'An',
     notifOff: 'Aus',
     notifUnsupported: 'Nicht unterstützt',
+    notifDenied: 'Abgelehnt',
+    notifDeniedHow: 'Der Browser hat die Erlaubnis abgelehnt, und die App kann nicht erneut fragen. Ändere es in den Website-Einstellungen: das Schloss neben der Adresse, Benachrichtigungen, Zulassen.',
+    notifWorking: 'Wird eingeschaltet…',
+    notifFailed: 'Sie konnten nicht eingeschaltet werden. Versuch es gleich noch einmal.',
+    notifTurnOn: 'Schalte die Hinweise ein, damit die Familienhinweise ankommen.',
     notifications: 'Benachrichtigungen',
     radar: 'Radar',
     security: 'Kontosicherheit',
@@ -203,6 +228,11 @@ const COPY: Record<Lang, Record<string, string>> = {
     notifOn: 'Aan',
     notifOff: 'Uit',
     notifUnsupported: 'Niet ondersteund',
+    notifDenied: 'Geweigerd',
+    notifDeniedHow: 'De browser heeft de toestemming geweigerd en de app kan het niet opnieuw vragen. Wijzig het in de site-instellingen: het slotje naast het adres, Meldingen, Toestaan.',
+    notifWorking: 'Bezig met aanzetten…',
+    notifFailed: 'Aanzetten lukte niet. Probeer het zo opnieuw.',
+    notifTurnOn: 'Zet meldingen aan zodat de gezinsmeldingen aankomen.',
     notifications: 'Meldingen',
     radar: 'Radar',
     security: 'Accountbeveiliging',
@@ -286,13 +316,48 @@ export function SettingsCenterScreen({
   const rtl = isRtl(language);
   const chevronName = rtl ? 'chevron_left' : 'arrow_forward';
   // What the notifications row says about itself: the browser's own answer, not
-  // a promise this screen cannot keep.
+  // a promise this screen cannot keep. Permission alone is not "on": a browser
+  // can hold the permission with no subscription behind it, and then no family
+  // alert ever arrives. Both are read, and the row is the control that fixes
+  // either one.
+  const [alerts, setAlerts] = useState<'checking' | 'on' | 'off' | 'denied' | 'unsupported' | 'insecure' | 'working' | 'failed'>('checking');
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const { pushSupport, currentSubscription } = await import('../lib/push-client');
+      const support = pushSupport();
+      if (support !== 'ready') {
+        if (live) setAlerts(support === 'insecure' ? 'insecure' : 'unsupported');
+        return;
+      }
+      if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+        if (live) setAlerts('denied');
+        return;
+      }
+      const subscription = await currentSubscription();
+      if (live) setAlerts(subscription ? 'on' : 'off');
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const turnAlertsOn = async () => {
+    if (alerts === 'working' || alerts === 'on') return;
+    if (alerts === 'denied' || alerts === 'unsupported' || alerts === 'insecure') return;
+    setAlerts('working');
+    const { enableAlerts } = await import('../lib/push-client');
+    const result = await enableAlerts();
+    setAlerts(result === 'on' ? 'on' : result === 'denied' ? 'denied' : result === 'unsupported' ? 'unsupported' : 'failed');
+  };
+
   const notifState =
-    typeof Notification === 'undefined'
-      ? t.notifUnsupported
-      : Notification.permission === 'granted'
-        ? t.notifOn
-        : t.notifOff;
+    alerts === 'on' ? t.notifOn
+      : alerts === 'denied' ? t.notifDenied
+        : alerts === 'working' ? t.notifWorking
+          : alerts === 'unsupported' || alerts === 'insecure' ? t.notifUnsupported
+            : alerts === 'failed' ? t.notifFailed
+              : t.notifOff;
   const [changing, setChanging] = useState(false);
   const [picking, setPicking] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -415,7 +480,20 @@ export function SettingsCenterScreen({
             })}
           </span>
         </div>
-        {row(<Icon name="notifications" size={15} color={C.ink2} />, t.notifications, notifState, onNotifications)}
+        {row(
+          <Icon name="notifications" size={15} color={C.ink2} />,
+          t.notifications,
+          notifState,
+          alerts === 'denied' || alerts === 'unsupported' || alerts === 'insecure' || alerts === 'working' || alerts === 'on'
+            ? () => setAlerts((current) => (current === 'denied' ? 'denied' : current))
+            : () => void turnAlertsOn(),
+        )}
+        {alerts === 'denied' ? (
+          <p className="px-4 pb-3 text-[11.5px] leading-relaxed" style={{ color: C.ink3 }}>{t.notifDeniedHow}</p>
+        ) : null}
+        {alerts === 'off' || alerts === 'failed' ? (
+          <p className="px-4 pb-3 text-[11.5px] leading-relaxed" style={{ color: C.ink3 }}>{t.notifTurnOn}</p>
+        ) : null}
         {row(<Icon name="lock" size={15} color={C.ink2} />, t.security, null, () => setChanging((open) => !open))}
         {row(<Icon name="radar" size={15} color={C.ink2} />, t.radar, null, onRadar)}
         {row(<Icon name="group" size={15} color={C.ink2} />, t.family, null, onFamily)}

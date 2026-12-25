@@ -61,7 +61,9 @@ test('the analyze path reads the flag and writes the type through one function',
   // past the message path all go through the one function as every other row.
   // Thirteen: the phone check answers with the same function, so a number row
   // and a number reply cannot disagree either.
-  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 13);
+  // Fourteen: the phone row is written now, so the check is in the history like
+  // every other one, and its row uses the same function as its reply.
+  assert.equal((appSource.match(/recordedContentType\(/g) ?? []).length, 14);
   assert.match(appSource, /buildMessageHistoryRow\(\{[\s\S]{0,400}?fromPicture,/, 'the message row does not carry the picture flag');
   // No response may hardcode a type again.
   assert.equal(/contentType: "/.test(appSource), false, 'a response still hardcodes a contentType');
