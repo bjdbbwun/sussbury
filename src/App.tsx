@@ -493,14 +493,16 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
       verdict === 'safe' || verdict === 'suspicious' || verdict === 'dangerous' ? verdict : 'unknown';
     // The stored type, not a guess from the preview: a wallet check is not a
     // message, and a picture check is not a message either.
-    const kindOf = (row: ScanRow): 'url' | 'message' | 'wallet' | 'image' =>
+    const kindOf = (row: ScanRow): 'url' | 'message' | 'wallet' | 'image' | 'phone' =>
       row.content_type === 'url'
         ? 'url'
         : row.content_type === 'image'
           ? 'image'
           : row.content_type === 'crypto_wallet'
             ? 'wallet'
-            : 'message';
+            : row.content_type === 'phone' || row.content_type === 'phone_picture'
+              ? 'phone'
+              : 'message';
     const TONE_RANK: Record<string, number> = { dangerous: 0, suspicious: 1, safe: 2, unknown: 3 };
     const labelOf = (row: ScanRow) =>
       verdictMeta(toneOf(row.verdict), row.risk_level, copy, verdictLine[language], 'url', 'rules', null, isVerifiedExplanation(row.explanation)).label;

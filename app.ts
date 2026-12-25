@@ -1551,10 +1551,42 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         phoneSignals.push({ code: "PHONE_NO_REPORTS", severity: "info" });
       }
       const phoneRiskLevel = verdict === "dangerous" ? "high" : verdict === "suspicious" ? "medium" : "low";
+
+      // The check is a check: it belongs in the history with the others, or the
+      // person does a number check and it disappears while a link check of the
+      // same minute stays. The number itself is never stored - the row says a
+      // number was checked, which type of check it was, and what came back.
+      let scanId = "";
+      try {
+        const { data } = await supabase
+          .from("scan_history")
+          .insert({
+            user_id: user?.id ?? null,
+            source: scanSource,
+            content_type: recordedContentType("phone", fromPicture),
+            content_preview: "",
+            verdict,
+            threat_type: verdict === "dangerous" || verdict === "suspicious" ? "spam_number" : "none",
+            risk_level: phoneRiskLevel,
+            explanation: phoneSignals.map((signal) => signal.code).join("; ") || "PHONE_NO_REPORTS",
+            language_detected: null,
+            risk_score: summary?.active ? (reportCount >= 2 ? 85 : 45) : null,
+            confidence_score: 0,
+            processing_status: "completed",
+            processed_at: new Date().toISOString(),
+            processing_error: null,
+          })
+          .select("id")
+          .single();
+        scanId = data?.id ?? "";
+      } catch (dbErr: any) {
+        console.error("[Sussbury Scan Record Failed]:", dbErr?.message || dbErr);
+      }
+
       return res.json({
         success: true,
         scan: {
-          id: "",
+          id: scanId,
           contentType: recordedContentType("phone", fromPicture),
           verdict,
           threatType: verdict === "dangerous" || verdict === "suspicious" ? "spam_number" : "none",

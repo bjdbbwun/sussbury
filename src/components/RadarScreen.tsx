@@ -1,9 +1,10 @@
 // The radar: what was reviewed, said plainly.
 //
-// Two sources, one list. The three entries the project reviewed itself live in
-// src/lib/radar-entries.ts; the collector's findings arrive through
-// /api/v1/radar, which returns only rows a person moved to approved. Nothing on
-// this screen is written by a feed: an unreviewed item cannot appear here.
+// One source: /api/v1/radar, which returns only rows a person moved to approved.
+// Nothing on this screen is written by a feed, and nothing is written into the
+// bundle either. A screen that shows entries the system does not have is a lie
+// with a nice layout, so when the table is empty the screen says so and offers
+// the one thing it can honestly offer: checking a message.
 //
 // Every entry says the same three things, because a warning that does not say
 // what to do is only a fright: what the scam is, the mark that gives it away,
@@ -14,7 +15,6 @@ import { isRtl, type Language } from '../i18n';
 import { Icon } from './system/Icon';
 import { Card } from './shell/AppFrame';
 import { Dialog } from '../ui';
-import { RADAR_ENTRIES } from '../lib/radar-entries';
 
 type Lang = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
 const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
@@ -91,6 +91,18 @@ interface Row {
   icon: string;
 }
 
+/** The day a row was collected, in the language the screen is in. */
+function collectedDate(value: string | null, locale: string): string {
+  if (!value) return '';
+  const when = new Date(value);
+  if (Number.isNaN(when.getTime())) return String(value).slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(when);
+  } catch {
+    return when.toISOString().slice(0, 10);
+  }
+}
+
 const TYPE_ICON: Record<string, string> = {
   bank_impersonation: 'shield', whatsapp_takeover: 'chat', investment_fraud: 'trending_up',
   pyramid_scheme: 'group', gov_impersonation: 'verified_user', delivery_scam: 'local_shipping',
@@ -107,11 +119,6 @@ export function RadarScreen({ language, onCheck }: { language: Language; onCheck
 
   const load = async () => {
     setFailed(false);
-    const local: Row[] = RADAR_ENTRIES.map((entry) => ({
-      key: entry.id, title: entry.title, source: entry.sources[0] ?? '', date: entry.date,
-      region: entry.region, what: entry.what, tell: entry.tell, action: entry.action,
-      sources: entry.sources, fresh: false, icon: entry.icon,
-    }));
     try {
       const { getAuthHeaders } = await import('../lib/api');
       const headers = await getAuthHeaders();
@@ -122,7 +129,9 @@ export function RadarScreen({ language, onCheck }: { language: Language; onCheck
         key: `db-${entry.id}`,
         title: String(entry.title ?? ''),
         source: String(entry.source_name ?? ''),
-        date: String(entry.source_published_at ?? '').slice(0, 10),
+        // The day it was collected, in the reader's own calendar. A row without a
+        // date is still a row; it simply shows no date.
+        date: collectedDate(entry.source_published_at ?? entry.reviewed_at ?? null, LANG[language] ?? 'ar'),
         region: 'GLOBAL' as const,
         what: String(entry.summary ?? ''),
         tell: Array.isArray(entry.warning_signs) ? entry.warning_signs.join(' ') : '',
@@ -131,12 +140,13 @@ export function RadarScreen({ language, onCheck }: { language: Language; onCheck
         fresh: Boolean(entry.reviewed_at) && Date.now() - new Date(entry.reviewed_at).getTime() < 7 * 24 * 60 * 60 * 1000,
         icon: TYPE_ICON[String(entry.scam_type ?? '')] ?? 'warning',
       }));
-      setRows([...remote, ...local]);
+      setRows(remote);
     } catch {
       setFailed(true);
-      // The three reviewed entries are in the app itself: a failed fetch must not
-      // hide them.
-      setRows(local);
+      // A failed fetch leaves nothing to show: the screen says it failed and
+      // offers the retry, rather than filling the gap with something it does not
+      // have.
+      setRows(null);
     }
   };
 
