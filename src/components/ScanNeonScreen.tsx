@@ -14,6 +14,7 @@ import { ScanNeon } from './ScanNeon';
 import { ScanScreen } from './ScanScreen';
 import { ResultScreen } from './ResultScreen';
 import { moneyCardFromResponse, type OfficialNumber } from '../lib/money-card';
+import { KNOWN_PHONE, type StepsLanguage } from '../lib/next-steps';
 import { unknownReasonLine } from '../lib/unknown-reason';
 import { ResultFeedback } from './ResultFeedback';
 
@@ -49,6 +50,8 @@ interface Answer {
   /** The engine's own risk level and score, so two checks of the same verdict can differ on the card. */
   riskLevel?: 'low' | 'medium' | 'high' | 'critical' | null;
   score?: number | null;
+  /** Steps that replace the verdict's default ones, when the card knows more. */
+  steps?: string[] | null;
   /** What the person actually checked, kept for the feedback control only. */
   content?: string;
   kind?: 'url' | 'message' | 'wallet';
@@ -295,7 +298,20 @@ export function ScanNeonScreen({
             });
             const moneyData = await moneyResponse.json().catch(() => ({}));
             if (moneyResponse.ok && moneyData?.reports) {
-              setOfficial(moneyCardFromResponse(moneyData, { kind: 'phone', value }, value).official);
+              const found = moneyCardFromResponse(moneyData, { kind: 'phone', value }, value).official;
+              setOfficial(found);
+              // A number the registry knows is not "unknown". The verdict stays
+              // what the reports say - nothing - but the card says what is
+              // actually known: whose number it is, and that this proves
+              // nothing about the caller.
+              if (found) {
+                const known = KNOWN_PHONE[(LANG_CODE[language] ?? 'en') as StepsLanguage];
+                setAnswer((previous) =>
+                  previous && previous.tone === 'unknown'
+                    ? { ...previous, label: known.label, line: known.line, steps: known.steps }
+                    : previous,
+                );
+              }
             }
           } catch {
             // No registry line; the verdict stands on its own.
@@ -514,6 +530,7 @@ export function ScanNeonScreen({
         meta={answer.meta}
         preview={answer.content || answer.preview}
         official={official}
+        steps={answer.steps ?? null}
         onBack={onBack}
         onAgain={() => {
           setAnswer(null);

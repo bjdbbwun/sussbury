@@ -142,7 +142,7 @@ export function AcademyScreen({ language }: { language: string }) {
   const t = COPY[LANG[language] ?? 'ar'];
 
   return (
-    <div className="space-y-4 pb-6" style={{ color: C.ink }}>
+    <div className="space-y-4 pb-6 pt-2" style={{ color: C.ink }}>
       <header>
                 <p className="text-[13px]" style={{ color: C.ink2 }}>{t.sub}</p>
       </header>

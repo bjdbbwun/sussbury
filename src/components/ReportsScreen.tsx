@@ -92,7 +92,7 @@ export function ReportsScreen({ language, history, words }: ReportsScreenProps) 
 
   if (total === 0) {
     return (
-      <div className="space-y-4 pb-6">
+      <div className="space-y-4 pb-6 pt-2">
         <header>
                     <p className="text-[13px]" style={{ color: 'var(--nb-muted)' }}>{t.sub}</p>
         </header>

@@ -151,6 +151,8 @@ export interface ResultScreenProps {
   preview?: string;
   /** A number an institution publishes for its customers, when the check found one. */
   official?: OfficialNumber | null;
+  /** Steps that replace the verdict's default ones, when the card knows more. */
+  steps?: string[] | null;
   onBack?: () => void;
   onAgain?: () => void;
   onShare?: () => void;
@@ -163,7 +165,7 @@ export interface ResultScreenProps {
 }
 
 export function ResultScreen({
-  language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview, official = null, nextCodes = null,
+  language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview, official = null, steps: knownSteps = null, nextCodes = null,
   onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved, signals = [], children,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
@@ -178,9 +180,11 @@ export function ResultScreen({
   // A code with no label shows as the code in brackets: a gap must look like a
   // gap, never like advice that silently disappeared.
   const labelFor = (code: ActionCode): string => nextLabels[language]?.[code] ?? nextLabels.English?.[code] ?? `[${code}]`;
-  const steps = Array.isArray(nextCodes) && nextCodes.length > 0
-    ? nextCodes.map(labelFor)
-    : (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
+  const steps = Array.isArray(knownSteps) && knownSteps.length > 0
+    ? knownSteps
+    : Array.isArray(nextCodes) && nextCodes.length > 0
+      ? nextCodes.map(labelFor)
+      : (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
   const reasonsWithNotes = [...reasons, ...notes.filter((note) => note.trim().length > 0)];
 
   return (
