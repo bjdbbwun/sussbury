@@ -66,6 +66,8 @@ export interface FamilyCopy {
   statusNotSet: string;
   facesInvite: string;
   sheetClose: string;
+  stateRetry: string;
+  stateOffline: string;
   checkWithMeTitle: string;
   checkWithMeSub: string;
   checkWithMePick: string;
@@ -91,6 +93,8 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    stateRetry: 'أعد المحاولة',
+    stateOffline: 'لا يوجد اتصال الآن. آخر ما نعرفه معروض كما هو، والفحص لم يجرِ.',
     sheetClose: 'إغلاق',
     statusProtected: 'محمي',
     statusAttention: 'يحتاج انتباهك',
@@ -173,6 +177,8 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    stateRetry: 'Try again',
+    stateOffline: 'There is no connection now. What we last knew is shown as it was, and the check did not run.',
     sheetClose: 'Close',
     statusProtected: 'Protected',
     statusAttention: 'Needs attention',
@@ -255,6 +261,8 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    stateRetry: 'Réessayer',
+    stateOffline: 'Pas de connexion. Ce que nous savions est affiché tel quel, et la vérification n’a pas eu lieu.',
     sheetClose: 'Fermer',
     statusProtected: 'Protégé',
     statusAttention: 'À vérifier',
@@ -337,6 +345,8 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    stateRetry: 'Reintentar',
+    stateOffline: 'No hay conexión. Se muestra lo último que sabíamos y la comprobación no se hizo.',
     sheetClose: 'Cerrar',
     statusProtected: 'Protegido',
     statusAttention: 'Necesita atención',
@@ -419,6 +429,8 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    stateRetry: 'Erneut versuchen',
+    stateOffline: 'Keine Verbindung. Was wir zuletzt wussten, steht unverändert da, und die Prüfung lief nicht.',
     sheetClose: 'Schließen',
     statusProtected: 'Geschützt',
     statusAttention: 'Braucht Aufmerksamkeit',
@@ -501,6 +513,8 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    stateRetry: 'Opnieuw proberen',
+    stateOffline: 'Geen verbinding. Wat we laatst wisten staat er ongewijzigd, en de controle liep niet.',
     sheetClose: 'Sluiten',
     statusProtected: 'Beschermd',
     statusAttention: 'Vraagt aandacht',
