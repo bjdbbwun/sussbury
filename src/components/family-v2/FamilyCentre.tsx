@@ -25,6 +25,7 @@ import {
 } from './data';
 import { matchesInCircle, type CircleMessage } from './template-fingerprint';
 import { FAMILY_REPORT_WEIGHT } from './trust-weight';
+import { BlockingPanel } from './BlockingPanel';
 
 const C = {
   surface: 'var(--surface)',
@@ -179,6 +180,9 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
           </ul>
         )}
       </section>
+
+      {/* The person's own blocking controls: the level, the list, the release. */}
+      <BlockingPanel language={language} />
 
       {/* What reached one member and reached another. */}
       <section className="rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>

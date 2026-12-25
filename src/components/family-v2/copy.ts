@@ -26,6 +26,29 @@ export interface FamilyCopy {
   sharedTimes: string;      // «{count} مرات داخل العائلة»
   templatesTitle: string;
   trustLine: string;        // «بلاغ فرد من عائلتك يُحسب {weight} بلاغًا»
+  blockingTitle: string;
+  blockingSub: string;
+  levelConclusive: string;
+  levelConclusiveSub: string;
+  levelStrict: string;
+  levelStrictSub: string;
+  levelWarnOnly: string;
+  levelWarnOnlySub: string;
+  blockListTitle: string;
+  noBlocks: string;
+  unblockAction: string;
+  manualTitle: string;
+  manualPlaceholder: string;
+  blockAction: string;
+  manualCategory: string;
+  blockScore: string;       // «الدرجة {score} من 100»
+  evidenceLabel: string;
+  evTemplate: string;
+  evNetwork: string;
+  evOfficial: string;
+  invalidNumber: string;
+  levelRule: string;        // «يُحجب الرقم عندما تتجاوز درجته {score} من 100 مع دليل قاطع.»
+  savedNote: string;
   checkWithMeTitle: string;
   checkWithMeSub: string;
   checkWithMePick: string;
@@ -51,6 +74,29 @@ export interface FamilyCopy {
 
 export const FAMILY_COPY: Record<Language, FamilyCopy> = {
   Arabic: {
+    blockingTitle: 'الحجب',
+    blockingSub: 'القرار قرارك: البرنامج يقترح المستوى، وأنت تختار.',
+    levelConclusive: 'حجب المؤكد فقط',
+    levelConclusiveSub: 'لا يُحجب رقم إلا بدليل قاطع، وبإشارتين متفقتين على الأقل.',
+    levelStrict: 'حجب كل ما يبدو مشبوهًا',
+    levelStrictSub: 'يُحجب الرقم حين يبلغ درجة التنبيه، ولو من دون دليل قاطع.',
+    levelWarnOnly: 'التنبيه فقط',
+    levelWarnOnlySub: 'لا يُحجب أي رقم، ويظهر التنبيه وحده.',
+    blockListTitle: 'الأرقام المحجوبة',
+    noBlocks: 'لا رقم محجوب حتى الآن.',
+    unblockAction: 'إلغاء الحجب',
+    manualTitle: 'احجب رقمًا بنفسك',
+    manualPlaceholder: 'رقم الهاتف',
+    blockAction: 'احجب',
+    manualCategory: 'حجب يدوي',
+    blockScore: 'الدرجة {score} من 100',
+    evidenceLabel: 'السبب',
+    evTemplate: 'قالب معروف',
+    evNetwork: 'شبكة أرقام مبلَّغ عنها',
+    evOfficial: 'انتحال مؤسسة',
+    invalidNumber: 'أدخل رقمًا صحيحًا.',
+    levelRule: 'يُحجب الرقم عندما تتجاوز درجته {score} من 100 مع دليل قاطع.',
+    savedNote: 'الحجب محفوظ على هذا الجهاز.',
     templatesTitle: 'القالب نفسه عند فرد آخر',
     trustLine: 'بلاغ فرد من عائلتك يُحسب {weight} بلاغًا.',
     title: 'العائلة',
@@ -93,6 +139,29 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'لم يُفحص بعد',
   },
   English: {
+    blockingTitle: 'Blocking',
+    blockingSub: 'The decision is yours: the app proposes a level, you pick it.',
+    levelConclusive: 'Block only the conclusive',
+    levelConclusiveSub: 'A number is blocked only with conclusive evidence and two signals that agree.',
+    levelStrict: 'Block everything suspicious',
+    levelStrictSub: 'A number is blocked when it reaches the warning score, even without conclusive evidence.',
+    levelWarnOnly: 'Warn only',
+    levelWarnOnlySub: 'Nothing is blocked; the warning is all you see.',
+    blockListTitle: 'Blocked numbers',
+    noBlocks: 'No number is blocked yet.',
+    unblockAction: 'Unblock',
+    manualTitle: 'Block a number yourself',
+    manualPlaceholder: 'Phone number',
+    blockAction: 'Block',
+    manualCategory: 'Blocked by hand',
+    blockScore: 'Score {score} of 100',
+    evidenceLabel: 'Why',
+    evTemplate: 'Known template',
+    evNetwork: 'Reported number network',
+    evOfficial: 'Impersonating an institution',
+    invalidNumber: 'Enter a valid number.',
+    levelRule: 'A number is blocked when its score passes {score} of 100 with conclusive evidence.',
+    savedNote: 'Blocks are kept on this device.',
     templatesTitle: 'The same template on another member',
     trustLine: 'A report from your family counts as {weight} reports.',
     title: 'Family',
@@ -135,6 +204,29 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Not checked yet',
   },
   French: {
+    blockingTitle: 'Blocage',
+    blockingSub: 'La décision vous revient : l’application propose un niveau, vous le choisissez.',
+    levelConclusive: 'Bloquer seulement le certain',
+    levelConclusiveSub: 'Un numéro n’est bloqué qu’avec une preuve concluante et deux signaux concordants.',
+    levelStrict: 'Bloquer tout ce qui est suspect',
+    levelStrictSub: 'Un numéro est bloqué dès qu’il atteint le score d’alerte, même sans preuve concluante.',
+    levelWarnOnly: 'Avertir seulement',
+    levelWarnOnlySub: 'Rien n’est bloqué ; seul l’avertissement apparaît.',
+    blockListTitle: 'Numéros bloqués',
+    noBlocks: 'Aucun numéro bloqué pour le moment.',
+    unblockAction: 'Débloquer',
+    manualTitle: 'Bloquer un numéro vous-même',
+    manualPlaceholder: 'Numéro de téléphone',
+    blockAction: 'Bloquer',
+    manualCategory: 'Bloqué à la main',
+    blockScore: 'Score {score} sur 100',
+    evidenceLabel: 'Pourquoi',
+    evTemplate: 'Modèle connu',
+    evNetwork: 'Réseau de numéros signalés',
+    evOfficial: 'Usurpation d’une institution',
+    invalidNumber: 'Saisissez un numéro valide.',
+    levelRule: 'Un numéro est bloqué quand son score dépasse {score} sur 100 avec une preuve concluante.',
+    savedNote: 'Les blocages sont conservés sur cet appareil.',
     templatesTitle: 'Le même modèle chez un autre membre',
     trustLine: 'Un signalement venu de votre famille compte pour {weight} signalements.',
     title: 'Famille',
@@ -177,6 +269,29 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Pas encore vérifié',
   },
   Spanish: {
+    blockingTitle: 'Bloqueo',
+    blockingSub: 'La decisión es tuya: la aplicación propone un nivel y tú lo eliges.',
+    levelConclusive: 'Bloquear solo lo concluyente',
+    levelConclusiveSub: 'Un número solo se bloquea con prueba concluyente y dos señales que coinciden.',
+    levelStrict: 'Bloquear todo lo sospechoso',
+    levelStrictSub: 'El número se bloquea al llegar a la puntuación de aviso, incluso sin prueba concluyente.',
+    levelWarnOnly: 'Solo avisar',
+    levelWarnOnlySub: 'No se bloquea nada; solo aparece el aviso.',
+    blockListTitle: 'Números bloqueados',
+    noBlocks: 'Todavía no hay ningún número bloqueado.',
+    unblockAction: 'Desbloquear',
+    manualTitle: 'Bloquea un número tú mismo',
+    manualPlaceholder: 'Número de teléfono',
+    blockAction: 'Bloquear',
+    manualCategory: 'Bloqueado a mano',
+    blockScore: 'Puntuación {score} de 100',
+    evidenceLabel: 'Por qué',
+    evTemplate: 'Plantilla conocida',
+    evNetwork: 'Red de números denunciados',
+    evOfficial: 'Suplantación de una institución',
+    invalidNumber: 'Introduce un número válido.',
+    levelRule: 'El número se bloquea cuando su puntuación supera {score} de 100 con prueba concluyente.',
+    savedNote: 'Los bloqueos se guardan en este dispositivo.',
     templatesTitle: 'La misma plantilla en otro miembro',
     trustLine: 'Una denuncia de tu familia cuenta como {weight} denuncias.',
     title: 'Familia',
@@ -219,6 +334,29 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Sin comprobar todavía',
   },
   German: {
+    blockingTitle: 'Blockieren',
+    blockingSub: 'Du entscheidest: die App schlägt eine Stufe vor, du wählst sie.',
+    levelConclusive: 'Nur Eindeutiges blockieren',
+    levelConclusiveSub: 'Eine Nummer wird nur mit eindeutigem Beleg und zwei übereinstimmenden Signalen blockiert.',
+    levelStrict: 'Alles Verdächtige blockieren',
+    levelStrictSub: 'Eine Nummer wird blockiert, sobald sie den Warnwert erreicht, auch ohne eindeutigen Beleg.',
+    levelWarnOnly: 'Nur warnen',
+    levelWarnOnlySub: 'Nichts wird blockiert; nur die Warnung erscheint.',
+    blockListTitle: 'Blockierte Nummern',
+    noBlocks: 'Noch keine Nummer blockiert.',
+    unblockAction: 'Entsperren',
+    manualTitle: 'Eine Nummer selbst blockieren',
+    manualPlaceholder: 'Telefonnummer',
+    blockAction: 'Blockieren',
+    manualCategory: 'Von Hand blockiert',
+    blockScore: 'Wert {score} von 100',
+    evidenceLabel: 'Warum',
+    evTemplate: 'Bekannte Vorlage',
+    evNetwork: 'Netz gemeldeter Nummern',
+    evOfficial: 'Vortäuschen einer Institution',
+    invalidNumber: 'Gib eine gültige Nummer ein.',
+    levelRule: 'Eine Nummer wird blockiert, wenn ihr Wert {score} von 100 überschreitet und ein eindeutiger Beleg vorliegt.',
+    savedNote: 'Blockierungen bleiben auf diesem Gerät.',
     templatesTitle: 'Dieselbe Vorlage bei einem anderen Mitglied',
     trustLine: 'Eine Meldung aus deiner Familie zählt als {weight} Meldungen.',
     title: 'Familie',
@@ -261,6 +399,29 @@ export const FAMILY_COPY: Record<Language, FamilyCopy> = {
     never: 'Noch nicht geprüft',
   },
   Dutch: {
+    blockingTitle: 'Blokkeren',
+    blockingSub: 'Jij beslist: de app stelt een niveau voor, jij kiest het.',
+    levelConclusive: 'Alleen het zekere blokkeren',
+    levelConclusiveSub: 'Een nummer wordt alleen geblokkeerd met sluitend bewijs en twee signalen die overeenkomen.',
+    levelStrict: 'Alles wat verdacht is blokkeren',
+    levelStrictSub: 'Een nummer wordt geblokkeerd zodra het de waarschuwingsscore haalt, ook zonder sluitend bewijs.',
+    levelWarnOnly: 'Alleen waarschuwen',
+    levelWarnOnlySub: 'Er wordt niets geblokkeerd; je ziet alleen de waarschuwing.',
+    blockListTitle: 'Geblokkeerde nummers',
+    noBlocks: 'Nog geen nummer geblokkeerd.',
+    unblockAction: 'Deblokkeren',
+    manualTitle: 'Zelf een nummer blokkeren',
+    manualPlaceholder: 'Telefoonnummer',
+    blockAction: 'Blokkeren',
+    manualCategory: 'Handmatig geblokkeerd',
+    blockScore: 'Score {score} van 100',
+    evidenceLabel: 'Waarom',
+    evTemplate: 'Bekende sjabloon',
+    evNetwork: 'Netwerk van gemelde nummers',
+    evOfficial: 'Nabootsing van een instelling',
+    invalidNumber: 'Voer een geldig nummer in.',
+    levelRule: 'Een nummer wordt geblokkeerd als de score boven {score} van 100 komt met sluitend bewijs.',
+    savedNote: 'Blokkades blijven op dit apparaat.',
     templatesTitle: 'Dezelfde sjabloon bij een ander lid',
     trustLine: 'Een melding uit je familie telt als {weight} meldingen.',
     title: 'Familie',
