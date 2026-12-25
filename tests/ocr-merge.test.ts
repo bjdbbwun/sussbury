@@ -50,3 +50,36 @@ test('a link is found in a Latin reading and a bare number is not a link', () =>
   assert.deepEqual(linksAndNumbers('اتصل +212 522 123 456'), ['+212 522 123 456']);
   assert.deepEqual(linksAndNumbers('12:41'), []);
 });
+
+// A Latin message read by the Arabic model. Measured on a real parcel picture:
+// the Arabic model returned Arabic-looking fragments at 42, the Latin model
+// returned the message at 95, and the card showed the fragments.
+test('a decisive Latin reading replaces a misread, and the link stays', () => {
+  const gibberish = { text: '.5 ]3 لواعط ذأ اعع36م ناملا\n/ا3م/ممغ.3 مأداعء3ةم//:مغط', model: 'ara', confidence: 42 };
+  const latin = {
+    text: 'Your parcel is held at customs.\nPay 12.99 MAD to release it:\nhttp://parcel-ma.top/pay',
+    model: 'fra+eng',
+    confidence: 95,
+  };
+  const merged = mergeReadings(gibberish, latin);
+  assert.equal(merged.text, latin.text);
+  assert.equal(merged.confidence, 95);
+});
+
+// The Arabic message keeps its own reading: measured at 82 for the Arabic model
+// against 48 for the Latin one, and the link the Latin model read is added.
+test('an Arabic message keeps the Arabic reading and gains the link', () => {
+  const arabic = { text: 'البنك: تم رصد عملية مشبوهة على حسابك\nأكد بياناتك الآن', model: 'ara', confidence: 82 };
+  const latin = { text: 'CIH Bank\nhttp://cih-secure.top/verify', model: 'fra+eng', confidence: 48 };
+  const merged = mergeReadings(arabic, latin);
+  assert.ok(merged.text.includes('البنك'));
+  assert.ok(merged.text.includes('http://cih-secure.top/verify'));
+  assert.equal(merged.confidence, 82);
+});
+
+test('a close reading is merged, not replaced', () => {
+  const arabic = { text: 'البنك: تم رصد عملية\nأكد بياناتك الآن', model: 'ara', confidence: 60 };
+  const latin = { text: 'CIH Bank\nhttp://cih-secure.top/verify', model: 'fra+eng', confidence: 70 };
+  const merged = mergeReadings(arabic, latin);
+  assert.ok(merged.text.includes('البنك'));
+});
