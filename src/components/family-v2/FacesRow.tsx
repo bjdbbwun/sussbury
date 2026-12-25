@@ -69,7 +69,7 @@ export function FacesRow({
     state === 'attention' ? C.warn : state === 'protected' ? C.green : C.ink2;
 
   return (
-    <section className="rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+    <section className="rounded-[18px] p-4" style={{ background: C.surface, boxShadow: 'var(--shadow-card)' }}>
       <ul className="flex flex-wrap items-start gap-3">
         {rows.map(({ member, state }) => {
           const name = member.isMe ? t.you : member.name || member.id.slice(0, 4);

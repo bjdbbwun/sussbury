@@ -26,6 +26,13 @@
   --line: #E2E7EF;
   --line-strong: #CBD4E1;
 
+  /* The four steps a screen uses: a caption, body text, a section title, and
+     the one number that carries a verdict. */
+  --type-caption: 12.5px;
+  --type-body: 15px;
+  --type-title: 20px;
+  --type-hero: 29px;
+
   /* text */
   --ink: #0E1A2E;            /* 16.5:1 on --bg */
   --muted: #5A6A80;          /* 4.97:1 on --surface */

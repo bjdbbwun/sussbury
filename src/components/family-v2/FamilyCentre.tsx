@@ -130,7 +130,7 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
       {failed ? <p className="text-[13px]" style={{ color: C.danger }}>{t.failed}</p> : null}
 
       {!loading && members.length === 0 ? (
-        <section className="rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+        <section className="rounded-[18px] p-4" style={{ background: C.surface, boxShadow: 'var(--shadow-card)' }}>
           <p className="text-[14px] font-medium" style={{ color: C.ink }}>{t.alertsEmpty}</p>
         </section>
       ) : null}
@@ -187,7 +187,7 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
       })}
 
       {/* Alerts, each with the reason the scan wrote. */}
-      <section className="rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+      <section className="rounded-[18px] p-4" style={{ background: C.surface, boxShadow: 'var(--shadow-card)' }}>
         <h2 className="text-[15px] font-semibold" style={{ color: C.ink }}>{t.alertsTitle}</h2>
         {alerts.length === 0 ? (
           <p className="mt-1 text-[12.5px]" style={{ color: C.ink2 }}>{t.alertsEmpty}</p>
@@ -217,7 +217,7 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
       <BlockingPanel language={language} />
 
       {/* What reached one member and reached another. */}
-      <section className="rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+      <section className="rounded-[18px] p-4" style={{ background: C.surface, boxShadow: 'var(--shadow-card)' }}>
         <h2 className="text-[15px] font-semibold" style={{ color: C.ink }}>{t.sharedTitle}</h2>
         <p className="mt-0.5 text-[12px]" style={{ color: C.ink2 }}>{t.sharedSub}</p>
         {shared.length === 0 ? (
@@ -239,7 +239,7 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
 
       {/* The same template on two members, even with a new number. */}
       {templates.length > 0 ? (
-        <section className="rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+        <section className="rounded-[18px] p-4" style={{ background: C.surface, boxShadow: 'var(--shadow-card)' }}>
           <h2 className="text-[15px] font-semibold" style={{ color: C.ink }}>{t.templatesTitle}</h2>
           <ul className="mt-2 space-y-2">
             {templates.map((row) => (

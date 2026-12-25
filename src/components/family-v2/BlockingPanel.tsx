@@ -84,7 +84,7 @@ export function BlockingPanel({ language }: { language: Language }) {
   const active = store.records.filter((record) => record.releasedAt === null);
 
   return (
-    <section className="space-y-3 rounded-[18px] p-4" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
+    <section className="space-y-3 rounded-[18px] p-4" style={{ background: C.surface, boxShadow: 'var(--shadow-card)' }}>
       <div>
         <h2 className="text-[15px] font-semibold" style={{ color: C.ink }}>{t.blockingTitle}</h2>
         <p className="mt-0.5 text-[12px]" style={{ color: C.ink2 }}>{t.blockingSub}</p>
