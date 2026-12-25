@@ -135,11 +135,22 @@ export function shapeSimilarity(a: Shape, b: Shape): number {
  * Two messages are the same campaign when they share the slots that carry the
  * story. One slot in common is never enough: 'bank' alone is every bank message.
  */
-export const CAMPAIGN_FLOOR = 0.55;
+export const CAMPAIGN_FLOOR = 0.65;
 export const CAMPAIGN_MIN_FILLED = 3;
 
+/**
+ * Two different institutions are two campaigns.
+ *
+ * A job offer and a parcel fee share 'money, link, amount' and nothing else; on
+ * the numbers alone they reach 0.6, and grouping them would teach the family the
+ * wrong campaign. When both messages name who they claim to be and the names
+ * differ, they are not the same campaign, whatever the rest adds up to.
+ */
 export function sameCampaign(a: Shape, b: Shape, floor = CAMPAIGN_FLOOR): boolean {
   if (Math.min(a.filled, b.filled) < CAMPAIGN_MIN_FILLED) return false;
+  if (a.slots.claimsToBe !== 'none' && b.slots.claimsToBe !== 'none' && a.slots.claimsToBe !== b.slots.claimsToBe) {
+    return false;
+  }
   return shapeSimilarity(a, b) >= floor;
 }
 
@@ -165,8 +176,7 @@ export function matchLibrary(text: string, library: TemplateEntry[], floor = CAM
   let best: TemplateMatch | null = null;
   for (const entry of library) {
     const similarity = shapeSimilarity(shape, entry.shape);
-    if (similarity < floor) continue;
-    if (shape.filled < CAMPAIGN_MIN_FILLED) continue;
+    if (!sameCampaign(shape, entry.shape, floor)) continue;
     if (!best || similarity > best.similarity) best = { entry, similarity };
   }
   return best;

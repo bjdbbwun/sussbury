@@ -100,6 +100,14 @@ test('the library learns a campaign once and recognises the next sighting', () =
   assert.equal(match.similarity, 1);
 });
 
+test('a job offer and a parcel fee are not one campaign, however alike the slots look', () => {
+  const job = readSlots('مبروك! تم اختيارك للعمل معنا براتب 4000 درهم شهريا. لتفعيل الملف ادفع رسوم التسجيل 150 درهم على https://jobs-maroc.online/x قبل نهاية اليوم.');
+  const parcelShape = readSlots(parcelA);
+  const similarity = shapeSimilarity(job, parcelShape);
+  assert.ok(similarity >= 0.49, `the slots alone are close: ${similarity}`);
+  assert.equal(sameCampaign(job, parcelShape), false);
+});
+
 test('a message the library has never seen does not match it', () => {
   const library = learnTemplate(parcelA, [], { source: 'radar', category: 'parcel_fee', at: '2026-12-20T00:00:00Z' }).library;
   assert.equal(matchLibrary(bankMessage, library), null);
