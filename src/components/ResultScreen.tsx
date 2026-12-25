@@ -152,7 +152,7 @@ export interface ResultScreenProps {
 
 export function ResultScreen({
   language, kind = 'url', tone, label, line, reasonLine, headline, reasons = [], notes = [], meta = [], preview,
-  onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved,
+  onBack, onAgain, onShare, saved = false, canSave = false, onToggleSaved, children,
 }: ResultScreenProps) {
   const t = WORD[LANG[language] ?? 'ar'];
   const skin = TONE[(tone as Tone) ?? 'unknown'] ?? TONE.unknown;
@@ -292,6 +292,7 @@ export function ResultScreen({
           </button>
         ) : null}
       </div>
+      {children}
     </div>
   );
 }
