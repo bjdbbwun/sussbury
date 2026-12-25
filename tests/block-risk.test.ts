@@ -33,6 +33,7 @@ import {
 import {
   REPORT_SATURATION,
   conclusiveEvidence,
+  signalsFromScan,
   toSignals,
 } from '../src/lib/block/signal-inputs.ts';
 
@@ -216,6 +217,26 @@ test('a scan fact reaches the score: feed hit, redirect chain, domain age, campa
     officialChannel: false,
   }));
   assert.equal(everything.signalsUsed >= 4, true);
+});
+
+test('the link scan facts reach the score, and a missing fact is not a zero', () => {
+  const known = signalsFromScan({ domainAge: { status: 'known', ageDays: 2 }, redirects: ['a', 'b', 'c'], engineVerdict: 'dangerous' });
+  assert.equal(known.domainAge, 1);
+  assert.ok((known.network ?? 0) > 0);
+  assert.equal(known.engine, 1);
+
+  const unknown = signalsFromScan({ domainAge: { status: 'unknown' }, redirects: [], engineVerdict: 'clean' });
+  assert.equal(unknown.domainAge, undefined, 'an unknown age contributes nothing');
+  assert.equal(unknown.network, undefined);
+  assert.equal(unknown.engine, undefined);
+
+  const reported = signalsFromScan({ reportedNumber: { report_count: 3, active: true } });
+  assert.ok((reported.reports ?? 0) > 0);
+  const inactive = signalsFromScan({ reportedNumber: { report_count: 3, active: false } });
+  assert.equal(inactive.reports, undefined);
+
+  const familyOnly = signalsFromScan({ familyReports: [{ fromFamily: true, weight: 1 }] });
+  assert.ok((familyOnly.reports ?? 0) > 0);
 });
 
 test('the score does not depend on the order the signals arrive in', () => {

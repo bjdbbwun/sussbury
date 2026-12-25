@@ -140,3 +140,63 @@ export function conclusiveEvidence(facts: SignalFacts): ConclusiveEvidence[] {
   }
   return evidence;
 }
+
+/**
+ * The facts the link scan already measured, in the shape the score reads.
+ *
+ * The link path does the network work: `fastScan` asks the server for the domain
+ * registration age (RDAP, cached, with a timeout) and the URL scan carries the
+ * redirect chain. Those facts were being thrown away before the block decision
+ * saw them, so this adapter is the wiring, not a new collector.
+ *
+ * A fact that was not measured stays absent. An RDAP lookup that came back
+ * "unknown" is not a zero and not a safe sign: it simply does not contribute.
+ */
+export interface LinkScanFacts {
+  domainAge?: { status: 'known' | 'unknown'; ageDays?: number } | null;
+  /** The redirect chain the scan followed, in order. */
+  redirects?: string[] | null;
+  /** What the engine said about the message or the page. */
+  engineVerdict?: EngineVerdict | null;
+  /** A shared, recent report about the sender number. */
+  reportedNumber?: { report_count: number; active: boolean } | null;
+  /** The person's own circle's reports, already weighted. */
+  familyReports?: WeightedReport[] | null;
+  claimsInstitution?: boolean;
+  officialChannel?: boolean | null;
+  campaignSize?: number | null;
+  feedHit?: boolean | null;
+}
+
+export function fromLinkScan(facts: LinkScanFacts): SignalFacts {
+  const out: SignalFacts = {
+    engineVerdict: facts.engineVerdict ?? null,
+    claimsInstitution: facts.claimsInstitution === true,
+    officialChannel: facts.officialChannel ?? null,
+    networkSize: facts.campaignSize ?? null,
+    feedHit: facts.feedHit ?? null,
+  };
+
+  if (facts.domainAge && facts.domainAge.status === 'known' && typeof facts.domainAge.ageDays === 'number') {
+    out.domainAgeDays = facts.domainAge.ageDays;
+  }
+
+  if (facts.redirects && facts.redirects.length > 0) {
+    out.redirectHops = facts.redirects.length;
+  }
+
+  const reports: WeightedReport[] = [];
+  if (facts.reportedNumber && facts.reportedNumber.active && facts.reportedNumber.report_count > 0) {
+    const count = Math.min(20, facts.reportedNumber.report_count);
+    for (let i = 0; i < count; i += 1) reports.push({ fromFamily: false, weight: 1 });
+  }
+  if (facts.familyReports && facts.familyReports.length > 0) reports.push(...facts.familyReports);
+  if (reports.length > 0) out.reports = reports;
+
+  return out;
+}
+
+/** The signals for a block decision, straight from a finished link scan. */
+export function signalsFromScan(facts: LinkScanFacts): RiskSignals {
+  return toSignals(fromLinkScan(facts));
+}
