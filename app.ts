@@ -2995,6 +2995,52 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   });
 
+  // Clearing history: the person's own rows, deleted by the server.
+  //
+  // The client used to delete them itself, and that stopped working the day the
+  // hardening migration took the DELETE grant off scan_history: the button
+  // answered with an error and removed nothing. The delete belongs here for the
+  // same reason the rest of the write path does: the table stays closed to the
+  // browser, and the removal leaves an audit row that says it happened.
+  app.post("/api/v1/history/clear", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    try {
+      const supabase = getSupabaseAdmin();
+      const { error, count } = await supabase
+        .from("scan_history")
+        .delete({ count: "exact" })
+        .eq("user_id", user.id);
+      if (error) throw new Error(error.message);
+
+      // scan_evidence follows through its cascade; nothing else points at a
+      // scan row.
+      try {
+        const ip = clientIp(req);
+        await supabase.from("audit_logs").insert({
+          user_id: user.id,
+          action: "history.clear",
+          resource: "scan_history",
+          resource_id: null,
+          // inet refuses a word, and the header is not always there.
+          ip_address: /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : null,
+          user_agent: String(req.headers["user-agent"] ?? "").slice(0, 300) || null,
+          success: true,
+        });
+      } catch (auditError: any) {
+        // The rows are gone. A missing audit row must not turn a success into an
+        // error the person sees.
+        console.error("[Sussbury History] the clear could not be recorded:", auditError?.message || auditError);
+      }
+
+      return res.json({ success: true, deleted: count ?? null });
+    } catch (error: any) {
+      console.error("[Sussbury History]:", error?.message || error);
+      return res.status(503).json({ success: false, message: "The checks could not be cleared right now." });
+    }
+  });
+
   app.post("/api/v1/account/delete", async (req, res) => {
     const user = await authenticateUser(req, res);
     if (!user) return;
