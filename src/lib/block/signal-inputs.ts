@@ -16,8 +16,28 @@ import type { RiskSignals } from './risk-score.js';
 export const REPORT_SATURATION = 24;
 /** Below this, two texts are not the same template. */
 export const TEMPLATE_FLOOR = 0.55;
-/** At or above this, the template is conclusive on its own. */
-export const TEMPLATE_CONCLUSIVE = 0.8;
+/** At or above this, a template match may be conclusive. Measured, not guessed:
+     real reworded sightings of one campaign land around 0.67. */
+export const TEMPLATE_CONCLUSIVE = 0.65;
+
+/**
+ * What makes a template match conclusive, as a rule rather than a comment.
+ *
+ * A similarity says "this looks like that campaign". That is not enough to block
+ * a call, because two different banks can produce the same shape. All three
+ * conditions must hold:
+ *   1. the similarity is at or above TEMPLATE_CONCLUSIVE,
+ *   2. the engine already called this message dangerous,
+ *   3. the campaign and the message claim the same institution, or neither
+ *      names one.
+ * A match that fails 2 or 3 is still worth its points as a warning signal; it is
+ * never the evidence that unlocks an automatic block.
+ */
+export const TEMPLATE_CONCLUSIVE_RULES = {
+  minSimilarity: TEMPLATE_CONCLUSIVE,
+  requiresDangerousVerdict: true,
+  requiresSameInstitution: true,
+} as const;
 /** Distinct numbers in one campaign before the campaign is conclusive. */
 export const NETWORK_CONCLUSIVE = 3;
 /** Numbers in one campaign that mean "a whole network", for saturation. */
@@ -40,6 +60,8 @@ export interface SignalFacts {
   reports?: WeightedReport[];
   /** The closest template match found in the circle or in known campaigns. */
   bestTemplateSimilarity?: number | null;
+  /** What the matched campaign claims to be, and what this message claims. */
+  templateInstitution?: { matched: string; message: string } | null;
   /** How many distinct numbers share this campaign, this one included. */
   networkSize?: number | null;
   /** The message says it comes from a bank, a carrier, a ministry, a courier. */
@@ -130,7 +152,14 @@ export function toSignals(facts: SignalFacts): RiskSignals {
 export function conclusiveEvidence(facts: SignalFacts): ConclusiveEvidence[] {
   const evidence: ConclusiveEvidence[] = [];
   if (typeof facts.bestTemplateSimilarity === 'number' && facts.bestTemplateSimilarity >= TEMPLATE_CONCLUSIVE) {
-    evidence.push('known_template');
+    const dangerous = !TEMPLATE_CONCLUSIVE_RULES.requiresDangerousVerdict || facts.engineVerdict === 'dangerous';
+    const claims = facts.templateInstitution;
+    const sameInstitution = !TEMPLATE_CONCLUSIVE_RULES.requiresSameInstitution
+      || !claims
+      || claims.matched === claims.message
+      || claims.matched === 'none'
+      || claims.message === 'none';
+    if (dangerous && sameInstitution) evidence.push('known_template');
   }
   if (typeof facts.networkSize === 'number' && facts.networkSize >= NETWORK_CONCLUSIVE) {
     evidence.push('reported_network');

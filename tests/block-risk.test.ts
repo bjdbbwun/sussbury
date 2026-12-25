@@ -270,8 +270,37 @@ test('a fresh domain counts, an old one does not, and an unknown one is not gues
   assert.equal(toSignals({}).domainAge, undefined);
 });
 
+test('a template match is conclusive only when the institution agrees and the verdict is dangerous', () => {
+  const base = { bestTemplateSimilarity: 0.67, engineVerdict: 'dangerous' as const };
+  // Same institution on both sides: conclusive.
+  assert.deepEqual(
+    conclusiveEvidence({ ...base, templateInstitution: { matched: 'bank', message: 'bank' } }),
+    ['known_template'],
+  );
+  // One side names none: still the same campaign.
+  assert.deepEqual(
+    conclusiveEvidence({ ...base, templateInstitution: { matched: 'bank', message: 'none' } }),
+    ['known_template'],
+  );
+  // Different institution: a strong warning, never the conclusive evidence.
+  assert.deepEqual(
+    conclusiveEvidence({ ...base, templateInstitution: { matched: 'bank', message: 'post' } }),
+    [],
+  );
+  // Not dangerous: never conclusive, however similar.
+  assert.deepEqual(
+    conclusiveEvidence({ ...base, engineVerdict: 'suspicious', templateInstitution: { matched: 'bank', message: 'bank' } }),
+    [],
+  );
+  // Below the measured bar: not conclusive.
+  assert.deepEqual(
+    conclusiveEvidence({ bestTemplateSimilarity: 0.6, engineVerdict: 'dangerous', templateInstitution: { matched: 'bank', message: 'bank' } }),
+    [],
+  );
+});
+
 test('only three things are conclusive, and a fresh domain is not one of them', () => {
-  assert.deepEqual(conclusiveEvidence({ bestTemplateSimilarity: 0.9 }), ['known_template']);
+  assert.deepEqual(conclusiveEvidence({ bestTemplateSimilarity: 0.9, engineVerdict: 'dangerous' }), ['known_template']);
   assert.deepEqual(conclusiveEvidence({ networkSize: 3 }), ['reported_network']);
   assert.deepEqual(
     conclusiveEvidence({ claimsInstitution: true, officialChannel: false }),
