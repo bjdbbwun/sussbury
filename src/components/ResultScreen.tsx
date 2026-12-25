@@ -158,7 +158,11 @@ export function ResultScreen({
   const skin = TONE[(tone as Tone) ?? 'unknown'] ?? TONE.unknown;
   const lang = LANG[language] ?? 'ar';
   const table = ACTIONS[kind === 'message' ? 'message' : 'url'];
-  const steps = notes.length > 0 ? notes : (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
+  // The actions section carries things a person can do. The engine's notes are
+  // what it could and could not check, which is a reason, not an instruction:
+  // they are read with the reasons and never replace the steps.
+  const steps = (table[lang] ?? table.en)[(tone as Tone) ?? 'unknown'] ?? [];
+  const reasonsWithNotes = [...reasons, ...notes.filter((note) => note.trim().length > 0)];
 
   return (
     <div className="flex min-h-[70vh] w-full flex-col pb-8">
@@ -222,7 +226,7 @@ export function ResultScreen({
         <section className="mt-5">
           <h2 className="sys-section">{t.reasons}</h2>
           <div style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', borderRadius: 'var(--r-card)', overflow: 'hidden' }}>
-            {reasons.slice(0, 5).map((reason, index) => (
+            {reasonsWithNotes.slice(0, 8).map((reason, index) => (
               <div
                 key={index}
                 className="sys-row"
@@ -255,6 +259,8 @@ export function ResultScreen({
           </div>
         </section>
       ) : null}
+
+      {children ? <div className="mt-5">{children}</div> : null}
 
       <div className="mt-auto pt-6">
         {canSave && onToggleSaved ? (
@@ -292,7 +298,6 @@ export function ResultScreen({
           </button>
         ) : null}
       </div>
-      {children}
     </div>
   );
 }

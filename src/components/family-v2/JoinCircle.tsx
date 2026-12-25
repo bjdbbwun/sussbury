@@ -93,7 +93,11 @@ export function JoinCircle({ language, onJoined }: { language: Language; onJoine
       {state.kind === 'done' ? (
         <p className="mt-1 text-[11.5px]" style={{ color: C.green }}>{t.joinDone}</p>
       ) : null}
-      <p className="mt-1 text-[11px]" style={{ color: C.ink3 }}>{t.joinHint}</p>
+      {/* The validity belongs to the code that is about to be typed, never under a
+          wrong-code error, where it would contradict the line above it. */}
+      {state.kind === 'idle' || state.kind === 'working' ? (
+        <p className="mt-1 text-[11px]" style={{ color: C.ink3 }}>{t.joinHint}</p>
+      ) : null}
     </section>
   );
 }
