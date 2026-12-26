@@ -343,7 +343,7 @@ export function ScanNeon({ language, verdict, verified = false, verdictWord = ''
       setShareState('failed');
       return;
     }
-    const result = await shareOrSaveCard(blob, `sussbury-${tone}.png`, shareLineFor(tone, resolveLanguage(language)));
+    const result = await shareOrSaveCard(blob, `tersok-${tone}.png`, shareLineFor(tone, resolveLanguage(language)));
     setShareState(result === 'failed' ? 'failed' : 'idle');
   };
 

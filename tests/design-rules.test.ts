@@ -105,10 +105,11 @@ test('the brand mark is #3DDC97 and the accent token is too', () => {
   const green = /#3ddc97/i;
   const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
   assert.ok(green.test(tokens), 'tokens.css carries the green');
-  for (const name of ['wordmark-dark.svg', 'wordmark-light.svg']) {
-    const svg = readFileSync(join(ROOT, 'public/brand', name), 'utf8');
-    assert.ok(green.test(svg), `${name} is drawn in the green`);
-  }
+  // One mark, drawn once. The shell and every auth screen take it from here, so
+  // there is no second cut that can drift or keep an old letterform alive.
+  const mark = readFileSync(join(ROOT, 'public/brand/tersok/mark.svg'), 'utf8');
+  assert.ok(/#12c99b/i.test(mark), 'the Tersok mark is drawn in the brand green');
+  assert.equal(/Sussbury/i.test(mark), false, 'the mark carries no old name');
 });
 
 // ---------------------------------------------------------------------------

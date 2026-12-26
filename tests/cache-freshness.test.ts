@@ -13,11 +13,13 @@ const config = JSON.parse(readFileSync(`${ROOT}vercel.json`, 'utf8'));
 
 test('the shell cache carries a version that is not the first one', () => {
   const name = /const CACHE = '([^']+)'/.exec(sw)?.[1] ?? '';
-  assert.match(name, /^sussbury-shell-v(\d+)$/, `the cache is versioned: ${name}`);
+  // The cache is named for the app it belongs to, so a device holding the old
+  // worker's cache is told, by the name alone, that it is not this app's cache.
+  assert.match(name, /^tersok-shell-v(\d+)$/, `the cache is versioned: ${name}`);
   const version = Number(/v(\d+)$/.exec(name)![1]);
   // v1 is the version that kept a two-design-old shell on a phone and ignored
-  // every deploy. It must never come back.
-  assert.ok(version >= 2, `the cache version moved past v1, found ${name}`);
+  // every deploy. v3 is where the Tersok shell and its install icons landed.
+  assert.ok(version >= 3, `the cache version moved past the old one, found ${name}`);
 });
 
 test('the new worker takes over at once and drops every cache it does not own', () => {

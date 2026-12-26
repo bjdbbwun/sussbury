@@ -381,7 +381,7 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `sussbury-checks-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `tersok-checks-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

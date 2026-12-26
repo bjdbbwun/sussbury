@@ -10,7 +10,7 @@
 // shell lets go of it: the phone was opening a cached page that pointed at a
 // bundle two designs old, and no amount of deploying changed what it showed.
 // Bump it whenever the shell changes in a way the person must see.
-const CACHE = 'sussbury-shell-v2';
+const CACHE = 'tersok-shell-v3';
 // Where a shared picture waits for the page to pick it up. The share sheet posts
 // to /share, the worker keeps the picture here, and the page reads it once and
 // deletes it. Nothing leaves the device at this step.
@@ -112,7 +112,7 @@ self.addEventListener('fetch', (event) => {
 // checked something dangerous, in the guardian's own language. Never the body of
 // a message. A tap opens the app on its first screen.
 self.addEventListener('push', (event) => {
-  let payload = { title: 'Sussbury', body: '', url: '/' };
+  let payload = { title: 'Tersok', body: '', url: '/' };
   try {
     if (event.data) payload = { ...payload, ...event.data.json() };
   } catch {
@@ -120,12 +120,12 @@ self.addEventListener('push', (event) => {
     // words rather than silence.
   }
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'Sussbury', {
+    self.registration.showNotification(payload.title || 'Tersok', {
       body: payload.body || '',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      icon: '/icons/icon-192.png?v=2',
+      badge: '/icons/icon-192.png?v=2',
       dir: 'auto',
-      tag: 'sussbury-family-alert',
+      tag: 'tersok-family-alert',
       renotify: true,
       data: { url: payload.url || '/' },
     }),
