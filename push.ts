@@ -124,7 +124,15 @@ export function pushPayloadFor(
   language: string | null | undefined,
   context: PushContext = {},
 ): PushPayload {
-  const code = String(language ?? '').trim().toLowerCase();
+  // The app stores the language by its name («Arabic»), the push table is keyed
+  // by its code («ar»), and the lookup between them was missing: every guardian
+  // whose profile said «Arabic» got the English sentence, with an Arabic name in
+  // the middle of it.
+  const named: Record<string, string> = {
+    arabic: 'ar', english: 'en', french: 'fr', spanish: 'es', german: 'de', dutch: 'nl',
+  };
+  const raw = String(language ?? '').trim().toLowerCase();
+  const code = named[raw] ?? raw;
   const words = WORDS[code] ?? WORDS.en;
   const name = String(context.name ?? '').trim() || (code === 'ar' ? 'فرد من دائرتك' : 'Someone in your circle');
   const sos = context.kind === 'sos';
