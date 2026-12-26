@@ -5,6 +5,7 @@
 // scan the alert points at, and the shared number from scans two members
 // really made. No table is invented here, and nothing is estimated.
 
+import { getAuthHeaders } from '../../lib/api';
 import supabase from '../../lib/supabase';
 import { renderReasons } from '../../lib/reasons';
 
@@ -123,6 +124,30 @@ export async function loadCircle(userId: string): Promise<Member[]> {
       isGuardian: row.id === me.guardian_id,
       shareLevel: levelOf(row.share_level),
       lastSeen: (row.last_seen as string) ?? null,
+    });
+  }
+  // A member cannot read the guardian's profile row: the table is closed to
+  // everyone but its owner, so the row above comes back empty and the circle
+  // stayed one face. The server names the guardian in the alerts answer it
+  // already gives, and that name is what goes on the screen.
+  if (me.guardian_id && !members.some((member) => member.id === me.guardian_id)) {
+    let guardianName = '';
+    try {
+      const response = await fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() });
+      if (response.ok) {
+        const body = (await response.json()) as { me?: { guardianName?: string | null } };
+        guardianName = String(body.me?.guardianName ?? '');
+      }
+    } catch {
+      // No name is better than an invented one.
+    }
+    members.splice(1, 0, {
+      id: me.guardian_id as string,
+      name: guardianName,
+      isMe: false,
+      isGuardian: true,
+      shareLevel: 'checks',
+      lastSeen: null,
     });
   }
   return members.slice(0, FAMILY_MAX_MEMBERS);
