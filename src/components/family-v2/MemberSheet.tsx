@@ -8,6 +8,7 @@
 import type { Language } from '../../i18n';
 import { Icon } from '../system/Icon';
 import { familyCopy } from './copy';
+import { reasonSentence } from './data';
 import type { AlertRow, Member, WeekLine } from './data';
 
 const C = {
@@ -100,7 +101,7 @@ export function MemberSheet({
                   <span className="text-[11px]" style={{ color: C.ink3 }}>{day(alert.createdAt, language)}</span>
                 </div>
                 <p className="mt-0.5 text-[12px] leading-relaxed" style={{ color: C.ink2 }}>
-                  {t.reasonLabel}: {alert.reason || t.reasonMissing}
+                  {t.reasonLabel}: {reasonSentence(alert.reason, language) || t.reasonMissing}
                 </p>
               </li>
             ))}

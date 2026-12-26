@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Language } from '../../i18n';
 import { Icon } from '../system/Icon';
 import { familyCopy } from './copy';
+import { reasonSentence } from './data';
 import {
   FAMILY_MAX_MEMBERS,
   loadAlerts,
@@ -211,7 +212,7 @@ export function FamilyCentre({ language, userId }: { language: Language; userId:
                   </span>
                 </div>
                 <p className="mt-0.5 text-[12px] leading-relaxed" style={{ color: C.ink2 }}>
-                  {t.reasonLabel}: {alert.reason || t.reasonMissing}
+                  {t.reasonLabel}: {reasonSentence(alert.reason, language) || t.reasonMissing}
                 </p>
                 <p className="mt-0.5 text-[11px]" style={{ color: C.ink3 }}>{day(alert.createdAt, language)}</p>
               </li>

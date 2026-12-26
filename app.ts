@@ -3306,9 +3306,37 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           throw error;
         }
         const row = (Array.isArray(data) ? data[0] : data) as { guardian_id?: string; guardian_name?: string } | null;
+        // The function records the invite as accepted and returns who invited.
+        // It does not write the two rows the rest of the app reads the circle
+        // from, and that silence is what made an accepted invite look like an
+        // empty circle: the guardian's alerts screen listed nobody, and the
+        // person who joined could not see whose circle they were in. The circle
+        // is a fact about two accounts, so it is written here, by the server,
+        // with the guardian the function itself named.
+        const guardianId = row?.guardian_id ?? null;
+        if (guardianId) {
+          const admin = getSupabaseAdmin();
+          const { error: profileError } = await admin
+            .from("profiles")
+            .update({ guardian_id: guardianId })
+            .eq("id", user.id);
+          if (profileError) console.error("[Tersok Family Link]: guardian not written", profileError.message);
+          const { data: existing } = await admin
+            .from("family_members")
+            .select("id")
+            .eq("guardian_id", guardianId)
+            .eq("senior_id", user.id)
+            .maybeSingle();
+          if (!existing) {
+            const { error: memberError } = await admin
+              .from("family_members")
+              .insert({ guardian_id: guardianId, senior_id: user.id, status: "active" });
+            if (memberError) console.error("[Tersok Family Link]: membership not written", memberError.message);
+          }
+        }
         return res.json({
           success: true,
-          linked: { seniorId: user.id, guardianId: row?.guardian_id ?? null, guardianName: row?.guardian_name ?? null },
+          linked: { seniorId: user.id, guardianId, guardianName: row?.guardian_name ?? null },
         });
       }
 

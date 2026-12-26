@@ -6,6 +6,7 @@
 // really made. No table is invented here, and nothing is estimated.
 
 import supabase from '../../lib/supabase';
+import { renderReasons } from '../../lib/reasons';
 
 export const FAMILY_MAX_MEMBERS = 5;
 
@@ -182,6 +183,26 @@ export async function loadAlerts(userId: string, members: Member[]): Promise<Ale
       memberName: nameOf.get(row.senior_id as string) ?? '',
     } as AlertRow & { memberName: string };
   });
+}
+
+/**
+ * The reason a guardian reads, in their own language.
+ *
+ * The scan stores its explanation as the engine's own codes, joined with
+ * semicolons. Printing that string put «MSG_ACCOUNT_THREAT; MSG_CREDENTIAL_ASK;
+ * …» in front of a family member: a code is not a reason. Each code is turned
+ * into the sentence the rest of the app already uses, and a code nobody wrote a
+ * sentence for says nothing at all rather than showing itself.
+ */
+export function reasonSentence(reason: string | null, language: string): string | null {
+  const raw = String(reason ?? '').trim();
+  if (!raw) return null;
+  // A sentence written by a person (the stored message, already prose) is kept.
+  if (!/^[A-Z0-9_]+(;\s*[A-Z0-9_]+)*$/.test(raw)) return raw;
+  const codes = raw.split(';').map((code) => code.trim()).filter(Boolean);
+  const sentences = renderReasons(codes.map((code) => ({ code, severity: 'medium' })) as never, language, 2);
+  const said = sentences.map((line) => line.trim()).filter(Boolean).join(' · ');
+  return said || null;
 }
 
 /** What one member met, that another member met too. */

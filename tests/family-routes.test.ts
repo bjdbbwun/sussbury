@@ -29,9 +29,17 @@ test('a family write can never name the person it is for', () => {
   // database checks against the caller's own role.
   assert.match(app, /accept_family_invite", \{ p_token: code \}/);
   assert.match(app, /link_senior_to_me", \{ p_senior_id: seniorId \}/);
-  // guardian_id never arrives from the body, and is never written directly.
+  // guardian_id never arrives from the body.
   assert.equal(/req\.body\?\.(guardian_id|guardianId)/.test(app), false);
-  assert.equal(/from\("profiles"\)\s*\.update\(\{[^}]*guardian_id/.test(app), false);
+  // The only place the guardian is written onto a profile is the invite the
+  // database itself accepted: the id comes from what accept_family_invite
+  // returned, never from anything the caller sent. Without this row an accepted
+  // invite left an empty circle - no alerts for the guardian, and no guardian
+  // for the person who joined.
+  const writes = app.match(/from\("profiles"\)\s*\n?\s*\.update\(\{[^}]*guardian_id[^}]*\}\)/g) ?? [];
+  assert.equal(writes.length, 1, 'one write, and it is the accepted invite');
+  assert.match(app, /const guardianId = row\?\.guardian_id \?\? null;/, 'the guardian comes from the invite the database accepted');
+  assert.match(app, /\.update\(\{ guardian_id: guardianId \}\)/, 'and that is the value written');
 });
 
 test('linking is refused for the cases a person can actually hit', () => {
