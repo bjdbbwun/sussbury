@@ -955,6 +955,42 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     }
   });
 
+  // A test notification, to the account that asks for it.
+  //
+  // "Did the alert arrive?" was a question nobody could answer without reading
+  // the server's logs: the send happens inside a scan, its result was thrown
+  // away, and a guardian whose phone refused the push had no way to find out.
+  // This sends the same payload a dangerous check sends, to the caller's own
+  // devices, and answers with what the push service said.
+  app.post("/api/v1/push/test", async (req, res) => {
+    const user = await authenticateUser(req, res);
+    if (!user) return;
+
+    const deliver = buildPushDeliverer(getSupabaseAdmin());
+    if (!deliver) {
+      return res.status(503).json({ success: false, code: "push_off", message: "Push is not configured on this server." });
+    }
+    try {
+      const { data: profile } = await getSupabaseAdmin()
+        .from("profiles")
+        .select("language, full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      const language = String((profile as { language?: string | null } | null)?.language ?? "ar");
+      const name = String((profile as { full_name?: string | null } | null)?.full_name ?? "").trim();
+      const payload = pushPayloadFor(language, { name, kind: "threat" });
+      const result = await deliver(user.id, payload);
+      const { count } = await getSupabaseAdmin()
+        .from("push_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id);
+      return res.json({ success: true, result, devices: count ?? 0, payload });
+    } catch (error: any) {
+      console.error("[Tersok Push Test]:", error?.message || error);
+      return res.status(502).json({ success: false, code: "push_failed", message: "The test notification did not go out." });
+    }
+  });
+
   app.post("/api/v1/push/subscribe", async (req, res) => {
     const user = await authenticateUser(req, res);
     if (!user) return;

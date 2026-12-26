@@ -19,6 +19,81 @@ const C = {
   danger: 'var(--danger-ink)',
 };
 
+// The row's own sentence.
+//
+// The alert stores an English line written by the server («Message checked ·
+// dangerous · risk high · …»), and printing it put English in front of an Arabic
+// guardian. What the row means is three facts it already carries - who, what was
+// checked, and the verdict - so the sentence is built here, in the language of
+// the person reading it. The stored string is only a fallback for a row this
+// table does not know, and a verdict it cannot name says nothing rather than
+// showing a code.
+
+/** What was checked, in the shape the sentence needs it. */
+const CHECKED_NOUN: Record<Lang, Record<string, string>> = {
+  ar: { message: 'رسالة', url: 'رابطًا', phone: 'رقمًا', image: 'صورة', wallet: 'محفظة' },
+  en: { message: 'a message', url: 'a link', phone: 'a number', image: 'a picture', wallet: 'a wallet' },
+  fr: { message: 'un message', url: 'un lien', phone: 'un numéro', image: 'une image', wallet: 'un portefeuille' },
+  es: { message: 'un mensaje', url: 'un enlace', phone: 'un número', image: 'una imagen', wallet: 'una cartera' },
+  de: { message: 'eine Nachricht', url: 'einen Link', phone: 'eine Nummer', image: 'ein Bild', wallet: 'eine Wallet' },
+  nl: { message: 'een bericht', url: 'een link', phone: 'een nummer', image: 'een afbeelding', wallet: 'een wallet' },
+};
+
+/** The same noun with its adjective, per verdict. */
+const QUALIFIED: Record<Lang, Record<'dangerous' | 'suspicious', Record<string, string>>> = {
+  ar: {
+    dangerous: { message: 'رسالة خطيرة', url: 'رابطًا خطيرًا', phone: 'رقمًا خطيرًا', image: 'صورة خطيرة', wallet: 'محفظة خطيرة' },
+    suspicious: { message: 'رسالة مريبة', url: 'رابطًا مريبًا', phone: 'رقمًا مريبًا', image: 'صورة مريبة', wallet: 'محفظة مريبة' },
+  },
+  en: {
+    dangerous: { message: 'a dangerous message', url: 'a dangerous link', phone: 'a dangerous number', image: 'a dangerous picture', wallet: 'a dangerous wallet' },
+    suspicious: { message: 'a suspicious message', url: 'a suspicious link', phone: 'a suspicious number', image: 'a suspicious picture', wallet: 'a suspicious wallet' },
+  },
+  fr: {
+    dangerous: { message: 'un message dangereux', url: 'un lien dangereux', phone: 'un numéro dangereux', image: 'une image dangereuse', wallet: 'un portefeuille dangereux' },
+    suspicious: { message: 'un message suspect', url: 'un lien suspect', phone: 'un numéro suspect', image: 'une image suspecte', wallet: 'un portefeuille suspect' },
+  },
+  es: {
+    dangerous: { message: 'un mensaje peligroso', url: 'un enlace peligroso', phone: 'un número peligroso', image: 'una imagen peligrosa', wallet: 'una cartera peligrosa' },
+    suspicious: { message: 'un mensaje sospechoso', url: 'un enlace sospechoso', phone: 'un número sospechoso', image: 'una imagen sospechosa', wallet: 'una cartera sospechosa' },
+  },
+  de: {
+    dangerous: { message: 'eine gefährliche Nachricht', url: 'einen gefährlichen Link', phone: 'eine gefährliche Nummer', image: 'ein gefährliches Bild', wallet: 'eine gefährliche Wallet' },
+    suspicious: { message: 'eine verdächtige Nachricht', url: 'einen verdächtigen Link', phone: 'eine verdächtige Nummer', image: 'ein verdächtiges Bild', wallet: 'eine verdächtige Wallet' },
+  },
+  nl: {
+    dangerous: { message: 'een gevaarlijk bericht', url: 'een gevaarlijke link', phone: 'een gevaarlijk nummer', image: 'een gevaarlijke afbeelding', wallet: 'een gevaarlijke wallet' },
+    suspicious: { message: 'een verdacht bericht', url: 'een verdachte link', phone: 'een verdacht nummer', image: 'een verdachte afbeelding', wallet: 'een verdachte wallet' },
+  },
+};
+
+const CHECKED_VERB: Record<Lang, (who: string, what: string) => string> = {
+  ar: (who, what) => `${who} فحص ${what}`,
+  en: (who, what) => `${who} checked ${what}`,
+  fr: (who, what) => `${who} a vérifié ${what}`,
+  es: (who, what) => `${who} comprobó ${what}`,
+  de: (who, what) => `${who} hat ${what} geprüft`,
+  nl: (who, what) => `${who} controleerde ${what}`,
+};
+
+const SOMEONE: Record<Lang, string> = {
+  ar: 'فرد من دائرتك',
+  en: 'Someone in your circle',
+  fr: 'Quelqu’un de votre cercle',
+  es: 'Alguien de tu círculo',
+  de: 'Jemand aus deinem Kreis',
+  nl: 'Iemand uit je kring',
+};
+
+function alertLine(row: AlertRow & { memberName?: string | null }, lang: Lang): string {
+  const kind = String(row.content_type ?? '');
+  const who = String(row.memberName ?? '').trim() || SOMEONE[lang];
+  const verdict = String(row.verdict ?? '').toLowerCase();
+  if (verdict !== 'dangerous' && verdict !== 'suspicious') return '';
+  const what = QUALIFIED[lang][verdict][kind] ?? QUALIFIED[lang][verdict].message;
+  return CHECKED_VERB[lang](who, what);
+}
+
 type Lang = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
 const LANG: Record<string, Lang> = { Arabic: 'ar', English: 'en', French: 'fr', Spanish: 'es', German: 'de', Dutch: 'nl' };
 
@@ -112,6 +187,7 @@ const COPY: Record<Lang, Record<string, string>> = {
 interface AlertRow {
   id: string;
   alert_type: string | null;
+  content_type?: string | null;
   message: string | null;
   verdict: string | null;
   risk_level: string | null;
