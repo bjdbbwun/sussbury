@@ -142,8 +142,22 @@ export function NotificationsScreen({ language, userId, openAlertId = null }: No
     try {
       const response = await fetch('/api/v1/family/alerts', { headers: await getAuthHeaders() });
       if (!response.ok) return;
-      const body = (await response.json()) as { me?: { alerts?: AlertRow[] } };
-      setRows((body.me?.alerts ?? []) as AlertRow[]);
+      const body = (await response.json()) as {
+        me?: { alerts?: AlertRow[] };
+        circle?: Array<{ id: string; name: string | null; alerts?: AlertRow[] }>;
+      };
+      // Two kinds of alert reach this screen, and only one of them was read: the
+      // alerts about me. The ones about the people I guard came back in the same
+      // answer and were dropped on the floor, so a guardian's notification list
+      // stayed empty while the alert sat in the member's own sheet.
+      const mine = (body.me?.alerts ?? []).map((alert) => ({ ...alert, memberName: null as string | null }));
+      const guarded = (body.circle ?? []).flatMap((member) =>
+        (member.alerts ?? []).map((alert) => ({ ...alert, memberName: member.name })),
+      );
+      const all = [...mine, ...guarded].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+      setRows(all as AlertRow[]);
     } catch {
       // Nothing is shown rather than something invented.
     }

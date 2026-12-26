@@ -97,7 +97,20 @@ export async function loadCircle(userId: string): Promise<Member[]> {
   if (error) throw new Error(error.message);
   const guarded = (guardedRows ?? []) as ProfileRow[];
 
-  const rows: ProfileRow[] = [me, ...guarded.filter((row) => row.id !== userId)];
+  // The person who guards me belongs on this screen too. Without their row the
+  // circle was one face: a person who joined with a code could not see whose
+  // circle they were in, and the name of their guardian never existed here.
+  let guardian: ProfileRow | null = null;
+  if (me.guardian_id && me.guardian_id !== userId) {
+    const { data: guardianRow } = await supabase
+      .from('profiles')
+      .select('id, full_name, guardian_id, share_level, last_seen')
+      .eq('id', me.guardian_id)
+      .maybeSingle();
+    guardian = (guardianRow as ProfileRow | null) ?? null;
+  }
+
+  const rows: ProfileRow[] = [me, ...(guardian ? [guardian] : []), ...guarded.filter((row) => row.id !== userId && row.id !== guardian?.id)];
   const seen = new Set<string>();
   const members: Member[] = [];
   for (const row of rows) {
