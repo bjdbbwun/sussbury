@@ -59,7 +59,7 @@ const UNVERIFIED: Record<string, (n: number) => string> = {
   ar: (n) => (n === 1 ? 'تعذّر التحقق من فحص واحد' : n === 2 ? 'تعذّر التحقق من فحصين' : n <= 10 ? `تعذّر التحقق من ${n} فحوصات` : `تعذّر التحقق من ${n} فحصًا`),
   en: (n) => `Could not verify ${n} check${n === 1 ? '' : 's'}`,
   fr: (n) => `${n} vérification${n === 1 ? '' : 's'} impossible${n === 1 ? '' : 's'} à confirmer`,
-  es: (n) => `No se pudo verificar ${n} comprobación${n === 1 ? '' : 'es'}`,
+  es: (n) => (n === 1 ? 'No se pudo verificar 1 comprobación' : `No se pudo verificar ${n} comprobaciones`),
   de: (n) => `${n} Prüfung${n === 1 ? '' : 'en'} nicht bestätigt`,
   nl: (n) => `${n} controle${n === 1 ? '' : 's'} niet te verifiëren`,
 };

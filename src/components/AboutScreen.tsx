@@ -1,3 +1,5 @@
+import { APP_VERSION } from '../lib/version';
+
 // About: the mark, the version, and the three documents that already exist.
 // No claims about protection, no numbers that nothing measures.
 
@@ -68,7 +70,7 @@ export function AboutScreen({ language }: { language: string }) {
         <img src="/brand/tersok/mark.svg" alt="" className="h-16 w-auto select-none" />
         <p className="mt-3 text-[18px] font-semibold">Tersok</p>
         <p className="mt-1 text-[12.5px]" style={{ color: C.ink2 }}>{t.line}</p>
-        <p className="mt-3 text-[12px]" style={{ color: C.ink3 }}>{t.version} 1.1.6</p>
+        <p className="mt-3 text-[12px]" style={{ color: C.ink3 }}>{t.version} {APP_VERSION}</p>
       </section>
 
       <section className="overflow-hidden rounded-[20px]" style={{ background: C.surface, border: `1px solid ${C.line}` }}>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { copyFor, type Language } from '../i18n';
-import { fileVerdictLine, inputCopy, messageVerdictLine, verdictLine } from '../i18n/check';
+import { fileVerdictLine, imageVerdictLine, inputCopy, messageVerdictLine, phoneCheckCopy, phoneVerdictLine, verdictLine } from '../i18n/check';
 import { getAuthHeaders } from '../lib/api';
 import { renderReasons } from '../lib/reasons';
 import { explainVerdict, type EvidenceItem } from '../lib/verdict-explanation';
@@ -99,7 +99,15 @@ function metaKindOf(contentType: unknown, fallback: 'url' | 'message' | 'wallet'
 // The sentence under the verdict names what was checked. A message read as a
 // link told its reader «هذا الرابط» about a text message.
 const lineTable = (kind: 'url' | 'wallet' | 'message' | 'image' | 'file' | 'phone', language: Language) =>
-  kind === 'message' || kind === 'phone' ? messageVerdictLine[language] : verdictLine[language];
+  kind === 'message'
+    ? messageVerdictLine[language]
+    : kind === 'phone'
+      ? phoneVerdictLine[language]
+      : kind === 'image'
+        ? imageVerdictLine[language]
+        : kind === 'file'
+          ? fileVerdictLine[language]
+          : verdictLine[language];
 
 export function ScanNeonScreen({
   language,
@@ -215,6 +223,13 @@ export function ScanNeonScreen({
         // not resolve, one that did not answer, and a check that fell over on
         // our side are three different things to a person holding a phone.
         const code = String(payload?.code ?? '');
+        // A number we do not check is not a check that failed. Showing a verdict
+        // card for it told the person «we could not read this message» about a
+        // number, and hid the only useful fact: it is not a Moroccan number.
+        if (code === 'bad_phone') {
+          setError(phoneCheckCopy[language].notMoroccan);
+          return;
+        }
         const cause =
           code === 'DNS_NO_RECORD'
             ? copy.addressNotFound

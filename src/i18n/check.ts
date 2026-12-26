@@ -213,6 +213,83 @@ export const verdictLine = {
   }
 } as const;
 
+export const phoneVerdictLine = {
+  "English": {
+    "dangerous": "This number is reported as a scam. Do not call it back, do not send money, and do not share a code.",
+    "safe": "No reports on this number. That is not the same as safe: check it another way you know.",
+    "unknown": "Nothing is on file for this number. That is not the same as safe: check it another way you know."
+  },
+  "Arabic": {
+    "dangerous": "هذا الرقم مُبلَّغ عنه كنصب. لا تعاود الاتصال به، ولا ترسل مالاً، ولا تشارك أي رمز.",
+    "safe": "لا بلاغات عن هذا الرقم. غياب البلاغات لا يعني أنه آمن: تحقق بقناة أخرى تعرفها.",
+    "unknown": "لا شيء مسجَّل عن هذا الرقم. غياب البلاغات لا يعني أنه آمن: تحقق بقناة أخرى تعرفها."
+  },
+  "French": {
+    "dangerous": "Ce numéro est signalé comme une arnaque. Ne rappelez pas, n'envoyez pas d'argent et ne partagez aucun code.",
+    "safe": "Aucun signalement pour ce numéro. Ce n'est pas la même chose que sûr : vérifiez par un autre canal que vous connaissez.",
+    "unknown": "Aucun signalement pour ce numéro. Ce n'est pas la même chose que sûr : vérifiez par un autre canal que vous connaissez."
+  },
+  "Spanish": {
+    "dangerous": "Este número está denunciado como estafa. No vuelvas a llamar, no envíes dinero y no compartas ningún código.",
+    "safe": "No hay denuncias sobre este número. Eso no significa que sea seguro: compruébalo por otro canal que conozcas.",
+    "unknown": "No hay denuncias sobre este número. Eso no significa que sea seguro: compruébalo por otro canal que conozcas."
+  },
+  "German": {
+    "dangerous": "Diese Nummer ist als Betrug gemeldet. Ruf nicht zurück, schick kein Geld und gib keinen Code weiter.",
+    "safe": "Zu dieser Nummer liegt nichts vor. Das ist nicht dasselbe wie sicher: prüfe sie über einen anderen Weg, den du kennst.",
+    "unknown": "Zu dieser Nummer liegt nichts vor. Das ist nicht dasselbe wie sicher: prüfe sie über einen anderen Weg, den du kennst."
+  },
+  "Dutch": {
+    "dangerous": "Dit nummer is gemeld als oplichting. Bel niet terug, stuur geen geld en deel geen code.",
+    "safe": "Over dit nummer is niets bekend. Dat is niet hetzelfde als veilig: controleer het via een ander kanaal dat je kent.",
+    "unknown": "Over dit nummer is niets bekend. Dat is niet hetzelfde als veilig: controleer het via een ander kanaal dat je kent."
+  }
+} as const;
+
+export const imageVerdictLine = {
+  "English": {
+    "dangerous": "This picture shows signs of a scam. Do not open the link in it and do not send money.",
+    "safe": "We found no known warning sign in this picture. Stay careful with any sudden request.",
+    "unknown": "We could not verify this picture. Do not open any link in it."
+  },
+  "Arabic": {
+    "dangerous": "هذه الصورة فيها علامات احتيال. لا تفتح الرابط الذي فيها ولا ترسل مالاً.",
+    "safe": "لم نجد علامة خطر معروفة في هذه الصورة. ابق حذراً من أي طلب مفاجئ.",
+    "unknown": "تعذر التحقق من هذه الصورة. لا تفتح أي رابط فيها."
+  },
+  "French": {
+    "dangerous": "Cette image présente des signes d'arnaque. N'ouvrez pas le lien qu'elle contient et n'envoyez pas d'argent.",
+    "safe": "Aucun signe d'alerte connu dans cette image. Restez prudent face à toute demande soudaine.",
+    "unknown": "Nous n'avons pas pu vérifier cette image. N'ouvrez aucun lien qu'elle contient."
+  },
+  "Spanish": {
+    "dangerous": "Esta imagen tiene señales de estafa. No abras el enlace que contiene ni envíes dinero.",
+    "safe": "No encontramos ninguna señal de peligro conocida en esta imagen. Sigue con cuidado ante cualquier petición repentina.",
+    "unknown": "No pudimos verificar esta imagen. No abras ningún enlace que contenga."
+  },
+  "German": {
+    "dangerous": "Dieses Bild zeigt Anzeichen eines Betrugs. Öffne den Link darin nicht und schicke kein Geld.",
+    "safe": "Wir fanden kein bekanntes Warnzeichen in diesem Bild. Bleib vorsichtig bei jeder plötzlichen Aufforderung.",
+    "unknown": "Wir konnten dieses Bild nicht prüfen. Öffne keinen Link darin."
+  },
+  "Dutch": {
+    "dangerous": "Deze afbeelding vertoont tekenen van oplichting. Open de link erin niet en stuur geen geld.",
+    "safe": "We vonden geen bekend waarschuwingssignaal in deze afbeelding. Blijf voorzichtig bij elk plotseling verzoek.",
+    "unknown": "We konden deze afbeelding niet controleren. Open geen link erin."
+  }
+} as const;
+
+// A number we do not check is not a verdict. The sentence has to say why, or the
+// person reads «we could not verify» as a judgement on the number they hold.
+export const phoneCheckCopy = {
+  "English": { "notMoroccan": "This is not a Moroccan number. We do not check numbers from other countries." },
+  "Arabic": { "notMoroccan": "هذا الرقم ليس مغربيًا. لا نفحص أرقام بلدان أخرى." },
+  "French": { "notMoroccan": "Ce n'est pas un numéro marocain. Nous ne vérifions pas les numéros d'autres pays." },
+  "Spanish": { "notMoroccan": "Este no es un número marroquí. No comprobamos números de otros países." },
+  "German": { "notMoroccan": "Das ist keine marokkanische Nummer. Wir prüfen keine Nummern aus anderen Ländern." },
+  "Dutch": { "notMoroccan": "Dit is geen Marokkaans nummer. We controleren geen nummers uit andere landen." }
+} as const;
+
 export const fileVerdictLine = {
   "English": {
     "dangerous": "This file is not a picture. Do not open it and do not forward it.",
