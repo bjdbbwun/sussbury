@@ -40,6 +40,7 @@ import { getAuthHeaders } from './lib/api';
 import { renderStoredExplanation } from './lib/reasons';
 import { isLabelOnlyPreview } from '../scan-history';
 import { formatDay, formatWhen } from './lib/when';
+import { timeAgo } from './lib/ago';
 import { PENDING_SHARE_KEY } from './lib/share';
 import { verdictMeta, type ScanRow, type Verdict } from './lib/types';
 import { isVerifiedExplanation } from './lib/verdict-card';
@@ -54,26 +55,7 @@ type TabId = 'scanner' | 'scan' | 'history' | 'family' | 'settings' | 'owner';
 // no reason the person can see. Minutes ago is true whatever the device thinks
 // the timezone is, and it is the fact a person actually wants from a history
 // row: "four minutes ago", not "13:10".
-const clock = (date: Date | string, language?: string) => {
-  const when = new Date(date);
-  const minutes = Math.max(0, Math.round((Date.now() - when.getTime()) / 60000));
-  const arabic = String(language ?? '').toLowerCase().startsWith('ar') || language === 'Arabic';
-  // Arabic counts in fours: one, two, a few (3-10), then the singular again.
-  // "قبل 1 دقيقة" is the machine talking; "قبل دقيقة" is a person.
-  const ar = (n: number, one: string, two: string, few: string, many: string) => {
-    if (n === 1) return one;
-    if (n === 2) return two;
-    if (n <= 10) return `${n} ${few}`;
-    return `${n} ${many}`;
-  };
-  if (minutes < 1) return arabic ? 'الآن' : 'now';
-  if (minutes < 60) return arabic ? `قبل ${ar(minutes, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')}` : `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return arabic ? `قبل ${ar(hours, 'ساعة', 'ساعتين', 'ساعات', 'ساعة')}` : `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 7) return arabic ? `قبل ${ar(days, 'يوم', 'يومين', 'أيام', 'يومًا')}` : `${days} d ago`;
-  return when.toLocaleDateString('en-GB');
-};
+const clock = (date: Date | string, language?: string) => timeAgo(date, language);
 
 /** The rail the new screens draw, in the order the design has it. */
 // The rail's own order: the label at index i opens the tab at index i.
@@ -514,7 +496,10 @@ function Dashboard({ user, profile, language, setLanguage, theme, setTheme }: Da
     const whenOf = (row: ScanRow) => clock(row.timestamp, language);
     const rows = history.map((row) => ({
       id: row.id,
-      preview: String(row.content_preview ?? ''),
+      // A message row keeps no text, so what it stored is the word «Message» in
+      // the language the scan was made in. Printed as-is, a French screen shows
+      // «رسالة»: the row is translated here, into the language being read now.
+      preview: isLabelOnlyPreview(row.content_preview) ? shellCopy(language).history.kindMessage : String(row.content_preview ?? ''),
       // A message is not stored, so the sentence the engine gave is the only
       // thing that tells two message checks apart in the list.
       reason: row.explanation ? renderStoredExplanation(row.explanation, language, 1) : '',
