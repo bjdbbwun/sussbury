@@ -76,7 +76,7 @@ export async function enableAlerts(): Promise<EnableResult> {
     });
     return response.ok ? 'on' : 'failed';
   } catch (error) {
-    console.error('[Sussbury Push] could not subscribe:', error);
+    console.error('[Tersok Push] could not subscribe:', error);
     return 'failed';
   }
 }
@@ -94,7 +94,7 @@ export async function disableAlerts(): Promise<boolean> {
     await subscription.unsubscribe();
     return true;
   } catch (error) {
-    console.error('[Sussbury Push] could not unsubscribe:', error);
+    console.error('[Tersok Push] could not unsubscribe:', error);
     return false;
   }
 }

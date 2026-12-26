@@ -5,7 +5,7 @@ const C = { surface: 'var(--surface)', line: 'var(--line)', ink: 'var(--ink)', i
 
 const COPY: Record<string, Record<string, string>> = {
   ar: {
-    line: 'فكر قبل أن تثق',
+    line: 'ثِق. اكتشف. احمِ.',
     version: 'الإصدار',
     privacy: 'سياسة الخصوصية',
     terms: 'شروط الخدمة',
@@ -13,7 +13,7 @@ const COPY: Record<string, Record<string, string>> = {
     contact: 'تواصل معنا',
   },
   en: {
-    line: 'Think before you trust',
+    line: 'Trust. Detect. Protect.',
     version: 'Version',
     privacy: 'Privacy policy',
     terms: 'Terms of service',
@@ -21,7 +21,7 @@ const COPY: Record<string, Record<string, string>> = {
     contact: 'Contact us',
   },
   fr: {
-    line: 'Réfléchissez avant de faire confiance',
+    line: 'Faire confiance. Détecter. Protéger.',
     version: 'Version',
     privacy: 'Politique de confidentialité',
     terms: 'Conditions d’utilisation',
@@ -29,7 +29,7 @@ const COPY: Record<string, Record<string, string>> = {
     contact: 'Nous écrire',
   },
   es: {
-    line: 'Piensa antes de confiar',
+    line: 'Confiar. Detectar. Proteger.',
     version: 'Versión',
     privacy: 'Política de privacidad',
     terms: 'Términos de servicio',
@@ -37,7 +37,7 @@ const COPY: Record<string, Record<string, string>> = {
     contact: 'Escríbenos',
   },
   de: {
-    line: 'Denk nach, bevor du vertraust',
+    line: 'Vertrauen. Erkennen. Schützen.',
     version: 'Version',
     privacy: 'Datenschutzerklärung',
     terms: 'Nutzungsbedingungen',
@@ -45,7 +45,7 @@ const COPY: Record<string, Record<string, string>> = {
     contact: 'Schreib uns',
   },
   nl: {
-    line: 'Denk na voordat je vertrouwt',
+    line: 'Vertrouwen. Opsporen. Beschermen.',
     version: 'Versie',
     privacy: 'Privacybeleid',
     terms: 'Gebruiksvoorwaarden',
@@ -65,8 +65,8 @@ export function AboutScreen({ language }: { language: string }) {
   return (
     <div className="space-y-4 pb-6" style={{ color: C.ink }}>
       <section className="flex flex-col items-center rounded-[20px] p-6" style={{ background: C.surface, border: `1px solid ${C.line}` }}>
-        <img src="/brand/v2/mark-light.png" alt="" className="h-16 w-auto select-none" />
-        <p className="mt-3 text-[18px] font-semibold">Sussbury</p>
+        <img src="/brand/tersok/mark.svg" alt="" className="h-16 w-auto select-none" />
+        <p className="mt-3 text-[18px] font-semibold">Tersok</p>
         <p className="mt-1 text-[12.5px]" style={{ color: C.ink2 }}>{t.line}</p>
         <p className="mt-3 text-[12px]" style={{ color: C.ink3 }}>{t.version} 1.1.6</p>
       </section>

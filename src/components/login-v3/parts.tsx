@@ -77,7 +77,9 @@ export function ShieldHalo({ size }: { size: number }) {
       <span aria-hidden="true" className="vh-r2 absolute inset-[22%] rounded-full" style={{ border: '1px solid rgba(61,220,151,0.34)' }} />
       <span aria-hidden="true" className="vh-r3 absolute inset-[24%] rounded-full" style={{ background: 'conic-gradient(from 120deg, transparent 0deg 312deg, rgba(255,255,255,1) 348deg, transparent 360deg)', maskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))', WebkitMaskImage: 'radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.8px))' }} />
       <span className="vh-core relative flex items-center justify-center rounded-full" style={{ width: '52%', height: '52%', background: 'radial-gradient(circle at 50% 32%, rgba(123,240,196,0.34), rgba(61,220,151,0.10) 70%)', border: '1px solid rgba(123,240,196,0.62)', boxShadow: '0 0 68px -8px rgba(61,220,151,0.85), inset 0 1px 0 rgba(255,245,205,0.25)' }}>
-        <ShieldGlyph size={size * 0.28} colour="#FFFFFF" width={1.6} />
+        {/* The new mark, not the old white outline: one shield for the app and
+            the logo, so the first screen and the icon are the same object. */}
+        <img src="/brand/tersok/mark.svg" alt="" className="select-none" style={{ width: size * 0.30, height: 'auto' }} />
       </span>
     </div>
   );
@@ -133,9 +135,9 @@ export function LangPill({ language, onLanguageChange, tone = 'glass' }: { langu
 export function Wordmark({ language }: { language: Language }) {
   return (
     <div className="flex items-center gap-2">
-      <img src="/brand/v2/mark-light.png" alt="" className="h-7 w-auto select-none" />
+      <img src="/brand/tersok/mark.svg" alt="" className="h-7 w-auto select-none" />
       <span className="text-[15px] font-semibold" style={{ color: INK, letterSpacing: 0 }}>
-        {language === 'Arabic' ? 'سوسبري' : 'Sussbury'}
+        {language === 'Arabic' ? 'ترسوك' : 'Tersok'}
       </span>
     </div>
   );

@@ -13,6 +13,8 @@ import { firstWalletAddress } from '../lib/wallet';
 import { ScanNeon } from './ScanNeon';
 import { ScanScreen } from './ScanScreen';
 import { ResultScreen } from './ResultScreen';
+import { moneyCardFromResponse, type OfficialNumber } from '../lib/money-card';
+import { KNOWN_PHONE, type StepsLanguage } from '../lib/next-steps';
 import { unknownReasonLine } from '../lib/unknown-reason';
 import { ResultFeedback } from './ResultFeedback';
 
@@ -48,6 +50,8 @@ interface Answer {
   /** The engine's own risk level and score, so two checks of the same verdict can differ on the card. */
   riskLevel?: 'low' | 'medium' | 'high' | 'critical' | null;
   score?: number | null;
+  /** Steps that replace the verdict's default ones, when the card knows more. */
+  steps?: string[] | null;
   /** What the person actually checked, kept for the feedback control only. */
   content?: string;
   kind?: 'url' | 'message' | 'wallet';
@@ -135,6 +139,9 @@ export function ScanNeonScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  // Whose number this is, when the person pasted a phone number: the registry
+  // of numbers institutions publish, which the money route already reads.
+  const [official, setOfficial] = useState<OfficialNumber | null>(null);
   // The row this result is stored as. Saving is a flag on that row, so the person
   // can come back to it without searching the whole history.
   const [savedScan, setSavedScan] = useState<{ id: string; saved: boolean } | null>(null);
@@ -171,6 +178,7 @@ export function ScanNeonScreen({
     const { isUrl, fromPicture } = options;
     setBusy(true);
     setError(null);
+    setOfficial(null);
     try {
       const headers = await getAuthHeaders();
       if (!headers.Authorization) {
@@ -202,7 +210,7 @@ export function ScanNeonScreen({
         return;
       }
       if (!response.ok) {
-        console.error('[Sussbury Scan]:', payload?.message || 'no message', payload?.code || '');
+        console.error('[Tersok Scan]:', payload?.message || 'no message', payload?.code || '');
         // Name the cause instead of blaming the moment. An address that does
         // not resolve, one that did not answer, and a check that fell over on
         // our side are three different things to a person holding a phone.
@@ -276,6 +284,40 @@ export function ScanNeonScreen({
         nextCodes: Array.isArray(payload?.explain?.next) ? payload.explain.next : null,
         verified: isVerifiedDomain(signals),
       });
+      // A phone number has an answer the analyze route cannot give: whose
+      // number it is, from the registry of numbers institutions publish for
+      // their own customers. It is fetched after the verdict so a slow registry
+      // never delays the card, and a failure leaves the card as it was.
+      if (kind === 'phone') {
+        void (async () => {
+          try {
+            const moneyResponse = await fetch('/api/v1/money/check', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ value }),
+            });
+            const moneyData = await moneyResponse.json().catch(() => ({}));
+            if (moneyResponse.ok && moneyData?.reports) {
+              const found = moneyCardFromResponse(moneyData, { kind: 'phone', value }, value).official;
+              setOfficial(found);
+              // A number the registry knows is not "unknown". The verdict stays
+              // what the reports say - nothing - but the card says what is
+              // actually known: whose number it is, and that this proves
+              // nothing about the caller.
+              if (found) {
+                const known = KNOWN_PHONE[(LANG_CODE[language] ?? 'en') as StepsLanguage];
+                setAnswer((previous) =>
+                  previous && previous.tone === 'unknown'
+                    ? { ...previous, label: known.label, line: known.line, steps: known.steps }
+                    : previous,
+                );
+              }
+            }
+          } catch {
+            // No registry line; the verdict stands on its own.
+          }
+        })();
+      }
       setField('');
       onScanned?.();
     } catch {
@@ -415,7 +457,7 @@ export function ScanNeonScreen({
       setField('');
       await runCheck(read.text, { isUrl: false, fromPicture: true });
     } catch (err) {
-      console.error('[Sussbury Image]:', err);
+      console.error('[Tersok Image]:', err);
       setError(inputCopy[language].imageUnreadable);
     } finally {
       setBusy(false);
@@ -487,6 +529,8 @@ export function ScanNeonScreen({
         notes={answer.notes}
         meta={answer.meta}
         preview={answer.content || answer.preview}
+        official={official}
+        steps={answer.steps ?? null}
         onBack={onBack}
         onAgain={() => {
           setAnswer(null);

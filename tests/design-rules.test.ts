@@ -140,7 +140,7 @@ test('every sign-in, sign-up and reset screen draws the brand mark', () => {
   // The sign-in and sign-up pages sit on their own dark gradient in both
   // themes, so the mark there is the light-cut one, never the dark one.
   const shared = readFileSync(join(ROOT, 'src/components/login-v3/parts.tsx'), 'utf8');
-  assert.ok(shared.includes('/brand/v2/mark-light.png'), 'the auth mark is the light-cut green mark');
+  assert.ok(shared.includes('/brand/tersok/mark.svg'), 'the auth mark is the Tersok shield');
 
   // The password and document pages sit on the front door's own dark ground in
   // both themes, like the sign-in screen, so the light cut is the one that

@@ -61,37 +61,37 @@ interface NeonLabels {
 
 const LABELS: Record<string, NeonLabels> = {
   Arabic: {
-    title: 'سوسبري', week: 'آخر سبعة أيام', checks: 'فحوصات', last: 'آخر فحص',
+    title: 'ترسوك', week: 'آخر سبعة أيام', checks: 'فحوصات', last: 'آخر فحص',
     sosEyebrow: 'طوارئ', sosTitle: 'زر الاستغاثة', sosFoot: 'يُرسل تنبيهاً إلى دائرتك',
     family: 'دائرة العائلة', add: 'أضف شخصاً', seeAll: 'عرض الكل', alerts: 'سجل التنبيهات', radar: 'رادار النصب',
     nav: ['الرئيسية', 'افحص', 'السجل', 'العائلة', 'الإعدادات'],
   },
   English: {
-    title: 'Sussbury', week: 'The last seven days', checks: 'checks', last: 'Last check',
+    title: 'Tersok', week: 'The last seven days', checks: 'checks', last: 'Last check',
     sosEyebrow: 'Emergency', sosTitle: 'SOS', sosFoot: 'Alerts your circle',
     family: 'Family circle', add: 'Add someone', seeAll: 'See all', alerts: 'Alerts log', radar: 'Scam radar',
     nav: ['Home', 'Check', 'Family', 'History', 'Settings'],
   },
   French: {
-    title: 'Sussbury', week: 'Les sept derniers jours', checks: 'vérifications', last: 'Dernière',
+    title: 'Tersok', week: 'Les sept derniers jours', checks: 'vérifications', last: 'Dernière',
     sosEyebrow: 'Urgence', sosTitle: 'SOS', sosFoot: 'Alerte votre cercle',
     family: 'Cercle familial', add: 'Ajouter', seeAll: 'Tout voir', alerts: 'Journal', radar: 'Radar des arnaques',
     nav: ['Accueil', 'Vérifier', 'Famille', 'Historique', 'Réglages'],
   },
   German: {
-    title: 'Sussbury', week: 'Die letzten sieben Tage', checks: 'Prüfungen', last: 'Letzte',
+    title: 'Tersok', week: 'Die letzten sieben Tage', checks: 'Prüfungen', last: 'Letzte',
     sosEyebrow: 'Notfall', sosTitle: 'SOS', sosFoot: 'Warnt deinen Kreis',
     family: 'Familienkreis', add: 'Hinzufügen', seeAll: 'Alle', alerts: 'Protokoll', radar: 'Betrugsradar',
     nav: ['Start', 'Prüfen', 'Familie', 'Verlauf', 'Einstellungen'],
   },
   Spanish: {
-    title: 'Sussbury', week: 'Los últimos siete días', checks: 'comprobaciones', last: 'Última',
+    title: 'Tersok', week: 'Los últimos siete días', checks: 'comprobaciones', last: 'Última',
     sosEyebrow: 'Emergencia', sosTitle: 'SOS', sosFoot: 'Avisa a tu círculo',
     family: 'Círculo familiar', add: 'Añadir', seeAll: 'Ver todo', alerts: 'Registro', radar: 'Radar de estafas',
     nav: ['Inicio', 'Comprobar', 'Familia', 'Historial', 'Ajustes'],
   },
   Dutch: {
-    title: 'Sussbury', week: 'De laatste zeven dagen', checks: 'controles', last: 'Laatste',
+    title: 'Tersok', week: 'De laatste zeven dagen', checks: 'controles', last: 'Laatste',
     sosEyebrow: 'Noodgeval', sosTitle: 'SOS', sosFoot: 'Waarschuwt je kring',
     family: 'Familiekring', add: 'Toevoegen', seeAll: 'Alles', alerts: 'Logboek', radar: 'Oplichtingsradar',
     nav: ['Start', 'Controle', 'Familie', 'Logboek', 'Instellingen'],
@@ -253,8 +253,8 @@ export function HomeNeon({ numbers, days, recent, copy, language, lastCheck = ''
           knockout of the same artwork. */}
       <div className="flex items-center gap-2">
         <span className="inline-flex items-center justify-center" style={{ width: 30, height: 30 }}>
-          <img src="/brand/v2/mark.png" alt="" width={24} height={25} className="select-none dark:hidden" style={{ width: 24, height: 'auto' }} />
-          <img src="/brand/v2/mark-light.png" alt="" width={24} height={25} className="hidden select-none dark:block" style={{ width: 24, height: 'auto' }} />
+          <img src="/brand/tersok/mark.svg" alt="" width={24} height={25} className="select-none" style={{ width: 24, height: 'auto' }} />
+          
         </span>
         <h1 className="text-[19px]" style={{ color: TEXT, fontWeight: 600, letterSpacing: 0 }}>{labels.title}</h1>
       </div>

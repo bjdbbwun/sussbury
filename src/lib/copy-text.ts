@@ -15,12 +15,12 @@
 export type CopyLanguage = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
 
 const WORDS: Record<CopyLanguage, { copy: string; copied: string; copyFull: string; share: string; sharing: string; shareFailed: string; appName: string; back: string }> = {
-  ar: { copy: 'نسخ', copied: 'تم النسخ', copyFull: 'نسخ النص كاملًا', share: 'مشاركة', sharing: 'نجهّز الصورة…', shareFailed: 'تعذّر إنشاء الصورة', appName: 'سوسبري', back: 'رجوع' },
-  en: { copy: 'Copy', copied: 'Copied', copyFull: 'Copy the full text', share: 'Share', sharing: 'Preparing the picture…', shareFailed: 'The picture could not be made', appName: 'Sussbury', back: 'Back' },
-  fr: { copy: 'Copier', copied: 'Copié', copyFull: 'Copier tout le texte', share: 'Partager', sharing: 'Préparation de l’image…', shareFailed: 'L’image n’a pas pu être créée', appName: 'Sussbury', back: 'Retour' },
-  es: { copy: 'Copiar', copied: 'Copiado', copyFull: 'Copiar todo el texto', share: 'Compartir', sharing: 'Preparando la imagen…', shareFailed: 'No se pudo crear la imagen', appName: 'Sussbury', back: 'Volver' },
-  de: { copy: 'Kopieren', copied: 'Kopiert', copyFull: 'Den ganzen Text kopieren', share: 'Teilen', sharing: 'Das Bild wird vorbereitet…', shareFailed: 'Das Bild konnte nicht erstellt werden', appName: 'Sussbury', back: 'Zurück' },
-  nl: { copy: 'Kopiëren', copied: 'Gekopieerd', copyFull: 'De hele tekst kopiëren', share: 'Delen', sharing: 'De afbeelding wordt gemaakt…', shareFailed: 'De afbeelding kon niet worden gemaakt', appName: 'Sussbury', back: 'Terug' },
+  ar: { copy: 'نسخ', copied: 'تم النسخ', copyFull: 'نسخ النص كاملًا', share: 'مشاركة', sharing: 'نجهّز الصورة…', shareFailed: 'تعذّر إنشاء الصورة', appName: 'ترسوك', back: 'رجوع' },
+  en: { copy: 'Copy', copied: 'Copied', copyFull: 'Copy the full text', share: 'Share', sharing: 'Preparing the picture…', shareFailed: 'The picture could not be made', appName: 'Tersok', back: 'Back' },
+  fr: { copy: 'Copier', copied: 'Copié', copyFull: 'Copier tout le texte', share: 'Partager', sharing: 'Préparation de l’image…', shareFailed: 'L’image n’a pas pu être créée', appName: 'Tersok', back: 'Retour' },
+  es: { copy: 'Copiar', copied: 'Copiado', copyFull: 'Copiar todo el texto', share: 'Compartir', sharing: 'Preparando la imagen…', shareFailed: 'No se pudo crear la imagen', appName: 'Tersok', back: 'Volver' },
+  de: { copy: 'Kopieren', copied: 'Kopiert', copyFull: 'Den ganzen Text kopieren', share: 'Teilen', sharing: 'Das Bild wird vorbereitet…', shareFailed: 'Das Bild konnte nicht erstellt werden', appName: 'Tersok', back: 'Zurück' },
+  nl: { copy: 'Kopiëren', copied: 'Gekopieerd', copyFull: 'De hele tekst kopiëren', share: 'Delen', sharing: 'De afbeelding wordt gemaakt…', shareFailed: 'De afbeelding kon niet worden gemaakt', appName: 'Tersok', back: 'Terug' },
 };
 
 /** The line that travels with the picture, in the reader's language. */

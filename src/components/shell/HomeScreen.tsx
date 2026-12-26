@@ -36,12 +36,15 @@ export interface HomeProps {
 
 const KIND_ICON = { url: 'link', message: 'chat', image: 'image' } as const;
 
-// The four doors out of the home screen. Each one goes somewhere that exists.
-const GRID = [
+// The doors out of the home screen. Each one goes somewhere that exists, which
+// is why there are three: the radar has its own entry in settings, and a door
+// that leads nowhere is worse than no door. The academy sat in this list for
+// months without being drawn, so the list is built here from the handlers that
+// actually open something.
+const DOORS = [
   { id: 'family' as const, icon: 'group' },
   { id: 'reports' as const, icon: 'trending_up' },
   { id: 'academy' as const, icon: 'description' },
-  { id: 'engine' as const, icon: 'radar' },
 ] as const;
 
 // The colour of a state, in the same three tones the rest of the app uses.
@@ -68,7 +71,7 @@ const unverifiedLine = (n: number, language: string) => {
   return (UNVERIFIED[key] ?? UNVERIFIED.en)(n);
 };
 
-export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, onSeeAll, ready = true }: HomeProps) {
+export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, onSeeAll, onOpenFamily, onOpenReports, onOpenAcademy, ready = true }: HomeProps) {
   const copy = shellCopy(language);
   const key = LANG_KEY[language] ?? 'en';
   const rtl = isRtl(language);
@@ -108,6 +111,31 @@ export function HomeScreen({ language, words, week, lastCheck, recent, onCheck, 
           <span className="sys-row-sub">{copy.home.checkSub}</span>
         </span>
       </button>
+
+      {/* Three doors, one row, under the field: the family centre, the reports
+          and the academy. Quiet tiles in the same language as the rest of the
+          screen - an icon and a word - so the check stays the loudest thing. */}
+      <div className="mx-4 mb-1 grid grid-cols-3 gap-2">
+        {DOORS.map((door) => {
+          const label = door.id === 'family' ? copy.family.title : door.id === 'reports' ? copy.reports.title : copy.academy.title;
+          const open = door.id === 'family' ? onOpenFamily : door.id === 'reports' ? onOpenReports : onOpenAcademy;
+          return (
+            <button
+              key={door.id}
+              type="button"
+              onClick={open}
+              data-door={door.id}
+              className="flex flex-col items-center gap-1.5 py-3"
+              style={{ background: 'var(--nb-panel)', border: '1px solid var(--nb-border)', borderRadius: 'var(--r-field)' }}
+            >
+              <span style={{ color: 'var(--nb-accent)' }}>
+                <Icon name={door.icon} size={20} />
+              </span>
+              <span className="text-[12px] font-medium">{label}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* The week, as one quiet line under the field. It is a fact, not a score. */}
       <p className="px-5 pb-1 pt-2 text-[12.5px]" style={{ color: 'var(--nb-muted)' }}>

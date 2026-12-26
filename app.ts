@@ -105,7 +105,7 @@ async function readRateWindow(supabase: SupabaseClient, bucket: string, windowSt
       .maybeSingle();
     return Number((data as { hits?: number } | null)?.hits ?? 0) || 0;
   } catch (error: any) {
-    console.warn("[Sussbury Rate Window]:", error?.message || error);
+    console.warn("[Tersok Rate Window]:", error?.message || error);
     return 0;
   }
 }
@@ -203,7 +203,7 @@ async function inviteFailureReason(
     if (callerEmail && String(invite.invitee_email ?? "").toLowerCase() !== callerEmail) return "invite_other_account";
     return null;
   } catch (err: any) {
-    console.error("[Sussbury Invite Reason]:", err?.message || err);
+    console.error("[Tersok Invite Reason]:", err?.message || err);
     return null;
   }
 }
@@ -314,7 +314,7 @@ async function markScanAsFailed(scanId: string, errorType: string) {
       })
       .eq("id", scanId);
   } catch (err) {
-    console.error("[Sussbury Mark Failed Error]:", err);
+    console.error("[Tersok Mark Failed Error]:", err);
   }
 }
 
@@ -365,7 +365,7 @@ export type DomainAgeLookup = {
 
 const domainAgeCache = new Map<string, { value: DomainAgeLookup; expiresAt: number }>();
 
-// Sussbury's own threat table. One indexed lookup, no third party in the scan
+// Tersok's own threat table. One indexed lookup, no third party in the scan
 // path, and a table that is too old is reported as stale rather than trusted.
 // The feeds we currently run, cached briefly: a lookup must not consult a
 // source that has been switched off, and a scan should not pay a query for it.
@@ -418,7 +418,7 @@ async function enabledSourceNames(): Promise<{
     };
     return enabledCache;
   } catch (error: any) {
-    console.error("[Sussbury Enabled Sources Error]:", error?.message || error);
+    console.error("[Tersok Enabled Sources Error]:", error?.message || error);
     return enabledCache ?? { names: [], fetchable: [], firstSeen: {} };
   }
 }
@@ -462,7 +462,7 @@ async function lookupThreatTable(url: string, host: string): Promise<ThreatLooku
     const hit = chooseThreatHit(rows ?? [], keys, parents);
     return hit ? { status: "hit", source: hit.source, matched: hit.entry, evidence: hit.evidence } : { status: "clean" };
   } catch (error: any) {
-    console.error("[Sussbury Threat Table Error]:", error?.message || error);
+    console.error("[Tersok Threat Table Error]:", error?.message || error);
     return { status: "unavailable" };
   }
 }
@@ -485,7 +485,7 @@ async function lookupDestroyLead(host: string): Promise<LeadEvidence> {
     return { source: DESTROY_CHECK_SOURCE, status: lead.status };
   } catch (error: any) {
     // A check that could not be made is not a check that failed the link.
-    console.warn("[Sussbury Destroy Lead Error]:", error?.message || error);
+    console.warn("[Tersok Destroy Lead Error]:", error?.message || error);
     return { source: DESTROY_CHECK_SOURCE, status: "unavailable" };
   }
 }
@@ -508,7 +508,7 @@ async function lookupDns(host: string): Promise<"resolves" | "no-record" | "unkn
     );
     if (response.ok) value = parseDohAnswer(await response.json());
   } catch (error: any) {
-    console.warn("[Sussbury DNS lookup failed]:", error?.message || error);
+    console.warn("[Tersok DNS lookup failed]:", error?.message || error);
   }
   dnsCache.set(host, { value, expiresAt: Date.now() + DNS_TTL_MS });
   return value;
@@ -863,7 +863,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true, ...(data as object) });
     } catch (error: any) {
-      console.error("[Sussbury Dashboard]:", error?.message || error);
+      console.error("[Tersok Dashboard]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The figures could not be read right now." });
     }
   });
@@ -912,7 +912,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       } catch (error: any) {
         // A counter that cannot be read must not lock everyone out: the attempt
         // is allowed and the failure is logged.
-        console.warn("[Sussbury Login Counter]:", error?.message || error);
+        console.warn("[Tersok Login Counter]:", error?.message || error);
         return 0;
       }
     };
@@ -920,7 +920,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       try {
         await getSupabaseAdmin().rpc("rate_limit_hit", { p_bucket: bucket, p_window_start: windowStart });
       } catch (error: any) {
-        console.warn("[Sussbury Login Bump]:", error?.message || error);
+        console.warn("[Tersok Login Bump]:", error?.message || error);
       }
     };
 
@@ -950,7 +950,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         session: { access_token: data.session.access_token, refresh_token: data.session.refresh_token },
       });
     } catch (error: any) {
-      console.error("[Sussbury Login]:", error?.message || error);
+      console.error("[Tersok Login]:", error?.message || error);
       return res.status(503).json({ success: false, code: "login_failed", message: "The sign-in did not go through. Try again." });
     }
   });
@@ -1004,7 +1004,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true });
     } catch (error: any) {
-      console.error("[Sussbury Push] subscribe failed:", error?.message || error);
+      console.error("[Tersok Push] subscribe failed:", error?.message || error);
       return res.status(503).json({ success: false, message: "The device could not be registered right now." });
     }
   });
@@ -1018,7 +1018,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       await getSupabaseAdmin().from("push_subscriptions").delete().eq("endpoint", endpoint).eq("user_id", user.id);
       return res.json({ success: true });
     } catch (error: any) {
-      console.error("[Sussbury Push] unsubscribe failed:", error?.message || error);
+      console.error("[Tersok Push] unsubscribe failed:", error?.message || error);
       return res.status(503).json({ success: false, message: "The device could not be removed right now." });
     }
   });
@@ -1080,7 +1080,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       res.setHeader("X-Filter-Stale", stale ? "true" : "false");
       if (stale) {
         console.warn(
-          "[Sussbury Offline Filter] serving a stale snapshot:",
+          "[Tersok Offline Filter] serving a stale snapshot:",
           builtAt ? builtAt.toISOString() : "never built",
           "age hours:",
           ageHours === null ? "unknown" : Math.floor(ageHours),
@@ -1088,7 +1088,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       }
       return res.send(Buffer.from(offlineFilter.bytes));
     } catch (error: any) {
-      console.error("[Sussbury Offline Filter]:", error?.message || error);
+      console.error("[Tersok Offline Filter]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The offline copy is not available right now." });
     }
   });
@@ -1129,19 +1129,19 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         spoof_risk: hasReportedNumberSpoofRisk(events),
       };
       if (!isCurrentReportedNumber(row)) {
-        console.error("[Sussbury Number Registry]: lookup returned an invalid row.");
+        console.error("[Tersok Number Registry]: lookup returned an invalid row.");
         return { status: "unavailable" };
       }
       return { status: "found", summary: row };
     } catch (error: any) {
-      console.error("[Sussbury Number Registry]:", error?.message || error);
+      console.error("[Tersok Number Registry]:", error?.message || error);
       return { status: "unavailable" };
     }
   }
 
   app.post("/api/v1/money/check", moneyLimiter, async (req, res) => {
     if (!(process.env.MONEY_REPORT_PEPPER ?? "").trim()) {
-      console.error("[Sussbury Money] MONEY_REPORT_PEPPER is not set; reports are refused rather than hashed with a guessable salt.");
+      console.error("[Tersok Money] MONEY_REPORT_PEPPER is not set; reports are refused rather than hashed with a guessable salt.");
       return res.status(503).json({ success: false, message: "Reports are not available right now." });
     }
     const user = await authenticateUser(req, res);
@@ -1229,14 +1229,14 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           : null,
       });
     } catch (error: any) {
-      console.error("[Sussbury Money Check]:", error?.message || error);
+      console.error("[Tersok Money Check]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The check could not run. Try again in a moment." });
     }
   });
 
   app.post("/api/v1/money/report", moneyLimiter, async (req, res) => {
     if (!(process.env.MONEY_REPORT_PEPPER ?? "").trim()) {
-      console.error("[Sussbury Money] MONEY_REPORT_PEPPER is not set; the report was refused.");
+      console.error("[Tersok Money] MONEY_REPORT_PEPPER is not set; the report was refused.");
       return res.status(503).json({ success: false, message: "Reports are not available right now." });
     }
     const user = await authenticateUser(req, res);
@@ -1319,7 +1319,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           : null,
       });
     } catch (error: any) {
-      console.error("[Sussbury Money Report]:", error?.message || error);
+      console.error("[Tersok Money Report]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The report could not be saved. Try again in a moment." });
     }
   });
@@ -1387,7 +1387,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         .setHeader("Cache-Control", "public, max-age=300, s-maxage=900")
         .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
     } catch (error: any) {
-      console.error("[Sussbury Sitemap]:", error?.message || error);
+      console.error("[Tersok Sitemap]:", error?.message || error);
       res.status(503).type("text/plain").send("sitemap unavailable");
     }
   };
@@ -1403,17 +1403,17 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         .type("html")
         .setHeader("X-Robots-Tag", "noindex, nofollow")
         .send(
-          `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>غير متاح | سوسبري</title>` +
+          `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>غير متاح | ترسوك</title>` +
             `<meta name="robots" content="noindex,nofollow"></head><body style="font-family:system-ui;padding:40px;max-width:640px;margin:0 auto">` +
-            `<h1 style="font-size:20px">هذه الصفحة غير متاحة</h1><p>صفحات البلاغات العامة غير مفعّلة.</p><p><a href="/">سوسبري</a></p></body></html>`,
+            `<h1 style="font-size:20px">هذه الصفحة غير متاحة</h1><p>صفحات البلاغات العامة غير مفعّلة.</p><p><a href="/">ترسوك</a></p></body></html>`,
         );
     }
     const target = readMoneyTarget(String(rawValue ?? ""));
     const notFound = (message: string) =>
       res.status(404).type("html").send(
-        `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${message} | سوسبري</title>` +
+        `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${message} | ترسوك</title>` +
           `<meta name="robots" content="noindex"></head><body style="font-family:system-ui;padding:40px;max-width:640px;margin:0 auto">` +
-          `<h1 style="font-size:20px">${message}</h1><p><a href="/">سوسبري</a></p></body></html>`,
+          `<h1 style="font-size:20px">${message}</h1><p><a href="/">ترسوك</a></p></body></html>`,
       );
     if (!target) return notFound("هذه القيمة ليست رقماً ولا حساباً ولا رابطاً");
 
@@ -1443,7 +1443,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           }),
         );
     } catch (error: any) {
-      console.error("[Sussbury Public Report]:", error?.message || error);
+      console.error("[Tersok Public Report]:", error?.message || error);
       return notFound("تعذر عرض هذه الصفحة الآن");
     }
   };
@@ -1460,7 +1460,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     return next();
   });
 
-  // Real Sussbury scan pipeline: URL scan endpoint
+  // Real Tersok scan pipeline: URL scan endpoint
   // URL scan. Deterministic: blocklists, domain age, redirects, TLS and page
   // content. No model is involved, and the verdict is the merge of the signals
   // that actually ran.
@@ -1558,7 +1558,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           .update({ last_seen: new Date().toISOString() })
           .eq("id", user.id);
       } catch (seenError: any) {
-        console.warn("[Sussbury Last Seen]:", seenError?.message || seenError);
+        console.warn("[Tersok Last Seen]:", seenError?.message || seenError);
       }
     }
 
@@ -1575,7 +1575,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           return res.status(429).json({ success: false, message: "Too many checks in an hour. Try again in a while." });
         }
       } catch (limitError: any) {
-        console.error("[Sussbury Scan Limit]:", limitError?.message || limitError);
+        console.error("[Tersok Scan Limit]:", limitError?.message || limitError);
       }
     }
 
@@ -1660,7 +1660,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           .single();
         scanId = data?.id ?? "";
       } catch (dbErr: any) {
-        console.error("[Sussbury Scan Record Failed]:", dbErr?.message || dbErr);
+        console.error("[Tersok Scan Record Failed]:", dbErr?.message || dbErr);
       }
 
       return res.json({
@@ -1690,8 +1690,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // that: what the reports say, or that nothing is on file, which is not the
       // same as safe. The number itself is never stored.
       const typed = String(content ?? "").trim();
-      const normalized = normalizeReportedPhone(typed);
-      if (!normalized) {
+      // Checking a number and reporting one are not the same act. Reporting
+      // stays mobile-only, because that is where the spam is; checking has to
+      // take every Moroccan number, landlines included, or a bank's published
+      // customer-service line is refused before the registry can name it.
+      const checkable = readMoneyTarget(typed);
+      if (checkable?.kind !== "phone") {
         return res.status(400).json({ success: false, code: "bad_phone", message: "That does not look like a phone number." });
       }
       const supabase = getSupabaseAdmin();
@@ -1746,7 +1750,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           .single();
         scanId = data?.id ?? "";
       } catch (dbErr: any) {
-        console.error("[Sussbury Scan Record Failed]:", dbErr?.message || dbErr);
+        console.error("[Tersok Scan Record Failed]:", dbErr?.message || dbErr);
       }
 
       return res.json({
@@ -1830,7 +1834,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
             },
           });
         } catch (error: any) {
-          console.error("[Sussbury Message Link]:", error?.message || error);
+          console.error("[Tersok Message Link]:", error?.message || error);
         }
       }
 
@@ -1883,7 +1887,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       } catch (aiError: any) {
         // A broken model layer must not break the check. The rules answer stands,
         // and the card says the deeper read did not happen.
-        console.error("[Sussbury AI Judge]:", aiError?.message || aiError);
+        console.error("[Tersok AI Judge]:", aiError?.message || aiError);
       }
 
       const verdict: "dangerous" | "suspicious" | "safe" | "unknown" = ai ? ai.verdict : ruleVerdict;
@@ -1961,7 +1965,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           .single();
         scanId = data?.id ?? "";
       } catch (dbErr: any) {
-        console.error("[Sussbury Scan Record Failed]:", dbErr?.message || dbErr);
+        console.error("[Tersok Scan Record Failed]:", dbErr?.message || dbErr);
       }
 
       // A dangerous message tells the family circle by itself. One row per scan,
@@ -2109,7 +2113,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // address we refuse to point the scanner at.
       const isLiteralAddress = /^[0-9.]+$/.test(hostname) || hostname.includes(":");
       const dnsAnswer = isLiteralAddress ? "resolves" : await lookupDns(hostname);
-      console.error("[Sussbury Host Guard] refused", hostname, "|", message, "| dns:", dnsAnswer);
+      console.error("[Tersok Host Guard] refused", hostname, "|", message, "| dns:", dnsAnswer);
       // A name that does not resolve used to leave as «unknown»: nothing was
       // fetched, so nothing was known. That is wrong for the one case that
       // matters most. A domain registered for a phishing SMS is often served
@@ -2148,7 +2152,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
             .single();
           namedScanId = data?.id ?? "";
         } catch (namedErr: any) {
-          console.error("[Sussbury Scan Record Failed]:", namedErr?.message || namedErr);
+          console.error("[Tersok Scan Record Failed]:", namedErr?.message || namedErr);
         }
         return res.json({
           success: true,
@@ -2209,7 +2213,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
             .single();
           deadScanId = data?.id ?? "";
         } catch (deadErr: any) {
-          console.error("[Sussbury Scan Record Failed]:", deadErr?.message || deadErr);
+          console.error("[Tersok Scan Record Failed]:", deadErr?.message || deadErr);
         }
         return res.json({
           success: true,
@@ -2277,13 +2281,13 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         // The history row is bookkeeping. Losing it must not cost the caller
         // the verdict they asked for, so the scan runs and the failure is
         // logged loudly instead of being swallowed.
-        console.error("[Sussbury Scan Record Failed]: insert rejected:", scanInsertError?.message || "no row returned");
+        console.error("[Tersok Scan Record Failed]: insert rejected:", scanInsertError?.message || "no row returned");
         scanId = "";
       } else {
         scanId = scanData.id;
       }
     } catch (dbErr: any) {
-      console.error("[Sussbury Scan Record Failed]:", dbErr?.message || dbErr);
+      console.error("[Tersok Scan Record Failed]:", dbErr?.message || dbErr);
       scanId = "";
     }
 
@@ -2308,7 +2312,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // the store takes the two methods it uses.
       const brandTemplates = await loadBrandTemplates(supabase as unknown as TemplateStore);
       if (brandTemplates.source === 'code') {
-        console.warn("[Sussbury Templates]: using the code constant:", brandTemplates.reason);
+        console.warn("[Tersok Templates]: using the code constant:", brandTemplates.reason);
       }
 
       report = await analyzeUrlSignals(scanUrl, {
@@ -2335,7 +2339,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         },
       });
     } catch (error: any) {
-      console.error("[Sussbury Signal Error]:", error?.message || error);
+      console.error("[Tersok Signal Error]:", error?.message || error);
       await markScanAsFailed(scanId, error?.message || "SIGNAL_ERROR");
       return res.status(503).json({ success: false, scanId, message: "The checks could not run. Try again in a moment." });
     }
@@ -2384,7 +2388,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         .eq("id", scanId);
       if (updateError) throw new Error(updateError.message);
     } catch (error: any) {
-      console.error("[Sussbury Scan Record Failed]: final update rejected:", error?.message || error);
+      console.error("[Tersok Scan Record Failed]: final update rejected:", error?.message || error);
     }
 
     if (scanId) try {
@@ -2400,13 +2404,13 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       }));
       if (evidenceRows.length > 0) await supabase.from("scan_evidence").insert(evidenceRows);
     } catch (evidenceError) {
-      console.warn("[Sussbury Evidence Insert Warning]:", evidenceError);
+      console.warn("[Tersok Evidence Insert Warning]:", evidenceError);
     }
 
     if (scanId) try {
       await supabase.rpc("process_scan", { p_scan_id: scanId });
     } catch (rpcError) {
-      console.warn("[Sussbury RPC process_scan warning]:", rpcError);
+      console.warn("[Tersok RPC process_scan warning]:", rpcError);
     }
 
     let incidentId: string | null = null;
@@ -2427,7 +2431,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         if (notification) notificationId = notification.id;
       }
     } catch (incidentError) {
-      console.warn("[Sussbury Incident Query Warning]:", incidentError);
+      console.warn("[Tersok Incident Query Warning]:", incidentError);
     }
 
     // The verdict is on the row now, so the circle can be told. Nothing happens
@@ -2563,7 +2567,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
   });
 
 
-  // Daily ingest of Sussbury's own threat table. Called by Vercel Cron, which
+  // Daily ingest of Tersok's own threat table. Called by Vercel Cron, which
   // sends the CRON_SECRET as an Authorization bearer when the variable is set
   // on the project; the same secret runs the job by hand. Every attempt writes
   // a row to threat_feed_runs, including the failures, so a silent stale table
@@ -2587,7 +2591,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       fetch(`${process.env.VERIFY_SERVICE_URL.replace(/\/$/, "")}/api/v1/internal/verify-brands`, {
         method: "POST",
         headers: { Authorization: `Bearer ${(process.env.CRON_SECRET ?? process.env.INGEST_SECRET ?? "").trim()}` },
-      }).catch((error: any) => console.error("[Sussbury Brand Verify] could not reach the service:", error?.message));
+      }).catch((error: any) => console.error("[Tersok Brand Verify] could not reach the service:", error?.message));
     }
 
     const supabase = getSupabaseAdmin();
@@ -2599,7 +2603,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         .delete()
         .lt("window_start", new Date(Date.now() - 60 * 60 * 1000).toISOString());
     } catch (cleanupError: any) {
-      console.error("[Sussbury Rate Window Cleanup]:", cleanupError?.message || cleanupError);
+      console.error("[Tersok Rate Window Cleanup]:", cleanupError?.message || cleanupError);
     }
     const readIngestSources = (columns: string) =>
       supabase
@@ -2641,7 +2645,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         });
         await supabase.from("feed_alerts").insert({ source: name, message });
       } catch (skipError: any) {
-        console.error("[Sussbury Ingest Skip Record]:", skipError?.message || skipError);
+        console.error("[Tersok Ingest Skip Record]:", skipError?.message || skipError);
       }
     };
 
@@ -2716,11 +2720,11 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       });
     } catch (error: any) {
       const message = error?.message || "The snapshot could not be rebuilt.";
-      console.error("[Sussbury Hosts Refresh]:", message);
+      console.error("[Tersok Hosts Refresh]:", message);
       try {
         await getSupabaseAdmin().from("feed_alerts").insert({ source: "threat_hosts_cache", message });
       } catch (alertError: any) {
-        console.error("[Sussbury Hosts Refresh] the failure could not be recorded:", alertError?.message || alertError);
+        console.error("[Tersok Hosts Refresh] the failure could not be recorded:", alertError?.message || alertError);
       }
       return res.status(503).json({ success: false, message });
     }
@@ -2757,7 +2761,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
     } catch (error: any) {
       // runRadar does not throw; this is the belt to that braces, so the cron
       // reply is always JSON with a reason in it.
-      console.error("[Sussbury Radar]:", error?.message || error);
+      console.error("[Tersok Radar]:", error?.message || error);
       return res.status(500).json({ success: false, message: "The radar run could not finish.", error: error?.message || String(error) });
     }
   });
@@ -2796,7 +2800,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
     const pepper = (process.env.FEEDBACK_PEPPER ?? "").trim();
     if (!pepper) {
-      console.error("[Sussbury Feedback] FEEDBACK_PEPPER is not set; the feedback was refused rather than stored without a deletion handle.");
+      console.error("[Tersok Feedback] FEEDBACK_PEPPER is not set; the feedback was refused rather than stored without a deletion handle.");
       return res.status(503).json({ success: false, message: "Feedback is not available right now." });
     }
 
@@ -2837,7 +2841,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       // keeping without them, so the detail is dropped once, loudly, and the
       // rest of the answer is stored.
       if (error && /risk_score|signals|reason|column .* does not exist/i.test(error.message)) {
-        console.warn("[Sussbury Feedback] detail columns missing, storing the row without them:", error.message);
+        console.warn("[Tersok Feedback] detail columns missing, storing the row without them:", error.message);
         const { risk_score, signals, reason, ...base } = result.row as unknown as Record<string, unknown>;
         void risk_score; void signals; void reason;
         const retry = await supabase.from("learning_feedback").insert(base);
@@ -2846,7 +2850,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true, stored: true });
     } catch (error: any) {
-      console.error("[Sussbury Feedback]:", error?.message || error);
+      console.error("[Tersok Feedback]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The feedback could not be saved. Try again in a moment." });
     }
   });
@@ -2871,7 +2875,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       const [total, agreed, disagreed] = await Promise.all([count("all"), count("agreed"), count("disagreed")]);
       return res.json({ success: true, total, agreed, disagreed });
     } catch (error: any) {
-      console.error("[Sussbury Learning Stats]:", error?.message || error);
+      console.error("[Tersok Learning Stats]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The count is not available right now." });
     }
   });
@@ -2896,7 +2900,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           return res.status(429).json({ success: false, code: "too_many", message: "An SOS was already sent. Give it a minute." });
         }
       } catch (limitError: any) {
-        console.error("[Sussbury SOS Limit]:", limitError?.message || limitError);
+        console.error("[Tersok SOS Limit]:", limitError?.message || limitError);
       }
     }
 
@@ -2956,7 +2960,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           notified = Number(sent?.sent ?? 0) > 0;
         }
       } catch (pushError: any) {
-        console.error("[Sussbury SOS Push]:", pushError?.message || pushError);
+        console.error("[Tersok SOS Push]:", pushError?.message || pushError);
       }
 
       return res.json({
@@ -2968,7 +2972,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         hasLocation,
       });
     } catch (error: any) {
-      console.error("[Sussbury SOS]:", error?.message || error);
+      console.error("[Tersok SOS]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The SOS could not be sent. Try again." });
     }
   };
@@ -3024,7 +3028,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
 
       return res.json({ success: true, sent: sent ?? [], incoming });
     } catch (error: any) {
-      console.error("[Sussbury Family Invites]:", error?.message || error);
+      console.error("[Tersok Family Invites]:", error?.message || error);
       return res.status(503).json({ success: false, code: "invites_failed", message: "The invites could not be read." });
     }
   });
@@ -3105,7 +3109,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true, blocked: data ?? [] });
     } catch (error: any) {
-      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      console.error("[Tersok Blocked Senders]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The blocked list could not be read." });
     }
   });
@@ -3143,7 +3147,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true, blocked: data });
     } catch (error: any) {
-      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      console.error("[Tersok Blocked Senders]:", error?.message || error);
       return res.status(503).json({ success: false, message: "That could not be blocked right now." });
     }
   });
@@ -3169,7 +3173,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true });
     } catch (error: any) {
-      console.error("[Sussbury Blocked Senders]:", error?.message || error);
+      console.error("[Tersok Blocked Senders]:", error?.message || error);
       return res.status(503).json({ success: false, message: "That block could not be lifted right now." });
     }
   });
@@ -3280,7 +3284,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           try {
             await getSupabaseAdmin().rpc("rate_limit_hit", { p_bucket: inviteBucket, p_window_start: hourWindow });
           } catch (countError: any) {
-            console.warn("[Sussbury Invite Counter]:", countError?.message || countError);
+            console.warn("[Tersok Invite Counter]:", countError?.message || countError);
           }
         };
 
@@ -3296,7 +3300,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
           // the database's call, and this only picks the sentence.
           const reason = await inviteFailureReason(getSupabaseAdmin(), code, String((user as any)?.email ?? "").toLowerCase());
           if (reason) {
-            console.error("[Sussbury Family Link]:", error.message, reason);
+            console.error("[Tersok Family Link]:", error.message, reason);
             return res.status(422).json({ success: false, code: reason, message: "This invite is not usable." });
           }
           throw error;
@@ -3321,7 +3325,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       return res.json({ success: true, linked: { seniorId, guardianId: user.id } });
     } catch (error: any) {
       const mapped = familyErrorCode(String(error?.message ?? error));
-      console.error("[Sussbury Family Link]:", error?.message || error);
+      console.error("[Tersok Family Link]:", error?.message || error);
       return res.status(mapped.status).json({ success: false, code: mapped.code, message: mapped.code === "invalid_invite" ? "This invite is not usable." : String(error?.message ?? "The link did not go through.") });
     }
   });
@@ -3349,7 +3353,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true, entries: data ?? [] });
     } catch (error: any) {
-      console.error("[Sussbury Radar]:", error?.message || error);
+      console.error("[Tersok Radar]:", error?.message || error);
       return res.status(500).json({ success: false, message: "The radar could not be read right now." });
     }
   });
@@ -3418,7 +3422,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         me: { guardianId, guardianName: guardian?.name ?? null, shareLevel: (me as any)?.share_level ?? null, alerts: myAlerts },
       });
     } catch (error: any) {
-      console.error("[Sussbury Family Alerts]:", error?.message || error);
+      console.error("[Tersok Family Alerts]:", error?.message || error);
       return res.status(503).json({ success: false, code: "family_failed", message: "The family list could not be read." });
     }
   });
@@ -3468,7 +3472,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       }
       return res.json({ success: true, id });
     } catch (error: any) {
-      console.error("[Sussbury Family Read]:", error?.message || error);
+      console.error("[Tersok Family Read]:", error?.message || error);
       return res.status(503).json({ success: false, code: "family_failed", message: "The alert could not be marked." });
     }
   });
@@ -3529,7 +3533,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         termsAcceptedAt: saved.terms_accepted_at ?? null,
       });
     } catch (error: any) {
-      console.error("[Sussbury Profile]:", error?.message || error);
+      console.error("[Tersok Profile]:", error?.message || error);
       return res.status(503).json({ success: false, code: "profile_failed", message: "The profile did not save." });
     }
   });
@@ -3548,7 +3552,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true });
     } catch (error: any) {
-      console.error("[Sussbury Family Seen]:", error?.message || error);
+      console.error("[Tersok Family Seen]:", error?.message || error);
       return res.status(503).json({ success: false, code: "family_failed", message: "The heartbeat did not land." });
     }
   });
@@ -3572,7 +3576,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true, cleared: true });
     } catch (error: any) {
-      console.error("[Sussbury SOS Purge]:", error?.message || error);
+      console.error("[Tersok SOS Purge]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The purge did not run." });
     }
   });
@@ -3628,7 +3632,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
         return res.status(429).json({ success: false, code: "too_many", message: "That is a lot of messages in one hour. Try again later." });
       }
     } catch (limitError: any) {
-      console.error("[Sussbury Contact Limit]:", limitError?.message || limitError);
+      console.error("[Tersok Contact Limit]:", limitError?.message || limitError);
     }
 
     try {
@@ -3642,7 +3646,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true });
     } catch (error: any) {
-      console.error("[Sussbury Contact]:", error?.message || error);
+      console.error("[Tersok Contact]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The message could not be saved. Try again in a moment." });
     }
   });
@@ -3680,7 +3684,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       }));
       return res.json({ success: true, messages });
     } catch (error: any) {
-      console.error("[Sussbury Owner Contact]:", error?.message || error);
+      console.error("[Tersok Owner Contact]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The messages are not available right now." });
     }
   });
@@ -3712,7 +3716,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       if (error) throw new Error(error.message);
       return res.json({ success: true, rows: data ?? [] });
     } catch (error: any) {
-      console.error("[Sussbury Learning Disagreements]:", error?.message || error);
+      console.error("[Tersok Learning Disagreements]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The report is not available right now." });
     }
   });
@@ -3746,7 +3750,7 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       res.setHeader("Content-Disposition", 'attachment; filename="sussbury-feedback.jsonl"');
       return res.send(lines.join("\n") + (lines.length ? "\n" : ""));
     } catch (error: any) {
-      console.error("[Sussbury Learning Export]:", error?.message || error);
+      console.error("[Tersok Learning Export]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The export could not be built right now." });
     }
   });
@@ -3787,12 +3791,12 @@ export function createApiApp(options: { parseJson?: boolean } = {}): express.Exp
       } catch (auditError: any) {
         // The rows are gone. A missing audit row must not turn a success into an
         // error the person sees.
-        console.error("[Sussbury History] the clear could not be recorded:", auditError?.message || auditError);
+        console.error("[Tersok History] the clear could not be recorded:", auditError?.message || auditError);
       }
 
       return res.json({ success: true, deleted: count ?? null });
     } catch (error: any) {
-      console.error("[Sussbury History]:", error?.message || error);
+      console.error("[Tersok History]:", error?.message || error);
       return res.status(503).json({ success: false, message: "The checks could not be cleared right now." });
     }
   });

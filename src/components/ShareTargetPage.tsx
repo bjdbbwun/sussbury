@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // The one-tap share target.
 //
-// A person shares a message or a link from any app into Sussbury. Android opens
+// A person shares a message or a link from any app into Tersok. Android opens
 // /share with title, text and url in the query string; this screen reads them,
 // pulls out the link, and checks it without anyone typing. When there is no
 // link, when the device cannot share into a web app, or when nobody is signed
@@ -73,9 +73,9 @@ const COPY: Record<Lang, Copy> = {
     suspicious: verdictWord('suspicious', 'Arabic'),
     dangerous: verdictWord('dangerous', 'Arabic'),
     unknown: verdictWord('unknown', 'Arabic'),
-    openApp: 'افتح Sussbury',
+    openApp: 'افتح Tersok',
     noLinkTitle: 'لم يصل شيء لفحصه',
-    noLinkBody: 'Sussbury يفحص الروابط والرسائل. لم يصل أي رابط أو نص لفحصه.',
+    noLinkBody: 'Tersok يفحص الروابط والرسائل. لم يصل أي رابط أو نص لفحصه.',
     sharedText: 'ما شاركته',
     signInTitle: 'سجّل الدخول مرة واحدة، ثم يُفحص تلقائياً',
     signInBody: 'ما شاركته محفوظ على هذا الجهاز. بعد الدخول يجري الفحص وتظهر النتيجة هنا.',
@@ -85,8 +85,8 @@ const COPY: Record<Lang, Copy> = {
     imageNoText: 'لم نقرأ رسالة واضحة في هذه الصورة. جرّب صورة أوضح.',
     imageNotAPicture: 'هذا الملف ليس صورة. لا تفتحه ولا تُمرّره لأحد.',
     iosTitle: 'الآيفون لا يتيح الموقع في قائمة المشاركة',
-    iosBody: 'Safari لا يسمح بظهور موقع في قائمة المشاركة. انسخ الرابط، افتح Sussbury والصقه: نفس الفحص، بضغطة إضافية.',
-    iosCta: 'الصق الرابط في Sussbury',
+    iosBody: 'Safari لا يسمح بظهور موقع في قائمة المشاركة. انسخ الرابط، افتح Tersok والصقه: نفس الفحص، بضغطة إضافية.',
+    iosCta: 'الصق الرابط في Tersok',
     failed: 'تعذر إجراء الفحص. أعد المحاولة بعد قليل.',
   },
   en: {
@@ -100,9 +100,9 @@ const COPY: Record<Lang, Copy> = {
     suspicious: verdictWord('suspicious', 'English'),
     dangerous: verdictWord('dangerous', 'English'),
     unknown: verdictWord('unknown', 'English'),
-    openApp: 'Open Sussbury',
+    openApp: 'Open Tersok',
     noLinkTitle: 'Nothing arrived to check',
-    noLinkBody: 'Sussbury checks links and messages. No link or text arrived to check.',
+    noLinkBody: 'Tersok checks links and messages. No link or text arrived to check.',
     sharedText: 'What you shared',
     signInTitle: 'Sign in once, then it checks by itself',
     signInBody: 'Your share is saved on this device. After you sign in, the check runs and the result appears here.',
@@ -112,8 +112,8 @@ const COPY: Record<Lang, Copy> = {
     imageNoText: 'We could not read a clear message in this picture. Try a sharper one.',
     imageNotAPicture: 'This file is not a picture. Do not open it and do not forward it.',
     iosTitle: 'iPhone cannot share into a web app',
-    iosBody: 'Safari does not let a website appear in the share sheet. Copy the link, open Sussbury and paste it: same check, one extra tap.',
-    iosCta: 'Paste the link in Sussbury',
+    iosBody: 'Safari does not let a website appear in the share sheet. Copy the link, open Tersok and paste it: same check, one extra tap.',
+    iosCta: 'Paste the link in Tersok',
     failed: 'The check could not run. Try again in a moment.',
   },
   fr: {
@@ -127,9 +127,9 @@ const COPY: Record<Lang, Copy> = {
     suspicious: verdictWord('suspicious', 'French'),
     dangerous: verdictWord('dangerous', 'French'),
     unknown: verdictWord('unknown', 'French'),
-    openApp: 'Ouvrir Sussbury',
+    openApp: 'Ouvrir Tersok',
     noLinkTitle: "Rien à vérifier",
-    noLinkBody: "Sussbury vérifie les liens et les messages. Aucun lien ni texte n'est arrivé à vérifier.",
+    noLinkBody: "Tersok vérifie les liens et les messages. Aucun lien ni texte n'est arrivé à vérifier.",
     sharedText: 'Ce que vous avez partagé',
     signInTitle: 'Connectez-vous une fois, la vérification se fait seule',
     signInBody: 'Votre partage est enregistré sur cet appareil. Après connexion, la vérification se lance et le résultat s\'affiche ici.',
@@ -139,8 +139,8 @@ const COPY: Record<Lang, Copy> = {
     imageNoText: 'Nous n’avons pas lu de message clair dans cette image. Essayez une image plus nette.',
     imageNotAPicture: 'Ce fichier n’est pas une image. Ne l’ouvrez pas et ne le transmettez pas.',
     iosTitle: "L'iPhone ne peut pas partager vers une application web",
-    iosBody: "Safari n'autorise pas un site à figurer dans le menu de partage. Copiez le lien, ouvrez Sussbury et collez-le: même vérification, un geste de plus.",
-    iosCta: 'Coller le lien dans Sussbury',
+    iosBody: "Safari n'autorise pas un site à figurer dans le menu de partage. Copiez le lien, ouvrez Tersok et collez-le: même vérification, un geste de plus.",
+    iosCta: 'Coller le lien dans Tersok',
     failed: "La vérification n'a pas pu être lancée. Réessayez dans un instant.",
   },
   es: {
@@ -154,9 +154,9 @@ const COPY: Record<Lang, Copy> = {
     suspicious: verdictWord('suspicious', 'Spanish'),
     dangerous: verdictWord('dangerous', 'Spanish'),
     unknown: verdictWord('unknown', 'Spanish'),
-    openApp: 'Abrir Sussbury',
+    openApp: 'Abrir Tersok',
     noLinkTitle: 'No llegó nada que comprobar',
-    noLinkBody: 'Sussbury comprueba enlaces y mensajes. No llegó ningún enlace ni texto que comprobar.',
+    noLinkBody: 'Tersok comprueba enlaces y mensajes. No llegó ningún enlace ni texto que comprobar.',
     sharedText: 'Lo que compartiste',
     signInTitle: 'Inicia sesión una vez y se comprueba solo',
     signInBody: 'Lo que compartiste queda guardado en este dispositivo. Al iniciar sesión, la comprobación se ejecuta y el resultado aparece aquí.',
@@ -166,8 +166,8 @@ const COPY: Record<Lang, Copy> = {
     imageNoText: 'No leímos un mensaje claro en esta imagen. Prueba con una más nítida.',
     imageNotAPicture: 'Este archivo no es una imagen. No lo abras ni lo reenvíes.',
     iosTitle: 'El iPhone no puede compartir a una aplicación web',
-    iosBody: 'Safari no permite que un sitio aparezca en el menú de compartir. Copia el enlace, abre Sussbury y pégalo: la misma comprobación con un toque más.',
-    iosCta: 'Pegar el enlace en Sussbury',
+    iosBody: 'Safari no permite que un sitio aparezca en el menú de compartir. Copia el enlace, abre Tersok y pégalo: la misma comprobación con un toque más.',
+    iosCta: 'Pegar el enlace en Tersok',
     failed: 'La comprobación no pudo ejecutarse. Inténtalo en un momento.',
   },
   de: {
@@ -181,9 +181,9 @@ const COPY: Record<Lang, Copy> = {
     suspicious: verdictWord('suspicious', 'German'),
     dangerous: verdictWord('dangerous', 'German'),
     unknown: verdictWord('unknown', 'German'),
-    openApp: 'Sussbury öffnen',
+    openApp: 'Tersok öffnen',
     noLinkTitle: 'Nichts zum Prüfen angekommen',
-    noLinkBody: 'Sussbury prüft Links und Nachrichten. Es kam kein Link und kein Text zum Prüfen an.',
+    noLinkBody: 'Tersok prüft Links und Nachrichten. Es kam kein Link und kein Text zum Prüfen an.',
     sharedText: 'Was du geteilt hast',
     signInTitle: 'Einmal anmelden, danach prüft es sich selbst',
     signInBody: 'Dein geteilter Inhalt ist auf diesem Gerät gespeichert. Nach der Anmeldung läuft die Prüfung und das Ergebnis erscheint hier.',
@@ -193,8 +193,8 @@ const COPY: Record<Lang, Copy> = {
     imageNoText: 'Wir konnten in diesem Bild keine klare Nachricht lesen. Versuche ein schärferes Bild.',
     imageNotAPicture: 'Diese Datei ist kein Bild. Öffne sie nicht und leite sie nicht weiter.',
     iosTitle: 'Das iPhone kann nicht in eine Web-App teilen',
-    iosBody: 'Safari lässt keine Website im Teilen-Menü zu. Kopiere den Link, öffne Sussbury und füge ihn ein: gleiche Prüfung, ein Tipp mehr.',
-    iosCta: 'Link in Sussbury einfügen',
+    iosBody: 'Safari lässt keine Website im Teilen-Menü zu. Kopiere den Link, öffne Tersok und füge ihn ein: gleiche Prüfung, ein Tipp mehr.',
+    iosCta: 'Link in Tersok einfügen',
     failed: 'Die Prüfung konnte nicht laufen. Versuche es gleich noch einmal.',
   },
   nl: {
@@ -208,9 +208,9 @@ const COPY: Record<Lang, Copy> = {
     suspicious: verdictWord('suspicious', 'Dutch'),
     dangerous: verdictWord('dangerous', 'Dutch'),
     unknown: verdictWord('unknown', 'Dutch'),
-    openApp: 'Sussbury openen',
+    openApp: 'Tersok openen',
     noLinkTitle: 'Er kwam niets om te controleren',
-    noLinkBody: 'Sussbury controleert links en berichten. Er kwam geen link of tekst aan om te controleren.',
+    noLinkBody: 'Tersok controleert links en berichten. Er kwam geen link of tekst aan om te controleren.',
     sharedText: 'Wat je deelde',
     signInTitle: 'Eén keer inloggen, daarna gaat het vanzelf',
     signInBody: 'Wat je deelde is op dit apparaat bewaard. Na het inloggen start de controle en verschijnt het resultaat hier.',
@@ -220,8 +220,8 @@ const COPY: Record<Lang, Copy> = {
     imageNoText: 'We lazen geen duidelijke boodschap in deze afbeelding. Probeer een scherpere.',
     imageNotAPicture: 'Dit bestand is geen afbeelding. Open het niet en stuur het niet door.',
     iosTitle: 'De iPhone kan niet naar een webapp delen',
-    iosBody: 'Safari staat niet toe dat een website in het deelmenu staat. Kopieer de link, open Sussbury en plak hem: dezelfde controle, één tik extra.',
-    iosCta: 'Link in Sussbury plakken',
+    iosBody: 'Safari staat niet toe dat een website in het deelmenu staat. Kopieer de link, open Tersok en plak hem: dezelfde controle, één tik extra.',
+    iosCta: 'Link in Tersok plakken',
     failed: 'De controle kon niet lopen. Probeer het zo opnieuw.',
   },
 };
@@ -443,7 +443,7 @@ export function ShareTargetPage({ user, language }: Props) {
           <div className="w-10 h-10 rounded-xl bg-[var(--sussbury-accent)]/15 border border-[var(--sussbury-accent)]/30 flex items-center justify-center">
             <Share2 className="w-5 h-5 text-[var(--sussbury-accent)]" />
           </div>
-          <p className="text-sm text-[var(--sussbury-text)]/60">Sussbury</p>
+          <p className="text-sm text-[var(--sussbury-text)]/60">Tersok</p>
         </div>
         {children}
       </div>

@@ -61,7 +61,7 @@ export function AppShell({
       {/* Sidebar, wide screens only. */}
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-[248px] flex-col border-e border-line bg-surface lg:flex">
         <div className="flex h-16 items-center px-5">
-          <img src={wordmark} alt="Sussbury" width={124} height={29} className="h-auto w-[124px] select-none" />
+          <img src={wordmark} alt="Tersok" width={124} height={29} className="h-auto w-[124px] select-none" />
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-2" aria-label={labels.account}>
@@ -112,7 +112,7 @@ export function AppShell({
       {/* Phone header. */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
         <div className="flex h-14 items-center gap-2 px-4">
-          <img src={wordmark} alt="Sussbury" width={112} height={26} className="h-auto w-[112px] select-none" />
+          <img src={wordmark} alt="Tersok" width={112} height={26} className="h-auto w-[112px] select-none" />
           <div className="ms-auto flex items-center gap-0.5">
             {notifications}
             {themeButton}

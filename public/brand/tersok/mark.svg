@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -140 280 310" width="280" height="310" role="img" aria-label="Tersok">
+  <defs>
+    <mask id="tersok-hole">
+      <rect x="-140" y="-140" width="280" height="310" fill="#fff"/>
+      <rect x="-70" y="-72" width="140" height="34" rx="17" fill="#000"/>
+      <rect x="-17" y="-72" width="34" height="160" rx="17" fill="#000"/>
+    </mask>
+  </defs>
+  <path mask="url(#tersok-hole)" fill="#12C99B" d="M -128 -128 L 128 -128 L 128 12 Q 128 110 0 160 Q -128 110 -128 12 Z"/>
+</svg>

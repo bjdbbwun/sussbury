@@ -30,7 +30,7 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`[Sussbury Server] Full-stack Core active on port ${PORT}`);
+    console.log(`[Tersok Server] Full-stack Core active on port ${PORT}`);
   });
 }
 

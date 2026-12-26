@@ -14,7 +14,7 @@
 export type StepsVerdict = 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 export type StepsLanguage = 'ar' | 'en' | 'fr' | 'es' | 'de' | 'nl';
 
-const STEPS: Record<StepsLanguage, Record<Exclude<StepsVerdict, 'safe'>, string[]>> = {
+export const STEPS: Record<StepsLanguage, Record<Exclude<StepsVerdict, 'safe'>, string[]>> = {
   ar: {
     dangerous: [
       'لا تفتح الرابط، وامسح الرسالة من هاتفك.',
@@ -136,3 +136,64 @@ export function nextStepsFor(verdict: StepsVerdict | string, language: StepsLang
   const lang = (STEPS as Record<string, Record<string, string[]>>)[String(language)] ? String(language) : 'en';
   return STEPS[lang as StepsLanguage][verdict] ?? [];
 }
+
+// ---------------------------------------------------------------------------
+// A number the registry knows.
+//
+// It is not "unknown": the registry says whose number it is, which is a fact
+// about the number and nothing at all about who is calling. So the card says
+// what it knows, keeps the warning, and sends the person to the number they
+// already have rather than to the one that just called them. A number the
+// registry does not know keeps the ordinary unknown steps above, unchanged.
+// ---------------------------------------------------------------------------
+
+export const KNOWN_PHONE: Record<StepsLanguage, { label: string; line: string; steps: string[] }> = {
+  ar: {
+    label: 'رقم منشور',
+    line: 'رقم معروف، وهذا لا يضمن أن المتصل صادق.',
+    steps: [
+      'اتصل بالرقم الذي تعرفه أنت، لا بالرقم الذي اتصل بك.',
+      'لا تشارك رمزًا ولا تحويلًا ولا معطيات بطاقتك.',
+    ],
+  },
+  en: {
+    label: 'Published number',
+    line: 'A known number, which does not make the caller genuine.',
+    steps: [
+      'Call the number you already know, not the one that called you.',
+      'Share no code, no transfer and no card details.',
+    ],
+  },
+  fr: {
+    label: 'Numéro publié',
+    line: 'Un numéro connu, ce qui ne garantit pas l’appelant.',
+    steps: [
+      'Appelez le numéro que vous connaissez déjà, pas celui qui vous a appelé.',
+      'Ne partagez ni code, ni virement, ni données de carte.',
+    ],
+  },
+  es: {
+    label: 'Número publicado',
+    line: 'Un número conocido, lo que no garantiza a quien llama.',
+    steps: [
+      'Llama al número que ya conoces, no al que te llamó.',
+      'No compartas códigos, transferencias ni datos de tu tarjeta.',
+    ],
+  },
+  de: {
+    label: 'Veröffentlichte Nummer',
+    line: 'Eine bekannte Nummer, was den Anrufer nicht echt macht.',
+    steps: [
+      'Rufen Sie die Nummer an, die Sie kennen, nicht die, die Sie angerufen hat.',
+      'Geben Sie keinen Code, keine Überweisung und keine Kartendaten weiter.',
+    ],
+  },
+  nl: {
+    label: 'Gepubliceerd nummer',
+    line: 'Een bekend nummer, wat de beller niet betrouwbaar maakt.',
+    steps: [
+      'Bel het nummer dat u al kent, niet het nummer dat u belde.',
+      'Deel geen code, geen overschrijving en geen kaartgegevens.',
+    ],
+  },
+};

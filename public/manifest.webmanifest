@@ -1,12 +1,12 @@
 {
-  "name": "Sussbury",
-  "short_name": "Sussbury",
-  "description": "Check a link before you trust it.",
+  "name": "Tersok",
+  "short_name": "Tersok",
+  "description": "Protect your family from digital fraud.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#101C2C",
-  "theme_color": "#101C2C",
+  "background_color": "#070B0F",
+  "theme_color": "#070B0F",
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -19,6 +19,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "share_target": {
@@ -32,7 +38,9 @@
       "files": [
         {
           "name": "image",
-          "accept": ["image/*"]
+          "accept": [
+            "image/*"
+          ]
         }
       ]
     }

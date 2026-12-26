@@ -302,38 +302,38 @@ export const deadDomain = {
 
 export const parentShare = {
   "English": {
-    "dangerous": "Dad, this link is a scam. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Sussbury",
-    "suspicious": "Dad, this link looks suspicious. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Sussbury",
+    "dangerous": "Dad, this link is a scam. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Tersok",
+    "suspicious": "Dad, this link looks suspicious. Do not pay anything and do not give anyone a code. Call me if anything else arrives. From Tersok",
     "button": "Send it to Dad",
     "hint": "WhatsApp opens with the text in it. You can change it before sending."
   },
   "Arabic": {
-    "dangerous": "بابا، هذا الرابط احتيالي. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري",
-    "suspicious": "بابا، هذا الرابط مشبوه. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من سوسبري",
+    "dangerous": "بابا، هذا الرابط احتيالي. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من ترسوك",
+    "suspicious": "بابا، هذا الرابط مشبوه. لا تدفع أي مال ولا تعطِ أي كود لأي شخص. اتصل بي إذا وصلك شيء آخر. من ترسوك",
     "button": "أرسل التحذير إلى والدك",
     "hint": "يفتح واتساب والنص جاهز، ويمكنك تعديله قبل الإرسال."
   },
   "French": {
-    "dangerous": "Papa, ce lien est une arnaque. Ne paie rien et ne donne aucun code à personne. Appelle-moi si autre chose arrive. De la part de Sussbury",
-    "suspicious": "Papa, ce lien est suspect. Ne paie rien et ne donne aucun code à personne. Appelle-moi si autre chose arrive. De la part de Sussbury",
+    "dangerous": "Papa, ce lien est une arnaque. Ne paie rien et ne donne aucun code à personne. Appelle-moi si autre chose arrive. De la part de Tersok",
+    "suspicious": "Papa, ce lien est suspect. Ne paie rien et ne donne aucun code à personne. Appelle-moi si autre chose arrive. De la part de Tersok",
     "button": "Envoyer à Papa",
     "hint": "WhatsApp s'ouvre avec le texte. Vous pouvez le modifier avant d'envoyer."
   },
   "Spanish": {
-    "dangerous": "Papá, este enlace es una estafa. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Sussbury",
-    "suspicious": "Papá, este enlace parece sospechoso. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Sussbury",
+    "dangerous": "Papá, este enlace es una estafa. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Tersok",
+    "suspicious": "Papá, este enlace parece sospechoso. No pagues nada y no le des ningún código a nadie. Llámame si llega algo más. De parte de Tersok",
     "button": "Enviárselo a papá",
     "hint": "WhatsApp se abre con el texto escrito. Puedes cambiarlo antes de enviarlo."
   },
   "German": {
-    "dangerous": "Papa, dieser Link ist Betrug. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Sussbury",
-    "suspicious": "Papa, dieser Link sieht verdächtig aus. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Sussbury",
+    "dangerous": "Papa, dieser Link ist Betrug. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Tersok",
+    "suspicious": "Papa, dieser Link sieht verdächtig aus. Zahle nichts und gib niemandem einen Code. Ruf mich an, wenn noch etwas kommt. Von Tersok",
     "button": "An Papa senden",
     "hint": "WhatsApp öffnet sich mit dem Text. Du kannst ihn vor dem Senden ändern."
   },
   "Dutch": {
-    "dangerous": "Pap, deze link is oplichting. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Sussbury",
-    "suspicious": "Pap, deze link lijkt verdacht. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Sussbury",
+    "dangerous": "Pap, deze link is oplichting. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Tersok",
+    "suspicious": "Pap, deze link lijkt verdacht. Betaal niets en geef niemand een code. Bel me als er nog iets komt. Van Tersok",
     "button": "Naar pap sturen",
     "hint": "WhatsApp opent met de tekst erin. Je kunt die nog aanpassen voordat je verstuurt."
   }
