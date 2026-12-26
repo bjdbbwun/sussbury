@@ -44,10 +44,18 @@ echo "== resources"
 "$BT/aapt2" compile --dir "$ROOT/app/res" -o "$BUILD/res.zip"
 
 echo "== link"
+# aapt2 ignores --version-code and --version-name when the manifest already sets
+# them, so the numbers go into a copy of the manifest here: a build that says
+# 1.9.1 in its manifest and 2.0.0 in its filename is a build nobody can tell
+# apart on a phone.
+MANIFEST="$BUILD/AndroidManifest.xml"
+sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VERSION_CODE\"/" \
+    -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VERSION_NAME\"/" \
+    "$ROOT/app/AndroidManifest.xml" > "$MANIFEST"
 "$BT/aapt2" link \
   -o "$BUILD/app-unsigned.apk" \
   -I "$PLATFORM" \
-  --manifest "$ROOT/app/AndroidManifest.xml" \
+  --manifest "$MANIFEST" \
   -R "$BUILD/res.zip" \
   -A "$BUILD/assets" \
   --java "$BUILD/gen" \
